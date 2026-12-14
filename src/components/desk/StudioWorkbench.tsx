@@ -1,0 +1,177 @@
+import { useMemo, useRef, useState } from "react";
+import type { PointerEvent } from "react";
+import { ImagePlus, Layers, Move, Plus, RotateCcw, Trash2, Upload, Smartphone, Tablet, Monitor, Sparkles } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { applyStudioElementOverrides, findStudioElement, registerStudioElements } from "@/lib/studio-elements";
+
+type Decoration = { id: string; glyph: string; label: string; x: number; y: number; size: number; rotate: number; opacity: number; page: string; visible: boolean; animation?: "none" | "float" | "sway" | "twinkle"; positions?: Record<string, { x: number; y: number; size: number }>; assetId?: string };
+type Asset = { id: string; name: string; data: string; kind: "image"; storagePath?: string };
+export type StudioExtended = {
+  decorations?: Decoration[];
+  assets?: Asset[];
+  responsive?: Record<string, { width: number; padding: number; typeScale: number; hideOrnaments: boolean }>;
+  animationSettings?: { enabled: boolean; intensity: number; speed: number; hover: boolean; reveal: boolean };
+  componentStyles?: Record<string, { radius: number; shadow: boolean; border: boolean }>;
+  typography?: { headingFamily: string; bodyFamily: string; headingScale: number; bodyScale: number; letterSpacing: number; lineHeight: number };
+  sectionOrder?: string[];
+  hiddenSections?: string[];
+  elementStyles?: Record<string, { color?: string; backgroundColor?: string; fontSize?: string; borderRadius?: string; padding?: string; textAlign?: string; borderColor?: string }>;
+  elementText?: Record<string, string>;
+  pageSectionOrder?: Partial<Record<"home" | "romantic" | "friendship" | "jar", string[]>>;
+  draftRevision?: number;
+};
+const GLYPHS = ["♡", "❀", "✿", "✧", "❦", "୨୧", "✉", "🌷", "🕊️", "🎀", "✦", "☾"];
+const PAGES = ["Front Porch", "Romantic application", "Friendship application", "Question Jar"];
+const DEVICES = ["desktop", "tablet", "mobile"] as const;
+
+export function StudioWorkbench({ value, onChange, onSaveDraft, onPublish, onRestore, onLoadDraft, hasDraft, initialTab = "canvas" }: {
+  value: StudioExtended; onChange: (v: StudioExtended) => void;
+  onSaveDraft: () => void; onPublish: () => void; onRestore: () => void; onLoadDraft: () => void; hasDraft: boolean; initialTab?: string;
+}) {
+  const [page, setPage] = useState(PAGES[0]);
+  const [device, setDevice] = useState<(typeof DEVICES)[number]>("desktop");
+  const [selected, setSelected] = useState<string | null>(null);
+  const [tab, setTab] = useState(initialTab);
+  const [previewMode, setPreviewMode] = useState<"composition" | "visitor">("composition");
+  const [selectedVisitor, setSelectedVisitor] = useState<{ id: string; tag: string; text: string } | null>(null);
+  const visitorFrameRef = useRef<HTMLIFrameElement>(null);
+  const [undoStack, setUndoStack] = useState<StudioExtended[]>([]);
+  const [redoStack, setRedoStack] = useState<StudioExtended[]>([]);
+  const commit = (next: StudioExtended) => { setUndoStack((stack) => [...stack.slice(-39), value]); setRedoStack([]); onChange(next); };
+  const undo = () => { const previous = undoStack[undoStack.length - 1]; if (!previous) return; setUndoStack((stack) => stack.slice(0, -1)); setRedoStack((stack) => [...stack, value]); onChange(previous); };
+  const redo = () => { const next = redoStack[redoStack.length - 1]; if (!next) return; setRedoStack((stack) => stack.slice(0, -1)); setUndoStack((stack) => [...stack, value]); onChange(next); };
+  const fileRef = useRef<HTMLInputElement>(null);
+  const importRef = useRef<HTMLInputElement>(null);
+  const canvasRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef<{ id: string; pointerId: number } | null>(null);
+  const decorations = value.decorations ?? [];
+  const assets = value.assets ?? [];
+  const selectedItem = decorations.find((d) => d.id === selected);
+  const selectedPosition = selectedItem?.positions?.[device] ?? (selectedItem ? { x: selectedItem.x, y: selectedItem.y, size: selectedItem.size } : null);
+  const responsive = value.responsive ?? {
+    desktop: { width: 1180, padding: 40, typeScale: 100, hideOrnaments: false },
+    tablet: { width: 760, padding: 28, typeScale: 96, hideOrnaments: false },
+    mobile: { width: 390, padding: 18, typeScale: 92, hideOrnaments: false },
+  };
+  const currentResponsive = responsive[device];
+  const updateDecoration = (id: string, patch: Partial<Decoration>) => commit({ ...value, decorations: decorations.map((d) => d.id === id ? { ...d, ...patch } : d) });
+  const addDecoration = (glyph: string) => {
+    const id = `deco-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    commit({ ...value, decorations: [...decorations, { id, glyph, label: glyph, x: 78, y: 22 + (decorations.length % 5) * 11, size: 38, rotate: 0, opacity: 100, page, visible: true }] });
+    setSelected(id);
+  };
+  const removeDecoration = (id: string) => { commit({ ...value, decorations: decorations.filter((d) => d.id !== id) }); setSelected(null); };
+  const addAsset = async (file?: File) => {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) { alert("Please choose an image file."); return; }
+    if (file.size > 12 * 1024 * 1024) { alert("Please choose an image under 12 MB."); return; }
+    const id = `asset-${crypto.randomUUID()}`;
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-").slice(-100);
+    const storagePath = `design/${id}-${safeName}`;
+    const { error } = await supabase.storage.from("studio-media").upload(storagePath, file, { cacheControl: "3600", upsert: false, contentType: file.type });
+    if (error) { alert(`The image could not be uploaded. Apply the studio-media storage migration first. Details: ${error.message}`); return; }
+    const { data } = supabase.storage.from("studio-media").getPublicUrl(storagePath);
+    commit({ ...value, assets: [...assets, { id, name: file.name, data: data.publicUrl, kind: "image", storagePath }] });
+  };
+  const placeAsset = (asset: Asset) => {
+    const id = `deco-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    commit({ ...value, decorations: [...decorations, { id, glyph: "", assetId: asset.id, label: asset.name, x: 76, y: 24 + (decorations.length % 5) * 10, size: 72, rotate: 0, opacity: 100, page, visible: true }] });
+    setSelected(id);
+    setTab("canvas");
+  };
+  const updateResponsive = (patch: Partial<typeof currentResponsive>) => commit({ ...value, responsive: { ...responsive, [device]: { ...currentResponsive, ...patch } } });
+  const anim = value.animationSettings ?? { enabled: true, intensity: 45, speed: 100, hover: true, reveal: true };
+  const components = value.componentStyles ?? {};
+  const component = components["paper-card"] ?? { radius: 20, shadow: true, border: true };
+  const sectionIds = ["eyebrow", "hero", "intro", "paths", "disclaimer", "jar", "closing"];
+  const sectionLabels: Record<string, string> = { eyebrow: "Top eyebrow", hero: "Welcome letter", intro: "Three little notes", paths: "Application invitations", disclaimer: "The keeper's disclaimer", jar: "Question jar invitation", closing: "Closing quote" };
+  const sectionOrder = value.sectionOrder ?? sectionIds;
+  const hiddenSections = value.hiddenSections ?? [];
+  const moveSection = (id: string, delta: number) => { const order = [...sectionOrder]; const index = order.indexOf(id); const target = index + delta; if (index < 0 || target < 0 || target >= order.length) return; [order[index], order[target]] = [order[target], order[index]]; commit({ ...value, sectionOrder: order }); };
+  const visibleDecorations = useMemo(() => decorations.filter((d) => d.page === page && d.visible), [decorations, page]);
+  const visitorStyle = selectedVisitor ? (value.elementStyles?.[selectedVisitor.id] ?? {}) : {};
+  const visitorText = selectedVisitor ? (value.elementText?.[selectedVisitor.id] ?? selectedVisitor.text) : "";
+  const attachVisitorEditor = () => {
+    const doc = visitorFrameRef.current?.contentDocument;
+    if (!doc) return;
+    if (!doc.getElementById("studio-selection-style")) { const style = doc.createElement("style"); style.id = "studio-selection-style"; style.textContent = "[data-studio-selected=\"true\"]{outline:2px dashed #a85f7e!important;outline-offset:3px!important;cursor:crosshair!important}"; doc.head.appendChild(style); }
+    const registry = registerStudioElements(doc);
+    applyStudioElementOverrides(doc, value.elementStyles, value.elementText);
+    doc.querySelectorAll("[data-studio-selected]").forEach(el => el.removeAttribute("data-studio-selected"));
+    doc.addEventListener("click", (event) => {
+      const target = event.target;
+      if (!target || (target as Node).nodeType !== 1) return;
+      const el = (target as Element).closest("h1,h2,h3,h4,p,span,a,button,article,section,label") as HTMLElement | null;
+      if (!el || el.closest(".house-sidebar")) return;
+      event.preventDefault(); event.stopPropagation();
+      doc.querySelectorAll("[data-studio-selected]").forEach(node => node.removeAttribute("data-studio-selected"));
+      const registryEntry = registry.find((entry) => entry.id === el.dataset.studioId);
+      if (!registryEntry) return;
+      el.dataset.studioSelected = "true";
+      setSelectedVisitor({ id: registryEntry.id, tag: registryEntry.tag, text: registryEntry.text });
+    }, true);
+  };
+  const updateVisitorStyle = (key: string, next: string) => {
+    if (!selectedVisitor) return;
+    const style = { ...(value.elementStyles?.[selectedVisitor.id] ?? {}), [key]: next };
+    commit({ ...value, elementStyles: { ...value.elementStyles, [selectedVisitor.id]: style } });
+    const el = findStudioElement(visitorFrameRef.current?.contentDocument, selectedVisitor.id);
+    if (el) (el.style as unknown as Record<string, string>)[key] = next;
+  };
+  const updateVisitorText = (next: string) => {
+    if (!selectedVisitor) return;
+    commit({ ...value, elementText: { ...value.elementText, [selectedVisitor.id]: next } });
+    const el = findStudioElement(visitorFrameRef.current?.contentDocument, selectedVisitor.id);
+    if (el && el.children.length === 0) el.textContent = next;
+  };
+  const dragStart = (event: PointerEvent<HTMLButtonElement>, id: string) => {
+    event.preventDefault(); event.stopPropagation();
+    dragRef.current = { id, pointerId: event.pointerId };
+    setUndoStack((stack) => [...stack.slice(-39), value]); setRedoStack([]);
+    setSelected(id); event.currentTarget.setPointerCapture(event.pointerId);
+  };
+  const dragMove = (event: PointerEvent<HTMLButtonElement>) => {
+    if (!dragRef.current || dragRef.current.pointerId !== event.pointerId || !canvasRef.current) return;
+    const rect = canvasRef.current.getBoundingClientRect();
+    const x = Math.max(0, Math.min(100, ((event.clientX - rect.left) / rect.width) * 100));
+    const y = Math.max(0, Math.min(100, ((event.clientY - rect.top) / rect.height) * 100));
+    const item = decorations.find((d) => d.id === dragRef.current?.id);
+    if (!item) return;
+    const pos = item.positions?.[device] ?? item;
+    onChange({ ...value, decorations: decorations.map((d) => d.id === item.id ? { ...d, positions: { ...d.positions, [device]: { ...pos, x: Math.round(x), y: Math.round(y) } } } : d) });
+  };
+  const dragEnd = () => { dragRef.current = null; };
+  const exportDesign = () => {
+    const blob = new Blob([JSON.stringify(value, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = "little-things-design-backup.json"; a.click(); URL.revokeObjectURL(url);
+  };
+  const importDesign = async (file?: File) => {
+    if (!file) return;
+    try { const parsed = JSON.parse(await file.text()) as StudioExtended; if (!parsed || typeof parsed !== "object") throw new Error("Invalid design"); commit({ ...value, ...parsed }); }
+    catch { alert("That design backup could not be read. Nothing was changed."); }
+  };
+
+  return <div className="studio-advanced">
+    <div className="studio-advanced-tabs" role="tablist" aria-label="Visual editor tools">
+      {[ ["canvas","Page canvas"], ["decor","Decorations"], ["media","Media library"], ["responsive","Responsive"], ["motion","Animation"], ["components","Components"], ["publish","History & publish"] ].map(([id,label]) => <button key={id} className={tab===id?"active":""} onClick={()=>setTab(id)}>{label}</button>)}
+    </div>
+    {tab === "canvas" && <>
+      <div className="studio-advanced-toolbar"><div className="studio-history-buttons"><button onClick={undo} disabled={!undoStack.length} title="Undo"><RotateCcw size={14}/> Undo</button><button onClick={redo} disabled={!redoStack.length} title="Redo">Redo ↪</button></div><button className="studio-quiet-action" style={{marginTop:0}} onClick={()=>setPreviewMode(previewMode==="composition"?"visitor":"composition")}>{previewMode==="composition"?"Preview actual visitor page":"Back to editable canvas"}</button><label>Page <select value={page} onChange={e=>setPage(e.target.value)}>{PAGES.map(p=><option key={p}>{p}</option>)}</select></label><div className="studio-device-switch">{DEVICES.map(d=><button key={d} className={device===d?"active":""} onClick={()=>setDevice(d)} title={d}>{d==="desktop"?<Monitor size={16}/>:d==="tablet"?<Tablet size={16}/>:<Smartphone size={16}/>}</button>)}</div></div>
+      {previewMode === "visitor" ? <div className={`studio-visitor-frame preview-${device}`} style={{maxWidth:currentResponsive.width}}><iframe ref={visitorFrameRef} title={`Visitor preview: ${page}`} onLoad={attachVisitorEditor} src={page === "Front Porch" ? "/" : page === "Romantic application" ? "/romantic?ch=0&q=0" : page === "Friendship application" ? "/friendship?ch=0&q=0" : "/jar"} /></div> : <div className={`studio-canvas-preview preview-${device}`} style={{maxWidth:currentResponsive.width, padding:currentResponsive.padding}}>
+        <div ref={canvasRef} className="studio-canvas-preview-paper" style={{fontSize:`${currentResponsive.typeScale}%`}}>
+          <span className="studio-canvas-preview-kicker">A LIVE COMPOSITION PREVIEW · {page.toUpperCase()}</span><h3>{page === "Front Porch" ? "Well, hello there." : page === "Romantic application" ? "The Maybe-More File" : page === "Friendship application" ? "The Friend-Shaped File" : "A question, if you please…"}</h3><p>{page === "Front Porch" ? "Come in, get comfortable. There's no such thing as an answer that's too long." : page === "Question Jar" ? "A little question, pulled just for you." : "A little preview of the correspondence experience."}</p><div className="studio-preview-placeholder"><span>✉</span><b>{page === "Front Porch" ? "A letter waiting to be opened" : page === "Question Jar" ? "A tiny paper question" : "A chapter of little conversations"}</b><small>Decorations can be dragged directly around this canvas.</small></div>
+          {!currentResponsive.hideOrnaments && visibleDecorations.map(d=>{const pos=d.positions?.[device]??d;return <button key={d.id} className={`studio-canvas-deco ${selected===d.id?"selected":""}`} style={{left:`${pos.x}%`,top:`${pos.y}%`,fontSize:pos.size,width:d.assetId?pos.size:undefined,height:d.assetId?pos.size:undefined,opacity:d.opacity/100,transform:`rotate(${d.rotate}deg)`}} onClick={()=>setSelected(d.id)} onPointerDown={e=>dragStart(e,d.id)} onPointerMove={dragMove} onPointerUp={dragEnd} onPointerCancel={dragEnd} title={`Drag or select ${d.label}`}>{d.assetId ? <img src={assets.find(a=>a.id===d.assetId)?.data} alt=""/> : d.glyph}</button>;})}
+        </div>
+      </div>}
+      {previewMode === "visitor" && <div className="studio-panel studio-canvas-inspector"><h3>✎ Edit the selected visitor-page element</h3><p>Tap a heading, paragraph, link, card or section inside the preview. Text editing is enabled for simple text-only elements; layout and appearance changes are saved as stable visual-element IDs.</p>{selectedVisitor ? <><small>{selectedVisitor.tag} · {selectedVisitor.id}</small>{selectedVisitor.text !== "" && <label className="studio-revision-name">Text<input className="studio-input" value={visitorText} onChange={e=>updateVisitorText(e.target.value)} /></label>}<div className="studio-inspector-grid"><label>Text colour<input type="color" value={visitorStyle.color ?? "#573e48"} onChange={e=>updateVisitorStyle("color",e.target.value)}/></label><label>Background<input type="color" value={visitorStyle.backgroundColor ?? "#fff8ef"} onChange={e=>updateVisitorStyle("backgroundColor",e.target.value)}/></label><label>Font size<input className="studio-input" placeholder="e.g. 1.2rem" value={visitorStyle.fontSize ?? ""} onChange={e=>updateVisitorStyle("fontSize",e.target.value)}/></label><label>Corner radius<input className="studio-input" placeholder="e.g. 18px" value={visitorStyle.borderRadius ?? ""} onChange={e=>updateVisitorStyle("borderRadius",e.target.value)}/></label><label>Padding<input className="studio-input" placeholder="e.g. 16px" value={visitorStyle.padding ?? ""} onChange={e=>updateVisitorStyle("padding",e.target.value)}/></label><label>Text alignment<select value={visitorStyle.textAlign ?? "left"} onChange={e=>updateVisitorStyle("textAlign",e.target.value)}><option>left</option><option>center</option><option>right</option></select></label><label>Border colour<input type="color" value={visitorStyle.borderColor ?? "#e7cbd1"} onChange={e=>updateVisitorStyle("borderColor",e.target.value)}/></label></div><button className="studio-quiet-action" onClick={()=>{const styles={...value.elementStyles};delete styles[selectedVisitor.id];const texts={...value.elementText};delete texts[selectedVisitor.id];commit({...value,elementStyles:styles,elementText:texts});setSelectedVisitor(null);}}>Clear this element's overrides</button></> : <p>Nothing selected yet. Choose an element in the preview to open its inspector.</p>}</div>}
+      <div className="studio-panel studio-canvas-inspector"><h3><Move size={16}/> Selected element</h3>{selectedItem ? <><div className="studio-inspector-grid"><label>Horizontal position · {device} <input type="range" min="0" max="100" value={selectedPosition?.x ?? 0} onChange={e=>updateDecoration(selectedItem.id,{positions:{...selectedItem.positions,[device]:{...(selectedPosition??{x:0,y:0,size:38}),x:+e.target.value}}})}/><small>{selectedPosition?.x ?? 0}%</small></label><label>Vertical position · {device} <input type="range" min="0" max="100" value={selectedPosition?.y ?? 0} onChange={e=>updateDecoration(selectedItem.id,{positions:{...selectedItem.positions,[device]:{...(selectedPosition??{x:0,y:0,size:38}),y:+e.target.value}}})}/><small>{selectedPosition?.y ?? 0}%</small></label><label>Size · {device} <input type="range" min="12" max="100" value={selectedPosition?.size ?? 38} onChange={e=>updateDecoration(selectedItem.id,{positions:{...selectedItem.positions,[device]:{...(selectedPosition??{x:0,y:0,size:38}),size:+e.target.value}}})}/><small>{selectedPosition?.size ?? 38}px</small></label><label>Rotation <input type="range" min="-180" max="180" value={selectedItem.rotate} onChange={e=>updateDecoration(selectedItem.id,{rotate:+e.target.value})}/><small>{selectedItem.rotate}°</small></label><label>Opacity <input type="range" min="10" max="100" value={selectedItem.opacity} onChange={e=>updateDecoration(selectedItem.id,{opacity:+e.target.value})}/><small>{selectedItem.opacity}%</small></label><label>Visible <input type="checkbox" checked={selectedItem.visible} onChange={e=>updateDecoration(selectedItem.id,{visible:e.target.checked})}/></label><label>Animation<select value={selectedItem.animation ?? "none"} onChange={e=>updateDecoration(selectedItem.id,{animation:e.target.value as Decoration["animation"]})}><option value="none">Still</option><option value="float">Gentle float</option><option value="sway">Soft sway</option><option value="twinkle">Twinkle</option></select></label></div><div className="studio-inline-actions"><button className="studio-quiet-action" onClick={()=>{const copy={...selectedItem,id:`deco-${Date.now()}`,label:`${selectedItem.label} copy`,x:Math.min(95,selectedItem.x+5),y:Math.min(95,selectedItem.y+5),positions:selectedItem.positions?Object.fromEntries(Object.entries(selectedItem.positions).map(([k,v])=>[k,{...v,x:Math.min(95,v.x+5),y:Math.min(95,v.y+5)}])):undefined};commit({...value,decorations:[...decorations,copy]});setSelected(copy.id);}}>Duplicate</button><button className="studio-danger-action" onClick={()=>removeDecoration(selectedItem.id)}><Trash2 size={14}/> Remove decoration</button></div></> : <p>Choose a decoration on the canvas, or add one from the Decorations room. Position, size, rotation and opacity are editable.</p>}</div>
+    </>}
+    {tab === "canvas" && <div className="studio-panel"><h3>Page section arranger</h3><p>Reorder or temporarily hide the Front Porch sections. Other routes can be extended with registered page sections as they are added to the page architect.</p>{sectionOrder.map((id,index)=><div className="studio-layer-row" key={id}><span>{sectionLabels[id] ?? id}</span><button onClick={()=>moveSection(id,-1)} disabled={index===0}>↑</button><button onClick={()=>moveSection(id,1)} disabled={index===sectionOrder.length-1}>↓</button><label className="studio-hide-section"><input type="checkbox" checked={!hiddenSections.includes(id)} onChange={e=>commit({...value,hiddenSections:e.target.checked?hiddenSections.filter(x=>x!==id):[...hiddenSections,id]})}/> Visible</label></div>)}</div>}
+    {tab === "decor" && <div className="studio-panel-stack"><div className="studio-panel"><h3>Decoration archive</h3><p>Add visible, movable ornaments to each page. Select an ornament to position it on the canvas.</p><label className="studio-advanced-toolbar">Page <select value={page} onChange={e=>setPage(e.target.value)}>{PAGES.map(p=><option key={p}>{p}</option>)}</select></label><div className="studio-glyph-library">{GLYPHS.map(g=><button key={g} onClick={()=>addDecoration(g)}>{g}<small>Add</small></button>)}</div></div><div className="studio-panel"><h3>Placed decorations · {page}</h3>{decorations.filter(d=>d.page===page).length===0?<p>No decorations on this page yet. Add a little something above.</p>:decorations.filter(d=>d.page===page).map(d=><div className="studio-layer-row" key={d.id}><button onClick={()=>{setSelected(d.id);setTab("canvas")}}>{d.glyph} <span>{d.label}</span></button><small>{d.x}%, {d.y}%</small><button onClick={()=>{const i=decorations.findIndex(x=>x.id===d.id);if(i>0){const next=[...decorations];[next[i-1],next[i]]=[next[i],next[i-1]];commit({...value,decorations:next});}}} aria-label="Move layer up">↑</button><button onClick={()=>{const i=decorations.findIndex(x=>x.id===d.id);if(i<decorations.length-1){const next=[...decorations];[next[i+1],next[i]]=[next[i],next[i+1]];commit({...value,decorations:next});}}} aria-label="Move layer down">↓</button><button onClick={()=>removeDecoration(d.id)} aria-label="Remove"><Trash2 size={14}/></button></div>)}</div></div>}
+    {tab === "media" && <div className="studio-panel-stack"><div className="studio-panel"><h3>Media & keepsake library</h3><p>Upload artwork to the shared Supabase Storage library. Uploaded files are referenced by URL in the design record, so visitors on other devices can see the same assets.</p><input ref={fileRef} hidden type="file" accept="image/*" onChange={e=>void addAsset(e.target.files?.[0])}/><button className="studio-upload-button" onClick={()=>fileRef.current?.click()}><Upload size={16}/> Upload image</button><div className="studio-media-grid">{assets.map(a=><div key={a.id}><img src={a.data} alt={a.name}/><span>{a.name}</span><button className="studio-media-place" onClick={()=>placeAsset(a)}>Place on page</button><button onClick={async()=>{if(a.storagePath){const {error}=await supabase.storage.from("studio-media").remove([a.storagePath]);if(error){alert(`Could not remove the stored image: ${error.message}`);return;}}commit({...value,assets:assets.filter(x=>x.id!==a.id),decorations:decorations.filter(d=>d.assetId!==a.id)});}} aria-label={`Delete ${a.name}`}><Trash2 size={13}/></button></div>)}</div>{assets.length===0&&<div className="studio-empty-media"><ImagePlus size={26}/> Your uploaded papers, stickers, flowers and illustrations will live here.</div>}</div><div className="studio-caution-note"><b>Shared media storage</b><p>Files live in the studio-media bucket. Keep your Supabase storage policies in place when moving the project to another Supabase instance.</p></div></div>}
+    {tab === "responsive" && <div className="studio-panel-stack"><div className="studio-panel"><h3>Independent responsive layouts</h3><p>Each viewport has its own canvas width, page padding, type scale and ornament visibility settings.</p><div className="studio-device-switch large">{DEVICES.map(d=><button key={d} className={device===d?"active":""} onClick={()=>setDevice(d)}>{d}</button>)}</div><div className="studio-inspector-grid"><label>Canvas width <input type="range" min={device==="mobile"?320:device==="tablet"?600:900} max={device==="mobile"?480:device==="tablet"?1100:1800} value={currentResponsive.width} onChange={e=>updateResponsive({width:+e.target.value})}/><small>{currentResponsive.width}px</small></label><label>Page padding <input type="range" min="8" max="80" value={currentResponsive.padding} onChange={e=>updateResponsive({padding:+e.target.value})}/><small>{currentResponsive.padding}px</small></label><label>Typography scale <input type="range" min="75" max="125" value={currentResponsive.typeScale} onChange={e=>updateResponsive({typeScale:+e.target.value})}/><small>{currentResponsive.typeScale}%</small></label><label>Hide decorative ornaments <input type="checkbox" checked={currentResponsive.hideOrnaments} onChange={e=>updateResponsive({hideOrnaments:e.target.checked})}/></label></div></div><div className="studio-caution-note"><b>Important</b><p>These settings define the editable viewport presets. Existing page components still need to consume these responsive tokens individually; this is not a guarantee that every current component has been visually audited at every breakpoint.</p></div></div>}
+    {tab === "motion" && <div className="studio-panel-stack"><div className="studio-panel"><h3>Animation workshop</h3><p>Configure the global motion policy and interaction effects. These settings are stored with the published design and respect reduced-motion preferences.</p><label className="studio-toggle-row"><span><b>Enable ambient motion</b><small>Respect visitors' reduced-motion preference.</small></span><input type="checkbox" checked={anim.enabled} onChange={e=>commit({...value,animationSettings:{...anim,enabled:e.target.checked}})}/></label><label className="studio-toggle-row"><span><b>Hover interactions</b><small>Gentle lift and ornament response.</small></span><input type="checkbox" checked={anim.hover} onChange={e=>commit({...value,animationSettings:{...anim,hover:e.target.checked}})}/></label><label className="studio-toggle-row"><span><b>Reveal transitions</b><small>Soft entrances for cards and letters.</small></span><input type="checkbox" checked={anim.reveal} onChange={e=>commit({...value,animationSettings:{...anim,reveal:e.target.checked}})}/></label><label className="studio-range-row">Intensity <input type="range" min="0" max="100" value={anim.intensity} onChange={e=>commit({...value,animationSettings:{...anim,intensity:+e.target.value}})}/><b>{anim.intensity}%</b></label><label className="studio-range-row">Speed <input type="range" min="50" max="200" value={anim.speed} onChange={e=>commit({...value,animationSettings:{...anim,speed:+e.target.value}})}/><b>{anim.speed}%</b></label><div className="studio-motion-preview"><Sparkles/> <span>Preview: a little movement, never at the expense of reading.</span></div></div><div className="studio-caution-note"><b>Accessibility</b><p>Visitors using prefers-reduced-motion must receive a reduced or static experience regardless of this setting.</p></div></div>}
+    {tab === "components" && <div className="studio-panel-stack"><div className="studio-panel"><h3>Reusable component library</h3><p>Set shared visual defaults for common paper cards. Individual components can later receive page-level overrides.</p><div className="studio-inspector-grid"><label>Paper card corner radius <input type="range" min="0" max="40" value={component.radius} onChange={e=>commit({...value,componentStyles:{...components,"paper-card":{...component,radius:+e.target.value}}})}/><small>{component.radius}px</small></label><label>Soft shadow <input type="checkbox" checked={component.shadow} onChange={e=>commit({...value,componentStyles:{...components,"paper-card":{...component,shadow:e.target.checked}}})}/></label><label>Decorative border <input type="checkbox" checked={component.border} onChange={e=>commit({...value,componentStyles:{...components,"paper-card":{...component,border:e.target.checked}}})}/></label></div><div className="studio-component-specimen" style={{borderRadius:component.radius,boxShadow:component.shadow?"0 10px 28px #704b6020":"none",border:component.border?"1px solid #d9bdc1":"none"}}>A reusable paper card <span>♡</span></div></div><div className="studio-caution-note"><b>Component coverage</b><p>These master tokens are stored with the design. The existing question, response and card components must be progressively connected to these shared tokens before all overrides affect every instance.</p></div></div>}
+    {tab === "publish" && <div className="studio-panel-stack"><div className="studio-panel"><h3>Portable design backups</h3><p>Export your complete visual configuration or import a previous backup. This is separate from publishing to the live site.</p><div className="studio-publish-actions"><button className="secondary" onClick={exportDesign}>Export design JSON</button><button className="secondary" onClick={()=>importRef.current?.click()}>Import design JSON</button><input ref={importRef} hidden type="file" accept="application/json,.json" onChange={e=>{void importDesign(e.target.files?.[0]);e.target.value="";}}/></div></div><div className="studio-panel"><h3>Draft, publish & restore</h3><p>Save your in-progress design separately from the currently published design. Publishing applies the saved draft to the live site.</p><div className="studio-publish-actions"><button onClick={onSaveDraft}>Save draft</button><button onClick={onLoadDraft} disabled={!hasDraft}>Load saved draft</button><button onClick={onPublish}>Publish current design</button><button className="secondary" onClick={onRestore}><RotateCcw size={14}/> Restore published design</button></div><p className="studio-small-note">A true multi-user revision history requires a dedicated version table and database policy. This screen provides draft/published settings separation, not a full historical diff or unlimited rollback system.</p></div></div>}
+  </div>;
+}

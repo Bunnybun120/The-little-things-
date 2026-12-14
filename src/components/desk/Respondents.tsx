@@ -1,0 +1,119 @@
+import { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { ownerBankQuery, btn, input } from "./shared";
+
+type Respondent = { user_id: string; email: string | null; display_name: string; created_at: string };
+type Answer = { id: string; user_id: string; question_id: string; answer: string; follow_up: string; status: string; is_private: boolean; updated_at: string };
+
+const CSV = (v: string) => `"${(v ?? "").replace(/"/g, '""').replace(/\r?\n/g, " ")}"`;
+
+export function Respondents() {
+  const qc = useQueryClient();
+  const bank = useQuery(ownerBankQuery);
+  const [openId, setOpenId] = useState<string | null>(null);
+
+  const people = useQuery({
+    queryKey: ["respondents"],
+    queryFn: async () => {
+      const out: Respondent[] = [];
+      for (let f = 0; ; f += 1000) {
+        const { data, error } = await supabase.from("respondents").select("*").range(f, f + 999);
+        if (error) throw error;
+        out.push(...data);
+        if (data.length < 1000) break;
+      }
+      return out;
+    },
+  });
+
+  const answers = useQuery({
+    queryKey: ["all-answers"],
+    queryFn: async () => {
+      const out: Answer[] = [];
+      for (let f = 0; ; f += 1000) {
+        const { data, error } = await supabase.from("answers").select("*").range(f, f + 999);
+        if (error) throw error;
+        out.push(...data);
+        if (data.length < 1000) break;
+      }
+      return out;
+    },
+  });
+
+  const invalidate = () => {
+    void qc.invalidateQueries({ queryKey: ["respondents"] });
+    void qc.invalidateQueries({ queryKey: ["all-answers"] });
+  };
+
+  const removeRespondent = useMutation({
+    mutationFn: async (userId: string) => {
+      const { error } = await supabase.from("respondents").delete().eq("user_id", userId);
+      if (error) throw error;
+    },
+    onSuccess: () => { setOpenId(null); invalidate(); },
+  });
+
+  if (!people.data || !answers.data || !bank.data) return <p className="font-hand text-mauve">Looking up the guest list…</p>;
+
+  const questionText = new Map<string, string>();
+  for (const app of ["romantic", "friendship", "jar"] as const)
+    for (const c of bank.data[app]) for (const q of c.questions) questionText.set(q.id, `${app === "romantic" ? "Romantic" : app === "friendship" ? "Friendship" : "Jar"} · ${c.title} · ${q.text}`);
+
+  const byUser = new Map<string, Answer[]>();
+  for (const a of answers.data) byUser.set(a.user_id, [...(byUser.get(a.user_id) ?? []), a]);
+
+  const exportCsv = (userId: string, name: string) => {
+    const rows = (byUser.get(userId) ?? [])
+      .sort((a, b) => a.updated_at.localeCompare(b.updated_at))
+      .map((a) => [questionText.get(a.question_id) ?? a.question_id, a.answer, a.follow_up, a.is_private ? "private" : "shared", a.updated_at].map(CSV).join(","));
+    const blob = new Blob([`"Question","Answer","Follow-up","Visibility","Answered at"\n${rows.join("\n")}`], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `answers-${name.replace(/[^a-z0-9]+/gi, "-").toLowerCase() || userId}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <div className="space-y-3">
+      <p className="text-sm text-muted-foreground">{people.data.length} people have signed in. Open someone to read their answers, export them, or remove their record.</p>
+      {people.data.map((p) => {
+        const mine = byUser.get(p.user_id) ?? [];
+        const answered = mine.filter((a) => a.status === "answered" || a.answer).length;
+        const open = openId === p.user_id;
+        const name = p.display_name || p.email || p.user_id.slice(0, 8);
+        return (
+          <div key={p.user_id} className="paper p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <button className="text-left" onClick={() => setOpenId(open ? null : p.user_id)} aria-expanded={open}>
+                <span className="font-hand text-lg">{name}</span>
+                <span className="ml-2 text-sm text-muted-foreground">{p.email} · {answered} answered · joined {new Date(p.created_at).toLocaleDateString()}</span>
+              </button>
+              <div className="flex gap-1">
+                <button className={btn} onClick={() => exportCsv(p.user_id, name)}>Export CSV</button>
+                <button className={btn} disabled={!open} onClick={() => { if (confirm(`Delete ${name}'s record and all their answers? This cannot be undone.`)) removeRespondent.mutate(p.user_id); }}>
+                  Delete record
+                </button>
+              </div>
+            </div>
+            {open && (
+              <ul className="mt-3 max-h-[420px] space-y-2 overflow-auto border-t pt-3">
+                {mine.length === 0 && <li className="text-sm text-muted-foreground">No answers yet.</li>}
+                {mine.map((a) => (
+                  <li key={a.id} className="rounded-xl bg-muted p-3 text-sm">
+                    <p className="font-medium">{questionText.get(a.question_id) ?? "Question"}</p>
+                    <p className="mt-1 whitespace-pre-wrap">{a.answer || <i>— {a.status === "skipped" ? "skipped" : "no answer"} —</i>}</p>
+                    {a.follow_up && <p className="mt-1 text-muted-foreground">Follow-up: {a.follow_up}</p>}
+                    <p className="mt-1 text-xs text-muted-foreground">{a.is_private ? "Private answer" : "Shared"} · updated {new Date(a.updated_at).toLocaleString()}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}

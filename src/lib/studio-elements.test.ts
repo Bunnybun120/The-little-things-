@@ -1,0 +1,33 @@
+import { describe, expect, it } from "vitest";
+import { applyStudioElementOverrides, findStudioElement, registerStudioElements } from "./studio-elements";
+
+describe("studio element identity", () => {
+  it("preserves explicit component IDs", () => {
+    const doc = document.implementation.createHTMLDocument();
+    doc.body.innerHTML = '<main><h1 data-studio-id="porch-title">Hello</h1></main>';
+    const registry = registerStudioElements(doc);
+    expect(registry.some((entry) => entry.id === "porch-title")).toBe(true);
+    expect(findStudioElement(doc, "porch-title")?.textContent).toBe("Hello");
+  });
+
+  it("assigns the same fallback identity to unchanged legacy markup", () => {
+    const first = document.implementation.createHTMLDocument();
+    const second = document.implementation.createHTMLDocument();
+    first.body.innerHTML = "<main><section><h2>A letter</h2></section></main>";
+    second.body.innerHTML = "<main><section><h2>A letter</h2></section></main>";
+    const firstId = registerStudioElements(first).find((entry) => entry.tag === "h2")?.id;
+    const secondId = registerStudioElements(second).find((entry) => entry.tag === "h2")?.id;
+    expect(firstId).toBeTruthy();
+    expect(secondId).toBe(firstId);
+  });
+
+  it("applies stored style and leaf-text overrides by stable ID", () => {
+    const doc = document.implementation.createHTMLDocument();
+    doc.body.innerHTML = '<p data-studio-id="welcome-copy">Before</p>';
+    applyStudioElementOverrides(doc, { "welcome-copy": { color: "rgb(80, 20, 40)", padding: "12px" } }, { "welcome-copy": "After" });
+    const paragraph = findStudioElement(doc, "welcome-copy");
+    expect(paragraph?.textContent).toBe("After");
+    expect(paragraph?.style.color).toBe("rgb(80, 20, 40)");
+    expect(paragraph?.style.padding).toBe("12px");
+  });
+});

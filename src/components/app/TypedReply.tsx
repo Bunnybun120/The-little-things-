@@ -1,0 +1,52 @@
+import { useEffect, useState } from "react";
+import type { RevealMode } from "@/lib/bank";
+
+/** Presentation-only reveal of an already-written reply. */
+export function TypedReply({ text, mode, charDelayMs, indicatorMs, label = "My turn ♡" }: { text: string; mode: RevealMode; charDelayMs: number; indicatorMs: number; label?: string }) {
+  const reduced = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const effective: RevealMode = reduced ? "instant" : mode;
+  const [phase, setPhase] = useState<"typing" | "writing" | "done">(effective === "instant" ? "done" : "typing");
+  const [shown, setShown] = useState(effective === "instant" ? text.length : 0);
+  const paragraphs = text.split(/\n\s*\n/);
+  const [paras, setParas] = useState(effective === "instant" ? paragraphs.length : 0);
+
+  useEffect(() => {
+    if (effective === "instant") return;
+    const t = setTimeout(() => setPhase(effective === "indicator" ? "done" : "writing"), indicatorMs);
+    return () => clearTimeout(t);
+  }, [effective, indicatorMs]);
+
+  useEffect(() => {
+    if (phase !== "writing") return;
+    if (effective === "typing") {
+      if (shown >= text.length) { setPhase("done"); return; }
+      const t = setTimeout(() => setShown((s) => Math.min(text.length, s + 2)), charDelayMs * 2);
+      return () => clearTimeout(t);
+    }
+    if (effective === "paragraph") {
+      if (paras >= paragraphs.length) { setPhase("done"); return; }
+      const t = setTimeout(() => setParas((p) => p + 1), paras === 0 ? 0 : 900);
+      return () => clearTimeout(t);
+    }
+    return undefined;
+  }, [phase, shown, paras, effective, text.length, paragraphs.length, charDelayMs]);
+
+  const skip = () => { setShown(text.length); setParas(paragraphs.length); setPhase("done"); };
+  const visible = phase === "done" ? text : effective === "paragraph" ? paragraphs.slice(0, paras).join("\n\n") : text.slice(0, shown);
+
+  return (
+    <div className="mr-auto max-w-[88%] fade-in" aria-live="polite">
+      {phase === "typing" ? (
+        <div className="bubble-reply inline-flex items-center gap-2" aria-label="typing">
+          <span className="typing-dots"><span /><span /><span /></span>
+          <span className="font-hand text-sm">typing…</span>
+        </div>
+      ) : (
+        <div className="bubble-reply"><span className="bubble-label">{label}</span>{visible}</div>
+      )}
+      {phase !== "done" && (
+        <button type="button" onClick={skip} className="mt-1 ml-2 font-hand text-sm text-muted-foreground underline">skip the dramatic typing →</button>
+      )}
+    </div>
+  );
+}

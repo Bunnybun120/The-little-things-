@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797222735983,
+      "tag": "0000_question_bank_and_conversations",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797222915933,
+      "tag": "0001_owner_role_requires_confirmed_email",
+      "breakpoints": true
+    }
+  ]
+}

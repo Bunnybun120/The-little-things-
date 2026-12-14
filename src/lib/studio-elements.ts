@@ -1,0 +1,100 @@
+/**
+ * Stable keys for the visual editor.
+ * Explicit data-studio-id values authored in components always win. For legacy
+ * markup, a deterministic structural key is assigned so edits survive reloads
+ * while the page structure remains unchanged.
+ */
+export type StudioElementStyle = {
+  color?: string;
+  backgroundColor?: string;
+  fontSize?: string;
+  borderRadius?: string;
+  padding?: string;
+  textAlign?: string;
+  borderColor?: string;
+};
+
+export type StudioElementRegistryEntry = {
+  id: string;
+  tag: string;
+  label: string;
+  text: string;
+};
+
+const EDITABLE_SELECTOR = "h1,h2,h3,h4,p,span,a,button,article,section,label";
+
+function hashString(value: string): string {
+  let hash = 2166136261;
+  for (let i = 0; i < value.length; i += 1) {
+    hash ^= value.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return (hash >>> 0).toString(36);
+}
+
+function structuralPath(element: Element): string {
+  const parts: string[] = [];
+  let node: Element | null = element;
+  while (node && node !== node.ownerDocument.body && parts.length < 12) {
+    const explicit = node.getAttribute("data-studio-id");
+    if (explicit) {
+      parts.unshift(`id:${explicit}`);
+      break;
+    }
+    const parent: Element | null = node.parentElement;
+    const siblings = parent
+      ? Array.from(parent.children).filter((sibling) => sibling.tagName === node!.tagName)
+      : [];
+    const position = Math.max(1, siblings.indexOf(node) + 1);
+    parts.unshift(`${node.tagName.toLowerCase()}:${position}`);
+    node = parent;
+  }
+  return parts.join("/");
+}
+
+export function registerStudioElements(doc: Document): StudioElementRegistryEntry[] {
+  const elements = Array.from(doc.querySelectorAll<HTMLElement>(EDITABLE_SELECTOR));
+  const seen = new Map<string, number>();
+  return elements
+    .filter((element) => !element.closest(".house-sidebar, [data-studio-ignore='true']"))
+    .map((element) => {
+      const existing = element.dataset.studioId;
+      const path = structuralPath(element);
+      const base = existing || `legacy-${hashString(path)}`;
+      const count = seen.get(base) ?? 0;
+      seen.set(base, count + 1);
+      const id = count === 0 ? base : `${base}-${count + 1}`;
+      element.dataset.studioId = id;
+      return {
+        id,
+        tag: element.tagName.toLowerCase(),
+        label: element.getAttribute("aria-label") || element.textContent?.trim().replace(/\s+/g, " ").slice(0, 72) || element.tagName.toLowerCase(),
+        text: element.children.length === 0 ? element.textContent?.trim().slice(0, 500) ?? "" : "",
+      };
+    });
+}
+
+export function findStudioElement(doc: Document | null | undefined, id: string): HTMLElement | null {
+  if (!doc) return null;
+  return Array.from(doc.querySelectorAll<HTMLElement>("[data-studio-id]")).find((element) => element.dataset.studioId === id) ?? null;
+}
+
+export function applyStudioElementOverrides(
+  doc: Document,
+  styles: Record<string, StudioElementStyle> = {},
+  texts: Record<string, string> = {},
+): void {
+  for (const [id, style] of Object.entries(styles)) {
+    const element = findStudioElement(doc, id);
+    if (!element) continue;
+    for (const [key, value] of Object.entries(style)) {
+      if (typeof value === "string" && value.trim()) {
+        (element.style as unknown as Record<string, string>)[key] = value;
+      }
+    }
+  }
+  for (const [id, text] of Object.entries(texts)) {
+    const element = findStudioElement(doc, id);
+    if (element && element.children.length === 0 && element.textContent !== text) element.textContent = text;
+  }
+}
