@@ -8,6 +8,7 @@ import { settingsQuery } from "@/lib/bank";
 import { applyPageStudioPalette } from "@/lib/theme";
 import { applyStudioElementOverrides, registerStudioElements } from "@/lib/studio-elements";
 import { Flower2, Heart, House, Mail, Sparkles, WandSparkles } from "lucide-react";
+import { toast } from "sonner";
 
 const correspondence = [
   { to: "/", label: "The Front Porch", note: "Start here", icon: House },
@@ -25,6 +26,15 @@ export function Shell({ children }: { children: ReactNode }) {
   const labels = siteSettings.data?.studio_design?.navigation;
   const footer = siteSettings.data?.studio_design?.footer;
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const signOut = async () => {
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+    } catch (cause) {
+      console.error("[Auth] Sign-out failed.", cause);
+      toast.error(cause instanceof Error ? cause.message : "You couldn't be signed out. Please try again.");
+    }
+  };
   useEffect(() => {
     const design = siteSettings.data?.studio_design;
     const page = pathname.startsWith("/romantic") ? "romantic" : pathname.startsWith("/friendship") ? "friendship" : pathname.startsWith("/jar") ? "jar" : "home";
@@ -133,7 +143,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <div className="sidebar-account">
             <span className="account-flower">✿</span>
             {email ? (
-              <div className="account-copy"><span className="account-label">A little note from</span><b className="break-all">{email}</b><button onClick={() => supabase.auth.signOut()}>Put the key away · sign out</button></div>
+              <div className="account-copy"><span className="account-label">A little note from</span><b className="break-all">{email}</b><button onClick={() => void signOut()}>Put the key away · sign out</button></div>
             ) : (
               <div className="account-copy"><span className="account-label">Keep your place</span><Link to="/login">Sign in to save your answers ♡</Link></div>
             )}
@@ -145,7 +155,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <div className="house-main-column">
         <div className="site-decoration-layer" aria-hidden="true">
           {(siteSettings.data?.studio_design?.decorations ?? []).filter((d) => d.visible && d.page === (pathname === "/" ? "Front Porch" : pathname.startsWith("/romantic") ? "Romantic application" : pathname.startsWith("/friendship") ? "Friendship application" : pathname.startsWith("/jar") ? "Question Jar" : "")).map((d) => {
-            const desktop = d.positions?.desktop ?? d; const tablet = d.positions?.tablet ?? desktop; const mobile = d.positions?.mobile ?? tablet;
+            const desktop = d.positions?.["desktop"] ?? d; const tablet = d.positions?.["tablet"] ?? desktop; const mobile = d.positions?.["mobile"] ?? tablet;
             const style = { "--deco-left-desktop": `${desktop.x}%`, "--deco-top-desktop": `${desktop.y}%`, "--deco-size-desktop": `${desktop.size}px`, "--deco-left-tablet": `${tablet.x}%`, "--deco-top-tablet": `${tablet.y}%`, "--deco-size-tablet": `${tablet.size}px`, "--deco-left-mobile": `${mobile.x}%`, "--deco-top-mobile": `${mobile.y}%`, "--deco-size-mobile": `${mobile.size}px`, opacity: d.opacity / 100, transform: `rotate(${d.rotate}deg)` } as CSSProperties;
             const asset = d.assetId ? siteSettings.data?.studio_design?.assets?.find((a) => a.id === d.assetId) : undefined;
             return <span key={d.id} className={`site-decoration ${d.animation && d.animation !== "none" ? `site-decoration-${d.animation}` : ""}`} style={style}>{asset ? <img src={asset.data} alt="" /> : d.glyph}</span>;
@@ -165,6 +175,11 @@ export function Shell({ children }: { children: ReactNode }) {
           <Link to="/jar" className={pathname.startsWith("/jar") ? "is-current" : ""}><Sparkles size={15} /> {labels?.jar ?? "Question Jar"}</Link>
         </nav>
         <main className="house-content">
+          {siteSettings.isError && (
+            <p role="alert" className="mb-5 rounded-xl border border-destructive/30 bg-card p-3 text-sm text-destructive">
+              Some saved site content could not be loaded from Supabase. Please try again later.
+            </p>
+          )}
           {children}
           <footer className="house-footer"><span>❧</span> {footer ?? "made for the lovely little moments between hello and tell me more ♡"} <span>❧</span></footer>
         </main>

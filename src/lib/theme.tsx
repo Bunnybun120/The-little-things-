@@ -27,9 +27,9 @@ export function applyStudioDesign(design: import("@/lib/bank").StudioDesign | un
   root.style.setProperty("--berry", design.palette.berry);
   root.style.setProperty("--gold", design.palette.gold);
   root.style.setProperty("--site-max-width", design.canvas === "narrow" ? "1080px" : design.canvas === "wide" ? "1580px" : "1320px");
-  root.dataset.ornaments = design.ornaments;
-  root.dataset.motion = design.motion ? "on" : "off";
-  root.dataset.studioFont = design.font;
+  root.dataset["ornaments"] = design.ornaments;
+  root.dataset["motion"] = design.motion ? "on" : "off";
+  root.dataset["studioFont"] = design.font;
   const responsive = design.responsive;
   if (responsive) {
     for (const device of ["desktop", "tablet", "mobile"] as const) {
@@ -38,11 +38,11 @@ export function applyStudioDesign(design: import("@/lib/bank").StudioDesign | un
       root.style.setProperty(`--site-width-${device}`, `${item.width}px`);
       root.style.setProperty(`--site-padding-${device}`, `${item.padding}px`);
       root.style.setProperty(`--site-type-scale-${device}`, `${item.typeScale / 100}`);
-      root.dataset[`hideOrnaments${device[0].toUpperCase()}${device.slice(1)}`] = item.hideOrnaments ? "true" : "false";
+      root.dataset[`hideOrnaments${device.charAt(0).toUpperCase()}${device.slice(1)}`] = item.hideOrnaments ? "true" : "false";
     }
   }
   if (design.animationSettings) {
-    root.dataset.studioAnimations = design.animationSettings.enabled ? "on" : "off";
+    root.dataset["studioAnimations"] = design.animationSettings.enabled ? "on" : "off";
     root.style.setProperty("--studio-motion-intensity", String(design.animationSettings.intensity / 100));
     root.style.setProperty("--studio-motion-speed", `${100 / Math.max(50, design.animationSettings.speed)}s`);
   }
@@ -57,8 +57,8 @@ export function applyStudioDesign(design: import("@/lib/bank").StudioDesign | un
   if (design.componentStyles?.["paper-card"]) {
     const card = design.componentStyles["paper-card"];
     root.style.setProperty("--studio-card-radius", `${card.radius}px`);
-    root.dataset.studioCardShadow = card.shadow ? "on" : "off";
-    root.dataset.studioCardBorder = card.border ? "on" : "off";
+    root.dataset["studioCardShadow"] = card.shadow ? "on" : "off";
+    root.dataset["studioCardBorder"] = card.border ? "on" : "off";
   }
 }
 

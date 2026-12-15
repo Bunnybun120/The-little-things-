@@ -92,7 +92,10 @@ export function SettingsEditor() {
           ["stripOneTitle","Intro note 1 · title"],["stripOneBody","Intro note 1 · description"],["stripTwoTitle","Intro note 2 · title"],["stripTwoBody","Intro note 2 · description"],["stripThreeTitle","Intro note 3 · title"],["stripThreeBody","Intro note 3 · description"],
           ["pathsEyebrow","Application choices · eyebrow"],["pathsTitle","Application choices · heading"],["pathsDescription","Application choices · description"],["romanticTag","Romantic card · ribbon"],["romanticDescription","Romantic card · description"],["friendshipTag","Friendship card · ribbon"],["friendshipDescription","Friendship card · description"],
           ["disclaimerEyebrow","Disclaimer · eyebrow"],["disclaimerTitle","Disclaimer · heading"],["disclaimerAside","Disclaimer · aside"],["disclaimerSignoff","Disclaimer · sign-off"],["jarEyebrow","Question jar · eyebrow"],["jarTitle","Question jar · heading"],["jarDescription","Question jar · description"],["finalQuote","Closing quote"]
-        ].map(([key,label]) => <label key={key} className="block text-sm"><span className="font-semibold">{label}</span><textarea className={`${input} mt-1`} rows={key.toLowerCase().includes("description") || key.includes("Aside") ? 3 : 2} value={siteCopy[key] ?? ""} placeholder="Leave blank to use the default wording" onChange={e=>setSiteCopy({...siteCopy,[key]:e.target.value})}/></label>)}
+        ].map(([key,label]) => {
+          if (!key || !label) return null;
+          return <label key={key} className="block text-sm"><span className="font-semibold">{label}</span><textarea className={`${input} mt-1`} rows={key.toLowerCase().includes("description") || key.includes("Aside") ? 3 : 2} value={siteCopy[key] ?? ""} placeholder="Leave blank to use the default wording" onChange={e=>setSiteCopy({...siteCopy,[key]:e.target.value})}/></label>;
+        })}
       </div>
 
       <div className="paper space-y-3 p-5">
