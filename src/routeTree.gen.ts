@@ -83,11 +83,20 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/desk' | '/friendship' | '/jar' | '/login' | '/romantic' | '/studio'
+  fullPaths:
+    '/' | '/desk' | '/friendship' | '/jar' | '/login' | '/romantic' | '/studio'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/desk' | '/friendship' | '/jar' | '/login' | '/romantic' | '/studio'
+  to:
+    '/' | '/desk' | '/friendship' | '/jar' | '/login' | '/romantic' | '/studio'
   id:
-    '__root__' | '/' | '/desk' | '/friendship' | '/jar' | '/login' | '/romantic' | '/studio'
+    | '__root__'
+    | '/'
+    | '/desk'
+    | '/friendship'
+    | '/jar'
+    | '/login'
+    | '/romantic'
+    | '/studio'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
