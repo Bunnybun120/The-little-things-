@@ -101,6 +101,8 @@ export const settingsQuery = queryOptions({
     const { data, error } = await supabase.from("site_settings").select("key,value");
     if (error) throw error;
     const m = Object.fromEntries(data.map((r) => [r.key, r.value])) as Record<string, unknown>;
+    const studioDesign = m["studio_design"] as StudioDesign | undefined;
+    const siteCopy = m["site_copy"] as SiteCopy | undefined;
     return {
       disclaimer: String(m["disclaimer"] ?? ""),
       missing_reply: String(m["missing_reply"] ?? ""),
@@ -108,8 +110,8 @@ export const settingsQuery = queryOptions({
       nosy_mode: (m["nosy_mode"] as Settings["nosy_mode"]) ?? { romantic: true, friendship: true },
       apps: m["apps"] as AppsSettings,
       theme: typeof m["theme"] === "string" ? m["theme"] : "rosewater",
-      studio_design: m["studio_design"] as StudioDesign | undefined,
-      site_copy: m["site_copy"] as SiteCopy | undefined,
+      ...(studioDesign ? { studio_design: studioDesign } : {}),
+      ...(siteCopy ? { site_copy: siteCopy } : {}),
     };
   },
 });

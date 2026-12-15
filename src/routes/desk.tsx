@@ -30,9 +30,10 @@ const TABS = [
 ] as const;
 
 function Desk() {
-  const { ready, isOwner, userId } = useAuth();
+  const { ready, isOwner, userId, error } = useAuth();
   const { tab } = Route.useSearch();
   if (!ready) return <p className="font-hand text-mauve">Checking the little lock…</p>;
+  if (userId && error) return <p role="alert" className="text-destructive">{error}</p>;
   if (!userId || !isOwner)
     return (
       <div className="paper mx-auto max-w-md p-8 text-center">

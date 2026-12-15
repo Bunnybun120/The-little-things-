@@ -123,7 +123,7 @@ export function CreativeStudio({ room }: { room: string }) {
 
   const saveDraft = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.from("site_settings").upsert({ key: "studio_draft", value: design as unknown as import("@/integrations/supabase/types").Json });
+      const { error } = await supabase.from("site_settings").upsert({ key: "studio_draft", value: design as unknown as NonNullable<import("@/integrations/supabase/types").Json> });
       if (error) throw error;
     },
     onSuccess: () => { void qc.invalidateQueries({ queryKey: ["studio-draft"] }); },
@@ -136,7 +136,7 @@ export function CreativeStudio({ room }: { room: string }) {
     if (draftTimer.current) clearTimeout(draftTimer.current);
     setDraftStatus("saving");
     draftTimer.current = setTimeout(() => {
-      void supabase.from("site_settings").upsert({ key: "studio_draft", value: design as unknown as import("@/integrations/supabase/types").Json })
+      void supabase.from("site_settings").upsert({ key: "studio_draft", value: design as unknown as NonNullable<import("@/integrations/supabase/types").Json> })
         .then(({ error }) => {
           setDraftStatus(error ? "error" : "saved");
           if (!error) void qc.invalidateQueries({ queryKey: ["studio-draft"] });

@@ -58,13 +58,13 @@ export function registerStudioElements(doc: Document): StudioElementRegistryEntr
   return elements
     .filter((element) => !element.closest(".house-sidebar, [data-studio-ignore='true']"))
     .map((element) => {
-      const existing = element.dataset.studioId;
+      const existing = element.dataset["studioId"];
       const path = structuralPath(element);
       const base = existing || `legacy-${hashString(path)}`;
       const count = seen.get(base) ?? 0;
       seen.set(base, count + 1);
       const id = count === 0 ? base : `${base}-${count + 1}`;
-      element.dataset.studioId = id;
+      element.dataset["studioId"] = id;
       return {
         id,
         tag: element.tagName.toLowerCase(),
@@ -76,7 +76,7 @@ export function registerStudioElements(doc: Document): StudioElementRegistryEntr
 
 export function findStudioElement(doc: Document | null | undefined, id: string): HTMLElement | null {
   if (!doc) return null;
-  return Array.from(doc.querySelectorAll<HTMLElement>("[data-studio-id]")).find((element) => element.dataset.studioId === id) ?? null;
+  return Array.from(doc.querySelectorAll<HTMLElement>("[data-studio-id]")).find((element) => element.dataset["studioId"] === id) ?? null;
 }
 
 export function applyStudioElementOverrides(

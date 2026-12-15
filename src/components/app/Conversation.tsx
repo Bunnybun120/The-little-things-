@@ -13,18 +13,19 @@ type Answer = Tables<"answers">;
 type Kind = "romantic" | "friendship";
 
 export function Conversation({ app, ch, q }: { app: Kind; ch: number; q: number }) {
-  const { ready, userId } = useAuth();
+  const { ready, userId, error } = useAuth();
   if (!ready) return <p className="font-hand text-mauve">Opening the little file…</p>;
-  if (!userId) return <SignInFirst app={app} />;
+  if (!userId) return <SignInFirst app={app} error={error} />;
   return <Inner app={app} ch={ch} q={q} userId={userId} />;
 }
 
-function SignInFirst({ app }: { app: Kind }) {
+function SignInFirst({ app, error }: { app: Kind; error: string | null }) {
   return (
     <div className="paper mx-auto max-w-xl p-8 text-center">
       <div className="text-4xl">{app === "romantic" ? "💌" : "🍓"}</div>
       <h2 className="my-3 text-3xl">Before we start talking…</h2>
       <p className="text-muted-foreground">Sign in with your email so your answers are saved just for you, and you can pick up right where you left off on any device.</p>
+      {error && <p role="alert" className="mt-4 text-sm text-destructive">{error}</p>}
       <Link to="/login" search={{ next: app }} className="mt-5 inline-block rounded-xl bg-primary px-5 py-2.5 font-bold text-primary-foreground">Sign in or create an account ♡</Link>
     </div>
   );
@@ -63,7 +64,8 @@ function Inner({ app, ch, q, userId }: { app: Kind; ch: number; q: number; userI
   const qi = Math.min(Math.max(q, 0), chapter.questions.length - 1);
   const question = chapter.questions[qi];
   if (!question) return null;
-  const meta = settings.data.apps[app];
+  const meta = settings.data.apps?.[app];
+  if (!meta) return <p role="alert" className="text-destructive">The application details aren't available right now. Please try again later.</p>;
   const total = chapters.reduce((n, c) => n + c.questions.length, 0);
   const done = chapters.reduce((n, c) => n + c.questions.filter((x) => answers.data.has(x.id)).length, 0);
   const go = (c: number, qq: number) => navigate({ to: app === "romantic" ? "/romantic" : "/friendship", search: { ch: c, q: qq } });
@@ -145,7 +147,10 @@ function QuestionCard(props: {
       );
       if (error) throw error;
     },
-    onError: () => toast.error("That didn't save — check your connection and try again. Your words are still here."),
+    onError: (cause) => {
+      console.error("[Answers] Saving an application response failed.", cause);
+      toast.error("That didn't save — check your connection and try again. Your words are still here.");
+    },
   });
 
   const submit = (status: string) => {
@@ -182,16 +187,16 @@ function QuestionCard(props: {
 
       {(!answer || editing) && (
         <div className="mt-4">
-          <label htmlFor="answer" className="ml-2 font-hand text-mauve">Your side of the conversation…</label>
-          <AnswerInput question={question} value={text} onChange={(v) => { setText(v); localStorage.setItem(draftKey, v); }} />
+          <label htmlFor={`answer-${question.id}`} className="ml-2 font-hand text-mauve">Your side of the conversation…</label>
+          <AnswerInput question={question} inputId={`answer-${question.id}`} value={text} onChange={(v) => { setText(v); localStorage.setItem(draftKey, v); }} />
           <label className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
             <input type="checkbox" checked={isPrivate} onChange={(e) => setPrivate(e.target.checked)} /> Answer privately (only I'll ever read it — never shown anywhere else)
           </label>
           <div className="mt-3 flex flex-wrap gap-2">
             <button disabled={save.isPending} onClick={() => submit("answered")} className="rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">{save.isPending ? "Saving…" : "Send my answer ♡"}</button>
-            <button onClick={() => submit("later")} className="rounded-xl border bg-card px-3 py-2 text-sm">I'd rather answer later</button>
-            <button onClick={() => submit("undisclosed")} className="rounded-xl border bg-card px-3 py-2 text-sm">I'd prefer not to say</button>
-            <button onClick={() => submit("skipped")} className="rounded-xl border bg-card px-3 py-2 text-sm">Skip</button>
+            <button disabled={save.isPending} onClick={() => submit("later")} className="rounded-xl border bg-card px-3 py-2 text-sm disabled:opacity-50">I'd rather answer later</button>
+            <button disabled={save.isPending} onClick={() => submit("undisclosed")} className="rounded-xl border bg-card px-3 py-2 text-sm disabled:opacity-50">I'd prefer not to say</button>
+            <button disabled={save.isPending} onClick={() => submit("skipped")} className="rounded-xl border bg-card px-3 py-2 text-sm disabled:opacity-50">Skip</button>
           </div>
           {answer && answer.status !== "answered" && <p className="mt-2 font-hand text-sm text-muted-foreground">{STATUS_LABEL[answer.status]}</p>}
         </div>

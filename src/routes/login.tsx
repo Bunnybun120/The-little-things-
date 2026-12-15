@@ -1,12 +1,12 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { z } from "zod";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
+import { loginSearchSchema } from "@/lib/login-search";
 
 export const Route = createFileRoute("/login")({
-  validateSearch: z.object({ next: z.string().optional() }),
+  validateSearch: loginSearchSchema,
   head: () => ({
     meta: [
       { title: "Sign in · The Little Things Between Us" },
@@ -25,63 +25,134 @@ const G = () => (
 );
 
 function Login() {
-  const { next } = Route.useSearch();
-  const { userId } = useAuth();
+  const { next, recovery = false } = Route.useSearch();
+  const { userId, ready: authReady, error: authError } = useAuth();
   const navigate = useNavigate();
-  const [mode, setMode] = useState<"in" | "up">("in");
+  const [mode, setMode] = useState<"in" | "up" | "recover">("in");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [checkEmail, setCheckEmail] = useState(false);
+  const [resetSent, setResetSent] = useState(false);
 
   useEffect(() => {
-    if (!userId) return;
+    if (!userId || recovery) return;
     if (next === "romantic") navigate({ to: "/romantic", search: { ch: 0, q: 0 } });
     else if (next === "friendship") navigate({ to: "/friendship", search: { ch: 0, q: 0 } });
     else navigate({ to: "/" });
-  }, [userId, next, navigate]);
+  }, [userId, recovery, next, navigate]);
+
+  if (recovery && !authReady) {
+    return <p className="font-hand text-mauve">Checking the password-reset link…</p>;
+  }
+
+  if (recovery && !userId && authError) {
+    return (
+      <div className="paper mx-auto max-w-md p-8 text-center">
+        <h1 className="my-2 text-3xl">We couldn't check this reset link.</h1>
+        <p role="alert" className="text-sm text-destructive">{authError}</p>
+        <Link to="/login" search={{ recovery: false }} className="mt-5 inline-block rounded-xl bg-primary px-5 py-2.5 font-bold text-primary-foreground">Return to sign in</Link>
+      </div>
+    );
+  }
+
+  if (recovery && !userId) {
+    return (
+      <div className="paper mx-auto max-w-md p-8 text-center">
+        <h1 className="my-2 text-3xl">This reset link has expired.</h1>
+        <p className="text-sm text-muted-foreground">Request a new link and use it soon after it arrives.</p>
+        <Link to="/login" search={{ recovery: false }} className="mt-5 inline-block rounded-xl bg-primary px-5 py-2.5 font-bold text-primary-foreground">Request another link</Link>
+      </div>
+    );
+  }
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
-    const res = mode === "in"
-      ? await supabase.auth.signInWithPassword({ email, password })
-      : await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin } });
-    setBusy(false);
-    if (res.error) { toast.error(res.error.message); return; }
-    if (mode === "up" && !res.data.session) setCheckEmail(true);
+    try {
+      if (recovery) {
+        const { error } = await supabase.auth.updateUser({ password });
+        if (error) throw error;
+        toast.success("Your password has been updated.");
+        await navigate({ to: "/" });
+        return;
+      }
+
+      if (mode === "recover") {
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: `${window.location.origin}/login?recovery=true`,
+        });
+        if (error) throw error;
+        setResetSent(true);
+        return;
+      }
+
+      const result = mode === "in"
+        ? await supabase.auth.signInWithPassword({ email, password })
+        : await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin } });
+      if (result.error) throw result.error;
+      if (mode === "up" && !result.data.session) setCheckEmail(true);
+    } catch (cause) {
+      console.error("[Auth] Authentication request failed.", cause);
+      toast.error(cause instanceof Error ? cause.message : "The request couldn't be completed. Please try again.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   const google = async () => {
-    const r = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: window.location.origin } });
-    if (r.error) toast.error("Google sign-in didn't work. Please try again.");
+    setBusy(true);
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: window.location.origin } });
+      if (error) throw error;
+    } catch (cause) {
+      console.error("[Auth] Google sign-in request failed.", cause);
+      toast.error(cause instanceof Error ? cause.message : "Google sign-in didn't work. Please try again.");
+      setBusy(false);
+    }
   };
 
   return (
     <div className="paper mx-auto max-w-md p-8">
       <div className="eyebrow">A tiny key for your little file</div>
-      <h1 className="my-2 text-4xl">{mode === "in" ? "Welcome back ♡" : "Let's make you a key"}</h1>
+      <h1 className="my-2 text-4xl">
+        {recovery ? "Choose a new password" : mode === "in" ? "Welcome back ♡" : mode === "up" ? "Let's make you a key" : "Reset your password"}
+      </h1>
       <p className="text-sm text-muted-foreground">Your answers are saved to your own account, so you can return on any device. Only you and I can ever read them.</p>
-      <button onClick={google} className="mt-5 flex w-full items-center justify-center gap-2.5 rounded-xl border border-[#747775] bg-[#FFFFFF] px-3 py-2.5 text-sm font-medium text-[#1F1F1F]">
-        <G /> Continue with Google
-      </button>
-      <div className="my-4 text-center font-hand text-mauve">— or with email —</div>
-      {checkEmail ? (
-        <p className="bubble-you">Check your inbox for a confirmation link, then come right back. ♡</p>
+      {authError && <p role="alert" className="mt-4 text-sm text-destructive">{authError}</p>}
+      {!recovery && mode !== "recover" && <>
+        <button disabled={busy} onClick={google} className="mt-5 flex w-full items-center justify-center gap-2.5 rounded-xl border border-[#747775] bg-[#FFFFFF] px-3 py-2.5 text-sm font-medium text-[#1F1F1F] disabled:opacity-50">
+          <G /> Continue with Google
+        </button>
+        <div className="my-4 text-center font-hand text-mauve">— or with email —</div>
+      </>}
+      {checkEmail || resetSent ? (
+        <p role="status" className="bubble-you">
+          {checkEmail ? "Check your inbox for a confirmation link, then come right back. ♡" : "If an account exists for that address, a password reset link is on its way. ♡"}
+        </p>
       ) : (
         <form onSubmit={submit} className="space-y-3">
-          <label className="block text-sm">Email<input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1 w-full rounded-xl border bg-card p-2.5" /></label>
-          <label className="block text-sm">Password<input type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} className="mt-1 w-full rounded-xl border bg-card p-2.5" /></label>
-          <button disabled={busy} className="w-full rounded-xl bg-primary py-2.5 font-bold text-primary-foreground">{busy ? "One moment…" : mode === "in" ? "Sign in" : "Create my account"}</button>
+          {!recovery && <label className="block text-sm">Email<input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1 w-full rounded-xl border bg-card p-2.5" /></label>}
+          {(recovery || mode !== "recover") && <label className="block text-sm">{recovery ? "New password" : "Password"}<input type="password" required minLength={6} autoComplete={recovery ? "new-password" : mode === "in" ? "current-password" : "new-password"} value={password} onChange={(e) => setPassword(e.target.value)} className="mt-1 w-full rounded-xl border bg-card p-2.5" /></label>}
+          <button disabled={busy} className="w-full rounded-xl bg-primary py-2.5 font-bold text-primary-foreground disabled:opacity-50">
+            {busy ? "One moment…" : recovery ? "Save new password" : mode === "recover" ? "Send reset link" : mode === "in" ? "Sign in" : "Create my account"}
+          </button>
         </form>
       )}
-      <button className="mt-3 w-full text-sm text-muted-foreground underline" onClick={() => setMode(mode === "in" ? "up" : "in")}>
-        {mode === "in" ? "New here? Create an account" : "Already have an account? Sign in"}
-      </button>
-      <details className="mt-5 text-xs text-muted-foreground">
-        <summary className="cursor-pointer font-hand text-sm">What's stored, and who can see it?</summary>
-        <p className="mt-2">Your email, and the answers, follow-ups and skip choices you send. Each respondent can only see their own answers. The owner of this site can read everyone's answers in a private desk and can delete a respondent's record on request. Nothing is shared publicly.</p>
-      </details>
+      {!recovery && !checkEmail && !resetSent && mode === "in" && (
+        <button type="button" className="mt-3 w-full text-sm text-muted-foreground underline" onClick={() => setMode("recover")}>Forgot your password?</button>
+      )}
+      {!recovery && !checkEmail && !resetSent && (
+        <button type="button" className="mt-3 w-full text-sm text-muted-foreground underline" onClick={() => setMode(mode === "in" ? "up" : "in")}>
+          {mode === "in" ? "New here? Create an account" : mode === "up" ? "Already have an account? Sign in" : "Back to sign in"}
+        </button>
+      )}
+      {!recovery && (
+        <details className="mt-5 text-xs text-muted-foreground">
+          <summary className="cursor-pointer font-hand text-sm">What's stored, and who can see it?</summary>
+          <p className="mt-2">Your email, and the answers, follow-ups and skip choices you send. Each respondent can only see their own answers. The owner of this site can read everyone's answers in a private desk and can delete a respondent's record on request. Nothing is shared publicly.</p>
+        </details>
+      )}
     </div>
   );
 }
