@@ -1,8 +1,14 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
-import { settingsQuery, interstitialsQuery } from "@/lib/bank";import { btn, btnPrimary, input, APP_LABEL } from "./shared";
+import { settingsQuery, interstitialsQuery } from "@/lib/bank";
+import { btn, btnPrimary, input, APP_LABEL } from "./shared";
+import { ReorderHandle } from "./ReorderHandle";
+import { SaveFeedback } from "@/components/app/SaveFeedback";
+import { useUnsavedChangesWarning } from "@/components/app/save-state";
+import { moveBefore } from "@/lib/reorder";
 
 type Interstitial = Tables<"interstitials">;
 
@@ -24,59 +30,120 @@ export function InterstitialsEditor() {
   const [trigger, setTrigger] = useState("random");
   const [everyN, setEveryN] = useState(7);
   const [targetApp, setTargetApp] = useState<App | "">("");
+  const [dirty, setDirty] = useState(false);
+  const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  useUnsavedChangesWarning(dirty);
 
-  const invalidate = () => {
-    void qc.invalidateQueries({ queryKey: ["interstitials"] });
+  const invalidate = async () => {
+    await qc.invalidateQueries({ queryKey: ["interstitials"] });
+  };
+  const onSaved = async () => {
+    await invalidate();
+    setLastSavedAt(new Date().toISOString());
+    setDirty(false);
+    setSaveError(null);
+  };
+  const onError = (cause: unknown) => {
+    const message = cause instanceof Error ? cause.message : "The change could not be saved.";
+    console.error("[Studio] Saving interstitial changes failed.", cause);
+    setSaveError(message);
+    void invalidate();
+    toast.error("That change didn't save. Your edits are still here.");
   };
 
   const create = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.from("interstitials").insert({
+      const { data, error } = await supabase.from("interstitials").insert({
         body,
         trigger_type: trigger,
         every_n: trigger === "random" || trigger === "milestone" ? everyN : null,
         app: targetApp || null,
         published: true,
         position: (list.data?.length ?? 0),
-      });
+      }).select("id").single();
       if (error) throw error;
+      if (!data) throw new Error("The new interruption was not confirmed by Supabase.");
     },
-    onSuccess: () => { setBody(""); invalidate(); },
+    onSuccess: async () => { setBody(""); await onSaved(); },
+    onError,
   });
 
   const update = useMutation({
     mutationFn: async ({ id, patch }: { id: string; patch: Partial<Tables<"interstitials">> }) => {
-      const { error } = await supabase.from("interstitials").update(patch).eq("id", id);
+      const { data, error } = await supabase.from("interstitials").update(patch).eq("id", id).select("id").single();
       if (error) throw error;
+      if (!data) throw new Error("The interruption update was not confirmed by Supabase.");
     },
-    onSuccess: invalidate,
+    onSuccess: onSaved,
+    onError,
   });
 
   const remove = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from("interstitials").delete().eq("id", id);
+      const { data, error } = await supabase.from("interstitials").delete().eq("id", id).select("id").single();
       if (error) throw error;
+      if (!data) throw new Error("The interruption removal was not confirmed by Supabase.");
     },
-    onSuccess: invalidate,
+    onSuccess: onSaved,
+    onError,
   });
 
   const setFrequency = useMutation({
     mutationFn: async (n: number) => {
       const updates = (list.data ?? []).filter((i) => i.trigger_type === "random");
-      await Promise.all(updates.map((i) => supabase.from("interstitials").update({ every_n: n }).eq("id", i.id)));
+      for (const item of updates) {
+        const { data, error } = await supabase.from("interstitials").update({ every_n: n }).eq("id", item.id).select("id").single();
+        if (error) throw error;
+        if (!data) throw new Error(`The frequency for “${item.body.slice(0, 40)}” was not confirmed.`);
+      }
     },
-    onSuccess: invalidate,
+    onSuccess: onSaved,
+    onError,
   });
 
+  const reorder = useMutation({
+    mutationFn: async ({ ids, movedId, targetId }: { ids: string[]; movedId: string; targetId: string | null }) => {
+      const orderedIds = moveBefore(ids, movedId, targetId);
+      for (const [position, id] of orderedIds.entries()) {
+        const { data, error } = await supabase.from("interstitials").update({ position }).eq("id", id).select("id").single();
+        if (error) throw error;
+        if (!data) throw new Error(`The new position for interruption ${position + 1} was not confirmed.`);
+      }
+    },
+    onSuccess: onSaved,
+    onError,
+  });
+
+  if (list.error || settings.error) {
+    const error = list.error ?? settings.error;
+    return <p role="alert" className="text-destructive">The interruption library could not be loaded: {error?.message}</p>;
+  }
   if (!list.data || !settings.data) return <p className="font-hand text-mauve">Sorting through the interruptions…</p>;
+  const ordered = [...list.data].sort((a, b) => a.position - b.position);
+  const busy = create.isPending || update.isPending || remove.isPending || setFrequency.isPending || reorder.isPending;
+  const status = busy ? "saving" : saveError ? "error" : dirty ? "unsaved" : lastSavedAt ? "saved" : "idle";
+  const moveBy = (index: number, delta: -1 | 1) => {
+    const moved = ordered[index];
+    if (!moved) return;
+    const targetId = delta < 0 ? ordered[index - 1]?.id ?? null : ordered[index + 2]?.id ?? null;
+    reorderItems(moved.id, targetId);
+  };
+  const reorderItems = (movedId: string, targetId: string | null) => {
+    setDirty(true);
+    setSaveError(null);
+    reorder.mutate({ ids: ordered.map((item) => item.id), movedId, targetId });
+  };
 
   return (
     <div className="space-y-4">
+      <SaveFeedback status={status} lastSavedAt={lastSavedAt} error={saveError} />
       <div className="paper p-4">
         <h3 className="text-xl">How often they appear</h3>
         <p className="text-sm text-muted-foreground">Funny pause cards with the "random" trigger show up every N answered questions.</p>
         <div className="mt-2 flex items-center gap-3">
           <input type="number" min={1} max={50} className={`${input} max-w-[100px]`} defaultValue={list.data.find((i) => i.trigger_type === "random")?.every_n ?? 7}
+            onChange={() => { setDirty(true); setSaveError(null); }}
             onBlur={(e) => { const n = Math.max(1, Number(e.target.value) || 7); setFrequency.mutate(n); }} />
           <span className="text-sm text-muted-foreground">questions between interruptions</span>
         </div>
@@ -85,7 +152,7 @@ export function InterstitialsEditor() {
       <div className="paper p-4">
         <h3 className="text-xl">Add a new interruption</h3>
         <div className="mt-2 grid gap-3">
-          <textarea className={input} rows={2} placeholder='The message they will see, e.g. "Congratulations! Another question conquered."' value={body} onChange={(e) => setBody(e.target.value)} />
+          <textarea className={input} rows={2} placeholder='The message they will see, e.g. "Congratulations! Another question conquered."' value={body} onChange={(e) => { setBody(e.target.value); setDirty(true); }} />
           <div className="flex flex-wrap items-end gap-3">
             <label className="block text-sm">
               <span className="font-semibold">When it fires</span>
@@ -106,32 +173,38 @@ export function InterstitialsEditor() {
                 {APPS.map((a) => <option key={a} value={a}>{APP_LABEL[a]}</option>)}
               </select>
             </label>
-            <button className={btnPrimary} disabled={!body.trim() || create.isPending} onClick={() => void create.mutateAsync()}>Add interruption</button>
+            <button className={btnPrimary} disabled={!body.trim() || create.isPending} onClick={() => create.mutate()}>Add interruption</button>
           </div>
         </div>
       </div>
 
       <ul className="space-y-2">
-        {list.data.map((i) => (
-          <li key={i.id} className="paper p-4">
+        {ordered.map((i, index) => (
+          <li key={i.id} data-reorder-id={i.id} className="paper p-4">
             <div className="flex flex-wrap items-start gap-2">
               <textarea className={`${input} flex-1 min-w-[220px]`} rows={2} defaultValue={i.body}
-                onBlur={(e) => e.target.value.trim() && e.target.value !== i.body && update.mutateAsync({ id: i.id, patch: { body: e.target.value.trim() } })} />
+                onChange={() => { setDirty(true); setSaveError(null); }}
+                onBlur={(e) => e.target.value.trim() && e.target.value !== i.body ? update.mutate({ id: i.id, patch: { body: e.target.value.trim() } }) : setDirty(false)} />
               <div className="flex flex-col gap-1">
-                <select className={`${input} w-[220px]`} value={i.trigger_type} onChange={(e) => update.mutateAsync({ id: i.id, patch: { trigger_type: e.target.value } })}>
+                <select className={`${input} w-[220px]`} value={i.trigger_type} onChange={(e) => { setDirty(true); update.mutate({ id: i.id, patch: { trigger_type: e.target.value } }); }}>
                   {Object.entries(TRIGGERS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                 </select>
-                <select className={`${input} w-[220px]`} value={i.app ?? ""} onChange={(e) => update.mutateAsync({ id: i.id, patch: { app: e.target.value || null } })}>
+                <select className={`${input} w-[220px]`} value={i.app ?? ""} onChange={(e) => { setDirty(true); update.mutate({ id: i.id, patch: { app: e.target.value || null } }); }}>
                   <option value="">Both apps</option>
                   {APPS.map((a) => <option key={a} value={a}>{APP_LABEL[a]}</option>)}
                 </select>
               </div>
               <div className="flex flex-col gap-1">
                 <label className="flex items-center gap-1.5 text-sm">
-                  <input type="checkbox" checked={i.published} onChange={(e) => update.mutateAsync({ id: i.id, patch: { published: e.target.checked } })} />
+                  <input type="checkbox" checked={i.published} onChange={(e) => { setDirty(true); update.mutate({ id: i.id, patch: { published: e.target.checked } }); }} />
                   Live
                 </label>
-                <button className={btn} onClick={() => void remove.mutateAsync(i.id)}>Remove</button>
+                <div className="flex gap-1">
+                  <ReorderHandle id={i.id} label={i.body.slice(0, 40)} onMove={reorderItems} disabled={busy} />
+                  <button className={btn} aria-label={`Move interruption ${index + 1} up`} disabled={index === 0 || busy} onClick={() => moveBy(index, -1)}>↑</button>
+                  <button className={btn} aria-label={`Move interruption ${index + 1} down`} disabled={index === ordered.length - 1 || busy} onClick={() => moveBy(index, 1)}>↓</button>
+                  <button className={btn} disabled={remove.isPending} onClick={() => { if (window.confirm("Remove this interruption?")) { setDirty(true); remove.mutate(i.id); } }}>Remove</button>
+                </div>
               </div>
             </div>
           </li>

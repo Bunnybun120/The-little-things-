@@ -27,16 +27,16 @@ function Jar() {
       <div className="eyebrow">A tiny interruption</div>
       <h1 className="my-2 text-4xl">Pick a little question.</h1>
       <p className="max-w-2xl text-muted-foreground">No chapters, no order. Just a random thing to ask each other when the conversation needs a little spark. ({all.length} slips in the jar)</p>
-      <div className="paper mt-5 p-6 md:p-9">
+      <div className="paper question-jar-card mt-5 p-6 md:p-10">
         {pick && i !== null ? (
           <div key={pick.q.id} className="bubble-me fade-in">
             <span className="bubble-label text-mauve">{pick.c.title}</span>
-            <p className="m-0 font-serif text-2xl text-berry">{pick.q.text}</p>
+            <p className="question-jar-prompt">{pick.q.text}</p>
           </div>
         ) : (
           <p className="font-hand text-lg text-mauve">The jar is full of folded little slips. Go on, pull one out ♡</p>
         )}
-        <button disabled={!all.length} onClick={() => setI(Math.floor(Math.random() * all.length))} className="mt-5 rounded-xl bg-primary px-4 py-2 font-bold text-primary-foreground">Pull a question ✧</button>
+        <button disabled={!all.length} onClick={() => setI(Math.floor(Math.random() * all.length))} className="question-jar-action mt-5 rounded-xl bg-primary px-4 py-2 font-bold text-primary-foreground">Pull a question ✧</button>
         <p className="mt-3 font-hand text-sm text-muted-foreground">Answering, favourites and custom slips arrive in the next round.</p>
       </div>
     </div>

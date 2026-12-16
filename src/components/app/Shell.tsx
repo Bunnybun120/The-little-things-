@@ -26,6 +26,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const labels = siteSettings.data?.studio_design?.navigation;
   const footer = siteSettings.data?.studio_design?.footer;
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const isAuthRoute = pathname === "/login";
   const signOut = async () => {
     try {
       const { error } = await supabase.auth.signOut();
@@ -76,7 +77,7 @@ export function Shell({ children }: { children: ReactNode }) {
   }, [pathname, siteSettings.data?.studio_design]);
 
   return (
-    <div className="house-shell">
+    <div className={`house-shell${isAuthRoute ? " auth-shell" : ""}`}>
       <div className="house-atmosphere" aria-hidden="true">
         <span className="atmosphere-sparkle sparkle-one">✧</span>
         <span className="atmosphere-sparkle sparkle-two">✦</span>

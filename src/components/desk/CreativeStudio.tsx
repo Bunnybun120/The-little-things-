@@ -12,6 +12,9 @@ import { ChaptersEditor } from "./ChaptersEditor";
 import { InterstitialsEditor } from "./InterstitialsEditor";
 import { Respondents } from "./Respondents";
 import { StudioWorkbench, type StudioExtended } from "./StudioWorkbench";
+import { SaveFeedback } from "@/components/app/SaveFeedback";
+import { useUnsavedChangesWarning } from "@/components/app/save-state";
+import { stableJson } from "@/lib/stable-json";
 
 const DEFAULT_DESIGN: StudioDesign = {
   palette: { paper: "#fff8ef", ink: "#573e48", rose: "#c98d9f", berry: "#874d68", gold: "#c6a46a" },
@@ -60,33 +63,48 @@ export function CreativeStudio({ room }: { room: string }) {
   const [themeName, setThemeName] = useState("");
   const [themePage, setThemePage] = useState<"home" | "romantic" | "friendship" | "jar">("home");
   const [revisionName, setRevisionName] = useState("");
-  const [draftStatus, setDraftStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [draftStatus, setDraftStatus] = useState<"idle" | "unsaved" | "saving" | "saved" | "error">("idle");
+  const [draftSavedAt, setDraftSavedAt] = useState<string | null>(null);
+  const [publishedAt, setPublishedAt] = useState<string | null>(null);
   const draftTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const draftSavedSnapshot = useRef<string | null>(null);
+  const publishedSnapshot = useRef<string | null>(null);
+  const designRef = useRef(design);
+  designRef.current = design;
+  const draftQueue = useRef<Promise<void>>(Promise.resolve());
   const activeRoom = ROOMS.some((r) => r.id === room) ? room : "overview";
+  useUnsavedChangesWarning(draftStatus === "unsaved" || draftStatus === "saving" || draftStatus === "error");
 
   const designQuery = useQuery({
     queryKey: ["studio-design"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("site_settings").select("value").eq("key", "studio_design").maybeSingle();
+      const { data, error } = await supabase.from("site_settings").select("value,updated_at").eq("key", "studio_design").maybeSingle();
       if (error) throw error;
-      return data?.value as unknown as StudioDesign | null;
+      return data ? { design: data.value as unknown as StudioDesign, updatedAt: data.updated_at } : null;
     },
   });
 
   useEffect(() => {
-    if (loaded || designQuery.isLoading) return;
-    if (designQuery.data) setDesign({ ...DEFAULT_DESIGN, ...designQuery.data, palette: { ...DEFAULT_DESIGN.palette, ...designQuery.data.palette }, navigation: { ...DEFAULT_DESIGN.navigation, ...designQuery.data.navigation } });
+    if (loaded || designQuery.isLoading || designQuery.error) return;
+    const savedDesign = designQuery.data?.design;
+    const initialDesign = savedDesign
+      ? { ...DEFAULT_DESIGN, ...savedDesign, palette: { ...DEFAULT_DESIGN.palette, ...savedDesign.palette }, navigation: { ...DEFAULT_DESIGN.navigation, ...savedDesign.navigation } }
+      : DEFAULT_DESIGN;
+    setDesign(initialDesign);
+    draftSavedSnapshot.current = stableJson(initialDesign);
+    publishedSnapshot.current = savedDesign ? stableJson(initialDesign) : null;
+    setPublishedAt(designQuery.data?.updatedAt ?? null);
     setLoaded(true);
-  }, [designQuery.data, designQuery.isLoading, loaded]);
+  }, [designQuery.data, designQuery.error, designQuery.isLoading, loaded]);
 
   useEffect(() => { applyStudioDesign(design); }, [design]);
 
   const draftQuery = useQuery({
     queryKey: ["studio-draft"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("site_settings").select("value").eq("key", "studio_draft").maybeSingle();
+      const { data, error } = await supabase.from("site_settings").select("value,updated_at").eq("key", "studio_draft").maybeSingle();
       if (error) throw error;
-      return data?.value as unknown as StudioDesign | null;
+      return data ? { design: data.value as unknown as StudioDesign, updatedAt: data.updated_at } : null;
     },
   });
 
@@ -103,14 +121,15 @@ export function CreativeStudio({ room }: { room: string }) {
   });
 
   const save = useMutation({
-    mutationFn: async () => {
+    mutationFn: async ({ snapshot, name }: { snapshot: StudioDesign; name?: string }) => {
       const { data, error } = await supabase.rpc("publish_studio_design", {
-        p_design: design as unknown as import("@/integrations/supabase/types").Json,
-        p_name: revisionName.trim() || null,
+        p_design: snapshot as unknown as import("@/integrations/supabase/types").Json,
+        p_name: name?.trim() || null,
       });
       if (error) throw error;
       const row = Array.isArray(data) ? data[0] : data;
       if (!row) throw new Error("The publish operation returned no revision record.");
+      if (stableJson(row.design) !== stableJson(snapshot)) throw new Error("The published design did not match the current editor contents.");
       return {
         id: row.id as string,
         name: row.name as string,
@@ -118,39 +137,91 @@ export function CreativeStudio({ room }: { room: string }) {
         design: row.design as unknown as StudioDesign,
       };
     },
-    onSuccess: () => { setRevisionName(""); void qc.invalidateQueries({ queryKey: ["studio-design"] }); void qc.invalidateQueries({ queryKey: ["studio-revisions"] }); void qc.invalidateQueries({ queryKey: ["settings"] }); },
+    onSuccess: async (_revision, variables) => {
+      setRevisionName("");
+      publishedSnapshot.current = stableJson(variables.snapshot);
+      setPublishedAt(new Date().toISOString());
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ["studio-design"] }),
+        qc.invalidateQueries({ queryKey: ["studio-revisions"] }),
+        qc.invalidateQueries({ queryKey: ["settings"] }),
+      ]);
+    },
+    onError: (cause) => console.error("[Studio] Publishing the design failed.", cause),
   });
 
   const saveDraft = useMutation({
-    mutationFn: async () => {
-      const { error } = await supabase.from("site_settings").upsert({ key: "studio_draft", value: design as unknown as NonNullable<import("@/integrations/supabase/types").Json> });
-      if (error) throw error;
+    mutationFn: async (snapshot: StudioDesign) => {
+      const write = draftQueue.current.catch(() => undefined).then(async () => {
+        const { data, error } = await supabase.from("site_settings")
+          .upsert({ key: "studio_draft", value: snapshot as unknown as NonNullable<import("@/integrations/supabase/types").Json> })
+          .select("key,value,updated_at")
+          .single();
+        if (error) throw error;
+        if (!data || data.key !== "studio_draft" || stableJson(data.value) !== stableJson(snapshot)) {
+          throw new Error("Supabase did not confirm the exact Studio draft that was saved.");
+        }
+        return data.updated_at;
+      });
+      draftQueue.current = write.then(() => undefined, () => undefined);
+      return write;
     },
-    onSuccess: () => { void qc.invalidateQueries({ queryKey: ["studio-draft"] }); },
+    onSuccess: async (savedAt, snapshot) => {
+      draftSavedSnapshot.current = stableJson(snapshot);
+      setDraftSavedAt(savedAt);
+      setDraftStatus(stableJson(designRef.current) === stableJson(snapshot) ? "saved" : "unsaved");
+      await qc.invalidateQueries({ queryKey: ["studio-draft"] });
+    },
+    onError: (cause) => {
+      console.error("[Studio] Saving the design draft failed.", cause);
+      setDraftStatus("error");
+    },
   });
+  const mutateDraft = saveDraft.mutate;
 
-  // Quietly preserve work-in-progress separately from the published design.
-  // Publishing remains an explicit owner action; autosave never changes the live site.
+  // Autosave only after a real edit; merely opening the Studio must not replace an older draft.
   useEffect(() => {
-    if (!loaded) return;
+    if (!loaded || draftQuery.isLoading || draftQuery.error) return;
+    const snapshot = stableJson(design);
+    if (snapshot === draftSavedSnapshot.current) {
+      setDraftStatus((status) => status === "unsaved" ? "saved" : status);
+      return;
+    }
     if (draftTimer.current) clearTimeout(draftTimer.current);
-    setDraftStatus("saving");
+    setDraftStatus("unsaved");
     draftTimer.current = setTimeout(() => {
-      void supabase.from("site_settings").upsert({ key: "studio_draft", value: design as unknown as NonNullable<import("@/integrations/supabase/types").Json> })
-        .then(({ error }) => {
-          setDraftStatus(error ? "error" : "saved");
-          if (!error) void qc.invalidateQueries({ queryKey: ["studio-draft"] });
-        });
-    }, 1400);
+      setDraftStatus("saving");
+      mutateDraft(design);
+    }, 900);
     return () => { if (draftTimer.current) clearTimeout(draftTimer.current); };
-  }, [design, loaded, qc]);
+  }, [design, loaded, mutateDraft, draftQuery.error, draftQuery.isLoading]);
 
   const restorePublished = () => {
-    if (designQuery.data) setDesign({ ...DEFAULT_DESIGN, ...designQuery.data, palette: { ...DEFAULT_DESIGN.palette, ...designQuery.data.palette }, navigation: { ...DEFAULT_DESIGN.navigation, ...designQuery.data.navigation } });
+    const savedDesign = designQuery.data?.design;
+    if (savedDesign) setDesign({ ...DEFAULT_DESIGN, ...savedDesign, palette: { ...DEFAULT_DESIGN.palette, ...savedDesign.palette }, navigation: { ...DEFAULT_DESIGN.navigation, ...savedDesign.navigation } });
   };
   const loadDraft = () => {
-    if (draftQuery.data) setDesign({ ...DEFAULT_DESIGN, ...draftQuery.data, palette: { ...DEFAULT_DESIGN.palette, ...draftQuery.data.palette }, navigation: { ...DEFAULT_DESIGN.navigation, ...draftQuery.data.navigation } });
+    const savedDraft = draftQuery.data?.design;
+    if (!savedDraft) return;
+    const next = { ...DEFAULT_DESIGN, ...savedDraft, palette: { ...DEFAULT_DESIGN.palette, ...savedDraft.palette }, navigation: { ...DEFAULT_DESIGN.navigation, ...savedDraft.navigation } };
+    draftSavedSnapshot.current = stableJson(next);
+    setDesign(next);
+    setDraftSavedAt(draftQuery.data?.updatedAt ?? null);
+    setDraftStatus("saved");
   };
+
+  const publishDesign = () => save.mutate({ snapshot: design, name: revisionName });
+  const saveDraftNow = () => {
+    if (draftQuery.isLoading || draftQuery.error) return;
+    mutateDraft(design);
+  };
+  const publishedStatus = save.isPending
+    ? "Publishing…"
+    : save.isError
+      ? `Publish failed · ${save.error.message}`
+      : publishedSnapshot.current && publishedSnapshot.current === stableJson(design)
+        ? "This design is published"
+        : "Draft only · not live";
 
   const totals = useMemo(() => {
     if (!bank.data) return null;
@@ -160,14 +231,34 @@ export function CreativeStudio({ room }: { room: string }) {
   const active = ROOMS.find((r) => r.id === activeRoom) ?? ROOMS[0];
   const patchPalette = (key: keyof StudioDesign["palette"], value: string) => setDesign((d) => ({ ...d, palette: { ...d.palette, [key]: value } }));
 
+  if (designQuery.error) {
+    return <p role="alert" className="text-destructive">The published Studio design could not be loaded. Editing and saving are paused to protect the current design. {designQuery.error.message}</p>;
+  }
+
   return (
     <div className="creative-studio">
       <header className="studio-topbar">
         <div className="studio-topbar-title"><Link to="/" aria-label="Back to the site"><ArrowLeft size={17} /></Link><span className="studio-topbar-seal">✧</span><div><span className="studio-kicker">THE PRIVATE BACK ROOM</span><h1>The Creative Studio</h1></div></div>
-        <div className="studio-topbar-actions"><span className="studio-save-state" title={save.isError ? save.error.message : undefined}><span className="save-dot" /> {save.isPending ? "Publishing…" : save.isError ? "Publish needs attention" : draftStatus === "saving" ? "Saving a private draft…" : draftStatus === "saved" ? "Draft safely saved" : draftStatus === "error" ? "Draft save needs attention" : "Changes preview live"}</span><button className="studio-save-button" onClick={() => save.mutate()} disabled={save.isPending || !loaded}><Save size={15} /> Publish design</button><Link to="/" className="studio-view-link"><Eye size={15} /> View site</Link></div>
+        <div className="studio-topbar-actions">
+          <div className="studio-save-feedback">
+            <SaveFeedback status={draftStatus} lastSavedAt={draftSavedAt} error={saveDraft.error?.message} />
+            <span className={`studio-published-state${save.isError ? " has-error" : ""}`} role={save.isError ? "alert" : "status"}>{publishedStatus}{publishedAt && publishedSnapshot.current === stableJson(design) ? ` · ${new Date(publishedAt).toLocaleDateString()}` : ""}</span>
+          </div>
+          <button className="studio-save-button" onClick={publishDesign} disabled={save.isPending || saveDraft.isPending || !loaded}><Save size={15} /> {save.isPending ? "Publishing…" : "Publish design"}</button>
+          <Link to="/" className="studio-view-link"><Eye size={15} /> View site</Link>
+        </div>
       </header>
 
       <div className="studio-workbench">
+        <details className="studio-mobile-rooms">
+          <summary><span>Open a studio room</span><b>{active.label}</b></summary>
+          <div>
+            {ROOMS.map((item) => {
+              const Icon = item.icon;
+              return <Link key={item.id} to="/studio" search={{ room: item.id }} onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")}><Icon size={16} /><span>{item.label}</span></Link>;
+            })}
+          </div>
+        </details>
         <aside className="studio-rail">
           <div className="studio-rail-intro"><span>✿</span><b>Your rooms</b><small>A place for every little detail</small></div>
           {(["THE STUDIO", "DESIGN ROOMS", "CONTENT & REPLIES", "SITE CARE"] as const).map((group) => (
@@ -180,6 +271,7 @@ export function CreativeStudio({ room }: { room: string }) {
         </aside>
 
         <section className="studio-canvas">
+          {draftQuery.error && <p role="alert" className="studio-save-warning">The saved draft could not be read, so automatic draft writes are paused to protect it. {draftQuery.error.message}</p>}
           <div className="studio-breadcrumb"><span>THE CREATIVE STUDIO</span><span>／</span><b>{active.label.toUpperCase()}</b></div>
           <div className="studio-room-heading-block"><div><span className="studio-room-overline">A LITTLE WORKROOM</span><h2>{active.label}</h2><p>{active.note}. This is where the details get their say.</p></div><span className="studio-room-flower">❀</span></div>
           {activeRoom === "overview" && <div className="studio-overview">
@@ -190,17 +282,17 @@ export function CreativeStudio({ room }: { room: string }) {
             <div className="studio-caution-note"><b>Preservation promise</b><p>The question archive and respondent records are separate from the design settings. Changing the look of the site does not rewrite the questions or erase anyone's answers.</p></div>
           </div>}
 
-          {activeRoom === "page" && <StudioWorkbench initialTab="canvas" value={design as StudioDesign & StudioExtended} onChange={(v) => setDesign((d) => ({ ...d, ...v, motion: v.animationSettings?.enabled ?? d.motion }))} onSaveDraft={() => saveDraft.mutate()} onPublish={() => save.mutate()} onRestore={restorePublished} onLoadDraft={loadDraft} hasDraft={!!draftQuery.data} />}
-          {activeRoom === "ornaments" && <StudioWorkbench initialTab="decor" value={design as StudioDesign & StudioExtended} onChange={(v) => setDesign((d) => ({ ...d, ...v }))} onSaveDraft={() => saveDraft.mutate()} onPublish={() => save.mutate()} onRestore={restorePublished} onLoadDraft={loadDraft} hasDraft={!!draftQuery.data} />}
-          {activeRoom === "motion" && <StudioWorkbench initialTab="motion" value={design as StudioDesign & StudioExtended} onChange={(v) => setDesign((d) => ({ ...d, ...v, motion: v.animationSettings?.enabled ?? d.motion }))} onSaveDraft={() => saveDraft.mutate()} onPublish={() => save.mutate()} onRestore={restorePublished} onLoadDraft={loadDraft} hasDraft={!!draftQuery.data} />}
-          {activeRoom === "preview" && <StudioWorkbench initialTab="publish" value={design as StudioDesign & StudioExtended} onChange={(v) => setDesign((d) => ({ ...d, ...v }))} onSaveDraft={() => saveDraft.mutate()} onPublish={() => save.mutate()} onRestore={restorePublished} onLoadDraft={loadDraft} hasDraft={!!draftQuery.data} />}
-          {activeRoom === "media" && <StudioWorkbench initialTab="media" value={design as StudioDesign & StudioExtended} onChange={(v) => setDesign((d) => ({ ...d, ...v }))} onSaveDraft={() => saveDraft.mutate()} onPublish={() => save.mutate()} onRestore={restorePublished} onLoadDraft={loadDraft} hasDraft={!!draftQuery.data} />}
-          {activeRoom === "responsive" && <StudioWorkbench initialTab="responsive" value={design as StudioDesign & StudioExtended} onChange={(v) => setDesign((d) => ({ ...d, ...v }))} onSaveDraft={() => saveDraft.mutate()} onPublish={() => save.mutate()} onRestore={restorePublished} onLoadDraft={loadDraft} hasDraft={!!draftQuery.data} />}
-          {activeRoom === "components" && <StudioWorkbench initialTab="components" value={design as StudioDesign & StudioExtended} onChange={(v) => setDesign((d) => ({ ...d, ...v }))} onSaveDraft={() => saveDraft.mutate()} onPublish={() => save.mutate()} onRestore={restorePublished} onLoadDraft={loadDraft} hasDraft={!!draftQuery.data} />}
+          {activeRoom === "page" && <StudioWorkbench initialTab="canvas" value={design as StudioDesign & StudioExtended} onChange={(v) => setDesign((d) => ({ ...d, ...v, motion: v.animationSettings?.enabled ?? d.motion }))} onSaveDraft={saveDraftNow} onPublish={publishDesign} onRestore={restorePublished} onLoadDraft={loadDraft} hasDraft={!!draftQuery.data} canSaveDraft={!draftQuery.isLoading && !draftQuery.error} />}
+          {activeRoom === "ornaments" && <StudioWorkbench initialTab="decor" value={design as StudioDesign & StudioExtended} onChange={(v) => setDesign((d) => ({ ...d, ...v }))} onSaveDraft={saveDraftNow} onPublish={publishDesign} onRestore={restorePublished} onLoadDraft={loadDraft} hasDraft={!!draftQuery.data} canSaveDraft={!draftQuery.isLoading && !draftQuery.error} />}
+          {activeRoom === "motion" && <StudioWorkbench initialTab="motion" value={design as StudioDesign & StudioExtended} onChange={(v) => setDesign((d) => ({ ...d, ...v, motion: v.animationSettings?.enabled ?? d.motion }))} onSaveDraft={saveDraftNow} onPublish={publishDesign} onRestore={restorePublished} onLoadDraft={loadDraft} hasDraft={!!draftQuery.data} canSaveDraft={!draftQuery.isLoading && !draftQuery.error} />}
+          {activeRoom === "preview" && <StudioWorkbench initialTab="publish" value={design as StudioDesign & StudioExtended} onChange={(v) => setDesign((d) => ({ ...d, ...v }))} onSaveDraft={saveDraftNow} onPublish={publishDesign} onRestore={restorePublished} onLoadDraft={loadDraft} hasDraft={!!draftQuery.data} canSaveDraft={!draftQuery.isLoading && !draftQuery.error} />}
+          {activeRoom === "media" && <StudioWorkbench initialTab="media" value={design as StudioDesign & StudioExtended} onChange={(v) => setDesign((d) => ({ ...d, ...v }))} onSaveDraft={saveDraftNow} onPublish={publishDesign} onRestore={restorePublished} onLoadDraft={loadDraft} hasDraft={!!draftQuery.data} canSaveDraft={!draftQuery.isLoading && !draftQuery.error} />}
+          {activeRoom === "responsive" && <StudioWorkbench initialTab="responsive" value={design as StudioDesign & StudioExtended} onChange={(v) => setDesign((d) => ({ ...d, ...v }))} onSaveDraft={saveDraftNow} onPublish={publishDesign} onRestore={restorePublished} onLoadDraft={loadDraft} hasDraft={!!draftQuery.data} canSaveDraft={!draftQuery.isLoading && !draftQuery.error} />}
+          {activeRoom === "components" && <StudioWorkbench initialTab="components" value={design as StudioDesign & StudioExtended} onChange={(v) => setDesign((d) => ({ ...d, ...v }))} onSaveDraft={saveDraftNow} onPublish={publishDesign} onRestore={restorePublished} onLoadDraft={loadDraft} hasDraft={!!draftQuery.data} canSaveDraft={!draftQuery.isLoading && !draftQuery.error} />}
 
 
           {activeRoom === "themes" && <ThemeWardrobe design={design} setDesign={setDesign} themeName={themeName} setThemeName={setThemeName} themePage={themePage} setThemePage={setThemePage} />}
-          {activeRoom === "history" && <div className="studio-panel-stack"><div className="studio-panel"><h3>The revision library</h3><p>Every successful publish creates its own named, restorable database record. Revisions no longer overwrite one shared JSON array, so simultaneous saves do not silently replace one another.</p><label className="studio-revision-name">Name the next revision<input className={input} value={revisionName} onChange={e=>setRevisionName(e.target.value)} placeholder="e.g. Rosewater homepage polish" /></label><button className={btn} onClick={()=>save.mutate()} disabled={save.isPending}>Save a named revision & publish</button></div><div className="studio-panel"><h3>Saved revisions · {revisionsQuery.data?.length ?? 0}</h3>{revisionsQuery.isLoading?<p>Opening the archive…</p>:!revisionsQuery.data?.length?<p>No revisions yet. Publish a design to create the first snapshot. The revision library migration must be applied to your Supabase project.</p>:revisionsQuery.data.map((r)=><div className="studio-revision-row" key={r.id}><div><b>{r.name}</b><small>{new Date(r.createdAt).toLocaleString()}</small></div><button className="studio-quiet-action" onClick={()=>{if(window.confirm(`Restore “${r.name}” into the editor? Your current unsaved work will be replaced.`))setDesign(r.design);}}>Restore to editor</button><button className="studio-quiet-action" onClick={()=>{setDesign(r.design);setRevisionName(`Restored copy of ${r.name}`);}}>Open as copy</button></div>)}</div></div>}
+          {activeRoom === "history" && <div className="studio-panel-stack"><div className="studio-panel"><h3>The revision library</h3><p>Every successful publish creates its own named, restorable database record. Revisions no longer overwrite one shared JSON array, so simultaneous saves do not silently replace one another.</p><label className="studio-revision-name">Name the next revision<input className={input} value={revisionName} onChange={e=>setRevisionName(e.target.value)} placeholder="e.g. Rosewater homepage polish" /></label><button className={btn} onClick={publishDesign} disabled={save.isPending}>Save a named revision & publish</button></div><div className="studio-panel"><h3>Saved revisions · {revisionsQuery.data?.length ?? 0}</h3>{revisionsQuery.isLoading?<p>Opening the archive…</p>:!revisionsQuery.data?.length?<p>No revisions yet. Publish a design to create the first snapshot. The revision library migration must be applied to your Supabase project.</p>:revisionsQuery.data.map((r)=><div className="studio-revision-row" key={r.id}><div><b>{r.name}</b><small>{new Date(r.createdAt).toLocaleString()}</small></div><button className="studio-quiet-action" onClick={()=>{if(window.confirm(`Restore “${r.name}” into the editor? Your current unsaved work will be replaced.`))setDesign(r.design);}}>Restore to editor</button><button className="studio-quiet-action" onClick={()=>{setDesign(r.design);setRevisionName(`Restored copy of ${r.name}`);}}>Open as copy</button></div>)}</div></div>}
 
           {activeRoom === "palette" && <div className="studio-panel-stack"><div className="studio-panel"><h3>The house palette</h3><p>These colours apply across the site and are saved as one design setting. Choose the little swatches or enter a precise colour value.</p><div className="studio-palette-list">{paletteFields.map((f) => <label key={f.key} className="studio-colour-row"><input type="color" value={design.palette[f.key]} onChange={(e) => patchPalette(f.key, e.target.value)} /><span><b>{f.label}</b><small>{f.hint}</small></span><code>{design.palette[f.key].toUpperCase()}</code></label>)}</div><div className="studio-swatch-preview">{Object.entries(design.palette).map(([k, v]) => <span key={k} style={{ background: v }} title={`${k}: ${v}`} />)}</div></div><div className="studio-panel"><h3>Palette notes</h3><p>Keep text contrast strong. Decorative gold and pale pink should be accents, never the only colour carrying important information.</p><button className={btn} onClick={() => setDesign({ ...design, palette: DEFAULT_DESIGN.palette })}>Restore signature palette</button></div></div>}
 

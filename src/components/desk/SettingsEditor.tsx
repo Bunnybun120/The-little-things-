@@ -6,6 +6,9 @@ import type { Settings } from "@/lib/bank";
 import { settingsQuery } from "@/lib/bank";
 import { THEMES } from "@/lib/theme";
 import { btnPrimary, input } from "./shared";
+import { SaveFeedback } from "@/components/app/SaveFeedback";
+import { useUnsavedChangesWarning } from "@/components/app/save-state";
+import { stableJson } from "@/lib/stable-json";
 type App = "romantic" | "friendship";
 
 export function SettingsEditor() {
@@ -16,10 +19,12 @@ export function SettingsEditor() {
   const [theme, setTheme] = useState<string>("rosewater");
   const [allowRevise, setAllowRevise] = useState({ romantic: true, friendship: true });
   const [siteCopy, setSiteCopy] = useState<Record<string, string>>({});
-  const [saved, setSaved] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
+  useUnsavedChangesWarning(dirty);
 
   useEffect(() => {
-    if (!settings.data || form) return;
+    if (!settings.data || dirty) return;
     setForm(settings.data);
     const m = settings.data as unknown as Record<string, unknown>;
     const comp = m["completion"] as { romantic?: string; friendship?: string; signoff?: string } | undefined;
@@ -27,26 +32,35 @@ export function SettingsEditor() {
     setTheme(typeof m["theme"] === "string" && THEMES.some((t) => t.slug === m["theme"]) ? m["theme"] : "rosewater");
     setAllowRevise((m["allow_revise"] as Settings["nosy_mode"]) ?? { romantic: true, friendship: true });
     setSiteCopy((m["site_copy"] as Record<string, string>) ?? {});
-  }, [settings.data, form]);
-
-  const invalidate = () => {
-    void qc.invalidateQueries({ queryKey: ["settings"] });
-  };
+  }, [settings.data, dirty]);
 
   const save = useMutation({
     mutationFn: async (rows: { key: string; value: Json }[]) => {
       for (const r of rows) {
-        const { error } = await supabase.from("site_settings").upsert({ key: r.key, value: r.value as NonNullable<Json> });
+        const { data, error } = await supabase.from("site_settings")
+          .upsert({ key: r.key, value: r.value as NonNullable<Json> })
+          .select("key,value")
+          .single();
         if (error) throw error;
+        if (data?.key !== r.key || stableJson(data.value) !== stableJson(r.value)) {
+          throw new Error(`Supabase did not confirm the exact value for “${r.key}”.`);
+        }
       }
     },
-    onSuccess: () => { setSaved(true); setTimeout(() => setSaved(false), 2500); invalidate(); },
+    onSuccess: async () => {
+      await qc.invalidateQueries({ queryKey: ["settings"] });
+      setLastSavedAt(new Date().toISOString());
+      setDirty(false);
+    },
+    onError: (cause) => {
+      console.error("[Studio] Saving site settings failed.", cause);
+    },
   });
 
+  if (settings.error) return <p role="alert" className="text-destructive">Your saved settings could not be loaded: {settings.error.message}</p>;
   if (!settings.data || !form) return <p className="font-hand text-mauve">Fetching your words…</p>;
 
-  const saveAll = () =>
-    save.mutateAsync([
+  const saveAll = () => save.mutate([
       { key: "disclaimer", value: form.disclaimer },
       { key: "missing_reply", value: form.missing_reply },
       { key: "reveal", value: form.reveal },
@@ -58,11 +72,10 @@ export function SettingsEditor() {
       { key: "site_copy", value: siteCopy },
     ]);
 
-  const set = (patch: Partial<Settings>) => setForm({ ...form, ...patch });
-
+  const set = (patch: Partial<Settings>) => { setDirty(true); setForm({ ...form, ...patch }); };
   return (
     <div className="space-y-4">
-      {saved && <p className="font-hand text-lg text-[hsl(150_40%_30%)]">Saved. All tidy. ♡</p>}
+      <SaveFeedback status={save.isPending ? "saving" : save.isError ? "error" : dirty ? "unsaved" : lastSavedAt ? "saved" : "idle"} lastSavedAt={lastSavedAt} error={save.error?.message} />
 
       <div className="paper space-y-3 p-5">
         <h3 className="text-2xl">Front porch copy</h3>
@@ -94,7 +107,7 @@ export function SettingsEditor() {
           ["disclaimerEyebrow","Disclaimer · eyebrow"],["disclaimerTitle","Disclaimer · heading"],["disclaimerAside","Disclaimer · aside"],["disclaimerSignoff","Disclaimer · sign-off"],["jarEyebrow","Question jar · eyebrow"],["jarTitle","Question jar · heading"],["jarDescription","Question jar · description"],["finalQuote","Closing quote"]
         ].map(([key,label]) => {
           if (!key || !label) return null;
-          return <label key={key} className="block text-sm"><span className="font-semibold">{label}</span><textarea className={`${input} mt-1`} rows={key.toLowerCase().includes("description") || key.includes("Aside") ? 3 : 2} value={siteCopy[key] ?? ""} placeholder="Leave blank to use the default wording" onChange={e=>setSiteCopy({...siteCopy,[key]:e.target.value})}/></label>;
+          return <label key={key} className="block text-sm"><span className="font-semibold">{label}</span><textarea className={`${input} mt-1`} rows={key.toLowerCase().includes("description") || key.includes("Aside") ? 3 : 2} value={siteCopy[key] ?? ""} placeholder="Leave blank to use the default wording" onChange={e=>{setDirty(true);setSiteCopy({...siteCopy,[key]:e.target.value});}}/></label>;
         })}
       </div>
 
@@ -102,15 +115,15 @@ export function SettingsEditor() {
         <h3 className="text-2xl">Completion letters & sign-off</h3>
         <label className="block text-sm">
           <span className="font-semibold">Wrap-up letter after the romantic app</span>
-          <textarea className={`${input} mt-1 font-hand`} rows={5} value={completion.romantic} onChange={(e) => setCompletion({ ...completion, romantic: e.target.value })} />
+          <textarea className={`${input} mt-1 font-hand`} rows={5} value={completion.romantic} onChange={(e) => { setDirty(true); setCompletion({ ...completion, romantic: e.target.value }); }} />
         </label>
         <label className="block block text-sm">
           <span className="font-semibold">Wrap-up letter after the friendship app</span>
-          <textarea className={`${input} mt-1 font-hand`} rows={5} value={completion.friendship} onChange={(e) => setCompletion({ ...completion, friendship: e.target.value })} />
+          <textarea className={`${input} mt-1 font-hand`} rows={5} value={completion.friendship} onChange={(e) => { setDirty(true); setCompletion({ ...completion, friendship: e.target.value }); }} />
         </label>
         <label className="block text-sm">
           <span className="font-semibold">Closing sign-off (your name, e.g. "Bunny ♡")</span>
-          <input className={`${input} mt-1 font-hand`} value={completion.signoff} onChange={(e) => setCompletion({ ...completion, signoff: e.target.value })} />
+          <input className={`${input} mt-1 font-hand`} value={completion.signoff} onChange={(e) => { setDirty(true); setCompletion({ ...completion, signoff: e.target.value }); }} />
         </label>
       </div>
 
@@ -138,7 +151,7 @@ export function SettingsEditor() {
         <h3 className="text-2xl">Atmosphere & themes</h3>
         <div className="flex flex-wrap gap-2">
           {THEMES.map((t) => (
-            <button key={t.slug} onClick={() => setTheme(t.slug)} aria-pressed={theme === t.slug}
+            <button key={t.slug} onClick={() => { setDirty(true); setTheme(t.slug); }} aria-pressed={theme === t.slug}
               className={`rounded-xl px-3 py-2 text-sm ${theme === t.slug ? "bg-rosewater font-bold text-berry" : "bg-card text-muted-foreground"}`}>
               {t.label}
             </button>
@@ -156,14 +169,14 @@ export function SettingsEditor() {
               <span>Full Nosy Mode on for <b>{a}</b> (shows the extra nosy chapters)</span>
             </label>
             <label className="flex items-center gap-2">
-              <input type="checkbox" checked={allowRevise[a]} onChange={(e) => setAllowRevise({ ...allowRevise, [a]: e.target.checked } as Settings["nosy_mode"])} />
+              <input type="checkbox" checked={allowRevise[a]} onChange={(e) => { setDirty(true); setAllowRevise({ ...allowRevise, [a]: e.target.checked } as Settings["nosy_mode"]); }} />
               <span>Respondents can revise submitted answers (<b>{a}</b>)</span>
             </label>
           </div>
         ))}
       </div>
 
-      <button className={btnPrimary} disabled={save.isPending} onClick={() => void saveAll()}>Save everything</button>
+      <button className={btnPrimary} disabled={save.isPending || !dirty} onClick={saveAll}>{save.isPending ? "Saving settings…" : "Save everything"}</button>
     </div>
   );
 }

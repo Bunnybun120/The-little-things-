@@ -21,7 +21,7 @@ export function AnswerInput({ question, inputId, value, onChange }: { question: 
               const cur = (head ?? "").split(", ").filter(Boolean);
               setChoice((picked ? cur.filter((x) => x !== o) : [...cur, o]).join(", "));
             }}
-            className={`rounded-full border px-4 py-1.5 text-sm ${picked ? "border-primary bg-primary text-primary-foreground" : "bg-card"}`}>{o}</button>
+            className={`answer-choice ${picked ? "is-selected" : ""}`}>{o}</button>
         );
       })}
     </div>

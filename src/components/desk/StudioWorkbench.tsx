@@ -3,6 +3,8 @@ import type { PointerEvent } from "react";
 import { ImagePlus, Layers, Move, Plus, RotateCcw, Trash2, Upload, Smartphone, Tablet, Monitor, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { applyStudioElementOverrides, findStudioElement, registerStudioElements } from "@/lib/studio-elements";
+import { moveBefore } from "@/lib/reorder";
+import { ReorderHandle } from "./ReorderHandle";
 
 type DecorationAnimation = "none" | "float" | "sway" | "twinkle";
 type ResponsiveSettings = { width: number; padding: number; typeScale: number; hideOrnaments: boolean };
@@ -41,9 +43,10 @@ const DEFAULT_RESPONSIVE: Record<Device, ResponsiveSettings> = {
   mobile: { width: 390, padding: 18, typeScale: 92, hideOrnaments: false },
 };
 
-export function StudioWorkbench({ value, onChange, onSaveDraft, onPublish, onRestore, onLoadDraft, hasDraft, initialTab = "canvas" }: {
+export function StudioWorkbench({ value, onChange, onSaveDraft, onPublish, onRestore, onLoadDraft, hasDraft, canSaveDraft = true, initialTab = "canvas" }: {
   value: StudioExtended; onChange: (v: StudioExtended) => void;
   onSaveDraft: () => void; onPublish: () => void; onRestore: () => void; onLoadDraft: () => void; hasDraft: boolean; initialTab?: string;
+  canSaveDraft?: boolean;
 }) {
   const [page, setPage] = useState<string>(PAGES[0] ?? "Front Porch");
   const [device, setDevice] = useState<(typeof DEVICES)[number]>("desktop");
@@ -140,16 +143,18 @@ export function StudioWorkbench({ value, onChange, onSaveDraft, onPublish, onRes
   const sectionLabels: Record<string, string> = { eyebrow: "Top eyebrow", hero: "Welcome letter", intro: "Three little notes", paths: "Application invitations", disclaimer: "The keeper's disclaimer", jar: "Question jar invitation", closing: "Closing quote" };
   const sectionOrder = value.sectionOrder ?? sectionIds;
   const hiddenSections = value.hiddenSections ?? [];
-  const moveSection = (id: string, delta: number) => {
-    const order = [...sectionOrder];
-    const index = order.indexOf(id);
-    const target = index + delta;
-    const currentId = order[index];
-    const targetId = order[target];
-    if (index < 0 || target < 0 || target >= order.length || currentId === undefined || targetId === undefined) return;
-    order[index] = targetId;
-    order[target] = currentId;
-    commit({ ...value, sectionOrder: order });
+  const reorderSection = (id: string, targetId: string | null) => {
+    const order = moveBefore(sectionOrder, id, targetId);
+    if (order.some((section, index) => section !== sectionOrder[index])) {
+      commit({ ...value, sectionOrder: order });
+    }
+  };
+  const moveSection = (id: string, delta: -1 | 1) => {
+    const index = sectionOrder.indexOf(id);
+    if (index < 0) return;
+    const targetId = delta < 0 ? sectionOrder[index - 1] : sectionOrder[index + 2] ?? null;
+    if (delta < 0 && !targetId) return;
+    reorderSection(id, targetId ?? null);
   };
   const visibleDecorations = useMemo(() => decorations.filter((d) => d.page === page && d.visible), [decorations, page]);
   const visitorStyle = selectedVisitor ? (value.elementStyles?.[selectedVisitor.id] ?? {}) : {};
@@ -269,7 +274,7 @@ export function StudioWorkbench({ value, onChange, onSaveDraft, onPublish, onRes
         ) : <p>Choose a decoration on the canvas, or add one from the Decorations room. Position, size, rotation and opacity are editable.</p>}
       </div>
     </>}
-    {tab === "canvas" && <div className="studio-panel"><h3>Page section arranger</h3><p>Reorder or temporarily hide the Front Porch sections. Other routes can be extended with registered page sections as they are added to the page architect.</p>{sectionOrder.map((id,index)=><div className="studio-layer-row" key={id}><span>{sectionLabels[id] ?? id}</span><button onClick={()=>moveSection(id,-1)} disabled={index===0}>↑</button><button onClick={()=>moveSection(id,1)} disabled={index===sectionOrder.length-1}>↓</button><label className="studio-hide-section"><input type="checkbox" checked={!hiddenSections.includes(id)} onChange={e=>commit({...value,hiddenSections:e.target.checked?hiddenSections.filter(x=>x!==id):[...hiddenSections,id]})}/> Visible</label></div>)}</div>}
+    {tab === "canvas" && <div className="studio-panel"><h3>Page section arranger</h3><p>Drag sections into place, or use the move buttons. Changes remain draft-only until you explicitly publish.</p>{sectionOrder.map((id,index)=><div className="studio-layer-row" data-reorder-id={id} key={id}><ReorderHandle id={id} label={sectionLabels[id] ?? id} onMove={reorderSection}/><span>{sectionLabels[id] ?? id}</span><button aria-label={`Move ${sectionLabels[id] ?? id} up`} onClick={()=>moveSection(id,-1)} disabled={index===0}>↑</button><button aria-label={`Move ${sectionLabels[id] ?? id} down`} onClick={()=>moveSection(id,1)} disabled={index===sectionOrder.length-1}>↓</button><label className="studio-hide-section"><input type="checkbox" checked={!hiddenSections.includes(id)} onChange={e=>commit({...value,hiddenSections:e.target.checked?hiddenSections.filter(x=>x!==id):[...hiddenSections,id]})}/> Visible</label></div>)}</div>}
     {tab === "decor" && (
       <div className="studio-panel-stack">
         <div className="studio-panel">
@@ -298,6 +303,6 @@ export function StudioWorkbench({ value, onChange, onSaveDraft, onPublish, onRes
     {tab === "responsive" && <div className="studio-panel-stack"><div className="studio-panel"><h3>Independent responsive layouts</h3><p>Each viewport has its own canvas width, page padding, type scale and ornament visibility settings.</p><div className="studio-device-switch large">{DEVICES.map(d=><button key={d} className={device===d?"active":""} onClick={()=>setDevice(d)}>{d}</button>)}</div><div className="studio-inspector-grid"><label>Canvas width <input type="range" min={device==="mobile"?320:device==="tablet"?600:900} max={device==="mobile"?480:device==="tablet"?1100:1800} value={currentResponsive.width} onChange={e=>updateResponsive({width:+e.target.value})}/><small>{currentResponsive.width}px</small></label><label>Page padding <input type="range" min="8" max="80" value={currentResponsive.padding} onChange={e=>updateResponsive({padding:+e.target.value})}/><small>{currentResponsive.padding}px</small></label><label>Typography scale <input type="range" min="75" max="125" value={currentResponsive.typeScale} onChange={e=>updateResponsive({typeScale:+e.target.value})}/><small>{currentResponsive.typeScale}%</small></label><label>Hide decorative ornaments <input type="checkbox" checked={currentResponsive.hideOrnaments} onChange={e=>updateResponsive({hideOrnaments:e.target.checked})}/></label></div></div><div className="studio-caution-note"><b>Important</b><p>These settings define the editable viewport presets. Existing page components still need to consume these responsive tokens individually; this is not a guarantee that every current component has been visually audited at every breakpoint.</p></div></div>}
     {tab === "motion" && <div className="studio-panel-stack"><div className="studio-panel"><h3>Animation workshop</h3><p>Configure the global motion policy and interaction effects. These settings are stored with the published design and respect reduced-motion preferences.</p><label className="studio-toggle-row"><span><b>Enable ambient motion</b><small>Respect visitors' reduced-motion preference.</small></span><input type="checkbox" checked={anim.enabled} onChange={e=>commit({...value,animationSettings:{...anim,enabled:e.target.checked}})}/></label><label className="studio-toggle-row"><span><b>Hover interactions</b><small>Gentle lift and ornament response.</small></span><input type="checkbox" checked={anim.hover} onChange={e=>commit({...value,animationSettings:{...anim,hover:e.target.checked}})}/></label><label className="studio-toggle-row"><span><b>Reveal transitions</b><small>Soft entrances for cards and letters.</small></span><input type="checkbox" checked={anim.reveal} onChange={e=>commit({...value,animationSettings:{...anim,reveal:e.target.checked}})}/></label><label className="studio-range-row">Intensity <input type="range" min="0" max="100" value={anim.intensity} onChange={e=>commit({...value,animationSettings:{...anim,intensity:+e.target.value}})}/><b>{anim.intensity}%</b></label><label className="studio-range-row">Speed <input type="range" min="50" max="200" value={anim.speed} onChange={e=>commit({...value,animationSettings:{...anim,speed:+e.target.value}})}/><b>{anim.speed}%</b></label><div className="studio-motion-preview"><Sparkles/> <span>Preview: a little movement, never at the expense of reading.</span></div></div><div className="studio-caution-note"><b>Accessibility</b><p>Visitors using prefers-reduced-motion must receive a reduced or static experience regardless of this setting.</p></div></div>}
     {tab === "components" && <div className="studio-panel-stack"><div className="studio-panel"><h3>Reusable component library</h3><p>Set shared visual defaults for common paper cards. Individual components can later receive page-level overrides.</p><div className="studio-inspector-grid"><label>Paper card corner radius <input type="range" min="0" max="40" value={component.radius} onChange={e=>commit({...value,componentStyles:{...components,"paper-card":{...component,radius:+e.target.value}}})}/><small>{component.radius}px</small></label><label>Soft shadow <input type="checkbox" checked={component.shadow} onChange={e=>commit({...value,componentStyles:{...components,"paper-card":{...component,shadow:e.target.checked}}})}/></label><label>Decorative border <input type="checkbox" checked={component.border} onChange={e=>commit({...value,componentStyles:{...components,"paper-card":{...component,border:e.target.checked}}})}/></label></div><div className="studio-component-specimen" style={{borderRadius:component.radius,boxShadow:component.shadow?"0 10px 28px #704b6020":"none",border:component.border?"1px solid #d9bdc1":"none"}}>A reusable paper card <span>♡</span></div></div><div className="studio-caution-note"><b>Component coverage</b><p>These master tokens are stored with the design. The existing question, response and card components must be progressively connected to these shared tokens before all overrides affect every instance.</p></div></div>}
-    {tab === "publish" && <div className="studio-panel-stack"><div className="studio-panel"><h3>Portable design backups</h3><p>Export your complete visual configuration or import a previous backup. This is separate from publishing to the live site.</p><div className="studio-publish-actions"><button className="secondary" onClick={exportDesign}>Export design JSON</button><button className="secondary" onClick={()=>importRef.current?.click()}>Import design JSON</button><input ref={importRef} hidden type="file" accept="application/json,.json" onChange={e=>{void importDesign(e.target.files?.[0]);e.target.value="";}}/></div></div><div className="studio-panel"><h3>Draft, publish & restore</h3><p>Save your in-progress design separately from the currently published design. Publishing applies the saved draft to the live site.</p><div className="studio-publish-actions"><button onClick={onSaveDraft}>Save draft</button><button onClick={onLoadDraft} disabled={!hasDraft}>Load saved draft</button><button onClick={onPublish}>Publish current design</button><button className="secondary" onClick={onRestore}><RotateCcw size={14}/> Restore published design</button></div><p className="studio-small-note">A true multi-user revision history requires a dedicated version table and database policy. This screen provides draft/published settings separation, not a full historical diff or unlimited rollback system.</p></div></div>}
+    {tab === "publish" && <div className="studio-panel-stack"><div className="studio-panel"><h3>Portable design backups</h3><p>Export your complete visual configuration or import a previous backup. This is separate from publishing to the live site.</p><div className="studio-publish-actions"><button className="secondary" onClick={exportDesign}>Export design JSON</button><button className="secondary" onClick={()=>importRef.current?.click()}>Import design JSON</button><input ref={importRef} hidden type="file" accept="application/json,.json" onChange={e=>{void importDesign(e.target.files?.[0]);e.target.value="";}}/></div></div>    <div className="studio-panel"><h3>Draft, publish & restore</h3><p>Save your in-progress design separately from the currently published design. Publishing applies the saved draft to the live site.</p><div className="studio-publish-actions"><button onClick={onSaveDraft} disabled={!canSaveDraft}>Save draft</button><button onClick={onLoadDraft} disabled={!hasDraft}>Load saved draft</button><button onClick={onPublish}>Publish current design</button><button className="secondary" onClick={onRestore}><RotateCcw size={14}/> Restore published design</button></div><p className="studio-small-note">A true multi-user revision history requires a dedicated version table and database policy. This screen provides draft/published settings separation, not a full historical diff or unlimited rollback system.</p></div></div>}
   </div>;
 }
