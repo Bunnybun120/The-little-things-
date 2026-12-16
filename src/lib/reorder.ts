@@ -25,3 +25,16 @@ export function moveToPosition(
   next.splice(targetIndex + (placement === "after" ? 1 : 0), 0, movedId);
   return next;
 }
+
+export function moveVisibleToPosition(
+  ids: string[],
+  visibleIds: string[],
+  movedId: string,
+  targetId: string,
+  placement: "before" | "after",
+): string[] {
+  const visibleOrder = moveToPosition(visibleIds, movedId, targetId, placement);
+  let visibleIndex = 0;
+  const visible = new Set(visibleIds);
+  return ids.map((id) => visible.has(id) ? visibleOrder[visibleIndex++] ?? id : id);
+}

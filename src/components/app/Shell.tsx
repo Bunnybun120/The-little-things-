@@ -46,13 +46,11 @@ export function Shell({ children }: { children: ReactNode }) {
     if (!design) return;
     // Assign the same deterministic IDs used by the Studio iframe, then apply
     // saved properties by ID. Old selector-keyed backups remain supported.
-    const applyOverrides = () => {
-      registerStudioElements(document);
-      applyStudioElementOverrides(document, design.elementStyles ?? {}, design.elementText ?? {});
+    const applyLegacyOverrides = (root: ParentNode) => {
       for (const [legacySelector, styles] of Object.entries(design.elementStyles ?? {})) {
         if (!legacySelector.startsWith("#") && !legacySelector.startsWith("body ")) continue;
         try {
-          document.querySelectorAll<HTMLElement>(legacySelector).forEach((element) => {
+          root.querySelectorAll<HTMLElement>(legacySelector).forEach((element) => {
             for (const [key, value] of Object.entries(styles)) {
               if (typeof value === "string") (element.style as unknown as Record<string, string>)[key] = value;
             }
@@ -62,18 +60,44 @@ export function Shell({ children }: { children: ReactNode }) {
       for (const [legacySelector, text] of Object.entries(design.elementText ?? {})) {
         if (!legacySelector.startsWith("#") && !legacySelector.startsWith("body ")) continue;
         try {
-          document.querySelectorAll(legacySelector).forEach((element) => {
+          root.querySelectorAll(legacySelector).forEach((element) => {
             if (element.children.length === 0 && element.textContent !== text) element.textContent = text;
           });
         } catch { /* Ignore stale legacy selectors. */ }
       }
     };
-    applyOverrides();
+    registerStudioElements(document);
+    applyStudioElementOverrides(document, design.elementStyles ?? {}, design.elementText ?? {});
+    applyLegacyOverrides(document);
+
     // Some application routes hydrate their question content after the shell.
-    // Observe inserted nodes so saved element overrides reach that late content too.
-    const observer = new MutationObserver(() => applyOverrides());
+    // Apply overrides only to new subtrees instead of rescanning the whole page
+    // on every React DOM update.
+    const pending = new Set<Element>();
+    let frame = 0;
+    const observer = new MutationObserver((records) => {
+      for (const record of records) {
+        for (const node of record.addedNodes) {
+          if (node.nodeType === Node.ELEMENT_NODE) pending.add(node as Element);
+        }
+      }
+      if (!pending.size || frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        const roots = [...pending].filter((element) => ![...pending].some((other) => other !== element && other.contains(element)));
+        pending.clear();
+        for (const root of roots) {
+          registerStudioElements(document, root);
+          applyStudioElementOverrides(root, design.elementStyles ?? {}, design.elementText ?? {});
+          applyLegacyOverrides(root);
+        }
+      });
+    });
     observer.observe(document.body, { childList: true, subtree: true });
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      if (frame) window.cancelAnimationFrame(frame);
+    };
   }, [pathname, siteSettings.data?.studio_design]);
 
   return (

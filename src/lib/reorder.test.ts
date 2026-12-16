@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { moveBefore, moveToPosition } from "./reorder";
+import { moveBefore, moveToPosition, moveVisibleToPosition } from "./reorder";
 
 describe("moveBefore", () => {
   it("moves an item before the drop target", () => {
@@ -11,6 +11,11 @@ describe("moveBefore", () => {
     it("places an item before or after a drop target", () => {
       expect(moveToPosition(["a", "b", "c"], "a", "b", "after")).toEqual(["b", "a", "c"]);
       expect(moveToPosition(["a", "b", "c"], "c", "a", "before")).toEqual(["c", "a", "b"]);
+    });
+
+    it("reorders visible questions without shifting archived question slots", () => {
+      expect(moveVisibleToPosition(["a", "archived", "b", "c"], ["a", "b", "c"], "a", "b", "after"))
+        .toEqual(["b", "archived", "a", "c"]);
     });
 
     it("keeps the original order when the moved or target item is missing", () => {

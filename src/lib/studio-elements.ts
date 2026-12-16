@@ -23,6 +23,12 @@ export type StudioElementRegistryEntry = {
 
 const EDITABLE_SELECTOR = "h1,h2,h3,h4,p,span,a,button,article,section,label";
 
+function scopedElements(root: ParentNode, selector: string): HTMLElement[] {
+  const elements = Array.from(root.querySelectorAll<HTMLElement>(selector));
+  if (root instanceof HTMLElement && root.matches(selector)) elements.unshift(root);
+  return elements;
+}
+
 function hashString(value: string): string {
   let hash = 2166136261;
   for (let i = 0; i < value.length; i += 1) {
@@ -52,8 +58,8 @@ function structuralPath(element: Element): string {
   return parts.join("/");
 }
 
-export function registerStudioElements(doc: Document): StudioElementRegistryEntry[] {
-  const elements = Array.from(doc.querySelectorAll<HTMLElement>(EDITABLE_SELECTOR));
+export function registerStudioElements(doc: Document, scope: ParentNode = doc): StudioElementRegistryEntry[] {
+  const elements = scopedElements(scope, EDITABLE_SELECTOR);
   const seen = new Map<string, number>();
   return elements
     .filter((element) => !element.closest(".house-sidebar, [data-studio-ignore='true']"))
@@ -74,18 +80,23 @@ export function registerStudioElements(doc: Document): StudioElementRegistryEntr
     });
 }
 
-export function findStudioElement(doc: Document | null | undefined, id: string): HTMLElement | null {
-  if (!doc) return null;
-  return Array.from(doc.querySelectorAll<HTMLElement>("[data-studio-id]")).find((element) => element.dataset["studioId"] === id) ?? null;
+export function findStudioElement(root: ParentNode | null | undefined, id: string): HTMLElement | null {
+  if (!root) return null;
+  return scopedElements(root, "[data-studio-id]").find((element) => element.dataset["studioId"] === id) ?? null;
 }
 
 export function applyStudioElementOverrides(
-  doc: Document,
+  root: ParentNode,
   styles: Record<string, StudioElementStyle> = {},
   texts: Record<string, string> = {},
 ): void {
+  const elements = new Map(
+    scopedElements(root, "[data-studio-id]")
+      .map((element) => [element.dataset["studioId"], element] as const)
+      .filter((entry): entry is readonly [string, HTMLElement] => !!entry[0]),
+  );
   for (const [id, style] of Object.entries(styles)) {
-    const element = findStudioElement(doc, id);
+    const element = elements.get(id);
     if (!element) continue;
     for (const [key, value] of Object.entries(style)) {
       if (typeof value === "string" && value.trim()) {
@@ -94,7 +105,7 @@ export function applyStudioElementOverrides(
     }
   }
   for (const [id, text] of Object.entries(texts)) {
-    const element = findStudioElement(doc, id);
+    const element = elements.get(id);
     if (element && element.children.length === 0 && element.textContent !== text) element.textContent = text;
   }
 }

@@ -445,7 +445,38 @@ h1, h2, h3 { font-family: var(--ff-serif); font-weight: 400; line-height: 1.12; 
 .question-jar-action { min-height: 52px; align-self: flex-start; padding: 12px 21px; border-radius: 13px; font-size: 16px; }
 
 /* Creative Studio workbench */
-.creative-studio { width: 100%; color: #57424b; }
+.creative-studio { width: 100%; color: var(--studio-ui-ink, #57424b); }
+.creative-studio .studio-topbar { border-color: color-mix(in srgb, var(--studio-ui-gold) 38%, white); background: linear-gradient(105deg, var(--studio-ui-paper), color-mix(in srgb, var(--studio-ui-rose) 18%, var(--studio-ui-paper)) 72%, color-mix(in srgb, var(--studio-ui-gold) 13%, var(--studio-ui-paper))); }
+.creative-studio .studio-workbench { border-color: color-mix(in srgb, var(--studio-ui-gold) 35%, white); background: color-mix(in srgb, var(--studio-ui-paper) 94%, white); }
+.creative-studio .studio-rail { border-color: color-mix(in srgb, var(--studio-ui-rose) 30%, white); background: linear-gradient(180deg, color-mix(in srgb, var(--studio-ui-rose) 14%, var(--studio-ui-paper)), color-mix(in srgb, var(--studio-ui-paper) 90%, var(--studio-ui-gold))); }
+.creative-studio .studio-canvas { background-color: color-mix(in srgb, var(--studio-ui-paper) 94%, white); background-image: radial-gradient(color-mix(in srgb, var(--studio-ui-gold) 55%, transparent) 0.55px, transparent .55px); }
+.creative-studio .studio-panel,
+.creative-studio .studio-theme-card,
+.creative-studio .studio-stat-card,
+.creative-studio .studio-quick-rooms a { border-color: color-mix(in srgb, var(--studio-ui-gold) 30%, white); background-color: color-mix(in srgb, var(--studio-ui-paper) 87%, white); }
+.creative-studio .studio-panel h3,
+.creative-studio .studio-embedded-intro h3,
+.creative-studio .studio-room-heading-block h2,
+.creative-studio .studio-stat-card b,
+.creative-studio .studio-quick-rooms b { color: var(--studio-ui-berry); }
+.creative-studio .studio-room-link.active,
+.creative-studio .studio-choice-grid button.selected { border-color: color-mix(in srgb, var(--studio-ui-rose) 65%, white); background: color-mix(in srgb, var(--studio-ui-rose) 18%, var(--studio-ui-paper)); }
+.creative-studio .studio-save-button { border-color: var(--studio-ui-rose); background: var(--studio-ui-berry); }
+.creative-studio .question-editor-row { border-color: color-mix(in srgb, var(--studio-ui-gold) 34%, white); background: color-mix(in srgb, var(--studio-ui-paper) 84%, white); color: var(--studio-ui-ink); }
+.question-editor-heading { display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, 360px); align-items: start; gap: 14px; }
+.question-editor-copy { min-width: 0; overflow-wrap: anywhere; }
+.question-editor-copy > p:first-child { margin: 0; }
+.question-editor-actions { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 7px; }
+.question-editor-actions > * { max-width: 100%; }
+.question-editor-actions button { min-height: 40px; }
+.reply-editor-fullscreen { position: fixed; z-index: 80; inset: 12px; overflow-y: auto; padding: clamp(18px, 4vw, 42px); border: 1px solid var(--border); border-radius: 18px; background: var(--background); box-shadow: 0 18px 70px #30202a55; }
+.reply-editor-fullscreen .reply-editor-toolbar { position: sticky; z-index: 1; top: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0 14px; background: var(--background); }
+.reply-editor-fullscreen .reply-body-input { min-height: min(42vh, 480px); }
+@media (max-width: 760px) {
+  .question-editor-heading { grid-template-columns: minmax(0, 1fr); }
+  .question-editor-actions { justify-content: flex-start; }
+  .reply-editor-fullscreen { inset: 6px; padding: 16px; }
+}
 .studio-topbar { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 17px 21px; border: 1px solid #e4d5c6; border-radius: 19px 19px 0 0; background: linear-gradient(105deg, #fffaf2, #f7e9ed 72%, #f2e8dc); }
 .studio-topbar-title, .studio-topbar-actions { display: flex; align-items: center; gap: 12px; }
 .studio-topbar-title > a { display: grid; width: 33px; height: 33px; place-items: center; border: 1px solid #e6d5c7; border-radius: 50%; color: #80596c; }

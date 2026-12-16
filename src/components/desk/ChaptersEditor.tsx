@@ -7,7 +7,7 @@ import { ownerBankQuery, btn, btnPrimary, input, APP_LABEL } from "./shared";
 import { ReorderHandle } from "./ReorderHandle";
 import { SaveFeedback } from "@/components/app/SaveFeedback";
 import { useUnsavedChangesWarning } from "@/components/app/save-state";
-import { moveBefore } from "@/lib/reorder";
+import { moveToPosition } from "@/lib/reorder";
 
 const APPS = ["romantic", "friendship", "jar"] as const;
 type App = (typeof APPS)[number];
@@ -86,13 +86,15 @@ export function ChaptersEditor() {
   });
 
   const reorder = useMutation({
-    mutationFn: async ({ ids, movedId, targetId }: { ids: string[]; movedId: string; targetId: string | null }) => {
-      const orderedIds = moveBefore(ids, movedId, targetId);
-      for (const [position, id] of orderedIds.entries()) {
+    mutationFn: async ({ ids, movedId, targetId, placement }: { ids: string[]; movedId: string; targetId: string; placement: "before" | "after" }) => {
+      const orderedIds = moveToPosition(ids, movedId, targetId, placement);
+      const changed = orderedIds.flatMap((id, position) => ids[position] === id ? [] : [{ id, position }]);
+      const results = await Promise.all(changed.map(async ({ id, position }) => {
         const { data, error } = await supabase.from("chapters").update({ position, number: position + 1 }).eq("id", id).select("id").single();
-        if (error) throw error;
-        if (!data) throw new Error(`The new position for chapter ${position + 1} was not confirmed.`);
-      }
+        return { position, data, error };
+      }));
+      const failed = results.find(({ data, error }) => error || !data);
+      if (failed) throw failed.error ?? new Error(`The new position for chapter ${failed.position + 1} was not confirmed.`);
     },
     onSuccess: onSaved,
     onError,
@@ -102,16 +104,16 @@ export function ChaptersEditor() {
   if (!bank.data) return <p className="font-hand text-mauve">Opening the table of contents…</p>;
   const chapters = [...bank.data[app]].sort((a, b) => a.position - b.position);
 
-  const moveChapter = (movedId: string, targetId: string | null) => {
+  const moveChapter = (movedId: string, targetId: string, placement: "before" | "after") => {
     setDirty(true);
     setSaveError(null);
-    reorder.mutate({ ids: chapters.map((chapter) => chapter.id), movedId, targetId });
+    reorder.mutate({ ids: chapters.map((chapter) => chapter.id), movedId, targetId, placement });
   };
   const moveBy = (index: number, delta: -1 | 1) => {
     const moved = chapters[index];
-    if (!moved) return;
-    const targetId = delta < 0 ? chapters[index - 1]?.id ?? null : chapters[index + 2]?.id ?? null;
-    moveChapter(moved.id, targetId);
+    const target = chapters[index + delta];
+    if (!moved || !target) return;
+    moveChapter(moved.id, target.id, delta < 0 ? "before" : "after");
   };
 
   return (

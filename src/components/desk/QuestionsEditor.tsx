@@ -8,7 +8,7 @@ import { ownerBankQuery, draftsQuery, btn, btnPrimary, input, APP_LABEL } from "
 import { ReorderHandle } from "./ReorderHandle";
 import { SaveFeedback } from "@/components/app/SaveFeedback";
 import { useUnsavedChangesWarning } from "@/components/app/save-state";
-import { moveBefore } from "@/lib/reorder";
+import { moveVisibleToPosition } from "@/lib/reorder";
 
 const APPS = ["romantic", "friendship", "jar"] as const;
 type App = (typeof APPS)[number];
@@ -63,16 +63,20 @@ export function QuestionsEditor() {
     setSaveError(null);
   };
 
-  const invalidate = async () => {
+  const invalidateQuestions = async () => {
     await Promise.all([
       qc.invalidateQueries({ queryKey: ["owner-bank"] }),
-      qc.invalidateQueries({ queryKey: ["reply-drafts"] }),
-      qc.invalidateQueries({ queryKey: ["published_replies"] }),
       qc.invalidateQueries({ queryKey: ["bank"] }),
     ]);
   };
-  const onSaved = async () => {
-    await invalidate();
+  const invalidateReplies = async () => {
+    await Promise.all([
+      qc.invalidateQueries({ queryKey: ["reply-drafts"] }),
+      qc.invalidateQueries({ queryKey: ["published_replies"] }),
+    ]);
+  };
+  const onSaved = async (kind: "questions" | "replies") => {
+    await (kind === "questions" ? invalidateQuestions() : invalidateReplies());
     setLastSavedAt(new Date().toISOString());
     updateDirtyFromEditors();
     setSaveError(null);
@@ -81,7 +85,7 @@ export function QuestionsEditor() {
     const message = cause instanceof Error ? cause.message : "The change could not be saved.";
     console.error("[Studio] Saving question changes failed.", cause);
     setSaveError(message);
-    void invalidate();
+    void Promise.all([invalidateQuestions(), invalidateReplies()]);
     toast.error("That change didn't save. Your edits are still here.");
   };
 
@@ -93,7 +97,7 @@ export function QuestionsEditor() {
     },
     onSuccess: async (_data, variables) => {
       if (variables.fieldKey) pendingQuestionFields.current.delete(variables.fieldKey);
-      await onSaved();
+      await onSaved("questions");
     },
     onError,
   });
@@ -105,7 +109,7 @@ export function QuestionsEditor() {
       if (error) throw error;
       if (!data) throw new Error("The new question was not confirmed by Supabase.");
     },
-    onSuccess: onSaved,
+    onSuccess: () => onSaved("questions"),
     onError,
   });
 
@@ -121,7 +125,7 @@ export function QuestionsEditor() {
     },
     onSuccess: async (_data, variables) => {
       if (draftBodyRef.current === variables.body && draftPromptRef.current === variables.prompt) replyDraftDirty.current = false;
-      await onSaved();
+      await onSaved("replies");
     },
     onError,
   });
@@ -145,7 +149,7 @@ export function QuestionsEditor() {
     },
     onSuccess: async (_data, variables) => {
       if (draftBodyRef.current === variables.body && draftPromptRef.current === variables.prompt) replyDraftDirty.current = false;
-      await onSaved();
+      await onSaved("replies");
     },
     onError,
   });
@@ -156,21 +160,47 @@ export function QuestionsEditor() {
       if (error) throw error;
       if (!data) throw new Error("The reply unpublish was not confirmed by Supabase.");
     },
-    onSuccess: onSaved,
+    onSuccess: () => onSaved("replies"),
     onError,
   });
 
   const reorderQuestions = useMutation({
-    mutationFn: async ({ ids, movedId, targetId }: { ids: string[]; movedId: string; targetId: string | null }) => {
-      const orderedIds = moveBefore(ids, movedId, targetId);
-      for (const [position, id] of orderedIds.entries()) {
+    mutationFn: async ({ ids, visibleIds, movedId, targetId, placement }: { ids: string[]; visibleIds: string[]; movedId: string; targetId: string; placement: "before" | "after"; app: App; chapterId: string }) => {
+      const orderedIds = moveVisibleToPosition(ids, visibleIds, movedId, targetId, placement);
+      const changed = orderedIds.flatMap((id, position) => ids[position] === id ? [] : [{ id, position }]);
+      const results = await Promise.all(changed.map(async ({ id, position }) => {
         const { data, error } = await supabase.from("questions").update({ position }).eq("id", id).select("id").single();
-        if (error) throw error;
-        if (!data) throw new Error(`The new position for question ${position + 1} was not confirmed.`);
-      }
+        return { id, position, data, error };
+      }));
+      const failed = results.find(({ data, error }) => error || !data);
+      if (failed) throw failed.error ?? new Error(`The new position for question ${failed.position + 1} was not confirmed.`);
     },
-    onSuccess: onSaved,
-    onError,
+    onMutate: async (variables) => {
+      await qc.cancelQueries({ queryKey: ownerBankQuery.queryKey });
+      const previous = qc.getQueryData(ownerBankQuery.queryKey);
+      const orderedIds = moveVisibleToPosition(variables.ids, variables.visibleIds, variables.movedId, variables.targetId, variables.placement);
+      qc.setQueryData(ownerBankQuery.queryKey, (current) => {
+        if (!current) return current;
+        const chapters = current[variables.app].map((chapter) => {
+          if (chapter.id !== variables.chapterId) return chapter;
+          const questionsById = new Map(chapter.questions.map((question) => [question.id, question]));
+          return {
+            ...chapter,
+            questions: orderedIds.flatMap((id, position) => {
+              const question = questionsById.get(id);
+              return question ? [{ ...question, position }] : [];
+            }),
+          };
+        });
+        return { ...current, [variables.app]: chapters };
+      });
+      return { previous };
+    },
+    onSuccess: () => onSaved("questions"),
+    onError: (cause, _variables, context) => {
+      if (context?.previous) qc.setQueryData(ownerBankQuery.queryKey, context.previous);
+      onError(cause);
+    },
   });
 
   const moveQuestion = useMutation({
@@ -198,7 +228,7 @@ export function QuestionsEditor() {
       }
     },
     onSuccess: async () => {
-      await onSaved();
+      await onSaved("questions");
       setMovingQuestionId(null);
       setTargetChapterId("");
     },
@@ -213,16 +243,21 @@ export function QuestionsEditor() {
 
   const chapters = bank.data[app];
   const current = chapters.find((c) => c.id === chapterId) ?? chapters[0];
+  if (!current) return <p className="font-hand text-mauve">There are no chapters in this application yet.</p>;
   const open = current?.questions.find((q) => q.id === openId) ?? null;
+  const visibleQuestions = current?.questions.filter((question) => !question.archived_at) ?? [];
+  const orderedIds = current?.questions.map((question) => question.id) ?? [];
+  const visibleIds = visibleQuestions.map((question) => question.id);
   const busy = updateQuestion.isPending || addQuestion.isPending || saveDraft.isPending || publish.isPending || unpublish.isPending || reorderQuestions.isPending || moveQuestion.isPending;
   const status = busy ? "saving" : saveError ? "error" : dirty ? "unsaved" : lastSavedAt ? "saved" : "idle";
-  const moveBy = (ids: string[], questionId: string, delta: -1 | 1) => {
-    const index = ids.indexOf(questionId);
+  const moveBy = (ids: string[], visibleIds: string[], questionId: string, delta: -1 | 1) => {
+    const index = visibleIds.indexOf(questionId);
     if (index < 0) return;
-    const targetId = delta < 0 ? ids[index - 1] ?? null : ids[index + 2] ?? null;
+    const targetId = visibleIds[index + delta];
+    if (!targetId) return;
     setDirty(true);
     setSaveError(null);
-    reorderQuestions.mutate({ ids, movedId: questionId, targetId });
+    reorderQuestions.mutate({ ids, visibleIds, movedId: questionId, targetId, placement: delta < 0 ? "before" : "after", app, chapterId: current?.id ?? "" });
   };
 
   const openReplyEditor = (q: Question) => {
@@ -274,32 +309,31 @@ export function QuestionsEditor() {
       <SaveFeedback status={status} lastSavedAt={lastSavedAt} error={saveError} />
 
       <ul className="space-y-2">
-        {current?.questions.filter((q) => !q.archived_at).map((q, index, visibleQuestions) => {
+        {visibleQuestions.map((q, index) => {
           const hasReply = replies.data.has(q.id);
           const hasDraft = drafts.data.has(q.id);
-          const orderedIds = current.questions.map((question) => question.id);
           return (
             <li key={q.id} data-reorder-id={q.id} className="paper question-editor-row p-4">
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div className="min-w-0 flex-1">
+              <div className="question-editor-heading">
+                <div className="question-editor-copy">
                   <p className="font-hand text-lg leading-snug">{q.text}</p>
                   <p className="mt-1 text-xs text-muted-foreground">
                     {QUESTION_TYPES[q.qtype] ?? q.qtype}
                     {q.required ? " · required" : ""}{q.sensitive ? " · sensitive" : ""}{q.hidden ? " · hidden" : ""}
                   </p>
                 </div>
-                <div className="flex shrink-0 flex-wrap gap-1">
+                <div className="question-editor-actions">
                   <span className={`rounded-full px-2 py-0.5 text-xs ${hasReply ? "bg-[hsl(150_40%_88%)] text-[hsl(150_40%_20%)]" : hasDraft ? "bg-[hsl(45_60%_88%)] text-[hsl(45_60%_25%)]" : "bg-muted text-muted-foreground"}`}>
                     {hasReply ? "reply published" : hasDraft ? "draft saved" : "no reply"}
                   </span>
                   <button className={btn} onClick={() => openId === q.id ? closeReplyEditor() : openReplyEditor(q)}>{openId === q.id ? "Close" : "Edit"}</button>
-                  <ReorderHandle id={q.id} label={q.text} onMove={(movedId, targetId) => {
+                  <ReorderHandle id={q.id} label={q.text} onMove={(movedId, targetId, placement) => {
                     setDirty(true);
                     setSaveError(null);
-                    reorderQuestions.mutate({ ids: orderedIds, movedId, targetId });
+                    reorderQuestions.mutate({ ids: orderedIds, visibleIds, movedId, targetId, placement, app, chapterId: current.id });
                   }} disabled={busy} />
-                  <button className={btn} aria-label={`Move question ${index + 1} up`} disabled={index === 0 || busy} onClick={() => moveBy(orderedIds, q.id, -1)}>↑</button>
-                  <button className={btn} aria-label={`Move question ${index + 1} down`} disabled={index === visibleQuestions.length - 1 || busy} onClick={() => moveBy(orderedIds, q.id, 1)}>↓</button>
+                  <button className={btn} aria-label={`Move question ${index + 1} up`} disabled={index === 0 || busy} onClick={() => moveBy(orderedIds, visibleIds, q.id, -1)}>↑</button>
+                  <button className={btn} aria-label={`Move question ${index + 1} down`} disabled={index === visibleQuestions.length - 1 || busy} onClick={() => moveBy(orderedIds, visibleIds, q.id, 1)}>↓</button>
                   <button className={btn} disabled={busy} onClick={() => { setMovingQuestionId(movingQuestionId === q.id ? null : q.id); setTargetChapterId(""); }}>Move…</button>
                 </div>
               </div>

@@ -30,4 +30,19 @@ describe("studio element identity", () => {
     expect(paragraph?.style.color).toBe("rgb(80, 20, 40)");
     expect(paragraph?.style.padding).toBe("12px");
   });
+
+  it("limits registration and overrides to a newly inserted subtree", () => {
+    const doc = document.implementation.createHTMLDocument();
+    doc.body.innerHTML = '<main><p data-studio-id="existing">Keep</p><section><p>Inserted</p></section></main>';
+    const inserted = doc.querySelector("section");
+    if (!inserted) throw new Error("Test section was not created.");
+
+    const registered = registerStudioElements(doc, inserted);
+    applyStudioElementOverrides(inserted, { existing: { color: "red" } }, { existing: "Changed" });
+
+    expect(registered).toHaveLength(2);
+    expect(registered.some((entry) => entry.tag === "section")).toBe(true);
+    expect(inserted.querySelector("p")?.dataset["studioId"]).toBeTruthy();
+    expect(doc.querySelector('[data-studio-id="existing"]')?.textContent).toBe("Keep");
+  });
 });
