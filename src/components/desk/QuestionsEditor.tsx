@@ -322,7 +322,7 @@ export function QuestionsEditor() {
                     {q.required ? " · required" : ""}{q.sensitive ? " · sensitive" : ""}{q.hidden ? " · hidden" : ""}
                   </p>
                 </div>
-                <div className="question-editor-actions">
+                <div className="question-editor-actions" role="toolbar" aria-label={`Editing controls for question ${index + 1}`}>
                   <span className={`rounded-full px-2 py-0.5 text-xs ${hasReply ? "bg-[hsl(150_40%_88%)] text-[hsl(150_40%_20%)]" : hasDraft ? "bg-[hsl(45_60%_88%)] text-[hsl(45_60%_25%)]" : "bg-muted text-muted-foreground"}`}>
                     {hasReply ? "reply published" : hasDraft ? "draft saved" : "no reply"}
                   </span>

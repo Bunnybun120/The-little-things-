@@ -180,20 +180,20 @@ export function InterstitialsEditor() {
 
       <ul className="space-y-2">
         {ordered.map((i, index) => (
-          <li key={i.id} data-reorder-id={i.id} className="paper p-4">
-            <div className="flex flex-wrap items-start gap-2">
-              <textarea className={`${input} flex-1 min-w-[220px]`} rows={2} defaultValue={i.body}
+          <li key={i.id} data-reorder-id={i.id} className="paper interstitial-editor-row p-4">
+            <div className="interstitial-editor-copy">
+              <textarea className={input} rows={3} defaultValue={i.body}
                 onChange={() => { setDirty(true); setSaveError(null); }}
                 onBlur={(e) => e.target.value.trim() && e.target.value !== i.body ? update.mutate({ id: i.id, patch: { body: e.target.value.trim() } }) : setDirty(false)} />
-              <div className="flex flex-col gap-1">
-                <select className={`${input} w-[220px]`} value={i.trigger_type} onChange={(e) => { setDirty(true); update.mutate({ id: i.id, patch: { trigger_type: e.target.value } }); }}>
-                  {Object.entries(TRIGGERS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-                </select>
-                <select className={`${input} w-[220px]`} value={i.app ?? ""} onChange={(e) => { setDirty(true); update.mutate({ id: i.id, patch: { app: e.target.value || null } }); }}>
-                  <option value="">Both apps</option>
-                  {APPS.map((a) => <option key={a} value={a}>{APP_LABEL[a]}</option>)}
-                </select>
-              </div>
+            </div>
+            <div className="interstitial-editor-controls">
+              <select className={input} value={i.trigger_type} onChange={(e) => { setDirty(true); update.mutate({ id: i.id, patch: { trigger_type: e.target.value } }); }}>
+                {Object.entries(TRIGGERS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+              </select>
+              <select className={input} value={i.app ?? ""} onChange={(e) => { setDirty(true); update.mutate({ id: i.id, patch: { app: e.target.value || null } }); }}>
+                <option value="">Both apps</option>
+                {APPS.map((a) => <option key={a} value={a}>{APP_LABEL[a]}</option>)}
+              </select>
               <div className="flex flex-col gap-1">
                 <label className="flex items-center gap-1.5 text-sm">
                   <input type="checkbox" checked={i.published} onChange={(e) => { setDirty(true); update.mutate({ id: i.id, patch: { published: e.target.checked } }); }} />

@@ -41,7 +41,7 @@ const TABS = [
 ] as const;
 const DEFAULT_RESPONSIVE: Record<Device, ResponsiveSettings> = {
   desktop: { width: 1180, padding: 40, typeScale: 100, hideOrnaments: false },
-  tablet: { width: 760, padding: 28, typeScale: 96, hideOrnaments: false },
+  tablet: { width: 960, padding: 28, typeScale: 96, hideOrnaments: false },
   mobile: { width: 390, padding: 18, typeScale: 92, hideOrnaments: false },
 };
 
