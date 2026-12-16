@@ -26,6 +26,10 @@ function Porch() {
   const order = (id: string) => Math.max(0, sectionOrder.indexOf(id));
   return (
     <div className="front-porch" data-studio-id="porch-root">
+      <div className="porch-account-action">
+        <span>Already have a little place here?</span>
+        <Link to="/login">Sign in to save your answers <span aria-hidden="true">♡</span></Link>
+      </div>
       <div data-studio-id="porch-eyebrow" className="porch-eyebrow" data-porch-section="eyebrow" style={{order:order("eyebrow")}} hidden={hiddenSections.includes("eyebrow")}><span>✧</span> {c("eyebrow", "A little place to get to know one another")} <span>✧</span></div>
       <section data-studio-id="porch-hero" className="porch-hero" data-porch-section="hero" style={{order:order("hero")}} hidden={hiddenSections.includes("hero")}>
         <div className="porch-hero-ornament ornament-left" aria-hidden="true">❀</div>

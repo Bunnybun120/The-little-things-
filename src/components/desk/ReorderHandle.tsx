@@ -1,4 +1,4 @@
-import { useRef, useState, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { GripVertical } from "lucide-react";
 
 export function ReorderHandle({
@@ -9,35 +9,51 @@ export function ReorderHandle({
 }: {
   id: string;
   label: string;
-  onMove: (movedId: string, targetId: string) => void;
+  onMove: (movedId: string, targetId: string, placement: "before" | "after") => void;
   disabled?: boolean;
 }) {
   const pointerId = useRef<number | null>(null);
   const [dragging, setDragging] = useState(false);
+  const onMoveRef = useRef(onMove);
+  onMoveRef.current = onMove;
+
+  useEffect(() => {
+    if (!dragging) return;
+
+    const finish = (event: globalThis.PointerEvent) => {
+      if (pointerId.current !== event.pointerId) return;
+      const element = document.elementFromPoint(event.clientX, event.clientY);
+      const row = element instanceof Element
+        ? element.closest<HTMLElement>("[data-reorder-id]")
+        : null;
+      const target = row?.dataset["reorderId"];
+      if (target && target !== id) {
+        const rect = row.getBoundingClientRect();
+        onMoveRef.current(id, target, event.clientY < rect.top + rect.height / 2 ? "before" : "after");
+      }
+      pointerId.current = null;
+      setDragging(false);
+    };
+
+    const cancel = (event: globalThis.PointerEvent) => {
+      if (pointerId.current !== event.pointerId) return;
+      pointerId.current = null;
+      setDragging(false);
+    };
+
+    window.addEventListener("pointerup", finish);
+    window.addEventListener("pointercancel", cancel);
+    return () => {
+      window.removeEventListener("pointerup", finish);
+      window.removeEventListener("pointercancel", cancel);
+    };
+  }, [dragging, id]);
 
   const start = (event: PointerEvent<HTMLButtonElement>) => {
     if (event.button !== 0) return;
     event.preventDefault();
     pointerId.current = event.pointerId;
     setDragging(true);
-    event.currentTarget.setPointerCapture(event.pointerId);
-  };
-
-  const finish = (event: PointerEvent<HTMLButtonElement>) => {
-    if (pointerId.current !== event.pointerId) return;
-    const element = document.elementFromPoint(event.clientX, event.clientY);
-    const target = element instanceof Element
-      ? element.closest<HTMLElement>("[data-reorder-id]")?.dataset["reorderId"]
-      : undefined;
-    if (target && target !== id) onMove(id, target);
-    pointerId.current = null;
-    setDragging(false);
-  };
-
-  const cancel = (event: PointerEvent<HTMLButtonElement>) => {
-    if (pointerId.current !== event.pointerId) return;
-    pointerId.current = null;
-    setDragging(false);
   };
 
   return (
@@ -48,9 +64,6 @@ export function ReorderHandle({
       title={`Drag to reorder ${label}`}
       disabled={disabled}
       onPointerDown={start}
-      onPointerUp={finish}
-      onPointerCancel={cancel}
-      onLostPointerCapture={cancel}
     >
       <GripVertical size={18} aria-hidden="true" />
     </button>

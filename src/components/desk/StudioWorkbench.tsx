@@ -1,10 +1,12 @@
-import { useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { PointerEvent } from "react";
 import { ImagePlus, Layers, Move, Plus, RotateCcw, Trash2, Upload, Smartphone, Tablet, Monitor, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { applyStudioElementOverrides, findStudioElement, registerStudioElements } from "@/lib/studio-elements";
-import { moveBefore } from "@/lib/reorder";
+import { applyPageStudioPalette, applyStudioDesign } from "@/lib/theme";
+import { moveToPosition } from "@/lib/reorder";
 import { ReorderHandle } from "./ReorderHandle";
+import type { StudioDesign } from "@/lib/bank";
 
 type DecorationAnimation = "none" | "float" | "sway" | "twinkle";
 type ResponsiveSettings = { width: number; padding: number; typeScale: number; hideOrnaments: boolean };
@@ -44,7 +46,7 @@ const DEFAULT_RESPONSIVE: Record<Device, ResponsiveSettings> = {
 };
 
 export function StudioWorkbench({ value, onChange, onSaveDraft, onPublish, onRestore, onLoadDraft, hasDraft, canSaveDraft = true, initialTab = "canvas" }: {
-  value: StudioExtended; onChange: (v: StudioExtended) => void;
+  value: StudioDesign & StudioExtended; onChange: (v: StudioExtended) => void;
   onSaveDraft: () => void; onPublish: () => void; onRestore: () => void; onLoadDraft: () => void; hasDraft: boolean; initialTab?: string;
   canSaveDraft?: boolean;
 }) {
@@ -143,25 +145,37 @@ export function StudioWorkbench({ value, onChange, onSaveDraft, onPublish, onRes
   const sectionLabels: Record<string, string> = { eyebrow: "Top eyebrow", hero: "Welcome letter", intro: "Three little notes", paths: "Application invitations", disclaimer: "The keeper's disclaimer", jar: "Question jar invitation", closing: "Closing quote" };
   const sectionOrder = value.sectionOrder ?? sectionIds;
   const hiddenSections = value.hiddenSections ?? [];
-  const reorderSection = (id: string, targetId: string | null) => {
-    const order = moveBefore(sectionOrder, id, targetId);
+  const reorderSection = (id: string, targetId: string, placement: "before" | "after") => {
+    const order = moveToPosition(sectionOrder, id, targetId, placement);
     if (order.some((section, index) => section !== sectionOrder[index])) {
       commit({ ...value, sectionOrder: order });
     }
   };
   const moveSection = (id: string, delta: -1 | 1) => {
     const index = sectionOrder.indexOf(id);
-    if (index < 0) return;
-    const targetId = delta < 0 ? sectionOrder[index - 1] : sectionOrder[index + 2] ?? null;
-    if (delta < 0 && !targetId) return;
-    reorderSection(id, targetId ?? null);
+    const targetId = sectionOrder[index + delta];
+    if (index < 0 || !targetId) return;
+    reorderSection(id, targetId, delta < 0 ? "before" : "after");
   };
   const visibleDecorations = useMemo(() => decorations.filter((d) => d.page === page && d.visible), [decorations, page]);
   const visitorStyle = selectedVisitor ? (value.elementStyles?.[selectedVisitor.id] ?? {}) : {};
   const visitorText = selectedVisitor ? (value.elementText?.[selectedVisitor.id] ?? selectedVisitor.text) : "";
+  const visitorPage = page === "Romantic application" ? "romantic" : page === "Friendship application" ? "friendship" : page === "Question Jar" ? "jar" : "home";
+  const applyVisitorDraft = useCallback(() => {
+    const doc = visitorFrameRef.current?.contentDocument;
+    if (!doc) return;
+    applyStudioDesign(value, doc.documentElement);
+    applyPageStudioPalette(value, visitorPage, doc.documentElement);
+    registerStudioElements(doc);
+    applyStudioElementOverrides(doc, value.elementStyles ?? {}, value.elementText ?? {});
+  }, [value, visitorPage]);
+  useEffect(() => {
+    if (previewMode === "visitor") applyVisitorDraft();
+  }, [applyVisitorDraft, previewMode]);
   const attachVisitorEditor = () => {
     const doc = visitorFrameRef.current?.contentDocument;
     if (!doc) return;
+    applyVisitorDraft();
     if (!doc.getElementById("studio-selection-style")) { const style = doc.createElement("style"); style.id = "studio-selection-style"; style.textContent = "[data-studio-selected=\"true\"]{outline:2px dashed #a85f7e!important;outline-offset:3px!important;cursor:crosshair!important}"; doc.head.appendChild(style); }
     const registry = registerStudioElements(doc);
     applyStudioElementOverrides(doc, value.elementStyles ?? {}, value.elementText ?? {});
@@ -226,7 +240,7 @@ export function StudioWorkbench({ value, onChange, onSaveDraft, onPublish, onRes
     {tab === "canvas" && <>
       <div className="studio-advanced-toolbar"><div className="studio-history-buttons"><button onClick={undo} disabled={!undoStack.length} title="Undo"><RotateCcw size={14}/> Undo</button><button onClick={redo} disabled={!redoStack.length} title="Redo">Redo ↪</button></div><button className="studio-quiet-action" style={{marginTop:0}} onClick={()=>setPreviewMode(previewMode==="composition"?"visitor":"composition")}>{previewMode==="composition"?"Preview actual visitor page":"Back to editable canvas"}</button><label>Page <select value={page} onChange={e=>setPage(e.target.value)}>{PAGES.map(p=><option key={p}>{p}</option>)}</select></label><div className="studio-device-switch">{DEVICES.map(d=><button key={d} className={device===d?"active":""} onClick={()=>setDevice(d)} title={d}>{d==="desktop"?<Monitor size={16}/>:d==="tablet"?<Tablet size={16}/>:<Smartphone size={16}/>}</button>)}</div></div>
       {previewMode === "visitor" ? <div className={`studio-visitor-frame preview-${device}`} style={{maxWidth:currentResponsive.width}}><iframe ref={visitorFrameRef} title={`Visitor preview: ${page}`} onLoad={attachVisitorEditor} src={page === "Front Porch" ? "/" : page === "Romantic application" ? "/romantic?ch=0&q=0" : page === "Friendship application" ? "/friendship?ch=0&q=0" : "/jar"} /></div> : <div className={`studio-canvas-preview preview-${device}`} style={{maxWidth:currentResponsive.width, padding:currentResponsive.padding}}>
-        <div ref={canvasRef} className="studio-canvas-preview-paper" style={{fontSize:`${currentResponsive.typeScale}%`}}>
+        <div ref={canvasRef} className="studio-canvas-preview-paper" style={{fontSize:`${currentResponsive.typeScale}%`, "--studio-preview-paper": value.palette.paper, "--studio-preview-ink": value.palette.ink, "--studio-preview-rose": value.palette.rose, "--studio-preview-berry": value.palette.berry, "--studio-preview-gold": value.palette.gold} as CSSProperties}>
           <span className="studio-canvas-preview-kicker">A LIVE COMPOSITION PREVIEW · {page.toUpperCase()}</span><h3>{page === "Front Porch" ? "Well, hello there." : page === "Romantic application" ? "The Maybe-More File" : page === "Friendship application" ? "The Friend-Shaped File" : "A question, if you please…"}</h3><p>{page === "Front Porch" ? "Come in, get comfortable. There's no such thing as an answer that's too long." : page === "Question Jar" ? "A little question, pulled just for you." : "A little preview of the correspondence experience."}</p><div className="studio-preview-placeholder"><span>✉</span><b>{page === "Front Porch" ? "A letter waiting to be opened" : page === "Question Jar" ? "A tiny paper question" : "A chapter of little conversations"}</b><small>Decorations can be dragged directly around this canvas.</small></div>
           {!currentResponsive.hideOrnaments && visibleDecorations.map(d=>{const pos=d.positions?.[device]??d;return <button key={d.id} className={`studio-canvas-deco ${selected===d.id?"selected":""}`} style={{left:`${pos.x}%`,top:`${pos.y}%`,fontSize:pos.size,width:d.assetId?pos.size:undefined,height:d.assetId?pos.size:undefined,opacity:d.opacity/100,transform:`rotate(${d.rotate}deg)`}} onClick={()=>setSelected(d.id)} onPointerDown={e=>dragStart(e,d.id)} onPointerMove={dragMove} onPointerUp={dragEnd} onPointerCancel={dragEnd} title={`Drag or select ${d.label}`}>{d.assetId ? <img src={assets.find(a=>a.id===d.assetId)?.data} alt=""/> : d.glyph}</button>;})}
         </div>

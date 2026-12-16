@@ -18,12 +18,15 @@ export function applyTheme(slug: string) {
 }
 
 /** Reads the owner's saved theme from site settings and applies it site-wide. */
-export function applyStudioDesign(design: import("@/lib/bank").StudioDesign | undefined) {
-  const root = document.documentElement;
+export function applyStudioDesign(
+  design: import("@/lib/bank").StudioDesign | undefined,
+  root: HTMLElement = document.documentElement,
+) {
   if (!design) return;
   root.style.setProperty("--background", design.palette.paper);
   root.style.setProperty("--foreground", design.palette.ink);
   root.style.setProperty("--primary", design.palette.rose);
+  root.style.setProperty("--rose", design.palette.rose);
   root.style.setProperty("--berry", design.palette.berry);
   root.style.setProperty("--gold", design.palette.gold);
   root.style.setProperty("--site-max-width", design.canvas === "narrow" ? "1080px" : design.canvas === "wide" ? "1580px" : "1320px");
@@ -73,13 +76,17 @@ export function useSiteTheme() {
 }
 
 
-export function applyPageStudioPalette(design: import("@/lib/bank").StudioDesign | undefined, page: "home" | "romantic" | "friendship" | "jar") {
+export function applyPageStudioPalette(
+  design: import("@/lib/bank").StudioDesign | undefined,
+  page: "home" | "romantic" | "friendship" | "jar",
+  root: HTMLElement = document.documentElement,
+) {
   if (!design) return;
   const palette = design.pagePalettes?.[page] ?? design.palette;
-  const root = document.documentElement;
   root.style.setProperty("--background", palette.paper);
   root.style.setProperty("--foreground", palette.ink);
   root.style.setProperty("--primary", palette.rose);
+  root.style.setProperty("--rose", palette.rose);
   root.style.setProperty("--berry", palette.berry);
   root.style.setProperty("--gold", palette.gold);
 }
