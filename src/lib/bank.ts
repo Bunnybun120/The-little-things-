@@ -160,5 +160,5 @@ export function pickInterstitial(
   return null;
 }
 
-/** Normalised wording used for duplicate detection. */
-export const normalise = (t: string) => t.toLowerCase().replace(/[’']/g, "'").replace(/[^a-z0-9' ]/g, "").replace(/\s+/g, " ").trim();
+/** Normalized wording used for duplicate detection. */
+export const normalize = (t: string) => t.toLowerCase().replace(/[’']/g, "'").replace(/[^a-z0-9' ]/g, "").replace(/\s+/g, " ").trim();

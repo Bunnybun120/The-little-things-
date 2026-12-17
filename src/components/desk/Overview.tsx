@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { repliesQuery, normalise, settingsQuery } from "@/lib/bank";
+import { repliesQuery, normalize, settingsQuery } from "@/lib/bank";
 import { ownerBankQuery, APP_LABEL } from "./shared";
 
 export function Overview() {
@@ -9,7 +9,7 @@ export function Overview() {
   if (!bank.data || !replies.data || !settings.data) return <p className="font-hand text-mauve">Counting every last question…</p>;
   const all = (["romantic", "friendship", "jar"] as const).flatMap((app) => bank.data[app].flatMap((c) => c.questions.map((q) => ({ app, c, q }))));
   const groups = new Map<string, typeof all>();
-  all.filter((x) => !x.q.archived_at).forEach((x) => { const k = normalise(x.q.text); groups.set(k, [...(groups.get(k) ?? []), x]); });
+  all.filter((x) => !x.q.archived_at).forEach((x) => { const k = normalize(x.q.text); groups.set(k, [...(groups.get(k) ?? []), x]); });
   const dups = [...groups.values()].filter((g) => g.length > 1);
   return (
     <div className="space-y-5">

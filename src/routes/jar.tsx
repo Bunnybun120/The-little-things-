@@ -37,7 +37,7 @@ function Jar() {
           <p className="font-hand text-lg text-mauve">The jar is full of folded little slips. Go on, pull one out ♡</p>
         )}
         <button disabled={!all.length} onClick={() => setI(Math.floor(Math.random() * all.length))} className="mt-5 rounded-xl bg-primary px-4 py-2 font-bold text-primary-foreground">Pull a question ✧</button>
-        <p className="mt-3 font-hand text-sm text-muted-foreground">Answering, favourites and custom slips arrive in the next round.</p>
+        <p className="mt-3 font-hand text-sm text-muted-foreground">Answering, favorites and custom slips arrive in the next round.</p>
       </div>
     </div>
   );

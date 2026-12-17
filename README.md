@@ -32,7 +32,7 @@ The database migration contains 565 romantic questions, 248 friendship questions
 
 ## Creative Studio additions
 
-The private Creative Studio includes a Theme Wardrobe with reusable named presets and page-specific colour palettes, a Revision Library that stores up to 40 named published design snapshots, and a shared media library backed by the Supabase `studio-media` Storage bucket. Apply `supabase/migrations/202612140001_studio_media_bucket.sql` before uploading media. See `STUDIO-IMPLEMENTATION-NOTES.md` and `INDEPENDENT-DEPLOYMENT.md` for current capabilities and migration steps.
+The private Creative Studio includes a Theme Wardrobe with reusable named presets and page-specific color palettes, a Revision Library that stores up to 40 named published design snapshots, and a shared media library backed by the Supabase `studio-media` Storage bucket. Apply `supabase/migrations/202612140001_studio_media_bucket.sql` before uploading media. See `STUDIO-IMPLEMENTATION-NOTES.md` and `INDEPENDENT-DEPLOYMENT.md` for current capabilities and migration steps.
 
 ## Important
 

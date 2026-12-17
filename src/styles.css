@@ -453,12 +453,12 @@ h1, h2, h3 { font-family: var(--ff-serif); font-weight: 400; line-height: 1.12; 
 .mini-preview-paper > div { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin-top: 5px; }
 .mini-preview-paper i { padding: 6px 8px; border: 1px solid #e8d4d8; background: #f8e9ed; color: #83566d; font-size: 8px; font-style: normal; }
 .studio-palette-list { display: grid; gap: 8px; }
-.studio-colour-row { display: flex; align-items: center; gap: 11px; padding: 9px; border: 1px solid #eee3d9; background: #fffaf5; }
-.studio-colour-row input[type=color] { width: 42px; height: 37px; padding: 2px; border: 1px solid #e5d8ca; background: white; }
-.studio-colour-row > span { display: grid; flex: 1; gap: 2px; }
-.studio-colour-row b { color: #76566a; font-family: var(--ff-serif); font-size: 14px; font-weight: 400; }
-.studio-colour-row small { color: #a28b8b; font-size: 9px; }
-.studio-colour-row code { color: #9a8184; font-size: 10px; }
+.studio-color-row { display: flex; align-items: center; gap: 11px; padding: 9px; border: 1px solid #eee3d9; background: #fffaf5; }
+.studio-color-row input[type=color] { width: 42px; height: 37px; padding: 2px; border: 1px solid #e5d8ca; background: white; }
+.studio-color-row > span { display: grid; flex: 1; gap: 2px; }
+.studio-color-row b { color: #76566a; font-family: var(--ff-serif); font-size: 14px; font-weight: 400; }
+.studio-color-row small { color: #a28b8b; font-size: 9px; }
+.studio-color-row code { color: #9a8184; font-size: 10px; }
 .studio-swatch-preview { display: flex; height: 43px; margin-top: 14px; overflow: hidden; border: 1px solid #e5d8ca; border-radius: 8px; }
 .studio-swatch-preview span { flex: 1; }
 .studio-type-specimen { padding: 25px; border: 1px solid #e8d9c7; background: #fff9ef; text-align: center; }
@@ -523,7 +523,7 @@ html[data-ornaments="maximal"] .atmosphere-flower, html[data-ornaments="maximal"
   .studio-welcome-note { padding: 17px 14px; }.welcome-scribble { display: none; }.studio-welcome-note h3 { font-size: 20px; }
   .studio-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }.studio-stat-card { padding: 10px; }.studio-stat-card b { font-size: 23px; }
   .studio-quick-rooms { grid-template-columns: 1fr; }.studio-choice-grid { grid-template-columns: 1fr; }.studio-choice-grid button { min-height: 60px; }
-  .studio-panel { padding: 14px; }.studio-colour-row code { font-size: 8px; }.studio-room-bottom { font-size: 11px; }
+  .studio-panel { padding: 14px; }.studio-color-row code { font-size: 8px; }.studio-room-bottom { font-size: 11px; }
 }
 
 /* Front Porch — an open letter, not a generic landing-page template. */

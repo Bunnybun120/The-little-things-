@@ -50,7 +50,7 @@ This revision extends the existing application rather than replacing its questio
 - Added a Revision Library. Each successful design publish first stores a named snapshot in `site_settings.studio_revisions`, then publishes the design. Up to 40 snapshots are retained; owners can restore a snapshot into the editor or open it as a copy.
 - Added `supabase/migrations/202612140001_studio_media_bucket.sql` to provision the public-read `studio-media` bucket with admin-only upload/update/delete policies.
 - Updated the media editor to upload files to Supabase Storage and save public asset URLs plus storage paths in the design configuration. Deleting a media item attempts to remove the stored object before removing its design reference.
-- Added published-page CSS token consumption for heading/body typography, card radius/shadow/border and reduced-motion behaviour.
+- Added published-page CSS token consumption for heading/body typography, card radius/shadow/border and reduced-motion behavior.
 
 Deployment requirement: apply the new Supabase migration to the target Supabase project before using shared media uploads. Storage upload functionality cannot be validated without the target project's Supabase credentials and policies.
 

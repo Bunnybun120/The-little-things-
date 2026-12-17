@@ -210,9 +210,9 @@ INSERT INTO public.questions(chapter_id,position,text,original_text,subsection,s
 ('ef223096-beb1-4ab0-b687-82f72c02e09d',8,$q$How tall are you?$q$,$q$How tall are you?$q$,NULL,9),
 ('ef223096-beb1-4ab0-b687-82f72c02e09d',9,$q$How would you describe your body type?$q$,$q$How would you describe your body type?$q$,NULL,10),
 ('ef223096-beb1-4ab0-b687-82f72c02e09d',10,$q$How would you describe your overall appearance?$q$,$q$How would you describe your overall appearance?$q$,NULL,11),
-('ef223096-beb1-4ab0-b687-82f72c02e09d',11,$q$What colour are your eyes?$q$,$q$What colour are your eyes?$q$,NULL,12),
-('ef223096-beb1-4ab0-b687-82f72c02e09d',12,$q$What’s your natural hair colour?$q$,$q$What’s your natural hair colour?$q$,NULL,13),
-('ef223096-beb1-4ab0-b687-82f72c02e09d',13,$q$Do you currently have a different hair colour or hairstyle?$q$,$q$Do you currently have a different hair colour or hairstyle?$q$,NULL,14),
+('ef223096-beb1-4ab0-b687-82f72c02e09d',11,$q$What color are your eyes?$q$,$q$What color are your eyes?$q$,NULL,12),
+('ef223096-beb1-4ab0-b687-82f72c02e09d',12,$q$What’s your natural hair color?$q$,$q$What’s your natural hair color?$q$,NULL,13),
+('ef223096-beb1-4ab0-b687-82f72c02e09d',13,$q$Do you currently have a different hair color or hairstyle?$q$,$q$Do you currently have a different hair color or hairstyle?$q$,NULL,14),
 ('ef223096-beb1-4ab0-b687-82f72c02e09d',14,$q$Do you have tattoos or piercings?$q$,$q$Do you have tattoos or piercings?$q$,NULL,15),
 ('ef223096-beb1-4ab0-b687-82f72c02e09d',15,$q$Do you have any distinguishing features you’d like me to know about?$q$,$q$Do you have any distinguishing features you’d like me to know about?$q$,NULL,16),
 ('ef223096-beb1-4ab0-b687-82f72c02e09d',16,$q$How would you describe your personal style?$q$,$q$How would you describe your personal style?$q$,NULL,17),
@@ -251,7 +251,7 @@ INSERT INTO public.questions(chapter_id,position,text,original_text,subsection,s
 ('85370b5d-8932-431a-ac1b-c37f448693e4',0,$q$What initially made you interested in me?$q$,$q$What initially made you interested in me?$q$,NULL,1),
 ('85370b5d-8932-431a-ac1b-c37f448693e4',1,$q$What was the first thing you noticed about me?$q$,$q$What was the first thing you noticed about me?$q$,NULL,2),
 ('85370b5d-8932-431a-ac1b-c37f448693e4',2,$q$Was there a particular moment that made you curious about me?$q$,$q$Was there a particular moment that made you curious about me?$q$,NULL,3),
-('85370b5d-8932-431a-ac1b-c37f448693e4',3,$q$What’s your favourite thing about my personality so far?$q$,$q$What’s your favourite thing about my personality so far?$q$,NULL,4),
+('85370b5d-8932-431a-ac1b-c37f448693e4',3,$q$What’s your favorite thing about my personality so far?$q$,$q$What’s your favorite thing about my personality so far?$q$,NULL,4),
 ('85370b5d-8932-431a-ac1b-c37f448693e4',4,$q$What’s something about me you’d like to know more about?$q$,$q$What’s something about me you’d like to know more about?$q$,NULL,5),
 ('85370b5d-8932-431a-ac1b-c37f448693e4',5,$q$What physical features do you tend to find attractive?$q$,$q$What physical features do you tend to find attractive?$q$,NULL,6),
 ('85370b5d-8932-431a-ac1b-c37f448693e4',6,$q$What personality traits attract you?$q$,$q$What personality traits attract you?$q$,NULL,7),
@@ -292,7 +292,7 @@ INSERT INTO public.questions(chapter_id,position,text,original_text,subsection,s
 ('4956cd3f-7dd0-4f17-b584-420b249cb998',19,$q$What does feeling cherished look like to you?$q$,$q$What does feeling cherished look like to you?$q$,NULL,20),
 ('4956cd3f-7dd0-4f17-b584-420b249cb998',20,$q$How much personal space do you need in a relationship?$q$,$q$How much personal space do you need in a relationship?$q$,NULL,21),
 ('4956cd3f-7dd0-4f17-b584-420b249cb998',21,$q$How do you balance independence and togetherness?$q$,$q$How do you balance independence and togetherness?$q$,NULL,22),
-('4956cd3f-7dd0-4f17-b584-420b249cb998',22,$q$What’s your favourite way to spend quality time with someone?$q$,$q$What’s your favourite way to spend quality time with someone?$q$,NULL,23),
+('4956cd3f-7dd0-4f17-b584-420b249cb998',22,$q$What’s your favorite way to spend quality time with someone?$q$,$q$What’s your favorite way to spend quality time with someone?$q$,NULL,23),
 ('4956cd3f-7dd0-4f17-b584-420b249cb998',23,$q$What kind of affection makes you feel safest?$q$,$q$What kind of affection makes you feel safest?$q$,NULL,24),
 ('4956cd3f-7dd0-4f17-b584-420b249cb998',24,$q$What’s something you wish a partner understood about your affection needs?$q$,$q$What’s something you wish a partner understood about your affection needs?$q$,NULL,25);
 INSERT INTO public.chapters(id,app,position,number,title,description,is_nosy) VALUES ('4cb87e9a-b00b-4107-a392-7d596dcfdfed','romantic',4,5,$q$The Dating History Confessional$q$,$q$Dating experience, habits, romantic expectations, and patterns.$q$,false);
@@ -365,7 +365,7 @@ INSERT INTO public.questions(chapter_id,position,text,original_text,subsection,s
 ('d9b191cf-7866-4f13-ba09-156a40bc4dfc',38,$q$Are there unresolved feelings from a previous relationship?$q$,$q$Are there unresolved feelings from a previous relationship?$q$,NULL,39),
 ('d9b191cf-7866-4f13-ba09-156a40bc4dfc',39,$q$What’s something your past relationships taught you that you want to carry forward?$q$,$q$What’s something your past relationships taught you that you want to carry forward?$q$,NULL,40);
 UPDATE public.chapters SET follow_up_prompts=ARRAY[$q$Give me the story, because I’m curious.$q$,$q$What happened immediately before things ended?$q$,$q$Did your friends warn you?$q$,$q$Looking back, were there signs you missed?$q$,$q$What would you tell your past self?$q$,$q$Is there any part of that story you haven’t shared yet?$q$] WHERE id='d9b191cf-7866-4f13-ba09-156a40bc4dfc';
-INSERT INTO public.chapters(id,app,position,number,title,description,is_nosy) VALUES ('6a7ea522-fb4b-4dcd-93c5-fd0d68d95eeb','romantic',6,7,$q$The Green Flag / Red Flag Department$q$,$q$Boundaries, behaviour, expectations, and compatibility.$q$,false);
+INSERT INTO public.chapters(id,app,position,number,title,description,is_nosy) VALUES ('6a7ea522-fb4b-4dcd-93c5-fd0d68d95eeb','romantic',6,7,$q$The Green Flag / Red Flag Department$q$,$q$Boundaries, behavior, expectations, and compatibility.$q$,false);
 INSERT INTO public.questions(chapter_id,position,text,original_text,subsection,source_number) VALUES
 ('6a7ea522-fb4b-4dcd-93c5-fd0d68d95eeb',0,$q$What’s your biggest green flag?$q$,$q$What’s your biggest green flag?$q$,NULL,1),
 ('6a7ea522-fb4b-4dcd-93c5-fd0d68d95eeb',1,$q$What’s your biggest red flag?$q$,$q$What’s your biggest red flag?$q$,NULL,2),
@@ -400,7 +400,7 @@ INSERT INTO public.questions(chapter_id,position,text,original_text,subsection,s
 ('b3b52041-f4a2-46aa-a40a-db61d574d960',8,$q$Do you tend to overthink messages?$q$,$q$Do you tend to overthink messages?$q$,NULL,9),
 ('b3b52041-f4a2-46aa-a40a-db61d574d960',9,$q$How do you prefer someone to bring up a problem?$q$,$q$How do you prefer someone to bring up a problem?$q$,NULL,10),
 ('b3b52041-f4a2-46aa-a40a-db61d574d960',10,$q$What does a healthy disagreement look like?$q$,$q$What does a healthy disagreement look like?$q$,NULL,11),
-('b3b52041-f4a2-46aa-a40a-db61d574d960',11,$q$What behaviour during arguments is unacceptable to you?$q$,$q$What behaviour during arguments is unacceptable to you?$q$,NULL,12),
+('b3b52041-f4a2-46aa-a40a-db61d574d960',11,$q$What behavior during arguments is unacceptable to you?$q$,$q$What behavior during arguments is unacceptable to you?$q$,NULL,12),
 ('b3b52041-f4a2-46aa-a40a-db61d574d960',12,$q$Have you ever given someone the silent treatment?$q$,$q$Have you ever given someone the silent treatment?$q$,NULL,13),
 ('b3b52041-f4a2-46aa-a40a-db61d574d960',13,$q$Have you ever struggled to communicate your needs?$q$,$q$Have you ever struggled to communicate your needs?$q$,NULL,14),
 ('b3b52041-f4a2-46aa-a40a-db61d574d960',14,$q$What’s something you wish people understood about the way you communicate?$q$,$q$What’s something you wish people understood about the way you communicate?$q$,NULL,15);
@@ -452,7 +452,7 @@ INSERT INTO public.questions(chapter_id,position,text,original_text,subsection,s
 ('05a7f745-ea3d-4667-9d0f-50e98a1820b6',43,$q$Do you believe people can genuinely change?$q$,$q$Do you believe people can genuinely change?$q$,$q$Ethics and personal accountability$q$,44),
 ('05a7f745-ea3d-4667-9d0f-50e98a1820b6',44,$q$What does accountability mean to you?$q$,$q$What does accountability mean to you?$q$,$q$Ethics and personal accountability$q$,45),
 ('05a7f745-ea3d-4667-9d0f-50e98a1820b6',45,$q$Is there a moral issue on which you’ve changed your mind?$q$,$q$Is there a moral issue on which you’ve changed your mind?$q$,$q$Ethics and personal accountability$q$,46),
-('05a7f745-ea3d-4667-9d0f-50e98a1820b6',46,$q$What behaviour would make you lose respect for someone?$q$,$q$What behaviour would make you lose respect for someone?$q$,$q$Ethics and personal accountability$q$,47),
+('05a7f745-ea3d-4667-9d0f-50e98a1820b6',46,$q$What behavior would make you lose respect for someone?$q$,$q$What behavior would make you lose respect for someone?$q$,$q$Ethics and personal accountability$q$,47),
 ('05a7f745-ea3d-4667-9d0f-50e98a1820b6',47,$q$Would you defend someone you love if they did something wrong?$q$,$q$Would you defend someone you love if they did something wrong?$q$,$q$Ethics and personal accountability$q$,48),
 ('05a7f745-ea3d-4667-9d0f-50e98a1820b6',48,$q$What does treating people with dignity mean to you?$q$,$q$What does treating people with dignity mean to you?$q$,$q$Ethics and personal accountability$q$,49),
 ('05a7f745-ea3d-4667-9d0f-50e98a1820b6',49,$q$What is one conviction you would never abandon for a relationship?$q$,$q$What is one conviction you would never abandon for a relationship?$q$,$q$Ethics and personal accountability$q$,50);
@@ -546,7 +546,7 @@ INSERT INTO public.questions(chapter_id,position,text,original_text,subsection,s
 ('4d426232-d9f8-4b8b-92f0-7b118028dcea',12,$q$Have you ever had a crush on a friend’s ex?$q$,$q$Have you ever had a crush on a friend’s ex?$q$,NULL,13),
 ('4d426232-d9f8-4b8b-92f0-7b118028dcea',13,$q$Have you ever had a friend secretly like the same person as you?$q$,$q$Have you ever had a friend secretly like the same person as you?$q$,NULL,14),
 ('4d426232-d9f8-4b8b-92f0-7b118028dcea',14,$q$Have you ever lied about being busy to avoid a date?$q$,$q$Have you ever lied about being busy to avoid a date?$q$,NULL,15),
-('4d426232-d9f8-4b8b-92f0-7b118028dcea',15,$q$Have you ever cancelled plans because you simply didn’t feel like going?$q$,$q$Have you ever cancelled plans because you simply didn’t feel like going?$q$,NULL,16),
+('4d426232-d9f8-4b8b-92f0-7b118028dcea',15,$q$Have you ever canceled plans because you simply didn’t feel like going?$q$,$q$Have you ever canceled plans because you simply didn’t feel like going?$q$,NULL,16),
 ('4d426232-d9f8-4b8b-92f0-7b118028dcea',16,$q$What’s the most embarrassing thing in your search history that you’d be comfortable admitting?$q$,$q$What’s the most embarrassing thing in your search history that you’d be comfortable admitting?$q$,NULL,17),
 ('4d426232-d9f8-4b8b-92f0-7b118028dcea',17,$q$What’s something you own that you’d be embarrassed for a date to discover?$q$,$q$What’s something you own that you’d be embarrassed for a date to discover?$q$,NULL,18),
 ('4d426232-d9f8-4b8b-92f0-7b118028dcea',18,$q$What’s your most questionable habit?$q$,$q$What’s your most questionable habit?$q$,NULL,19),
@@ -641,8 +641,8 @@ INSERT INTO public.questions(chapter_id,position,text,original_text,subsection,s
 ('e8f2aed6-d531-44dd-9139-c20a532eeab8',0,$q$How tall are you?$q$,$q$How tall are you?$q$,NULL,1),
 ('e8f2aed6-d531-44dd-9139-c20a532eeab8',1,$q$How would you describe your body type?$q$,$q$How would you describe your body type?$q$,NULL,2),
 ('e8f2aed6-d531-44dd-9139-c20a532eeab8',2,$q$How would you describe your appearance?$q$,$q$How would you describe your appearance?$q$,NULL,3),
-('e8f2aed6-d531-44dd-9139-c20a532eeab8',3,$q$What’s your eye colour?$q$,$q$What’s your eye colour?$q$,NULL,4),
-('e8f2aed6-d531-44dd-9139-c20a532eeab8',4,$q$What’s your natural hair colour?$q$,$q$What’s your natural hair colour?$q$,NULL,5),
+('e8f2aed6-d531-44dd-9139-c20a532eeab8',3,$q$What’s your eye color?$q$,$q$What’s your eye color?$q$,NULL,4),
+('e8f2aed6-d531-44dd-9139-c20a532eeab8',4,$q$What’s your natural hair color?$q$,$q$What’s your natural hair color?$q$,NULL,5),
 ('e8f2aed6-d531-44dd-9139-c20a532eeab8',5,$q$Do you have tattoos or piercings?$q$,$q$Do you have tattoos or piercings?$q$,NULL,6),
 ('e8f2aed6-d531-44dd-9139-c20a532eeab8',6,$q$How would you describe your style?$q$,$q$How would you describe your style?$q$,NULL,7),
 ('e8f2aed6-d531-44dd-9139-c20a532eeab8',7,$q$What’s something people notice about you?$q$,$q$What’s something people notice about you?$q$,NULL,8),
@@ -688,7 +688,7 @@ INSERT INTO public.questions(chapter_id,position,text,original_text,subsection,s
 ('4365a0c9-a21b-4e55-8d8a-0cf3bdba1cae',11,$q$Have you ever had a friendship become one-sided?$q$,$q$Have you ever had a friendship become one-sided?$q$,NULL,12),
 ('4365a0c9-a21b-4e55-8d8a-0cf3bdba1cae',12,$q$Have you ever felt excluded by a friend group?$q$,$q$Have you ever felt excluded by a friend group?$q$,NULL,13),
 ('4365a0c9-a21b-4e55-8d8a-0cf3bdba1cae',13,$q$What’s the biggest friendship lesson you’ve learned?$q$,$q$What’s the biggest friendship lesson you’ve learned?$q$,NULL,14),
-('4365a0c9-a21b-4e55-8d8a-0cf3bdba1cae',14,$q$What behaviour would make you end a friendship?$q$,$q$What behaviour would make you end a friendship?$q$,NULL,15);
+('4365a0c9-a21b-4e55-8d8a-0cf3bdba1cae',14,$q$What behavior would make you end a friendship?$q$,$q$What behavior would make you end a friendship?$q$,NULL,15);
 INSERT INTO public.chapters(id,app,position,number,title,description,is_nosy) VALUES ('88197fac-7591-4cf3-9e10-5e3a1e4d68b7','friendship',5,6,$q$What Kind of Friend Are You?$q$,$q$Loyalty, support, communication, and everyday friendship.$q$,false);
 INSERT INTO public.questions(chapter_id,position,text,original_text,subsection,source_number) VALUES
 ('88197fac-7591-4cf3-9e10-5e3a1e4d68b7',0,$q$Are you someone who checks in regularly?$q$,$q$Are you someone who checks in regularly?$q$,NULL,1),
@@ -777,7 +777,7 @@ INSERT INTO public.questions(chapter_id,position,text,original_text,subsection,s
 ('f369f1e5-d94a-4a37-925f-75ca5e91be40',10,$q$What’s something you struggle with as a friend?$q$,$q$What’s something you struggle with as a friend?$q$,NULL,11),
 ('f369f1e5-d94a-4a37-925f-75ca5e91be40',11,$q$What’s your biggest friendship red flag?$q$,$q$What’s your biggest friendship red flag?$q$,NULL,12),
 ('f369f1e5-d94a-4a37-925f-75ca5e91be40',12,$q$What’s your biggest friendship green flag?$q$,$q$What’s your biggest friendship green flag?$q$,NULL,13),
-('f369f1e5-d94a-4a37-925f-75ca5e91be40',13,$q$What behaviour makes you lose respect for a friend?$q$,$q$What behaviour makes you lose respect for a friend?$q$,NULL,14),
+('f369f1e5-d94a-4a37-925f-75ca5e91be40',13,$q$What behavior makes you lose respect for a friend?$q$,$q$What behavior makes you lose respect for a friend?$q$,NULL,14),
 ('f369f1e5-d94a-4a37-925f-75ca5e91be40',14,$q$What would make you walk away from a friendship?$q$,$q$What would make you walk away from a friendship?$q$,NULL,15);
 INSERT INTO public.chapters(id,app,position,number,title,description,is_nosy) VALUES ('2cae2622-d421-4c1c-b1f7-15c21fe86abf','friendship',11,12,$q$The Completely Unnecessary Nosiness Department$q$,$q$Because friendship requires a little harmless investigation.$q$,false);
 INSERT INTO public.questions(chapter_id,position,text,original_text,subsection,source_number) VALUES
@@ -798,7 +798,7 @@ INSERT INTO public.questions(chapter_id,position,text,original_text,subsection,s
 ('2cae2622-d421-4c1c-b1f7-15c21fe86abf',14,$q$What’s something people would never guess about you?$q$,$q$What’s something people would never guess about you?$q$,NULL,15);
 INSERT INTO public.chapters(id,app,position,number,title,description,is_nosy) VALUES ('d4e22026-42d2-4592-b192-c69fa8a9f3af','friendship',12,13,$q$The Final Friendship Interview$q$,$q$The last few things.$q$,false);
 INSERT INTO public.questions(chapter_id,position,text,original_text,subsection,source_number) VALUES
-('d4e22026-42d2-4592-b192-c69fa8a9f3af',0,$q$What’s your favourite thing about a good friendship?$q$,$q$What’s your favourite thing about a good friendship?$q$,NULL,1),
+('d4e22026-42d2-4592-b192-c69fa8a9f3af',0,$q$What’s your favorite thing about a good friendship?$q$,$q$What’s your favorite thing about a good friendship?$q$,NULL,1),
 ('d4e22026-42d2-4592-b192-c69fa8a9f3af',1,$q$What’s something you’ve always wanted to do with a friend?$q$,$q$What’s something you’ve always wanted to do with a friend?$q$,NULL,2),
 ('d4e22026-42d2-4592-b192-c69fa8a9f3af',2,$q$What makes you feel genuinely appreciated?$q$,$q$What makes you feel genuinely appreciated?$q$,NULL,3),
 ('d4e22026-42d2-4592-b192-c69fa8a9f3af',3,$q$What kind of memories would you like to make?$q$,$q$What kind of memories would you like to make?$q$,NULL,4),
@@ -834,10 +834,10 @@ INSERT INTO public.questions(chapter_id,position,text,original_text,subsection,s
 ('1406413c-2a67-4cce-8334-ae2315557915',9,$q$What’s the most chaotic thing you’ve done on impulse?$q$,$q$What’s the most chaotic thing you’ve done on impulse?$q$,NULL,10);
 INSERT INTO public.chapters(id,app,position,number,title,description,is_nosy) VALUES ('93b68008-f90c-4183-9323-99c9140877c4','jar',2,3,$q$The Little Things That Matter$q$,$q$$q$,false);
 INSERT INTO public.questions(chapter_id,position,text,original_text,subsection,source_number) VALUES
-('93b68008-f90c-4183-9323-99c9140877c4',0,$q$What’s your favourite smell?$q$,$q$What’s your favourite smell?$q$,NULL,1),
+('93b68008-f90c-4183-9323-99c9140877c4',0,$q$What’s your favorite smell?$q$,$q$What’s your favorite smell?$q$,NULL,1),
 ('93b68008-f90c-4183-9323-99c9140877c4',1,$q$What’s a sound that makes you happy?$q$,$q$What’s a sound that makes you happy?$q$,NULL,2),
 ('93b68008-f90c-4183-9323-99c9140877c4',2,$q$What’s your comfort food?$q$,$q$What’s your comfort food?$q$,NULL,3),
-('93b68008-f90c-4183-9323-99c9140877c4',3,$q$What’s your favourite time of day?$q$,$q$What’s your favourite time of day?$q$,NULL,4),
+('93b68008-f90c-4183-9323-99c9140877c4',3,$q$What’s your favorite time of day?$q$,$q$What’s your favorite time of day?$q$,NULL,4),
 ('93b68008-f90c-4183-9323-99c9140877c4',4,$q$What’s a tiny luxury you enjoy?$q$,$q$What’s a tiny luxury you enjoy?$q$,NULL,5),
 ('93b68008-f90c-4183-9323-99c9140877c4',5,$q$What’s your ideal rainy day?$q$,$q$What’s your ideal rainy day?$q$,NULL,6),
 ('93b68008-f90c-4183-9323-99c9140877c4',6,$q$What’s a small gesture that makes you feel appreciated?$q$,$q$What’s a small gesture that makes you feel appreciated?$q$,NULL,7),
@@ -974,8 +974,8 @@ INSERT INTO public.questions(chapter_id,position,text,original_text,subsection,s
 ('f1ca3dac-7816-4688-bba3-a3095c447b86',20,$q$Do you have pets?$q$,$q$Do you have pets?$q$,NULL,21),
 ('f1ca3dac-7816-4688-bba3-a3095c447b86',21,$q$Would you want pets in the future?$q$,$q$Would you want pets in the future?$q$,NULL,22),
 ('f1ca3dac-7816-4688-bba3-a3095c447b86',22,$q$How do you feel about animals sleeping in the bed?$q$,$q$How do you feel about animals sleeping in the bed?$q$,NULL,23),
-('f1ca3dac-7816-4688-bba3-a3095c447b86',23,$q$Do you enjoy travelling?$q$,$q$Do you enjoy travelling?$q$,NULL,24),
-('f1ca3dac-7816-4688-bba3-a3095c447b86',24,$q$Are you spontaneous when travelling or do you plan everything?$q$,$q$Are you spontaneous when travelling or do you plan everything?$q$,NULL,25),
+('f1ca3dac-7816-4688-bba3-a3095c447b86',23,$q$Do you enjoy traveling?$q$,$q$Do you enjoy traveling?$q$,NULL,24),
+('f1ca3dac-7816-4688-bba3-a3095c447b86',24,$q$Are you spontaneous when traveling or do you plan everything?$q$,$q$Are you spontaneous when traveling or do you plan everything?$q$,NULL,25),
 ('f1ca3dac-7816-4688-bba3-a3095c447b86',25,$q$Would you relocate for a relationship?$q$,$q$Would you relocate for a relationship?$q$,NULL,26),
 ('f1ca3dac-7816-4688-bba3-a3095c447b86',26,$q$How important is having your own space?$q$,$q$How important is having your own space?$q$,NULL,27),
 ('f1ca3dac-7816-4688-bba3-a3095c447b86',27,$q$How do you feel about guests visiting your home?$q$,$q$How do you feel about guests visiting your home?$q$,NULL,28),
@@ -1001,7 +1001,7 @@ INSERT INTO public.questions(chapter_id,position,text,original_text,subsection,s
 ('45afc874-0b6e-478e-8a74-2b4313894d20',15,$q$Was there a time you had to make amends?$q$,$q$Was there a time you had to make amends?$q$,NULL,16),
 ('45afc874-0b6e-478e-8a74-2b4313894d20',16,$q$Have you ever tried to repair a relationship after causing harm?$q$,$q$Have you ever tried to repair a relationship after causing harm?$q$,NULL,17),
 ('45afc874-0b6e-478e-8a74-2b4313894d20',17,$q$Is there someone you owe an apology to?$q$,$q$Is there someone you owe an apology to?$q$,NULL,18),
-('45afc874-0b6e-478e-8a74-2b4313894d20',18,$q$What’s a behaviour you’ve consciously worked to change?$q$,$q$What’s a behaviour you’ve consciously worked to change?$q$,NULL,19),
+('45afc874-0b6e-478e-8a74-2b4313894d20',18,$q$What’s a behavior you’ve consciously worked to change?$q$,$q$What’s a behavior you’ve consciously worked to change?$q$,NULL,19),
 ('45afc874-0b6e-478e-8a74-2b4313894d20',19,$q$What’s something you would never do again?$q$,$q$What’s something you would never do again?$q$,NULL,20),
 ('45afc874-0b6e-478e-8a74-2b4313894d20',20,$q$How do you react when someone points out your mistakes?$q$,$q$How do you react when someone points out your mistakes?$q$,NULL,21),
 ('45afc874-0b6e-478e-8a74-2b4313894d20',21,$q$Do you find it difficult to admit when you’re wrong?$q$,$q$Do you find it difficult to admit when you’re wrong?$q$,NULL,22),
@@ -1045,7 +1045,7 @@ INSERT INTO public.questions(chapter_id,position,text,original_text,subsection,s
 ('cf08d247-7433-4d97-a393-9ee29c7c4647',10,$q$What are your views on contraception?$q$,$q$What are your views on contraception?$q$,NULL,11),
 ('cf08d247-7433-4d97-a393-9ee29c7c4647',11,$q$How would you handle an unexpected pregnancy?$q$,$q$How would you handle an unexpected pregnancy?$q$,NULL,12),
 ('cf08d247-7433-4d97-a393-9ee29c7c4647',12,$q$What are your expectations around shared finances?$q$,$q$What are your expectations around shared finances?$q$,NULL,13),
-('cf08d247-7433-4d97-a393-9ee29c7c4647',13,$q$What are your expectations around household labour?$q$,$q$What are your expectations around household labour?$q$,NULL,14),
+('cf08d247-7433-4d97-a393-9ee29c7c4647',13,$q$What are your expectations around household labor?$q$,$q$What are your expectations around household labor?$q$,NULL,14),
 ('cf08d247-7433-4d97-a393-9ee29c7c4647',14,$q$How important is career ambition?$q$,$q$How important is career ambition?$q$,NULL,15),
 ('cf08d247-7433-4d97-a393-9ee29c7c4647',15,$q$Would you move for a partner’s career?$q$,$q$Would you move for a partner’s career?$q$,NULL,16),
 ('cf08d247-7433-4d97-a393-9ee29c7c4647',16,$q$How much independence should each person maintain?$q$,$q$How much independence should each person maintain?$q$,NULL,17),
@@ -1074,7 +1074,7 @@ INSERT INTO public.questions(chapter_id,position,text,original_text,subsection,s
 ('8e2dabb0-7ab8-4407-aa31-b8234b3b8987',12,$q$Do you enjoy exchanging birthday gifts?$q$,$q$Do you enjoy exchanging birthday gifts?$q$,NULL,13),
 ('8e2dabb0-7ab8-4407-aa31-b8234b3b8987',13,$q$How do you feel about friends cancelling plans because of money?$q$,$q$How do you feel about friends cancelling plans because of money?$q$,NULL,14),
 ('8e2dabb0-7ab8-4407-aa31-b8234b3b8987',14,$q$What’s your biggest financial pet peeve in a friendship?$q$,$q$What’s your biggest financial pet peeve in a friendship?$q$,NULL,15);
-INSERT INTO public.chapters(id,app,position,number,title,description,is_nosy) VALUES ('0e763390-6433-4022-97a3-4a459a718767','friendship',14,15,$q$The Online Behaviour Files$q$,$q$Social-media habits and digital friendship boundaries.$q$,true);
+INSERT INTO public.chapters(id,app,position,number,title,description,is_nosy) VALUES ('0e763390-6433-4022-97a3-4a459a718767','friendship',14,15,$q$The Online Behavior Files$q$,$q$Social-media habits and digital friendship boundaries.$q$,true);
 INSERT INTO public.questions(chapter_id,position,text,original_text,subsection,source_number) VALUES
 ('0e763390-6433-4022-97a3-4a459a718767',0,$q$Are you the same online as you are in person?$q$,$q$Are you the same online as you are in person?$q$,NULL,1),
 ('0e763390-6433-4022-97a3-4a459a718767',1,$q$Do you have private or secondary accounts?$q$,$q$Do you have private or secondary accounts?$q$,NULL,2),
@@ -1088,7 +1088,7 @@ INSERT INTO public.questions(chapter_id,position,text,original_text,subsection,s
 ('0e763390-6433-4022-97a3-4a459a718767',9,$q$Do you post your friendships online?$q$,$q$Do you post your friendships online?$q$,NULL,10),
 ('0e763390-6433-4022-97a3-4a459a718767',10,$q$Would you be comfortable being tagged in photographs?$q$,$q$Would you be comfortable being tagged in photographs?$q$,NULL,11),
 ('0e763390-6433-4022-97a3-4a459a718767',11,$q$Do you prefer keeping your personal life private?$q$,$q$Do you prefer keeping your personal life private?$q$,NULL,12),
-('0e763390-6433-4022-97a3-4a459a718767',12,$q$What online behaviour do you consider disrespectful?$q$,$q$What online behaviour do you consider disrespectful?$q$,NULL,13),
+('0e763390-6433-4022-97a3-4a459a718767',12,$q$What online behavior do you consider disrespectful?$q$,$q$What online behavior do you consider disrespectful?$q$,NULL,13),
 ('0e763390-6433-4022-97a3-4a459a718767',13,$q$Have social-media misunderstandings ever affected a friendship?$q$,$q$Have social-media misunderstandings ever affected a friendship?$q$,NULL,14),
 ('0e763390-6433-4022-97a3-4a459a718767',14,$q$What digital boundaries matter to you?$q$,$q$What digital boundaries matter to you?$q$,NULL,15);
 INSERT INTO public.chapters(id,app,position,number,title,description,is_nosy) VALUES ('8b6e76e5-2431-42db-99d2-fe10bbfdc800','friendship',15,16,$q$The Jealousy & Friendship Insecurity Files$q$,$q$Friend groups, feeling left out, and the fear of being replaced.$q$,true);
@@ -1115,7 +1115,7 @@ INSERT INTO public.questions(chapter_id,position,text,original_text,subsection,s
 ('04388d61-e346-454a-a886-b0ce5a8f2cd5',2,$q$Do you enjoy spontaneous plans?$q$,$q$Do you enjoy spontaneous plans?$q$,NULL,3),
 ('04388d61-e346-454a-a886-b0ce5a8f2cd5',3,$q$Do you prefer having plans scheduled in advance?$q$,$q$Do you prefer having plans scheduled in advance?$q$,NULL,4),
 ('04388d61-e346-454a-a886-b0ce5a8f2cd5',4,$q$Are you comfortable with long periods of silence?$q$,$q$Are you comfortable with long periods of silence?$q$,NULL,5),
-('04388d61-e346-454a-a886-b0ce5a8f2cd5',5,$q$Do you enjoy travelling with friends?$q$,$q$Do you enjoy travelling with friends?$q$,NULL,6),
+('04388d61-e346-454a-a886-b0ce5a8f2cd5',5,$q$Do you enjoy traveling with friends?$q$,$q$Do you enjoy traveling with friends?$q$,NULL,6),
 ('04388d61-e346-454a-a886-b0ce5a8f2cd5',6,$q$Are you tidy or messy?$q$,$q$Are you tidy or messy?$q$,NULL,7),
 ('04388d61-e346-454a-a886-b0ce5a8f2cd5',7,$q$Do you enjoy cooking with other people?$q$,$q$Do you enjoy cooking with other people?$q$,NULL,8),
 ('04388d61-e346-454a-a886-b0ce5a8f2cd5',8,$q$Do you have pets?$q$,$q$Do you have pets?$q$,NULL,9),
