@@ -57,6 +57,61 @@ export type Settings = {
   site_copy?: SiteCopy;
 };
 
+export function normalizeAmericanEnglish(text: string): string {
+  return text
+    .replace(/\bcolours\b/gi, (match) => /^[A-Z]+$/.test(match) ? "COLORS" : match[0] === match[0].toUpperCase() ? "Colors" : "colors")
+    .replace(/\bcolour\b/gi, (match) => /^[A-Z]+$/.test(match) ? "COLOR" : match[0] === match[0].toUpperCase() ? "Color" : "color")
+    .replace(/\bfavourites\b/gi, (match) => /^[A-Z]+$/.test(match) ? "FAVORITES" : match[0] === match[0].toUpperCase() ? "Favorites" : "favorites")
+    .replace(/\bfavourite\b/gi, (match) => /^[A-Z]+$/.test(match) ? "FAVORITE" : match[0] === match[0].toUpperCase() ? "Favorite" : "favorite")
+    .replace(/\bhonours\b/gi, "honors")
+    .replace(/\bhonour\b/gi, "honor")
+    .replace(/\blabour\b/gi, "labor")
+    .replace(/\bbehaviour\b/gi, "behavior")
+    .replace(/\bneighbours\b/gi, "neighbors")
+    .replace(/\bneighbour\b/gi, "neighbor")
+    .replace(/\borganisations\b/gi, "organizations")
+    .replace(/\borganisation\b/gi, "organization")
+    .replace(/\borganised\b/gi, "organized")
+    .replace(/\borganising\b/gi, "organizing")
+    .replace(/\borganise\b/gi, "organize")
+    .replace(/\brealise\b/gi, "realize")
+    .replace(/\brealised\b/gi, "realized")
+    .replace(/\brealising\b/gi, "realizing")
+    .replace(/\brealises\b/gi, "realizes")
+    .replace(/\brecognise\b/gi, "recognize")
+    .replace(/\brecognised\b/gi, "recognized")
+    .replace(/\brecognising\b/gi, "recognizing")
+    .replace(/\brecognises\b/gi, "recognizes")
+    .replace(/\bcentres\b/gi, "centers")
+    .replace(/\bcentre\b/gi, "center")
+    .replace(/\btheatres\b/gi, "theaters")
+    .replace(/\btheatre\b/gi, "theater")
+    .replace(/\btravellers\b/gi, "travelers")
+    .replace(/\btraveller\b/gi, "traveler")
+    .replace(/\btravelling\b/gi, "traveling")
+    .replace(/\btravelled\b/gi, "traveled")
+    .replace(/\bcancelled\b/gi, "canceled")
+    .replace(/\bgreys\b/gi, "grays")
+    .replace(/\bgrey\b/gi, "gray")
+    .replace(/\bcatalogues\b/gi, "catalogs")
+    .replace(/\bcatalogue\b/gi, "catalog")
+    .replace(/\blicences\b/gi, "licenses")
+    .replace(/\blicence\b/gi, "license")
+    .replace(/\bpractised\b/gi, "practiced")
+    .replace(/\bpractising\b/gi, "practicing")
+    .replace(/\bpractise\b/gi, "practice")
+    .replace(/\bnormalised\b/gi, "normalized")
+    .replace(/\bnormalise\b/gi, "normalize");
+}
+
+function normalizeTextFields<T extends object>(value: T, fields: string[]): T {
+  const out = { ...value } as T & Record<string, unknown>;
+  for (const field of fields) {
+    if (typeof out[field] === "string") out[field] = normalizeAmericanEnglish(out[field]);
+  }
+  return out;
+}
+
 export const QUESTION_TYPES: Record<string, string> = {
   long: "Long written answer",
   short: "Short written answer",
@@ -89,7 +144,12 @@ export async function fetchBank(app: AppKind): Promise<ChapterWithQs[]> {
     qs.push(...data);
     if (data.length < 1000) break;
   }
-  return chapters.map((c) => ({ ...c, questions: qs.filter((q) => q.chapter_id === c.id) }));
+  return chapters.map((c) => ({
+    ...normalizeTextFields(c, ["title", "description", "intro"]),
+    questions: qs
+      .filter((q) => q.chapter_id === c.id)
+      .map((q) => normalizeTextFields(q, ["text", "original_text", "subsection"])),
+  }));
 }
 
 export const bankQuery = (app: AppKind, who: string) =>
@@ -101,9 +161,9 @@ export const settingsQuery = queryOptions({
     const { data, error } = await supabase.from("site_settings").select("key,value");
     if (error) throw error;
     const m = Object.fromEntries(data.map((r) => [r.key, r.value])) as Record<string, unknown>;
-    return {
-      disclaimer: String(m["disclaimer"] ?? ""),
-      missing_reply: String(m["missing_reply"] ?? ""),
+    const settings = {
+      disclaimer: normalizeAmericanEnglish(String(m["disclaimer"] ?? "")),
+      missing_reply: normalizeAmericanEnglish(String(m["missing_reply"] ?? "")),
       reveal: (m["reveal"] as RevealSettings) ?? { mode: "typing", charDelayMs: 22, indicatorMs: 1200 },
       nosy_mode: (m["nosy_mode"] as Settings["nosy_mode"]) ?? { romantic: true, friendship: true },
       apps: m["apps"] as AppsSettings,
@@ -111,6 +171,21 @@ export const settingsQuery = queryOptions({
       studio_design: m["studio_design"] as StudioDesign | undefined,
       site_copy: m["site_copy"] as SiteCopy | undefined,
     };
+    if (settings.apps) {
+      settings.apps = normalizeTextFields(settings.apps, []) as AppsSettings;
+      for (const app of ["romantic", "friendship"] as const) {
+        if (settings.apps[app]) {
+          settings.apps[app].title = normalizeAmericanEnglish(settings.apps[app].title);
+          settings.apps[app].intro = normalizeAmericanEnglish(settings.apps[app].intro);
+        }
+      }
+    }
+    if (settings.site_copy) {
+      for (const [key, value] of Object.entries(settings.site_copy)) {
+        if (typeof value === "string") (settings.site_copy as Record<string, string>)[key] = normalizeAmericanEnglish(value);
+      }
+    }
+    return settings;
   },
 });
 
@@ -121,7 +196,7 @@ export const repliesQuery = queryOptions({
     for (let from = 0; ; from += 1000) {
       const { data, error } = await supabase.from("published_replies").select("*").range(from, from + 999);
       if (error) throw error;
-      out.push(...data);
+      out.push(...data.map((r) => normalizeTextFields(r, ["body", "follow_up_prompt"])));
       if (data.length < 1000) break;
     }
     return new Map(out.map((r) => [r.question_id, r]));
@@ -134,7 +209,7 @@ export const interstitialsQuery = (who: string) =>
     queryFn: async () => {
       const { data, error } = await supabase.from("interstitials").select("*").order("position");
       if (error) throw error;
-      return data;
+      return data.map((i) => normalizeTextFields(i, ["body", "title"]));
     },
   });
 
