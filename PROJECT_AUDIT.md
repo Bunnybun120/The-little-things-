@@ -59,7 +59,7 @@ The counts below are taken from the actual migration inserts, not inferred from 
 | 12. The Completely Unnecessary Nosiness Department | 15 |
 | 13. The Final Friendship Interview | 10 |
 | 14. The Money & Plans Department | 15 |
-| 15. The Online Behaviour Files | 15 |
+| 15. The Online Behavior Files | 15 |
 | 16. The Jealousy & Friendship Insecurity Files | 15 |
 | 17. The Lifestyle & Everyday Habits Audit | 15 |
 | 18. The Friendship Confession Archive | 15 |
@@ -116,7 +116,7 @@ The Studio is a first working foundation, not the finished full visual editor. T
 - Site-wide content search and inline edit mode.
 - Draft/publish workflow, undo/redo, version history and restore points.
 - Question archive import/export, archive/restore controls and duplicate review actions.
-- Interactive Question Jar favourites/answers and finished completion experience.
+- Interactive Question Jar favorites/answers and finished completion experience.
 - End-to-end testing against the live Supabase project and a production deployment build.
 
 ## Validation limitation

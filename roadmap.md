@@ -22,16 +22,16 @@
 - [ ] Decoration archive with real asset uploads, categories, crop/rotate, layer ordering, page/theme assignment and device-specific placement.
 - [~] Global motion settings plus per-decoration still/float/sway/twinkle controls with reduced-motion handling. Arbitrary timeline/keyframe editing remains outstanding.
 - [ ] Reusable component library and component-level global styles/overrides.
-- [ ] Full navigation workshop with ordering, visibility, nested navigation and per-device behaviour.
+- [ ] Full navigation workshop with ordering, visibility, nested navigation and per-device behavior.
 - [ ] Media/file room with asset usage tracking and safe replacement.
 - [~] Direct click-to-edit for visitor-preview headings, paragraphs, links, buttons, cards, sections and labels; leaf text and basic style overrides persist in the design record. Stable editor IDs and rich nested content editing remain outstanding.
 - [ ] Site-wide content search.
-- [ ] Interaction/behaviour editor and access/privacy/storage management room.
+- [ ] Interaction/behavior editor and access/privacy/storage management room.
 - [~] Separate draft/published settings, workbench undo/redo, named bounded revision snapshots, restore, and portable JSON backups exist. Autosave, visual diffs and optimistic concurrency controls remain outstanding.
 
 ## Remaining visitor experience
 - [ ] Complete progress tracking and save/return experience across all chapters.
-- [ ] Finish Question Jar favourites, saved answers and custom-question tools.
+- [ ] Finish Question Jar favorites, saved answers and custom-question tools.
 - [ ] Finish application completion pages and final letters.
 - [ ] Add remaining decorative paper treatments, layered assets and carefully tuned animations.
 - [ ] Accessibility, touch-target, reduced-motion and screen-reader pass.

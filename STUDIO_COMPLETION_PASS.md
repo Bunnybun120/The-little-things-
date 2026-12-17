@@ -6,7 +6,7 @@ This pass builds on the existing independent project archive. It does not replac
 
 - **Universal visitor-page selection (first usable slice):** the Studio's same-origin visitor preview now supports selecting headings, paragraphs, links, buttons, cards, sections, and labels. The selected element is outlined and its selector is shown in the inspector.
 - **Direct text editing (safe subset):** simple leaf text elements can be edited in the inspector. Elements containing child markup are deliberately not flattened, to avoid destroying nested links/icons/layout.
-- **Element-level visual overrides:** selected elements can receive text colour, background colour, font size, corner radius, padding, text alignment, and border colour overrides. Overrides are saved in `studio_design` and applied on visitor pages after settings load.
+- **Element-level visual overrides:** selected elements can receive text color, background color, font size, corner radius, padding, text alignment, and border color overrides. Overrides are saved in `studio_design` and applied on visitor pages after settings load.
 - **Decoration-level animation:** each placed decoration can independently use still, gentle float, soft sway, or twinkle. All three motion effects are disabled by the site's reduced-motion media query.
 - **Responsive preview:** the existing desktop/tablet/mobile frame and per-device decoration placement controls remain available; the new visitor-page inspector operates within the selected frame.
 - **Page arrangement:** the Front Porch's registered sections remain reorderable and hideable; this is not yet a universal drag-and-drop layout engine for every nested React component.

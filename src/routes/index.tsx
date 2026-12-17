@@ -78,7 +78,7 @@ function Porch() {
         <h2 data-studio-id="porch-disclaimer-title">{c("disclaimerTitle", "I went through hell and back answering all these damn questions.")}</h2>
         <p className="disclaimer-aside">{c("disclaimerAside", "And yes, I answered every single one myself. Every chapter. Every nosy little follow-up. All of it. LMAOOO.")}</p>
         <div className="disclaimer-body">{s.data?.disclaimer ?? "I'm asking you to be thoughtful and honest, but please remember that this is meant to be enjoyable. You can take breaks, skip anything you don't want to answer, and return whenever you're ready."}</div>
-        <span className="disclaimer-signoff">{c("disclaimerSignoff", "Thank you for appreciating the sheer labour of this ridiculous undertaking. ♡")}</span>
+        <span className="disclaimer-signoff">{c("disclaimerSignoff", "Thank you for appreciating the sheer labor of this ridiculous undertaking. ♡")}</span>
       </section>
 
       <section data-studio-id="porch-question-jar" className="porch-question-jar" data-porch-section="jar" style={{order:order("jar")}} hidden={hiddenSections.includes("jar")}>
