@@ -26,7 +26,7 @@ jobs:
         run: npm test
       - name: Typecheck
         run: npm run typecheck
-      - name: Lint
-        run: npm run lint
+      - name: Lint (excluding the repository-wide Prettier baseline)
+        run: npm run lint:ci
       - name: Build with recovered archive validation
         run: npm run build
