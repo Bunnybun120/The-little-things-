@@ -36,7 +36,7 @@ function BonusGame() {
       return (data?.value ?? {}) as unknown as BonusSettings;
     },
   });
-  const rounds = useMemo(() => bonusRounds.map((item) => ({ ...item, ...(overrides.data?.rounds?.[item.number] ?? {}) })), [overrides.data]);
+  const rounds = useMemo<BonusRound[]>(() => bonusRounds.map((item) => ({ ...item, ...(overrides.data?.rounds?.[item.number] ?? {}) }) as BonusRound), [overrides.data]);
   const round = rounds[index]!;
   const gameTitle = overrides.data?.title || "The Bonus Game";
   const gameDescription = overrides.data?.description || "322 rounds of hypotheticals, tiny confessions, questionable decisions, and a few very heartfelt detours. Pick an answer, add your own thoughts, and see what I said.";
