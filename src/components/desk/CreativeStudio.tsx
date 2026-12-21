@@ -9,6 +9,7 @@ import { applyStudioDesign } from "@/lib/theme";
 import { SettingsEditor } from "./SettingsEditor";
 import { QuestionsEditor } from "./QuestionsEditor";
 import { ArchiveImport } from "./ArchiveImport";
+import { BonusGameEditor } from "./BonusGameEditor";
 import { ChaptersEditor } from "./ChaptersEditor";
 import { InterstitialsEditor } from "./InterstitialsEditor";
 import { Respondents } from "./Respondents";
@@ -35,6 +36,7 @@ const ROOMS = [
   { id: "content", label: "Words & content", note: "Site copy & messages", icon: Sparkles, group: "CONTENT & REPLIES" },
   { id: "questions", label: "Question & reply library", note: "The application banks", icon: CircleHelp, group: "CONTENT & REPLIES" },
   { id: "archive", label: "Recovered archive import", note: "Safely fill missing replies", icon: BookOpen, group: "CONTENT & REPLIES" },
+  { id: "bonus-game", label: "Bonus Game editor", note: "Edit all 322 rounds", icon: Sparkles, group: "CONTENT & REPLIES" },
   { id: "chapters", label: "Chapter organizer", note: "Order & structure", icon: BookOpen, group: "CONTENT & REPLIES" },
   { id: "interstitials", label: "Little interruptions", note: "Your funny asides", icon: Mail, group: "CONTENT & REPLIES" },
   { id: "respondents", label: "The guest book", note: "Respondents & answers", icon: Eye, group: "SITE CARE" },
@@ -319,6 +321,7 @@ export function CreativeStudio({ room }: { room: string }) {
           {activeRoom === "content" && <div className="studio-embedded"><div className="studio-embedded-intro"><h3>Words, messages & settings</h3><p>Edit the front porch copy, disclaimer, completion letters, fallback reply, typing pace, theme and Full Nosy Mode settings.</p></div><SettingsEditor /></div>}
           {activeRoom === "questions" && <div className="studio-embedded"><div className="studio-embedded-intro"><h3>The question archive</h3><p>Manage question wording, answer types, required/optional status, hidden questions and your prerecorded replies.</p></div><QuestionsEditor /></div>}
           {activeRoom === "archive" && <div className="studio-embedded"><div className="studio-embedded-intro"><h3>The recovered archive</h3><p>Match the completed document to the existing question bank and add only missing prerecorded answers.</p></div><ArchiveImport /></div>}
+          {activeRoom === "bonus-game" && <div className="studio-embedded"><div className="studio-embedded-intro"><h3>The Bonus Game editor</h3><p>Edit the title, introduction, prompts, choices, original responses, and expanded answers for all 322 rounds.</p></div><BonusGameEditor /></div>}
           {activeRoom === "chapters" && <div className="studio-embedded"><div className="studio-embedded-intro"><h3>Chapters & their order</h3><p>Organize the chapters, edit descriptions and introductory notes, and control visibility.</p></div><ChaptersEditor /></div>}
           {activeRoom === "interstitials" && <div className="studio-embedded"><div className="studio-embedded-intro"><h3>Little interruptions</h3><p>Edit the funny asides and choose when they appear between questions.</p></div><InterstitialsEditor /></div>}
           {activeRoom === "respondents" && <div className="studio-embedded"><div className="studio-embedded-intro"><h3>The guest book</h3><p>Review respondent records and their answers. Export or remove a record when needed.</p></div><Respondents /></div>}
