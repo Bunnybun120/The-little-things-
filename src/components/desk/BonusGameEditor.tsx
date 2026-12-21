@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ChevronDown, ChevronUp, Eye, Plus, RotateCcw, Trash2, ArrowLeft, ArrowRight, GripVertical } from "lucide-react";
+import { ChevronDown, ChevronUp, Eye, Plus, RotateCcw, Trash2, ArrowRight } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { ReorderHandle } from "./ReorderHandle";
 import { supabase } from "@/integrations/supabase/client";
@@ -23,18 +23,114 @@ export function BonusGameEditor() {
     queryFn: async () => {
       const { data, error } = await supabase.from("site_settings").select("value").eq("key", "bonus_game_settings").maybeSingle();
       if (error) throw error;
-      return (
+      return (data?.value ?? {}) as unknown as BonusSettings;
+    },
+  });
+  const [copy, setCopy] = useState<BonusSettings>({});
+  const [number, setNumber] = useState(1);
+  const base = bonusRounds[number - 1]!;
+  const current = useMemo<BonusRound>(() => ({ ...base, ...(copy.rounds?.[number] ?? {}) }) as BonusRound, [base, copy.rounds, number]);
+  const [title, setTitle] = useState(base.title);
+  const [prompt, setPrompt] = useState(base.prompt);
+  const [options, setOptions] = useState<string[]>(base.options);
+  const [originalResponse, setOriginalResponse] = useState(base.originalResponse);
+  const [answer, setAnswer] = useState(base.answer);
+  const [gameTitle, setGameTitle] = useState("The Bonus Game");
+  const [description, setDescription] = useState(defaultDescription);
+  const [previewChoice, setPreviewChoice] = useState("");
+
+  useEffect(() => {
+    if (!settings.data) return;
+    setCopy(settings.data);
+    setGameTitle(settings.data.title ?? "The Bonus Game");
+    setDescription(settings.data.description ?? defaultDescription);
+  }, [settings.data]);
+
+  useEffect(() => {
+    setTitle(current.title);
+    setPrompt(current.prompt);
+    setOptions([...current.options]);
+    setOriginalResponse(current.originalResponse);
+    setAnswer(current.answer);
+    setPreviewChoice("");
+  }, [number, current.title, current.prompt, current.options, current.originalResponse, current.answer]);
+
+  const persist = useMutation({
+    mutationFn: async (next: BonusSettings) => {
+      const { error } = await supabase.from("site_settings").upsert({
+        key: "bonus_game_settings",
+        value: next as unknown as NonNullable<Json>,
+        updated_at: new Date().toISOString(),
+      }, { onConflict: "key" });
+      if (error) throw error;
+      return next;
+    },
+    onSuccess: async (next) => {
+      setCopy(next);
+      await qc.invalidateQueries({ queryKey: ["bonus-game-settings"] });
+      toast("Bonus Game edits saved. ♡");
+    },
+    onError: (cause) => toast.error(cause instanceof Error ? cause.message : "The Bonus Game edits could not be saved."),
+  });
+
+  const saveRound = () => {
+    const cleanedOptions = options.map((item) => item.trim()).filter(Boolean);
+    const next: BonusSettings = {
+      ...copy,
+      title: gameTitle.trim() || "The Bonus Game",
+      description,
+      rounds: {
+        ...(copy.rounds ?? {}),
+        [number]: {
+          title,
+          prompt,
+          options: cleanedOptions,
+          originalResponse,
+          answer,
+        },
+      },
+    };
+    persist.mutate(next);
+  };
+
+  const restoreRound = () => {
+    const rounds = { ...(copy.rounds ?? {}) };
+    delete rounds[number];
+    persist.mutate({ ...copy, rounds });
+  };
+
+  const updateOption = (index: number, value: string) => {
+    setOptions((items) => items.map((item, itemIndex) => itemIndex === index ? value : item));
+  };
+  const reorderOption = (movedId: string, targetId: string, placement: "before" | "after") => {
+    const from = Number(movedId); const to = Number(targetId);
+    if (!Number.isInteger(from) || !Number.isInteger(to) || from === to) return;
+    setOptions((items) => { const next = [...items]; const [moved] = next.splice(from, 1); const target = to > from ? to - 1 : to; next.splice(Math.max(0, target + (placement === "after" ? 1 : 0)), 0, moved ?? ""); return next; });
+  };
+
+  const moveOption = (index: number, direction: -1 | 1) => {
+    setOptions((items) => {
+      const destination = index + direction;
+      if (destination < 0 || destination >= items.length) return items;
+      const next = [...items];
+      [next[index], next[destination]] = [next[destination], next[index]];
+      return next;
+    });
+  };
+
+  if (settings.isError) return <p role="alert" className="text-sm text-destructive">The Bonus Game settings could not be loaded. Refresh and try again.</p>;
+  if (settings.isLoading) return <p className="font-hand text-mauve">Opening the Bonus Game editing desk…</p>;
+
+  return (
     <div className="studio-panel-stack bonus-game-editor">
       <section className="studio-panel bonus-game-intro">
-        <span className="studio-room-overline">THE LITTLE SIDE QUEST</span>
-        <h3>Shape the Bonus Game</h3>
+        <span className="studio-room-overline">THE LITTLE SIDE QUEST</span><h3>Shape the Bonus Game</h3>
         <p>Each round is a small conversation. Set the scene, offer choices, then reveal your answer after someone saves theirs.</p>
         <div className="bonus-editor-fields">
           <label className="bonus-editor-field"><span>Game name <small>The heading visitors see</small></span><input className="studio-input" value={gameTitle} onChange={(event) => setGameTitle(event.target.value)} /></label>
           <label className="bonus-editor-field"><span>Welcome note <small>The introduction shown before the rounds</small></span><textarea className="studio-input" rows={3} value={description} onChange={(event) => setDescription(event.target.value)} /></label>
         </div>
       </section>
-
       <section className="studio-panel bonus-round-builder">
         <div className="bonus-editor-section-head"><div><span className="studio-room-overline">ROUND BUILDER</span><h3>Choose a round to edit</h3><p>Pick any of the 322 recovered rounds. Changes are saved separately over the original archive.</p></div>
           <label className="bonus-round-picker"><span>Round number</span><select className="studio-input" value={number} onChange={(event) => setNumber(Number(event.target.value))}>{bonusRounds.map((round) => <option key={round.number} value={round.number}>#{round.number} · {round.title}</option>)}</select></label>
@@ -66,7 +162,6 @@ export function BonusGameEditor() {
           <p className="bonus-preview-footnote">Personality-style answers only. No scores, no right answers, no pressure.</p>
         </section>
       </section>
-
       <section className="studio-panel bonus-keeper-response">
         <span className="studio-room-overline">THE REVEAL</span><h3>Your answer, in two parts</h3><p>These are shown after the player saves their own answer. They are not answer choices.</p>
         <label className="bonus-editor-field"><span>My original answer <small>The short first-person answer in the first speech bubble</small></span><textarea className="studio-input" rows={4} value={originalResponse} onChange={(event) => setOriginalResponse(event.target.value)} placeholder="Write the original answer exactly as you want it revealed…" /></label>
@@ -77,4 +172,5 @@ export function BonusGameEditor() {
       <section className="studio-panel bonus-import-nudge"><div><b>Looking for the recovered application replies?</b><p>That is a separate import. It safely fills missing prerecorded answers without replacing existing replies or drafts.</p></div><Link to="/studio" search={{ room: "archive" }}>Open recovered archive import <ArrowRight size={16} /></Link></section>
     </div>
   );
+}
 }
