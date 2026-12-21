@@ -52,7 +52,7 @@ export function BonusGameEditor() {
     mutationFn: async (next: BonusSettings) => {
       const { error } = await supabase.from("site_settings").upsert({
         key: "bonus_game_settings",
-        value: next as unknown as Json,
+        value: next as unknown as NonNullable<Json>,
         updated_at: new Date().toISOString(),
       }, { onConflict: "key" });
       if (error) throw error;
