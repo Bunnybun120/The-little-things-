@@ -9,7 +9,7 @@ type Report = {
   matchedQuestions: number;
   unmatchedQuestions: number;
   publishedAdded: number;
-  draftsAdded: number;
+  existingRecordsSkipped: number;
 };
 
 const expectedApp = (number: number) => number <= 565 ? "romantic" : number <= 813 ? "friendship" : "jar";
@@ -84,25 +84,17 @@ export function ArchiveImport() {
       }
 
       let publishedAdded = 0;
-      let draftsAdded = 0;
+      let existingRecordsSkipped = 0;
       for (let from = 0; from < candidates.length; from += 100) {
         const batch = candidates.slice(from, from + 100);
-        const missingPublished = batch.filter((row) => !publishedIds.has(row.question_id));
-        const missingDrafts = batch.filter((row) => !draftIds.has(row.question_id));
-
-        if (missingPublished.length) {
+        const missing = batch.filter((row) => !publishedIds.has(row.question_id) && !draftIds.has(row.question_id));
+        existingRecordsSkipped += batch.length - missing.length;
+        if (missing.length) {
           const { data, error } = await supabase.from("published_replies")
-            .upsert(missingPublished, { onConflict: "question_id", ignoreDuplicates: true })
+            .upsert(missing, { onConflict: "question_id", ignoreDuplicates: true })
             .select("question_id");
           if (error) throw error;
           publishedAdded += data?.length ?? 0;
-        }
-        if (missingDrafts.length) {
-          const { data, error } = await supabase.from("reply_drafts")
-            .upsert(missingDrafts, { onConflict: "question_id", ignoreDuplicates: true })
-            .select("question_id");
-          if (error) throw error;
-          draftsAdded += data?.length ?? 0;
         }
       }
 
@@ -111,7 +103,7 @@ export function ArchiveImport() {
         matchedQuestions: candidates.length,
         unmatchedQuestions,
         publishedAdded,
-        draftsAdded,
+        existingRecordsSkipped,
       };
     },
     onSuccess: async (next) => {
@@ -154,10 +146,10 @@ export function ArchiveImport() {
             <li>{report.sourceReplies} recovered answers available</li>
             <li>{report.matchedQuestions} matched questions</li>
             <li>{report.publishedAdded} new published replies added</li>
-            <li>{report.draftsAdded} new editable drafts added</li>
+            <li>{report.existingRecordsSkipped} questions with existing replies/drafts skipped</li>
             <li>{report.unmatchedQuestions} unmatched entries skipped</li>
           </ul>
-          <p className="mt-3 text-xs text-muted-foreground">The importer never updates or deletes existing reply or draft records. You can safely run it again; already imported records will be ignored.</p>
+          <p className="mt-3 text-xs text-muted-foreground">The importer never updates, publishes over, or deletes an existing reply or draft. You can safely run it again; already imported records will be ignored.</p>
         </div>
       )}
     </section>
