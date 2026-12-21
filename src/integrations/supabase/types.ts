@@ -66,6 +66,44 @@ export type Database = {
           },
         ]
       }
+      bonus_game_answers: {
+        Row: {
+          answer: string
+          created_at: string
+          id: string
+          round_number: number
+          selected_option: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          answer?: string
+          created_at?: string
+          id?: string
+          round_number: number
+          selected_option?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          answer?: string
+          created_at?: string
+          id?: string
+          round_number?: number
+          selected_option?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bonus_game_answers_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "respondents"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       chapters: {
         Row: {
           app: string

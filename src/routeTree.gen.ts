@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DeskRouteImport } from './routes/desk'
+import { Route as BonusGameRouteImport } from './routes/bonus-game'
 import { Route as FriendshipRouteImport } from './routes/friendship'
 import { Route as JarRouteImport } from './routes/jar'
 import { Route as LoginRouteImport } from './routes/login'
@@ -25,6 +26,11 @@ const IndexRoute = IndexRouteImport.update({
 const DeskRoute = DeskRouteImport.update({
   id: '/desk',
   path: '/desk',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BonusGameRoute = BonusGameRouteImport.update({
+  id: '/bonus-game',
+  path: '/bonus-game',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FriendshipRoute = FriendshipRouteImport.update({
@@ -56,6 +62,7 @@ const StudioRoute = StudioRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/desk': typeof DeskRoute
+  '/bonus-game': typeof BonusGameRoute
   '/friendship': typeof FriendshipRoute
   '/jar': typeof JarRoute
   '/login': typeof LoginRoute
@@ -63,6 +70,7 @@ export interface FileRoutesByFullPath {
   '/studio': typeof StudioRoute
 }
 export interface FileRoutesByTo {
+  '/bonus-game': typeof BonusGameRoute
   '/': typeof IndexRoute
   '/desk': typeof DeskRoute
   '/friendship': typeof FriendshipRoute
@@ -72,6 +80,7 @@ export interface FileRoutesByTo {
   '/studio': typeof StudioRoute
 }
 export interface FileRoutesById {
+  '/bonus-game': typeof BonusGameRoute
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/desk': typeof DeskRoute
@@ -84,12 +93,15 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
+    '/bonus-game' |
     '/' | '/desk' | '/friendship' | '/jar' | '/login' | '/romantic' | '/studio'
   fileRoutesByTo: FileRoutesByTo
   to:
+    '/bonus-game' |
     '/' | '/desk' | '/friendship' | '/jar' | '/login' | '/romantic' | '/studio'
   id:
     | '__root__'
+    | '/bonus-game'
     | '/'
     | '/desk'
     | '/friendship'
@@ -102,6 +114,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DeskRoute: typeof DeskRoute
+  BonusGameRoute: typeof BonusGameRoute
   FriendshipRoute: typeof FriendshipRoute
   JarRoute: typeof JarRoute
   LoginRoute: typeof LoginRoute
@@ -123,6 +136,13 @@ declare module '@tanstack/react-router' {
       path: '/desk'
       fullPath: '/desk'
       preLoaderRoute: typeof DeskRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bonus-game': {
+      id: '/bonus-game'
+      path: '/bonus-game'
+      fullPath: '/bonus-game'
+      preLoaderRoute: typeof BonusGameRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/friendship': {
@@ -166,6 +186,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DeskRoute: DeskRoute,
+  BonusGameRoute: BonusGameRoute,
   FriendshipRoute: FriendshipRoute,
   JarRoute: JarRoute,
   LoginRoute: LoginRoute,

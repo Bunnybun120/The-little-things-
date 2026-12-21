@@ -82,7 +82,7 @@ function Porch() {
       </section>
 
       <section data-studio-id="porch-question-jar" className="porch-question-jar" data-porch-section="jar" style={{order:order("jar")}} hidden={hiddenSections.includes("jar")}>
-        <div className="jar-doodle" aria-hidden="true">✧</div><div><span>{c("jarEyebrow", "A LITTLE SIDE QUEST")}</span><h2>{c("jarTitle", "Not ready for a whole application?")}</h2><p>{c("jarDescription", "Pull a question from the jar. Something thoughtful, silly, nosy, or unexpectedly revealing might come out.")}</p></div><Link to="/jar"><Sparkles size={16} /> Pick from the question jar</Link>
+        <div className="jar-doodle" aria-hidden="true">✧</div><div><span>{c("jarEyebrow", "A LITTLE SIDE QUEST")}</span><h2>{c("jarTitle", "Not ready for a whole application?")}</h2><p>{c("jarDescription", "Pull a question from the jar. Something thoughtful, silly, nosy, or unexpectedly revealing might come out.")}</p></div><div className="flex flex-wrap gap-3"><Link to="/jar"><Sparkles size={16} /> Pick from the question jar</Link><Link to="/bonus-game"><Sparkles size={16} /> Play the Bonus Game</Link></div>
       </section>
       <p data-studio-id="porch-closing-quote" className="porch-last-line" data-porch-section="closing" style={{order:order("closing")}} hidden={hiddenSections.includes("closing")}>“{c("finalQuote", "The point isn't to give the perfect answer. It's to give me something real to respond to.")}”</p>
     </div>

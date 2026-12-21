@@ -1,7 +1,24 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { BookmarkCheck, Heart, Shuffle } from "lucide-react";
 import { bankQuery } from "@/lib/bank";
+
+type JarSlip = { id: string; chapter: string; text: string };
+type JarMemory = { favorites: string[]; answers: Record<string, string>; remaining: string[] };
+const STORAGE_KEY = "little-things-question-jar-v1";
+
+function shuffle<T,>(items: T[]): T[] {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const left = copy[i]!;
+    const right = copy[j]!;
+    copy[i] = right;
+    copy[j] = left;
+  }
+  return copy;
+}
 
 export const Route = createFileRoute("/jar")({
   head: () => ({
@@ -19,26 +36,129 @@ export const Route = createFileRoute("/jar")({
 
 function Jar() {
   const bank = useQuery(bankQuery("jar", "visitor"));
-  const all = useMemo(() => (bank.data ?? []).filter((c) => !c.hidden).flatMap((c) => c.questions.filter((q) => !q.hidden && !q.archived_at).map((q) => ({ q, c }))), [bank.data]);
-  const [i, setI] = useState<number | null>(null);
-  const pick = all[i ?? 0];
+  const all = useMemo<JarSlip[]>(
+    () => (bank.data ?? []).filter((chapter) => !chapter.hidden).flatMap((chapter) =>
+      chapter.questions.filter((question) => !question.hidden && !question.archived_at)
+        .map((question) => ({ id: question.id, chapter: chapter.title, text: question.text })),
+    ),
+    [bank.data],
+  );
+  const [currentId, setCurrentId] = useState<string | null>(null);
+  const [memory, setMemory] = useState<JarMemory>({ favorites: [], answers: {}, remaining: [] });
+  const [loaded, setLoaded] = useState(false);
+  const [showFavorites, setShowFavorites] = useState(false);
+  const [answerDraft, setAnswerDraft] = useState("");
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as Partial<JarMemory>;
+        setMemory({
+          favorites: Array.isArray(parsed.favorites) ? parsed.favorites.filter((id): id is string => typeof id === "string") : [],
+          answers: parsed.answers && typeof parsed.answers === "object" ? parsed.answers as Record<string, string> : {},
+          remaining: Array.isArray(parsed.remaining) ? parsed.remaining.filter((id): id is string => typeof id === "string") : [],
+        });
+      }
+    } catch { /* A malformed or blocked local save must not prevent the jar from opening. */ }
+    setLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (!loaded) return;
+    try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(memory)); }
+    catch { /* The jar remains usable when browser storage is unavailable. */ }
+  }, [loaded, memory]);
+
+  const current = all.find((slip) => slip.id === currentId) ?? null;
+  const favoriteSlips = all.filter((slip) => memory.favorites.includes(slip.id));
+  const answerCount = Object.values(memory.answers).filter((answer) => answer.trim()).length;
+
+  useEffect(() => {
+    setAnswerDraft(current ? memory.answers[current.id] ?? "" : "");
+  }, [current?.id, memory.answers]);
+
+  function pullNext() {
+    if (!all.length) return;
+    let deck = memory.remaining.filter((id) => all.some((slip) => slip.id === id));
+    if (!deck.length) deck = shuffle(all.filter((slip) => slip.id !== currentId).map((slip) => slip.id));
+    const [next, ...rest] = deck;
+    if (next) {
+      setCurrentId(next);
+      setMemory((previous) => ({ ...previous, remaining: rest }));
+      setShowFavorites(false);
+    }
+  }
+
+  function saveAnswer() {
+    if (!current) return;
+    setMemory((previous) => ({ ...previous, answers: { ...previous.answers, [current.id]: answerDraft } }));
+  }
+
+  function openSlip(slip: JarSlip) {
+    setCurrentId(slip.id);
+    setShowFavorites(false);
+  }
+
   return (
-    <div>
+    <div className="question-jar-page">
       <div className="eyebrow">A tiny interruption</div>
       <h1 className="my-2 text-4xl">Pick a little question.</h1>
-      <p className="max-w-2xl text-muted-foreground">No chapters, no order. Just a random thing to ask each other when the conversation needs a little spark. ({all.length} slips in the jar)</p>
+      <p className="max-w-2xl text-muted-foreground">
+        No chapters, no order. Just a random thing to ask each other when the conversation needs a little spark. ({all.length} slips in the jar)
+      </p>
       <div className="paper question-jar-card mt-5 p-6 md:p-10">
-        {pick && i !== null ? (
-          <div key={pick.q.id} className="bubble-me fade-in">
-            <span className="bubble-label text-mauve">{pick.c.title}</span>
-            <p className="question-jar-prompt">{pick.q.text}</p>
+        {showFavorites ? (
+          <section aria-label="Favorite questions">
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <div><span className="bubble-label text-mauve">Kept close</span><h2 className="mt-1 text-2xl">Your little favorites</h2></div>
+              <button className="rounded-xl border px-3 py-2 text-sm" onClick={() => setShowFavorites(false)}>Back to the jar</button>
+            </div>
+            {favoriteSlips.length ? (
+              <div className="grid gap-3">
+                {favoriteSlips.map((slip) => (
+                  <button key={slip.id} onClick={() => openSlip(slip)} className="rounded-xl border border-border/70 bg-background/70 p-4 text-left transition hover:border-primary">
+                    <span className="bubble-label text-mauve">{slip.chapter}</span><span className="mt-1 block">{slip.text}</span>
+                  </button>
+                ))}
+              </div>
+            ) : <p className="text-muted-foreground">Nothing tucked away yet. Pull a slip and tap the heart to keep it.</p>}
+          </section>
+        ) : current ? (
+          <div key={current.id} className="bubble-me fade-in">
+            <span className="bubble-label text-mauve">{current.chapter}</span>
+            <p className="question-jar-prompt">{current.text}</p>
+            <button onClick={() => setMemory((previous) => ({
+              ...previous,
+              favorites: previous.favorites.includes(current.id)
+                ? previous.favorites.filter((id) => id !== current.id)
+                : [...previous.favorites, current.id],
+            }))} className="mt-4 inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-sm">
+              <Heart size={16} fill={memory.favorites.includes(current.id) ? "currentColor" : "none"} />
+              {memory.favorites.includes(current.id) ? "Saved to favorites" : "Keep this question"}
+            </button>
+            <label className="mt-6 block text-sm font-semibold" htmlFor="jar-answer">Your answer</label>
+            <textarea id="jar-answer" value={answerDraft} onChange={(event) => setAnswerDraft(event.target.value)}
+              placeholder="There's room for the long version..." rows={4}
+              className="mt-2 w-full rounded-xl border border-border bg-background/80 p-3 text-foreground outline-none focus:ring-2 focus:ring-primary/40" />
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs text-muted-foreground">Saved on this browser when you tap save.</span>
+              <button onClick={saveAnswer} className="rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">Save my answer</button>
+            </div>
           </div>
-        ) : (
-          <p className="font-hand text-lg text-mauve">The jar is full of folded little slips. Go on, pull one out ♡</p>
-        )}
-        <button disabled={!all.length} onClick={() => setI(Math.floor(Math.random() * all.length))} className="question-jar-action mt-5 rounded-xl bg-primary px-4 py-2 font-bold text-primary-foreground">Pull a question ✧</button>
-        <p className="mt-3 font-hand text-sm text-muted-foreground">Answering, favorites and custom slips arrive in the next round.</p>
+        ) : <p className="font-hand text-lg text-mauve">The jar is full of folded little slips. Go on, pull one out ♡</p>}
+
+        <div className="mt-6 flex flex-wrap gap-2">
+          <button disabled={!all.length} onClick={pullNext} className="question-jar-action inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 font-bold text-primary-foreground">
+            <Shuffle size={16} /> {current ? "Pull another question" : "Pull a question"} ✧
+          </button>
+          <button onClick={() => setShowFavorites(true)} className="inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm">
+            <BookmarkCheck size={16} /> Favorites ({favoriteSlips.length})
+          </button>
+          <span className="ml-auto self-center text-xs text-muted-foreground">{answerCount} answer{answerCount === 1 ? "" : "s"} saved · no repeats until the jar cycles</span>
+        </div>
       </div>
+      <p className="mt-4 font-hand text-sm text-muted-foreground">Your favorites and answers stay in this browser for now. They aren't synced across devices yet.</p>
     </div>
   );
 }

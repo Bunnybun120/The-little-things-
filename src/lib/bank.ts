@@ -15,7 +15,7 @@ export type AppsSettings = Record<"romantic" | "friendship", { title: string; in
 export type StudioDecoration = { id: string; glyph: string; label: string; x: number; y: number; size: number; rotate: number; opacity: number; page: string; visible: boolean; animation?: "none" | "float" | "sway" | "twinkle"; positions?: Record<string, { x: number; y: number; size: number }>; assetId?: string };
 export type StudioAsset = { id: string; name: string; data: string; kind: "image"; storagePath?: string };
 export type StudioDesign = {
-  pagePalettes?: Partial<Record<"home" | "romantic" | "friendship" | "jar", { paper: string; ink: string; rose: string; berry: string; gold: string }>>;
+  pagePalettes?: Partial<Record<"home" | "romantic" | "friendship" | "jar" | "bonus", { paper: string; ink: string; rose: string; berry: string; gold: string }>>;
   themePresets?: Array<{ id: string; name: string; palette: { paper: string; ink: string; rose: string; berry: string; gold: string }; font: "serif" | "classic" | "handwritten"; canvas: "narrow" | "comfortable" | "wide"; ornaments: "light" | "layered" | "maximal" }> ;
   decorations?: StudioDecoration[];
   assets?: StudioAsset[];
@@ -27,14 +27,14 @@ export type StudioDesign = {
   hiddenSections?: string[];
   elementStyles?: Record<string, { color?: string; backgroundColor?: string; fontSize?: string; borderRadius?: string; padding?: string; textAlign?: string; borderColor?: string }>;
   elementText?: Record<string, string>;
-  pageSectionOrder?: Partial<Record<"home" | "romantic" | "friendship" | "jar", string[]>>;
+  pageSectionOrder?: Partial<Record<"home" | "romantic" | "friendship" | "jar" | "bonus", string[]>>;
 
   palette: { paper: string; ink: string; rose: string; berry: string; gold: string };
   font: "serif" | "classic" | "handwritten";
   canvas: "narrow" | "comfortable" | "wide";
   ornaments: "light" | "layered" | "maximal";
   motion: boolean;
-  navigation: { home: string; romantic: string; friendship: string; jar: string; studio: string };
+  navigation: { home: string; romantic: string; friendship: string; jar: string; bonus: string; studio: string };
   footer: string;
 };
 export type SiteCopy = {
@@ -59,10 +59,10 @@ export type Settings = {
 
 export function normalizeAmericanEnglish(text: string): string {
   return text
-    .replace(/\bcolours\b/gi, (match) => /^[A-Z]+$/.test(match) ? "COLORS" : match[0] === match[0].toUpperCase() ? "Colors" : "colors")
-    .replace(/\bcolour\b/gi, (match) => /^[A-Z]+$/.test(match) ? "COLOR" : match[0] === match[0].toUpperCase() ? "Color" : "color")
-    .replace(/\bfavourites\b/gi, (match) => /^[A-Z]+$/.test(match) ? "FAVORITES" : match[0] === match[0].toUpperCase() ? "Favorites" : "favorites")
-    .replace(/\bfavourite\b/gi, (match) => /^[A-Z]+$/.test(match) ? "FAVORITE" : match[0] === match[0].toUpperCase() ? "Favorite" : "favorite")
+    .replace(/\bcolours\b/gi, (match) => /^[A-Z]+$/.test(match) ? "COLORS" : match.charAt(0) === match.charAt(0).toUpperCase() ? "Colors" : "colors")
+    .replace(/\bcolour\b/gi, (match) => /^[A-Z]+$/.test(match) ? "COLOR" : match.charAt(0) === match.charAt(0).toUpperCase() ? "Color" : "color")
+    .replace(/\bfavourites\b/gi, (match) => /^[A-Z]+$/.test(match) ? "FAVORITES" : match.charAt(0) === match.charAt(0).toUpperCase() ? "Favorites" : "favorites")
+    .replace(/\bfavourite\b/gi, (match) => /^[A-Z]+$/.test(match) ? "FAVORITE" : match.charAt(0) === match.charAt(0).toUpperCase() ? "Favorite" : "favorite")
     .replace(/\bhonours\b/gi, "honors")
     .replace(/\bhonour\b/gi, "honor")
     .replace(/\blabour\b/gi, "labor")
@@ -106,8 +106,10 @@ export function normalizeAmericanEnglish(text: string): string {
 
 function normalizeTextFields<T extends object>(value: T, fields: string[]): T {
   const out = { ...value } as T & Record<string, unknown>;
+  const mutable = out as Record<string, unknown>;
   for (const field of fields) {
-    if (typeof out[field] === "string") out[field] = normalizeAmericanEnglish(out[field]);
+    const current = mutable[field];
+    if (typeof current === "string") mutable[field] = normalizeAmericanEnglish(current);
   }
   return out;
 }
