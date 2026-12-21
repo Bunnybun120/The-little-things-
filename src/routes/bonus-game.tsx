@@ -150,7 +150,7 @@ function BonusGame() {
             <div className="bubble-you"><span className="bubble-label">My original answer</span><p className="whitespace-pre-line">{round.originalResponse}</p></div>
             <div className="rounded-2xl bg-muted/50 p-5">
               <span className="bubble-label text-mauve">The longer version</span>
-              <TypedReply text={round.answer} mode="instant" charDelayMs={0} indicatorMs={0} />
+              <TypedReply text={round.answer} mode="typing" charDelayMs={18} indicatorMs={850} />
             </div>
           </div>
         )}
