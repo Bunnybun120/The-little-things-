@@ -284,11 +284,11 @@ h1, h2, h3 { font-family: var(--ff-serif); font-weight: 400; line-height: 1.12; 
 @media (prefers-reduced-motion: reduce) { .float-heart, .typing-dots span, .fade-in { animation: none !important; } }
 
 /* Room identities: each section tints the shared palette (set as data-room on the page frame). */
-[data-room="romantic"] { --room-a: var(--petal); --room-b: var(--rosewater); --room-ink: var(--berry); }
-[data-room="friendship"] { --room-a: oklch(0.95 0.05 90); --room-b: var(--sage); --room-ink: var(--sage-ink); }
-[data-room="jar"] { --room-a: var(--peach); --room-b: var(--lavender); --room-ink: oklch(0.45 0.07 320); }
-[data-room="desk"] { --room-a: var(--lace); --room-b: var(--accent); --room-ink: oklch(0.38 0.05 330); }
-[data-room="porch"] { --room-a: var(--rosewater); --room-b: var(--champagne); --room-ink: var(--berry); }
+[data-room="romantic"] { --room-a: var(--petal); --room-b: var(--rosewater); --room-ink: var(--foreground); }
+[data-room="friendship"] { --room-a: var(--champagne); --room-b: var(--sage); --room-ink: var(--foreground); }
+[data-room="jar"] { --room-a: var(--peach); --room-b: var(--lavender); --room-ink: var(--foreground); }
+[data-room="desk"] { --room-a: var(--lace); --room-b: var(--accent); --room-ink: var(--foreground); }
+[data-room="porch"] { --room-a: var(--rosewater); --room-b: var(--champagne); --room-ink: var(--foreground); }
 .room-ribbon { height: 6px; background: repeating-linear-gradient(90deg, var(--room-a, var(--petal)) 0 14px, var(--room-b, var(--champagne)) 14px 28px); border-radius: 9999px; }
 .lace { height: 10px; background: radial-gradient(circle at 7px -2px, transparent 6px, var(--card) 6.5px) 0 0 / 14px 10px repeat-x; }
 .paper-tab { position: relative; border: 1px solid var(--border); border-bottom: none; border-radius: 12px 12px 0 0; background: var(--lace); padding: 8px 14px 10px; font-size: 13px; color: var(--muted-foreground); transition: transform .2s ease, background .2s ease; }
