@@ -98,10 +98,53 @@ if (normalized.length !== 322 || normalized.some((round, index) =>
   throw new Error(`Archive validation failed: expected 322 complete, sequential rounds; found ${normalized.length}.`);
 }
 
+const questionArchive = [];
+let currentQuestion = null;
+let questionPhase = "outside";
+for (const paragraph of paragraphs) {
+  const heading = paragraph.text.match(/^Question\\s+(\\d+)\\.\\s*(.*)$/i);
+  if (heading) {
+    if (currentQuestion) questionArchive.push(currentQuestion);
+    currentQuestion = {
+      number: Number(heading[1]),
+      text: heading[2].trim(),
+      originalParts: [],
+      answerParts: [],
+    };
+    questionPhase = "prompt";
+    continue;
+  }
+  if (/^Round\\s+1\\./i.test(paragraph.text)) break;
+  if (!currentQuestion) continue;
+  if (paragraph.text === "Original response:") { questionPhase = "original"; continue; }
+  if (paragraph.text === "Answer:") { questionPhase = "answer"; continue; }
+  if (questionPhase === "original") currentQuestion.originalParts.push(paragraph.text);
+  else if (questionPhase === "answer") currentQuestion.answerParts.push(paragraph.text);
+}
+if (currentQuestion) questionArchive.push(currentQuestion);
+
+const recoveredQuestions = questionArchive.map((question) => {
+  const body = question.answerParts.join("\\n").trim();
+  const missing = !body || /^(?:No (?:direct )?answer recovered|Intentionally skipped)/i.test(body);
+  return {
+    number: question.number,
+    text: question.text,
+    originalResponse: question.originalParts.join("\\n").trim(),
+    answer: body,
+    importable: !missing,
+  };
+});
+if (recoveredQuestions.length !== 903 || recoveredQuestions.some((question, index) =>
+  question.number !== index + 1 || !question.text
+)) {
+  throw new Error(`Question archive validation failed: expected 903 sequential questions; found ${recoveredQuestions.length}.`);
+}
+const importableReplies = recoveredQuestions.filter((question) => question.importable);
+
 mkdirSync(dirname(outputPath), { recursive: true });
 writeFileSync(outputPath,
   `// Generated from the recovered archive at build time. Do not edit by hand.\n` +
   `export type BonusRound = { number: number; title: string; prompt: string; options: string[]; originalResponse: string; answer: string };\n` +
   `export const bonusRounds: BonusRound[] = ${JSON.stringify(normalized, null, 2)};\n`,
 );
-console.log(`Validated and prepared ${normalized.length} Bonus Game rounds from the recovered archive.`);
+const repliesPath = resolve("src/data/recovered-replies.generated.ts");\nwriteFileSync(repliesPath,\n  `// Generated from the recovered archive at build time. Do not edit by hand.\\n` +\n  `export type RecoveredReply = { number: number; text: string; originalResponse: string; answer: string; importable: boolean };\\n` +\n  `export const recoveredQuestions: RecoveredReply[] = ${JSON.stringify(recoveredQuestions, null, 2)};\\n` +\n  `export const recoveredReplies: RecoveredReply[] = recoveredQuestions.filter((question) => question.importable);\\n`,\n);\nconsole.log(`Validated ${recoveredQuestions.length} question entries and prepared ${importableReplies.length} non-missing replies, plus ${normalized.length} Bonus Game rounds.`);
