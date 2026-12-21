@@ -59,10 +59,10 @@ export type Settings = {
 
 export function normalizeAmericanEnglish(text: string): string {
   return text
-    .replace(/\bcolours\b/gi, (match) => /^[A-Z]+$/.test(match) ? "COLORS" : match[0] === match[0].toUpperCase() ? "Colors" : "colors")
-    .replace(/\bcolour\b/gi, (match) => /^[A-Z]+$/.test(match) ? "COLOR" : match[0] === match[0].toUpperCase() ? "Color" : "color")
-    .replace(/\bfavourites\b/gi, (match) => /^[A-Z]+$/.test(match) ? "FAVORITES" : match[0] === match[0].toUpperCase() ? "Favorites" : "favorites")
-    .replace(/\bfavourite\b/gi, (match) => /^[A-Z]+$/.test(match) ? "FAVORITE" : match[0] === match[0].toUpperCase() ? "Favorite" : "favorite")
+    .replace(/\bcolours\b/gi, (match) => /^[A-Z]+$/.test(match) ? "COLORS" : match.charAt(0) === match.charAt(0).toUpperCase() ? "Colors" : "colors")
+    .replace(/\bcolour\b/gi, (match) => /^[A-Z]+$/.test(match) ? "COLOR" : match.charAt(0) === match.charAt(0).toUpperCase() ? "Color" : "color")
+    .replace(/\bfavourites\b/gi, (match) => /^[A-Z]+$/.test(match) ? "FAVORITES" : match.charAt(0) === match.charAt(0).toUpperCase() ? "Favorites" : "favorites")
+    .replace(/\bfavourite\b/gi, (match) => /^[A-Z]+$/.test(match) ? "FAVORITE" : match.charAt(0) === match.charAt(0).toUpperCase() ? "Favorite" : "favorite")
     .replace(/\bhonours\b/gi, "honors")
     .replace(/\bhonour\b/gi, "honor")
     .replace(/\blabour\b/gi, "labor")
@@ -106,8 +106,10 @@ export function normalizeAmericanEnglish(text: string): string {
 
 function normalizeTextFields<T extends object>(value: T, fields: string[]): T {
   const out = { ...value } as T & Record<string, unknown>;
+  const mutable = out as Record<string, unknown>;
   for (const field of fields) {
-    if (typeof out[field] === "string") out[field] = normalizeAmericanEnglish(out[field]);
+    const current = mutable[field];
+    if (typeof current === "string") mutable[field] = normalizeAmericanEnglish(current);
   }
   return out;
 }
