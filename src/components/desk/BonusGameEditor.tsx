@@ -24,7 +24,7 @@ export function BonusGameEditor() {
   const [copy, setCopy] = useState<BonusSettings>({});
   const [number, setNumber] = useState(1);
   const base = bonusRounds[number - 1]!;
-  const current = useMemo(() => ({ ...base, ...(copy.rounds?.[number] ?? {}) }), [base, copy.rounds, number]);
+  const current = useMemo<BonusRound>(() => ({ ...base, ...(copy.rounds?.[number] ?? {}) }) as BonusRound, [base, copy.rounds, number]);
   const [title, setTitle] = useState(base.title);
   const [prompt, setPrompt] = useState(base.prompt);
   const [options, setOptions] = useState(base.options.join("\n"));
