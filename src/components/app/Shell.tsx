@@ -18,6 +18,7 @@ const correspondence = [
 
 const curiosities = [
   { to: "/jar", label: "The Little Question Jar", note: "Pick something unexpected", icon: Sparkles },
+  { to: "/bonus-game", label: "The Bonus Game", note: "322 little side quests", icon: Gamepad2 },
 ] as const;
 
 export function Shell({ children }: { children: ReactNode }) {
@@ -197,7 +198,8 @@ export function Shell({ children }: { children: ReactNode }) {
             const label = item.to === "/" ? labels?.home ?? item.label : item.to === "/romantic" ? labels?.romantic ?? item.label : labels?.friendship ?? item.label;
             return item.to === "/" ? <Link key={item.to} to="/" className={className}><Icon size={15} />{label.replace(/^The /, "")}</Link> : <Link key={item.to} to={item.to} search={{ ch: 0, q: 0 }} className={className}><Icon size={15} />{label.replace(/^The /, "")}</Link>;
           })}
-          <Link to="/jar" className={pathname.startsWith("/jar") ? "is-current" : ""}><Sparkles size={15} /> {labels?.jar ?? "Question Jar"}</Link>\n          <Link to="/bonus-game" className={pathname.startsWith("/bonus-game") ? "is-current" : ""}><Gamepad2 size={15} /> Bonus Game</Link>
+          <Link to="/jar" className={pathname.startsWith("/jar") ? "is-current" : ""}><Sparkles size={15} /> {labels?.jar ?? "Question Jar"}</Link>
+          <Link to="/bonus-game" className={pathname.startsWith("/bonus-game") ? "is-current" : ""}><Gamepad2 size={15} /> Bonus Game</Link>
         </nav>
         <main className="house-content">
           {siteSettings.isError && (
