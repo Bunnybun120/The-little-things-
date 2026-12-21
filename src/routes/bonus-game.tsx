@@ -9,6 +9,20 @@ import { TypedReply } from "@/components/app/TypedReply";
 import { bonusRounds, type BonusRound } from "@/data/bonus-game.generated";
 
 type BonusSettings = { title?: string; description?: string; rounds?: Record<number, Partial<BonusRound>> };
+type SavedBonusAnswer = { round_number: number; selected_option: string | null; answer: string; updated_at: string };
+
+const localAnswersKey = (userId: string) => `little-things-bonus-game-v1:${userId}`;
+function readLocalAnswers(userId: string): SavedBonusAnswer[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const parsed: unknown = JSON.parse(window.localStorage.getItem(localAnswersKey(userId)) ?? "[]");
+    return Array.isArray(parsed) ? parsed.filter((row): row is SavedBonusAnswer => row && typeof row === "object" && typeof row.round_number === "number" && typeof row.answer === "string" && typeof row.updated_at === "string") : [];
+  } catch { return []; }
+}
+function writeLocalAnswers(userId: string, rows: SavedBonusAnswer[]) {
+  if (typeof window === "undefined") return;
+  try { window.localStorage.setItem(localAnswersKey(userId), JSON.stringify(rows)); } catch { /* Local fallback is best-effort. */ }
+}
 
 export const Route = createFileRoute("/bonus-game")({
   head: () => ({
@@ -44,13 +58,25 @@ function BonusGame() {
     queryKey: ["bonus-game-answers", userId],
     enabled: Boolean(userId),
     queryFn: async () => {
+      const local = readLocalAnswers(userId!);
       const { data, error } = await supabase.from("bonus_game_answers").select("*").eq("user_id", userId!);
-      if (error) throw error;
-      return data;
+      if (error) return { rows: local, synced: false };
+      const remoteIds = new Set(data.map((item) => item.round_number));
+      const missing = local.filter((item) => !remoteIds.has(item.round_number));
+      if (missing.length) {
+        const { error: syncError } = await supabase.from("bonus_game_answers").upsert(
+          missing.map((item) => ({ ...item, user_id: userId! })),
+          { onConflict: "user_id,round_number", ignoreDuplicates: true },
+        );
+        if (syncError) return { rows: [...data, ...missing], synced: false };
+        const { data: refreshed, error: refreshError } = await supabase.from("bonus_game_answers").select("*").eq("user_id", userId!);
+        if (!refreshError) return { rows: refreshed, synced: true };
+      }
+      return { rows: data, synced: true };
     },
   });
-  const saved = useMemo(() => answers.data?.find((item) => item.round_number === round.number), [answers.data, round.number]);
-  const completed = answers.data?.filter((item) => item.answer.trim() || item.selected_option).length ?? 0;
+  const saved = useMemo(() => answers.data?.rows.find((item) => item.round_number === round.number), [answers.data, round.number]);
+  const completed = answers.data?.rows.filter((item) => item.answer.trim() || item.selected_option).length ?? 0;
 
   useEffect(() => {
     setChoice(saved?.selected_option ?? "");
@@ -61,18 +87,37 @@ function BonusGame() {
     mutationFn: async () => {
       if (!userId) throw new Error("Please sign in to save your answers.");
       if (!choice && !response.trim()) throw new Error("Choose an option or write a little response first.");
-      const { error } = await supabase.from("bonus_game_answers").upsert({
-        user_id: userId,
+      const record: SavedBonusAnswer = {
         round_number: round.number,
         selected_option: choice || null,
         answer: response.trim(),
         updated_at: new Date().toISOString(),
+      };
+      const { error } = await supabase.from("bonus_game_answers").upsert({
+        ...record,
+        user_id: userId,
       }, { onConflict: "user_id,round_number" });
-      if (error) throw error;
+      if (error) {
+        const local = readLocalAnswers(userId);
+        writeLocalAnswers(userId, [...local.filter((item) => item.round_number !== round.number), record]);
+        return { record, synced: false };
+      }
+      return { record, synced: true };
     },
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["bonus-game-answers", userId] });
-      toast("Tucked away safely. ♡");
+    onSuccess: async (result) => {
+      queryClient.setQueryData(
+        ["bonus-game-answers", userId],
+        (current?: { rows: SavedBonusAnswer[]; synced: boolean }) => ({
+          rows: [...(current?.rows ?? []).filter((item) => item.round_number !== result.record.round_number), result.record],
+          synced: result.synced || Boolean(current?.synced),
+        }),
+      );
+      if (result.synced) {
+        await queryClient.invalidateQueries({ queryKey: ["bonus-game-answers", userId] });
+        toast("Tucked away safely in your account. ♡");
+      } else {
+        toast("Saved on this browser for now. Account sync will follow the database update. ♡");
+      }
     },
     onError: (cause) => toast.error(cause instanceof Error ? cause.message : "That answer could not be saved. Please try again."),
   });
@@ -91,7 +136,6 @@ function BonusGame() {
       <Link to="/login" className="mt-5 inline-block rounded-xl bg-primary px-5 py-2.5 font-bold text-primary-foreground">Sign in or create an account ♡</Link>
     </div>
   );
-  if (answers.isError) return <p role="alert" className="text-destructive">The Bonus Game answers could not be loaded. Please refresh and try again.</p>;
   if (!answers.data) return <p className="font-hand text-mauve">Finding your place in the game…</p>;
 
   return (
@@ -159,7 +203,7 @@ function BonusGame() {
           <button className="question-nav-secondary" onClick={() => go(index - 1)} disabled={index === 0}><ChevronLeft size={16} /> Previous round</button>
           <button className="question-nav-primary" onClick={() => go(index + 1)} disabled={index === rounds.length - 1}>Next little round <ChevronRight size={16} /></button>
         </div>
-        <p className="question-note">Your answers are saved to your account. You can revisit any round whenever you like. ♡</p>
+        <p className="question-note">{answers.data.synced ? "Your answers are saved to your account. You can revisit any round whenever you like. ♡" : "Account sync is waiting on the database update. Your answers are saved on this browser for now. ♡"}</p>
       </article>
     </div>
   );
