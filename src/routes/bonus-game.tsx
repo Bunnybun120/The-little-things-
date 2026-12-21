@@ -99,8 +99,8 @@ function BonusGame() {
       <div className="eyebrow"><Sparkles size={14} className="inline" /> A little side quest</div>
       <header className="conversation-heading">
         <div>
-          <h1>The Bonus Game</h1>
-          <p>322 rounds of hypotheticals, tiny confessions, questionable decisions, and a few very heartfelt detours. Pick an answer, add your own thoughts, and see what I said.</p>
+          <h1>{gameTitle}</h1>
+          <p>{gameDescription}</p>
         </div>
         <div className="conversation-progress">
           <label htmlFor="bonus-round-picker">Your place in the game</label>
@@ -108,7 +108,7 @@ function BonusGame() {
             {rounds.map((item, itemIndex) => <option key={item.number} value={itemIndex}>Round {item.number} · {item.title}</option>)}
           </select>
           <div className="conversation-progress-copy"><span>{completed} of {rounds.length} answered</span><span>{Math.round((completed / rounds.length) * 100)}%</span></div>
-          <div className="conversation-progress-track" role="progressbar" aria-label="Bonus Game progress" aria-valuenow={completed} aria-valuemin={0} aria-valuemax={rounds.length}><span style={{ width: `${(completed / bonusRounds.length) * 100}%` }} /></div>
+          <div className="conversation-progress-track" role="progressbar" aria-label="Bonus Game progress" aria-valuenow={completed} aria-valuemin={0} aria-valuemax={rounds.length}><span style={{ width: `${(completed / rounds.length) * 100}%` }} /></div>
         </div>
       </header>
 
