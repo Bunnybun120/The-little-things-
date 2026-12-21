@@ -10,8 +10,8 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "test": "vitest run",
-    "test:watch": "vitest",
+    "test": "node scripts/extract-bonus-game.mjs && vitest run",
+    "test:watch": "node scripts/extract-bonus-game.mjs && vitest",
     "start": "node .output/server/index.mjs"
   },
   "overrides": {
