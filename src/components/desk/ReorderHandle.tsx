@@ -53,6 +53,7 @@ export function ReorderHandle({
     if (event.button !== 0) return;
     event.preventDefault();
     pointerId.current = event.pointerId;
+    event.currentTarget.setPointerCapture(event.pointerId);
     setDragging(true);
   };
 
@@ -64,6 +65,7 @@ export function ReorderHandle({
       title={`Drag to reorder ${label}`}
       disabled={disabled}
       onPointerDown={start}
+      onLostPointerCapture={(event) => { if (pointerId.current === event.pointerId) { pointerId.current = null; setDragging(false); } }}
     >
       <GripVertical size={18} aria-hidden="true" />
     </button>
