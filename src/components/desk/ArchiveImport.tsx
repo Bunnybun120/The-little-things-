@@ -4,12 +4,22 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { recoveredReplies } from "@/data/recovered-replies.generated";
 
+type ReviewEntry = {
+  number: number;
+  app: "romantic" | "friendship" | "jar";
+  question: string;
+  answer: string;
+  reason: string;
+};
+
 type Report = {
   sourceReplies: number;
   matchedQuestions: number;
   unmatchedQuestions: number;
   publishedAdded: number;
   existingRecordsSkipped: number;
+  unmatchedEntries: ReviewEntry[];
+  skippedEntries: ReviewEntry[];
 };
 
 const expectedApp = (number: number) => number <= 565 ? "romantic" : number <= 813 ? "friendship" : "jar";
@@ -37,7 +47,7 @@ export function ArchiveImport() {
   const runImport = useMutation({
     mutationFn: async (): Promise<Report> => {
       const [chaptersResult, publishedIds, draftIds] = await Promise.all([
-        supabase.from("chapters").select("id,app"),
+        supabase.from("chapters").select("id,app,position"),
         loadAllQuestionIds("published_replies"),
         loadAllQuestionIds("reply_drafts"),
       ]);
@@ -77,7 +87,9 @@ export function ArchiveImport() {
         });
       }
 
-      const candidates: Array<{ question_id: string; body: string; follow_up_prompt: string; reveal_mode: string }> = [];
+      const candidates: Array<{ question_id: string; body: string; follow_up_prompt: string; reveal_mode: string; review: ReviewEntry }> = [];
+      const unmatchedEntries: ReviewEntry[] = [];
+      const skippedEntries: ReviewEntry[] = [];
       let unmatchedQuestions = 0;
       for (const item of recoveredReplies) {
         const app = expectedApp(item.number);
@@ -99,6 +111,13 @@ export function ArchiveImport() {
 
         if (!question || !item.answer.trim()) {
           unmatchedQuestions += 1;
+          unmatchedEntries.push({
+            number: item.number,
+            app,
+            question: item.text,
+            answer: item.answer,
+            reason: !item.answer.trim() ? "The recovered entry has no answer text." : "No safe exact-wording match was found in this app's question bank.",
+          });
           continue;
         }
         candidates.push({
@@ -106,6 +125,7 @@ export function ArchiveImport() {
           body: item.answer,
           follow_up_prompt: "",
           reveal_mode: "default",
+          review: { number: item.number, app, question: item.text, answer: item.answer, reason: "" },
         });
       }
 
@@ -114,13 +134,23 @@ export function ArchiveImport() {
       for (let from = 0; from < candidates.length; from += 100) {
         const batch = candidates.slice(from, from + 100);
         const missing = batch.filter((row) => !publishedIds.has(row.question_id) && !draftIds.has(row.question_id));
-        existingRecordsSkipped += batch.length - missing.length;
+        const missingIds = new Set(missing.map((row) => row.question_id));
+        for (const row of batch) {
+          if (!missingIds.has(row.question_id)) {
+            existingRecordsSkipped += 1;
+            skippedEntries.push({
+              ...row.review,
+              reason: publishedIds.has(row.question_id) ? "A published reply already exists; it was left untouched." : "A saved reply draft already exists; it was left untouched.",
+            });
+          }
+        }
         if (missing.length) {
           const { data, error } = await supabase.from("published_replies")
-            .upsert(missing, { onConflict: "question_id", ignoreDuplicates: true })
+            .upsert(missing.map(({ review: _review, ...row }) => row), { onConflict: "question_id", ignoreDuplicates: true })
             .select("question_id");
           if (error) throw error;
           publishedAdded += data?.length ?? 0;
+          for (const row of missing) publishedIds.add(row.question_id);
         }
       }
 
@@ -130,6 +160,8 @@ export function ArchiveImport() {
         unmatchedQuestions,
         publishedAdded,
         existingRecordsSkipped,
+        unmatchedEntries,
+        skippedEntries,
       };
     },
     onSuccess: async (next) => {
@@ -176,6 +208,39 @@ export function ArchiveImport() {
             <li>{report.unmatchedQuestions} unmatched entries skipped</li>
           </ul>
           <p className="mt-3 text-xs text-muted-foreground">The importer never updates, publishes over, or deletes an existing reply or draft. You can safely run it again; already imported records will be ignored.</p>
+          {(report.unmatchedEntries.length > 0 || report.skippedEntries.length > 0) && (
+            <div className="mt-5 space-y-3 border-t border-border pt-4">
+              <h4 className="font-semibold">Review the entries that weren't added</h4>
+              {report.unmatchedEntries.length > 0 && (
+                <details className="rounded-xl border border-border bg-background/50 p-3" open>
+                  <summary className="cursor-pointer font-medium">{report.unmatchedEntries.length} unmatched entries · need a closer look</summary>
+                  <div className="mt-3 space-y-3">
+                    {report.unmatchedEntries.map((entry) => (
+                      <article key={entry.number} className="rounded-lg border border-border/70 p-3 text-sm">
+                        <div className="flex flex-wrap items-center justify-between gap-2"><b>Archive #{entry.number} · {entry.app}</b><span className="text-xs text-destructive">{entry.reason}</span></div>
+                        <p className="mt-2 font-medium">{entry.question}</p>
+                        <p className="mt-2 whitespace-pre-wrap text-muted-foreground">{entry.answer || "No recovered answer text."}</p>
+                      </article>
+                    ))}
+                  </div>
+                </details>
+              )}
+              {report.skippedEntries.length > 0 && (
+                <details className="rounded-xl border border-border bg-background/50 p-3">
+                  <summary className="cursor-pointer font-medium">{report.skippedEntries.length} existing replies or drafts · preserved</summary>
+                  <div className="mt-3 space-y-3">
+                    {report.skippedEntries.map((entry) => (
+                      <article key={entry.number} className="rounded-lg border border-border/70 p-3 text-sm">
+                        <div className="flex flex-wrap items-center justify-between gap-2"><b>Archive #{entry.number} · {entry.app}</b><span className="text-xs text-muted-foreground">{entry.reason}</span></div>
+                        <p className="mt-2 font-medium">{entry.question}</p>
+                        <p className="mt-2 whitespace-pre-wrap text-muted-foreground">{entry.answer}</p>
+                      </article>
+                    ))}
+                  </div>
+                </details>
+              )}
+            </div>
+          )}
         </div>
       )}
     </section>
