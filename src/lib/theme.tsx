@@ -78,7 +78,7 @@ export function useSiteTheme() {
 
 export function applyPageStudioPalette(
   design: import("@/lib/bank").StudioDesign | undefined,
-  page: "home" | "romantic" | "friendship" | "jar",
+  page: "home" | "romantic" | "friendship" | "jar" | "bonus",
   root: HTMLElement = document.documentElement,
 ) {
   if (!design) return;
