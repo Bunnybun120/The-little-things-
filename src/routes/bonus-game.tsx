@@ -110,7 +110,7 @@ function BonusGame() {
     onSuccess: async (result) => {
       await queryClient.invalidateQueries({ queryKey: ["bonus-game-answers", userId] });
       if (result.synced) toast("Tucked away safely in your account. ♡");
-      else toast("Saved on this browser for now. Account sync will follow the database update. ♡");
+      else toast("Saved on this browser for now. Account sync is unavailable. ♡");
     },
     onError: (cause) => toast.error(cause instanceof Error ? cause.message : "That answer could not be saved. Please try again."),
   });
@@ -196,7 +196,7 @@ function BonusGame() {
           <button className="question-nav-secondary" onClick={() => go(index - 1)} disabled={index === 0}><ChevronLeft size={16} /> Previous round</button>
           <button className="question-nav-primary" onClick={() => go(index + 1)} disabled={index === rounds.length - 1}>Next little round <ChevronRight size={16} /></button>
         </div>
-        <p className="question-note">{answers.data.synced ? "Your answers are saved to your account. You can revisit any round whenever you like. ♡" : "Account sync is waiting on the database update. Your answers are saved on this browser for now. ♡"}</p>
+        <p className="question-note">{answers.data.synced ? "Your answers are saved to your account. You can revisit any round whenever you like. ♡" : "Account sync is unavailable right now. Your answers are saved on this browser for now. ♡"}</p>
       </article>
     </div>
   );
