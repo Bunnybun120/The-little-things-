@@ -55,23 +55,26 @@ export function ArchiveImport() {
         if (data.length < 500) break;
       }
 
-      const bySource = new Map<string, typeof questionRows[number]>();
+      // source_number is chapter-local in Supabase (each chapter starts at 1),
+      // while the recovered archive uses one continuous number across all apps.
+      // Match by app + exact normalized question wording instead of treating the
+      // archive's global number as a chapter-local source_number.
+      const byText = new Map<string, typeof questionRows[number]>();
       const ambiguous = new Set<string>();
       for (const question of questionRows) {
-        if (question.source_number === null) continue;
         const app = chapterApps.get(question.chapter_id);
         if (!app) continue;
-        const key = `${app}:${question.source_number}`;
-        if (bySource.has(key)) ambiguous.add(key);
-        else bySource.set(key, question);
+        const key = `${app}:${normalize(question.text)}`;
+        if (byText.has(key)) ambiguous.add(key);
+        else byText.set(key, question);
       }
 
       const candidates: Array<{ question_id: string; body: string; follow_up_prompt: string; reveal_mode: string }> = [];
       let unmatchedQuestions = 0;
       for (const item of recoveredReplies) {
-        const key = `${expectedApp(item.number)}:${item.number}`;
-        const question = bySource.get(key);
-        if (!question || ambiguous.has(key) || normalize(question.text) !== normalize(item.text)) {
+        const key = `${expectedApp(item.number)}:${normalize(item.text)}`;
+        const question = byText.get(key);
+        if (!question || ambiguous.has(key) || !item.answer.trim()) {
           unmatchedQuestions += 1;
           continue;
         }
@@ -127,7 +130,7 @@ export function ArchiveImport() {
         <h3 className="mt-2 text-2xl">Bring the completed replies into the library.</h3>
         <p className="mt-2 max-w-3xl text-sm text-muted-foreground">
           The build checks all 903 numbered questions and prepares only answers with a recovered response.
-          This import matches both the original question number and wording. Existing published replies and
+          This import matches each recovered answer to its app and exact question wording. Existing published replies and
           drafts are left exactly as they are; missing entries are added without replacing anything.
         </p>
       </div>
