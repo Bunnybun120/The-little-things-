@@ -6,7 +6,9 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { TypedReply } from "@/components/app/TypedReply";
-import { bonusRounds } from "@/data/bonus-game.generated";
+import { bonusRounds, type BonusRound } from "@/data/bonus-game.generated";
+
+type BonusSettings = { title?: string; description?: string; rounds?: Record<number, Partial<BonusRound>> };
 
 export const Route = createFileRoute("/bonus-game")({
   head: () => ({
@@ -26,7 +28,18 @@ function BonusGame() {
   const [index, setIndex] = useState(0);
   const [choice, setChoice] = useState("");
   const [response, setResponse] = useState("");
-  const round = bonusRounds[index]!;
+  const overrides = useQuery({
+    queryKey: ["bonus-game-settings"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("site_settings").select("value").eq("key", "bonus_game_settings").maybeSingle();
+      if (error) throw error;
+      return (data?.value ?? {}) as unknown as BonusSettings;
+    },
+  });
+  const rounds = useMemo(() => bonusRounds.map((item) => ({ ...item, ...(overrides.data?.rounds?.[item.number] ?? {}) })), [overrides.data]);
+  const round = rounds[index]!;
+  const gameTitle = overrides.data?.title || "The Bonus Game";
+  const gameDescription = overrides.data?.description || "322 rounds of hypotheticals, tiny confessions, questionable decisions, and a few very heartfelt detours. Pick an answer, add your own thoughts, and see what I said.";
   const answers = useQuery({
     queryKey: ["bonus-game-answers", userId],
     enabled: Boolean(userId),
@@ -42,7 +55,7 @@ function BonusGame() {
   useEffect(() => {
     setChoice(saved?.selected_option ?? "");
     setResponse(saved?.answer ?? "");
-  }, [round.number, saved?.selected_option, saved?.answer]);
+  }, [round.number, round.title, saved?.selected_option, saved?.answer]);
 
   const save = useMutation({
     mutationFn: async () => {
@@ -65,7 +78,7 @@ function BonusGame() {
   });
 
   const go = (next: number) => {
-    setIndex(Math.min(Math.max(next, 0), bonusRounds.length - 1));
+    setIndex(Math.min(Math.max(next, 0), rounds.length - 1));
   };
 
   if (!ready) return <p className="font-hand text-mauve">Opening the little game…</p>;
@@ -92,10 +105,10 @@ function BonusGame() {
         <div className="conversation-progress">
           <label htmlFor="bonus-round-picker">Your place in the game</label>
           <select id="bonus-round-picker" value={index} onChange={(event) => go(Number(event.target.value))}>
-            {bonusRounds.map((item, itemIndex) => <option key={item.number} value={itemIndex}>Round {item.number} · {item.title}</option>)}
+            {rounds.map((item, itemIndex) => <option key={item.number} value={itemIndex}>Round {item.number} · {item.title}</option>)}
           </select>
-          <div className="conversation-progress-copy"><span>{completed} of {bonusRounds.length} answered</span><span>{Math.round((completed / bonusRounds.length) * 100)}%</span></div>
-          <div className="conversation-progress-track" role="progressbar" aria-label="Bonus Game progress" aria-valuenow={completed} aria-valuemin={0} aria-valuemax={bonusRounds.length}><span style={{ width: `${(completed / bonusRounds.length) * 100}%` }} /></div>
+          <div className="conversation-progress-copy"><span>{completed} of {rounds.length} answered</span><span>{Math.round((completed / rounds.length) * 100)}%</span></div>
+          <div className="conversation-progress-track" role="progressbar" aria-label="Bonus Game progress" aria-valuenow={completed} aria-valuemin={0} aria-valuemax={rounds.length}><span style={{ width: `${(completed / bonusRounds.length) * 100}%` }} /></div>
         </div>
       </header>
 
@@ -144,7 +157,7 @@ function BonusGame() {
 
         <div className="question-navigation">
           <button className="question-nav-secondary" onClick={() => go(index - 1)} disabled={index === 0}><ChevronLeft size={16} /> Previous round</button>
-          <button className="question-nav-primary" onClick={() => go(index + 1)} disabled={index === bonusRounds.length - 1}>Next little round <ChevronRight size={16} /></button>
+          <button className="question-nav-primary" onClick={() => go(index + 1)} disabled={index === rounds.length - 1}>Next little round <ChevronRight size={16} /></button>
         </div>
         <p className="question-note">Your answers are saved to your account. You can revisit any round whenever you like. ♡</p>
       </article>
