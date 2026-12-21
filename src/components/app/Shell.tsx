@@ -7,7 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { settingsQuery } from "@/lib/bank";
 import { applyPageStudioPalette } from "@/lib/theme";
 import { applyStudioElementOverrides, registerStudioElements } from "@/lib/studio-elements";
-import { Flower2, Heart, House, Mail, Sparkles, WandSparkles } from "lucide-react";
+import { Flower2, Gamepad2, Heart, House, Mail, Sparkles, WandSparkles } from "lucide-react";
 import { toast } from "sonner";
 
 const correspondence = [
@@ -38,7 +38,7 @@ export function Shell({ children }: { children: ReactNode }) {
   };
   useEffect(() => {
     const design = siteSettings.data?.studio_design;
-    const page = pathname.startsWith("/romantic") ? "romantic" : pathname.startsWith("/friendship") ? "friendship" : pathname.startsWith("/jar") ? "jar" : "home";
+    const page = pathname.startsWith("/romantic") ? "romantic" : pathname.startsWith("/friendship") ? "friendship" : pathname.startsWith("/jar") ? "jar" : pathname.startsWith("/bonus-game") ? "bonus" : "home";
     applyPageStudioPalette(design, page);
   }, [pathname, siteSettings.data?.studio_design]);
   useEffect(() => {
@@ -145,7 +145,7 @@ export function Shell({ children }: { children: ReactNode }) {
             return (
               <Link key={item.to} to={item.to} className={`house-nav-link ${active ? "is-current" : ""}`}>
                 <span className="nav-icon"><Icon size={17} strokeWidth={1.65} /></span>
-                <span className="nav-copy"><span>{labels?.jar ?? item.label}</span><small>{item.note}</small></span>
+                <span className="nav-copy"><span>{item.to === "/jar" ? labels?.jar ?? item.label : item.label}</span><small>{item.note}</small></span>
                 <span className="nav-flourish" aria-hidden="true">›</span>
               </Link>
             );
@@ -179,7 +179,7 @@ export function Shell({ children }: { children: ReactNode }) {
 
       <div className="house-main-column">
         <div className="site-decoration-layer" aria-hidden="true">
-          {(siteSettings.data?.studio_design?.decorations ?? []).filter((d) => d.visible && d.page === (pathname === "/" ? "Front Porch" : pathname.startsWith("/romantic") ? "Romantic application" : pathname.startsWith("/friendship") ? "Friendship application" : pathname.startsWith("/jar") ? "Question Jar" : "")).map((d) => {
+          {(siteSettings.data?.studio_design?.decorations ?? []).filter((d) => d.visible && d.page === (pathname === "/" ? "Front Porch" : pathname.startsWith("/romantic") ? "Romantic application" : pathname.startsWith("/friendship") ? "Friendship application" : pathname.startsWith("/jar") ? "Question Jar" : pathname.startsWith("/bonus-game") ? "Bonus Game" : "")).map((d) => {
             const desktop = d.positions?.["desktop"] ?? d; const tablet = d.positions?.["tablet"] ?? desktop; const mobile = d.positions?.["mobile"] ?? tablet;
             const style = { "--deco-left-desktop": `${desktop.x}%`, "--deco-top-desktop": `${desktop.y}%`, "--deco-size-desktop": `${desktop.size}px`, "--deco-left-tablet": `${tablet.x}%`, "--deco-top-tablet": `${tablet.y}%`, "--deco-size-tablet": `${tablet.size}px`, "--deco-left-mobile": `${mobile.x}%`, "--deco-top-mobile": `${mobile.y}%`, "--deco-size-mobile": `${mobile.size}px`, opacity: d.opacity / 100, transform: `rotate(${d.rotate}deg)` } as CSSProperties;
             const asset = d.assetId ? siteSettings.data?.studio_design?.assets?.find((a) => a.id === d.assetId) : undefined;
@@ -197,7 +197,7 @@ export function Shell({ children }: { children: ReactNode }) {
             const label = item.to === "/" ? labels?.home ?? item.label : item.to === "/romantic" ? labels?.romantic ?? item.label : labels?.friendship ?? item.label;
             return item.to === "/" ? <Link key={item.to} to="/" className={className}><Icon size={15} />{label.replace(/^The /, "")}</Link> : <Link key={item.to} to={item.to} search={{ ch: 0, q: 0 }} className={className}><Icon size={15} />{label.replace(/^The /, "")}</Link>;
           })}
-          <Link to="/jar" className={pathname.startsWith("/jar") ? "is-current" : ""}><Sparkles size={15} /> {labels?.jar ?? "Question Jar"}</Link>
+          <Link to="/jar" className={pathname.startsWith("/jar") ? "is-current" : ""}><Sparkles size={15} /> {labels?.jar ?? "Question Jar"}</Link>\n          <Link to="/bonus-game" className={pathname.startsWith("/bonus-game") ? "is-current" : ""}><Gamepad2 size={15} /> Bonus Game</Link>
         </nav>
         <main className="house-content">
           {siteSettings.isError && (
