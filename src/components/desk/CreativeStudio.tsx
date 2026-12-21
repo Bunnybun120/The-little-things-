@@ -35,7 +35,7 @@ const ROOMS = [
   { id: "motion", label: "Animation workshop", note: "Movement & timing", icon: WandSparkles, group: "DESIGN ROOMS" },
   { id: "content", label: "Words & content", note: "Site copy & messages", icon: Sparkles, group: "CONTENT & REPLIES" },
   { id: "questions", label: "Question & reply library", note: "The application banks", icon: CircleHelp, group: "CONTENT & REPLIES" },
-  { id: "archive", label: "Recovered archive import", note: "Safely fill missing replies", icon: BookOpen, group: "CONTENT & REPLIES" },
+  { id: "archive", label: "Import recovered replies", note: "Bring missing replies into the question bank", icon: BookOpen, group: "CONTENT & REPLIES" },
   { id: "bonus-game", label: "Bonus Game editor", note: "Edit all 322 rounds", icon: Sparkles, group: "CONTENT & REPLIES" },
   { id: "chapters", label: "Chapter organizer", note: "Order & structure", icon: BookOpen, group: "CONTENT & REPLIES" },
   { id: "interstitials", label: "Little interruptions", note: "Your funny asides", icon: Mail, group: "CONTENT & REPLIES" },
@@ -265,7 +265,7 @@ export function CreativeStudio({ room }: { room: string }) {
             <span className={`studio-published-state${save.isError ? " has-error" : ""}`} role={save.isError ? "alert" : "status"}>{publishedStatus}{publishedAt && publishedSnapshot.current === stableJson(design) ? ` · ${new Date(publishedAt).toLocaleDateString()}` : ""}</span>
           </div>
           <button className="studio-save-button" onClick={publishDesign} disabled={save.isPending || saveDraft.isPending || !loaded}><Save size={15} /> {save.isPending ? "Publishing…" : "Publish design"}</button>
-          <Link to="/" className="studio-view-link"><Eye size={15} /> View site</Link>
+          <Link to="/studio" search={{ room: "archive" }} className="studio-import-link"><BookOpen size={15} /> Import replies</Link><Link to="/" className="studio-view-link"><Eye size={15} /> View site</Link>
         </div>
       </header>
 
@@ -320,8 +320,8 @@ export function CreativeStudio({ room }: { room: string }) {
 
           {activeRoom === "content" && <div className="studio-embedded"><div className="studio-embedded-intro"><h3>Words, messages & settings</h3><p>Edit the front porch copy, disclaimer, completion letters, fallback reply, typing pace, theme and Full Nosy Mode settings.</p></div><SettingsEditor /></div>}
           {activeRoom === "questions" && <div className="studio-embedded"><div className="studio-embedded-intro"><h3>The question archive</h3><p>Manage question wording, answer types, required/optional status, hidden questions and your prerecorded replies.</p></div><QuestionsEditor /></div>}
-          {activeRoom === "archive" && <div className="studio-embedded"><div className="studio-embedded-intro"><h3>The recovered archive</h3><p>Match the completed document to the existing question bank and add only missing prerecorded answers.</p></div><ArchiveImport /></div>}
-          {activeRoom === "bonus-game" && <div className="studio-embedded"><div className="studio-embedded-intro"><h3>The Bonus Game editor</h3><p>Edit the title, introduction, prompts, choices, original responses, and expanded answers for all 322 rounds.</p></div><BonusGameEditor /></div>}
+          {activeRoom === "archive" && <div className="studio-embedded"><div className="studio-embedded-intro"><h3>Import recovered replies</h3><p>This brings the bundled recovered answers into the main romantic, friendship, and question-jar libraries. It checks each question before adding anything and never overwrites existing replies. This is not a Bonus Game round or DOCX file uploader.</p></div><ArchiveImport /></div>}
+          {activeRoom === "bonus-game" && <div className="studio-embedded"><div className="studio-embedded-intro"><h3>The Bonus Game editor</h3><p>Edit the game introduction and all 322 personality rounds. Each round is split into what the player reads, the choices they can pick, and the keeper’s replies that appear after they save.</p><p className="mt-2 text-sm"><b>Looking for Import?</b> The Import replies button brings recovered answers into the main question libraries; it does not import Bonus Game rounds.</p></div><BonusGameEditor /></div>}
           {activeRoom === "chapters" && <div className="studio-embedded"><div className="studio-embedded-intro"><h3>Chapters & their order</h3><p>Organize the chapters, edit descriptions and introductory notes, and control visibility.</p></div><ChaptersEditor /></div>}
           {activeRoom === "interstitials" && <div className="studio-embedded"><div className="studio-embedded-intro"><h3>Little interruptions</h3><p>Edit the funny asides and choose when they appear between questions.</p></div><InterstitialsEditor /></div>}
           {activeRoom === "respondents" && <div className="studio-embedded"><div className="studio-embedded-intro"><h3>The guest book</h3><p>Review respondent records and their answers. Export or remove a record when needed.</p></div><Respondents /></div>}
