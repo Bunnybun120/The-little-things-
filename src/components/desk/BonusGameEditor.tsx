@@ -172,4 +172,4 @@ export function BonusGameEditor() {
       <section className="studio-panel bonus-import-nudge"><div><b>Looking for the recovered application replies?</b><p>That is a separate import. It safely fills missing prerecorded answers without replacing existing replies or drafts.</p></div><Link to="/studio" search={{ room: "archive" }}>Open recovered archive import <ArrowRight size={16} /></Link></section>
     </div>
   );
-}}
+}
