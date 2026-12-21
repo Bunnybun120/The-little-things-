@@ -11,7 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DeskRouteImport } from './routes/desk'
-import { Route as FriendshipRouteImport } from './routes/friendship'
+import { Route as BonusGameRouteImport } from './routes/bonus-game'\nimport { Route as FriendshipRouteImport } from './routes/friendship'
 import { Route as JarRouteImport } from './routes/jar'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as RomanticRouteImport } from './routes/romantic'
@@ -27,7 +27,7 @@ const DeskRoute = DeskRouteImport.update({
   path: '/desk',
   getParentRoute: () => rootRouteImport,
 } as any)
-const FriendshipRoute = FriendshipRouteImport.update({
+const BonusGameRoute = BonusGameRouteImport.update({\n  id: '/bonus-game',\n  path: '/bonus-game',\n  getParentRoute: () => rootRouteImport,\n} as any)\nconst FriendshipRoute = FriendshipRouteImport.update({
   id: '/friendship',
   path: '/friendship',
   getParentRoute: () => rootRouteImport,
@@ -56,7 +56,7 @@ const StudioRoute = StudioRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/desk': typeof DeskRoute
-  '/friendship': typeof FriendshipRoute
+  '/bonus-game': typeof BonusGameRoute\n  '/friendship': typeof FriendshipRoute
   '/jar': typeof JarRoute
   '/login': typeof LoginRoute
   '/romantic': typeof RomanticRoute
@@ -92,7 +92,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/desk'
-    | '/friendship'
+    | '/bonus-game'\n    | '/friendship'
     | '/jar'
     | '/login'
     | '/romantic'
@@ -102,7 +102,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DeskRoute: typeof DeskRoute
-  FriendshipRoute: typeof FriendshipRoute
+  BonusGameRoute: typeof BonusGameRoute\n  FriendshipRoute: typeof FriendshipRoute
   JarRoute: typeof JarRoute
   LoginRoute: typeof LoginRoute
   RomanticRoute: typeof RomanticRoute
@@ -125,7 +125,7 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DeskRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/friendship': {
+    '/bonus-game': {\n      id: '/bonus-game'\n      path: '/bonus-game'\n      fullPath: '/bonus-game'\n      preLoaderRoute: typeof BonusGameRouteImport\n      parentRoute: typeof rootRouteImport\n    }\n    '/friendship': {
       id: '/friendship'
       path: '/friendship'
       fullPath: '/friendship'
@@ -166,7 +166,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DeskRoute: DeskRoute,
-  FriendshipRoute: FriendshipRoute,
+  BonusGameRoute: BonusGameRoute,\n  FriendshipRoute: FriendshipRoute,
   JarRoute: JarRoute,
   LoginRoute: LoginRoute,
   RomanticRoute: RomanticRoute,
