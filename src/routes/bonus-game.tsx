@@ -105,19 +105,9 @@ function BonusGame() {
       return { record, synced: true };
     },
     onSuccess: async (result) => {
-      queryClient.setQueryData(
-        ["bonus-game-answers", userId],
-        (current?: { rows: SavedBonusAnswer[]; synced: boolean }) => ({
-          rows: [...(current?.rows ?? []).filter((item) => item.round_number !== result.record.round_number), result.record],
-          synced: result.synced || Boolean(current?.synced),
-        }),
-      );
-      if (result.synced) {
-        await queryClient.invalidateQueries({ queryKey: ["bonus-game-answers", userId] });
-        toast("Tucked away safely in your account. ♡");
-      } else {
-        toast("Saved on this browser for now. Account sync will follow the database update. ♡");
-      }
+      await queryClient.invalidateQueries({ queryKey: ["bonus-game-answers", userId] });
+      if (result.synced) toast("Tucked away safely in your account. ♡");
+      else toast("Saved on this browser for now. Account sync will follow the database update. ♡");
     },
     onError: (cause) => toast.error(cause instanceof Error ? cause.message : "That answer could not be saved. Please try again."),
   });
