@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { settingsQuery } from "@/lib/bank";
+import { useAuth } from "@/lib/auth";
 import { BookOpen, Heart, MailOpen, Sparkles } from "lucide-react";
 
 export const Route = createFileRoute("/")({
@@ -19,6 +20,7 @@ export const Route = createFileRoute("/")({
 
 function Porch() {
   const s = useQuery(settingsQuery);
+  const { ready: authReady, userId } = useAuth();
   const copy = s.data?.site_copy;
   const c = (key: keyof NonNullable<typeof copy>, fallback: string) => copy?.[key] || fallback;
   const sectionOrder = s.data?.studio_design?.sectionOrder ?? ["eyebrow", "hero", "intro", "paths", "disclaimer", "jar", "closing"];
@@ -26,10 +28,10 @@ function Porch() {
   const order = (id: string) => Math.max(0, sectionOrder.indexOf(id));
   return (
     <div className="front-porch" data-studio-id="porch-root">
-      <div className="porch-account-action">
+      {authReady && !userId && <div className="porch-account-action">
         <span>Already have a little place here?</span>
         <Link to="/login">Sign in to save your answers <span aria-hidden="true">♡</span></Link>
-      </div>
+      </div>}
       <div data-studio-id="porch-eyebrow" className="porch-eyebrow" data-porch-section="eyebrow" style={{order:order("eyebrow")}} hidden={hiddenSections.includes("eyebrow")}><span>✧</span> {c("eyebrow", "A little place to get to know one another")} <span>✧</span></div>
       <section data-studio-id="porch-hero" className="porch-hero" data-porch-section="hero" style={{order:order("hero")}} hidden={hiddenSections.includes("hero")}>
         <div className="porch-hero-ornament ornament-left" aria-hidden="true">❀</div>
