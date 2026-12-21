@@ -104,7 +104,6 @@ export interface FileRouteTypes {
     | '/bonus-game'
     | '/'
     | '/desk'
-    | '/bonus-game'
     | '/friendship'
     | '/jar'
     | '/login'
