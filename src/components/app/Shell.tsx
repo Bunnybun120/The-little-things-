@@ -146,7 +146,7 @@ export function Shell({ children }: { children: ReactNode }) {
             return (
               <Link key={item.to} to={item.to} className={`house-nav-link ${active ? "is-current" : ""}`}>
                 <span className="nav-icon"><Icon size={17} strokeWidth={1.65} /></span>
-                <span className="nav-copy"><span>{item.to === "/jar" ? labels?.jar ?? item.label : item.label}</span><small>{item.note}</small></span>
+                <span className="nav-copy"><span>{item.to === "/jar" ? labels?.jar ?? item.label : labels?.bonus ?? item.label}</span><small>{item.note}</small></span>
                 <span className="nav-flourish" aria-hidden="true">›</span>
               </Link>
             );
@@ -199,7 +199,7 @@ export function Shell({ children }: { children: ReactNode }) {
             return item.to === "/" ? <Link key={item.to} to="/" className={className}><Icon size={15} />{label.replace(/^The /, "")}</Link> : <Link key={item.to} to={item.to} search={{ ch: 0, q: 0 }} className={className}><Icon size={15} />{label.replace(/^The /, "")}</Link>;
           })}
           <Link to="/jar" className={pathname.startsWith("/jar") ? "is-current" : ""}><Sparkles size={15} /> {labels?.jar ?? "Question Jar"}</Link>
-          <Link to="/bonus-game" className={pathname.startsWith("/bonus-game") ? "is-current" : ""}><Gamepad2 size={15} /> Bonus Game</Link>
+          <Link to="/bonus-game" className={pathname.startsWith("/bonus-game") ? "is-current" : ""}><Gamepad2 size={15} /> {labels?.bonus ?? "Bonus Game"}</Link>
         </nav>
         <main className="house-content">
           {siteSettings.isError && (
