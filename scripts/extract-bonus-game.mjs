@@ -151,9 +151,8 @@ writeFileSync(outputPath,
 const repliesPath = resolve("src/data/recovered-replies.generated.ts");
 const replySource = [
   "// Generated from the recovered archive at build time. Do not edit by hand.",
-  "export type RecoveredReply = { number: number; text: string; originalResponse: string; answer: string; importable: boolean };",
-  `export const recoveredQuestions: RecoveredReply[] = ${JSON.stringify(recoveredQuestions, null, 2)};`,
-  "export const recoveredReplies: RecoveredReply[] = recoveredQuestions.filter((question) => question.importable);",
+  "export type RecoveredReply = { number: number; text: string; answer: string };",
+  `export const recoveredReplies: RecoveredReply[] = ${JSON.stringify(importableReplies.map(({ number, text, answer }) => ({ number, text, answer })), null, 2)};`,
 ].join("\n");
 writeFileSync(repliesPath, `${replySource}\n`);
 console.log(`Validated ${recoveredQuestions.length} question entries and prepared ${importableReplies.length} non-missing replies, plus ${normalized.length} Bonus Game rounds.`);
