@@ -16,7 +16,7 @@ function readLocalAnswers(userId: string): SavedBonusAnswer[] {
   if (typeof window === "undefined") return [];
   try {
     const parsed: unknown = JSON.parse(window.localStorage.getItem(localAnswersKey(userId)) ?? "[]");
-    return Array.isArray(parsed) ? parsed.filter((row): row is SavedBonusAnswer => row && typeof row === "object" && typeof row.round_number === "number" && typeof row.answer === "string" && typeof row.updated_at === "string") : [];
+    return Array.isArray(parsed) ? parsed.filter((row): row is SavedBonusAnswer => row && typeof row === "object" && typeof row.round_number === "number" && typeof row.answer === "string" && (typeof row.selected_option === "string" || row.selected_option === null) && typeof row.updated_at === "string") : [];
   } catch { return []; }
 }
 function writeLocalAnswers(userId: string, rows: SavedBonusAnswer[]) {
@@ -61,14 +61,17 @@ function BonusGame() {
       const local = readLocalAnswers(userId!);
       const { data, error } = await supabase.from("bonus_game_answers").select("*").eq("user_id", userId!);
       if (error) return { rows: local, synced: false };
-      const remoteIds = new Set(data.map((item) => item.round_number));
-      const missing = local.filter((item) => !remoteIds.has(item.round_number));
-      if (missing.length) {
+      const remoteByRound = new Map(data.map((item) => [item.round_number, item]));
+      const pending = local.filter((item) => {
+        const remote = remoteByRound.get(item.round_number);
+        return !remote || new Date(item.updated_at).getTime() > new Date(remote.updated_at).getTime();
+      });
+      if (pending.length) {
         const { error: syncError } = await supabase.from("bonus_game_answers").upsert(
-          missing.map((item) => ({ ...item, user_id: userId! })),
-          { onConflict: "user_id,round_number", ignoreDuplicates: true },
+          pending.map((item) => ({ ...item, user_id: userId! })),
+          { onConflict: "user_id,round_number" },
         );
-        if (syncError) return { rows: [...data, ...missing], synced: false };
+        if (syncError) return { rows: [...data.filter((item) => !pending.some((localItem) => localItem.round_number === item.round_number)), ...pending], synced: false };
         const { data: refreshed, error: refreshError } = await supabase.from("bonus_game_answers").select("*").eq("user_id", userId!);
         if (!refreshError) return { rows: refreshed, synced: true };
       }
