@@ -7,6 +7,8 @@ import { ChaptersEditor } from "@/components/desk/ChaptersEditor";
 import { InterstitialsEditor } from "@/components/desk/InterstitialsEditor";
 import { SettingsEditor } from "@/components/desk/SettingsEditor";
 import { Respondents } from "@/components/desk/Respondents";
+import { ArchiveImport } from "@/components/desk/ArchiveImport";
+import { BonusGameEditor } from "@/components/desk/BonusGameEditor";
 
 export const Route = createFileRoute("/desk")({
   validateSearch: z.object({ tab: z.string().default("overview").catch("overview") }),
@@ -27,6 +29,7 @@ export const Route = createFileRoute("/desk")({
 const TABS = [
   ["overview", "Overview"], ["questions", "Questions & replies"], ["chapters", "Chapters"],
   ["interstitials", "Little interruptions"], ["settings", "Words & settings"], ["respondents", "Respondents"],
+  ["archive", "Recovered archive import"], ["bonus-game", "Bonus Game"],
 ] as const;
 
 function Desk() {
@@ -52,7 +55,7 @@ function Desk() {
         ))}
       </nav>
       {tab === "questions" ? <QuestionsEditor /> : tab === "chapters" ? <ChaptersEditor /> : tab === "interstitials" ? <InterstitialsEditor />
-        : tab === "settings" ? <SettingsEditor /> : tab === "respondents" ? <Respondents /> : <Overview />}
+        : tab === "settings" ? <SettingsEditor /> : tab === "respondents" ? <Respondents /> : tab === "archive" ? <ArchiveImport /> : tab === "bonus-game" ? <BonusGameEditor /> : <Overview />}
     </div>
   );
 }
