@@ -115,6 +115,7 @@ for (const paragraph of paragraphs) {
     continue;
   }
   if (/^Round\s+1\./i.test(paragraph.text)) break;
+  if (/^Chapter\s+\d+\b/i.test(paragraph.text) || /^\d+\.\s+(?:Romantic Quiz|Friendship Quiz|Question Jar|Bonus Game)/i.test(paragraph.text)) continue;
   if (!currentQuestion) continue;
   if (paragraph.text === "Original response:") { questionPhase = "original"; continue; }
   if (paragraph.text === "Answer:") { questionPhase = "answer"; continue; }
