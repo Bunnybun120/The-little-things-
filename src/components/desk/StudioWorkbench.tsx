@@ -24,7 +24,7 @@ export type StudioExtended = {
   hiddenSections?: string[];
   elementStyles?: Record<string, { color?: string; backgroundColor?: string; fontSize?: string; borderRadius?: string; padding?: string; textAlign?: string; borderColor?: string }>;
   elementText?: Record<string, string>;
-  pageSectionOrder?: Partial<Record<"home" | "romantic" | "friendship" | "jar", string[]>>;
+  pageSectionOrder?: Partial<Record<"home" | "romantic" | "friendship" | "jar" | "bonus", string[]>>;
   draftRevision?: number;
 };
 const GLYPHS = ["♡", "❀", "✿", "✧", "❦", "୨୧", "✉", "🌷", "🕊️", "🎀", "✦", "☾"];
