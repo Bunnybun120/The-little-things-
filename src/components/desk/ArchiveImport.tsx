@@ -43,7 +43,9 @@ export function ArchiveImport() {
       ]);
       if (chaptersResult.error) throw chaptersResult.error;
 
-      const chapterApps = new Map(chaptersResult.data.map((chapter) => [chapter.id, { app: chapter.app, position: chapter.position }]));
+      const chapterApps = new Map<string, { app: string; position: number }>(
+        chaptersResult.data.map((chapter) => [chapter.id, { app: chapter.app, position: chapter.position }] as const),
+      );
       const questionRows: Array<{ id: string; source_number: number | null; chapter_id: string; position: number; text: string }> = [];
       for (let from = 0; ; from += 500) {
         const { data, error } = await supabase.from("questions")
