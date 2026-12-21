@@ -28,7 +28,7 @@ export type StudioExtended = {
   draftRevision?: number;
 };
 const GLYPHS = ["♡", "❀", "✿", "✧", "❦", "୨୧", "✉", "🌷", "🕊️", "🎀", "✦", "☾"];
-const PAGES = ["Front Porch", "Romantic application", "Friendship application", "Question Jar"];
+const PAGES = ["Front Porch", "Romantic application", "Friendship application", "Question Jar", "Bonus Game"];
 const DEVICES = ["desktop", "tablet", "mobile"] as const;
 const TABS = [
   ["canvas", "Page canvas"],
