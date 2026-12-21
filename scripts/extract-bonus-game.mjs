@@ -148,4 +148,11 @@ writeFileSync(outputPath,
   `export const bonusRounds: BonusRound[] = ${JSON.stringify(normalized, null, 2)};\n`,
 );
 const repliesPath = resolve("src/data/recovered-replies.generated.ts");
-writeFileSync(repliesPath,\n  `// Generated from the recovered archive at build time. Do not edit by hand.\n` +\n  `export type RecoveredReply = { number: number; text: string; originalResponse: string; answer: string; importable: boolean };\n` +\n  `export const recoveredQuestions: RecoveredReply[] = ${JSON.stringify(recoveredQuestions, null, 2)};\n` +\n  `export const recoveredReplies: RecoveredReply[] = recoveredQuestions.filter((question) => question.importable);\n`,\n);\nconsole.log(`Validated ${recoveredQuestions.length} question entries and prepared ${importableReplies.length} non-missing replies, plus ${normalized.length} Bonus Game rounds.`);
+const replySource = [
+  "// Generated from the recovered archive at build time. Do not edit by hand.",
+  "export type RecoveredReply = { number: number; text: string; originalResponse: string; answer: string; importable: boolean };",
+  `export const recoveredQuestions: RecoveredReply[] = ${JSON.stringify(recoveredQuestions, null, 2)};`,
+  "export const recoveredReplies: RecoveredReply[] = recoveredQuestions.filter((question) => question.importable);",
+].join("\n");
+writeFileSync(repliesPath, `${replySource}\n`);
+console.log(`Validated ${recoveredQuestions.length} question entries and prepared ${importableReplies.length} non-missing replies, plus ${normalized.length} Bonus Game rounds.`);
