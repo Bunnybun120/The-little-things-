@@ -9,6 +9,7 @@
     "build:dev": "node scripts/extract-bonus-game.mjs && vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
     "test": "node scripts/extract-bonus-game.mjs && vitest run",
     "test:watch": "node scripts/extract-bonus-game.mjs && vitest",
