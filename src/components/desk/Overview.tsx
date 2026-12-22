@@ -1,11 +1,24 @@
 import { useQuery } from "@tanstack/react-query";
 import { repliesQuery, normalize, settingsQuery } from "@/lib/bank";
 import { ownerBankQuery, APP_LABEL } from "./shared";
+import { supabase } from "@/integrations/supabase/client";
 
 export function Overview() {
   const bank = useQuery(ownerBankQuery);
   const replies = useQuery(repliesQuery);
   const settings = useQuery(settingsQuery);
+  const activity = useQuery({
+    queryKey: ["desk-recent-activity"],
+    queryFn: async () => {
+      const [{ data: answers, error: answerError }, { data: people, error: peopleError }] = await Promise.all([
+        supabase.from("answers").select("id,user_id,question_id,answer,status,updated_at").order("updated_at", { ascending: false }).limit(12),
+        supabase.from("respondents").select("user_id,display_name,email"),
+      ]);
+      if (answerError) throw answerError;
+      if (peopleError) throw peopleError;
+      return { answers, names: new Map((people ?? []).map((person) => [person.user_id, person.display_name || person.email || "A visitor"])) };
+    },
+  });
   if (!bank.data || !replies.data || !settings.data) return <p className="font-hand text-mauve">Counting every last question…</p>;
   const all = (["romantic", "friendship", "jar"] as const).flatMap((app) => bank.data[app].flatMap((c) => c.questions.map((q) => ({ app, c, q }))));
   const groups = new Map<string, typeof all>();
