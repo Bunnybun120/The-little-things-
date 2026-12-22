@@ -100,7 +100,7 @@ function Keeps() {
       if (!userId) throw new Error("Sign in to keep these little things safe.");
       const payload = {
         user_id: userId,
-        vault: next.vault as unknown as Json,
+        vault: next.vault as unknown as NonNullable<Json>,
         letters: next.letters as unknown as Json,
         timeline: next.timeline as unknown as Json,
         reactions: next.reactions as unknown as Json,
