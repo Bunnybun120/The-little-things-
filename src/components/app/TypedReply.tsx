@@ -1,4 +1,5 @@
-import { useEffect, useState, type CSSProperties } from "react";\nimport type { ReplyBubbleStyle } from "@/lib/bank";
+import { useEffect, useState, type CSSProperties } from "react";
+import type { ReplyBubbleStyle } from "@/lib/bank";
 import type { RevealMode } from "@/lib/bank";
 
 /** Presentation-only reveal of an already-written reply. */
