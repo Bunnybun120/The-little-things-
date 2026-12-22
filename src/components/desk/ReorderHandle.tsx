@@ -23,7 +23,7 @@ export function ReorderHandle({
     const finish = (event: globalThis.PointerEvent) => {
       if (pointerId.current !== event.pointerId) return;
       const hit = document.elementsFromPoint(event.clientX, event.clientY);
-      const row = hit.map((element) => element.closest<HTMLElement>("[data-reorder-id>"))
+      const row = hit.map((element) => element.closest<HTMLElement>("[data-reorder-id]"))
         .find((candidate) => candidate && candidate.dataset["reorderId"] !== id) ?? null;
       const target = row?.dataset["reorderId"];
       if (target && target !== id) {
