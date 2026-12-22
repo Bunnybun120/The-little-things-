@@ -63,7 +63,7 @@ function Jar() {
   });
   const [cloudLoadedFor, setCloudLoadedFor] = useState<string | null>(null);
   const [syncError, setSyncError] = useState<string | null>(null);
-  const syncMemory = useMutation({
+  const { mutate: syncJarMemory, isPending: isSyncing } = useMutation({
     mutationFn: async ({ uid, next }: { uid: string; next: JarMemory }) => {
       const { error } = await supabase.from("question_jar_memories").upsert({
         user_id: uid,
@@ -109,7 +109,7 @@ function Jar() {
     } catch { setMemory({ favorites: [], answers: {}, remaining: [] }); }
     setLoaded(true);
     setLoadedForKey(storageKey);
-  }, [authReady, storageKey]);
+  }, [authReady, storageKey, userId]);
 
   useEffect(() => {
     if (!loaded || loadedForKey !== storageKey || !userId || !jarMemoryQuery.isSuccess || cloudLoadedFor === userId) return;
@@ -130,9 +130,9 @@ function Jar() {
     try { window.localStorage.setItem(storageKey, JSON.stringify(memory)); }
     catch { /* The jar remains usable when browser storage is unavailable. */ }
     if (userId && cloudLoadedFor === userId && jarMemoryQuery.isSuccess) {
-      syncMemory.mutate({ uid: userId, next: memory });
+      syncJarMemory({ uid: userId, next: memory });
     }
-  }, [loaded, loadedForKey, memory, storageKey, userId, cloudLoadedFor, jarMemoryQuery.isSuccess, syncMemory.mutate]);
+  }, [loaded, loadedForKey, memory, storageKey, userId, cloudLoadedFor, jarMemoryQuery.isSuccess, syncJarMemory]);
 
   const current = all.find((slip) => slip.id === currentId) ?? null;
   const favoriteSlips = all.filter((slip) => memory.favorites.includes(slip.id));
@@ -212,7 +212,7 @@ function Jar() {
               placeholder="There's room for the long version..." rows={4}
               className="mt-2 w-full rounded-xl border border-border bg-background/80 p-3 text-foreground outline-none focus:ring-2 focus:ring-primary/40" />
             <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs text-muted-foreground">{userId ? (jarMemoryQuery.isError || syncError ? "Saved on this device; account sync is paused." : cloudLoadedFor !== userId || syncMemory.isPending ? "Syncing your jar…" : "Saved to your account and this browser.") : "Saved on this browser when you tap save."}</span>
+              <span className="text-xs text-muted-foreground">{userId ? (jarMemoryQuery.isError || syncError ? "Saved on this device; account sync is paused." : cloudLoadedFor !== userId || isSyncing ? "Syncing your jar…" : "Saved to your account and this browser.") : "Saved on this browser when you tap save."}</span>
               <button disabled={!jarReady || !answerDraftDirty} onClick={saveAnswer} className="rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">Save my answer</button>
             </div>
           </div>
@@ -228,7 +228,7 @@ function Jar() {
           <span className="ml-auto self-center text-xs text-muted-foreground">{answerCount} answer{answerCount === 1 ? "" : "s"} saved · no repeats until the jar cycles</span>
         </div>
       </div>
-      <p className="mt-4 font-hand text-sm text-muted-foreground">{userId ? "Your favorites, answers, and question queue sync to your account across devices." : "Guest saves stay on this browser. Sign in to sync your account jar across devices."}</p>{userId && (jarMemoryQuery.isError || syncError) && <div role="alert" className="mt-2 flex flex-wrap items-center gap-2 text-sm text-destructive"><span>Cloud sync is paused: {syncError ?? jarMemoryQuery.error?.message}</span><button className="rounded-lg border px-3 py-1 text-xs" onClick={() => { if (jarMemoryQuery.isError) void jarMemoryQuery.refetch(); else syncMemory.mutate({ uid: userId, next: memory }); }}>Try again</button></div>}
+      <p className="mt-4 font-hand text-sm text-muted-foreground">{userId ? "Your favorites, answers, and question queue sync to your account across devices." : "Guest saves stay on this browser. Sign in to sync your account jar across devices."}</p>{userId && (jarMemoryQuery.isError || syncError) && <div role="alert" className="mt-2 flex flex-wrap items-center gap-2 text-sm text-destructive"><span>Cloud sync is paused: {syncError ?? jarMemoryQuery.error?.message}</span><button className="rounded-lg border px-3 py-1 text-xs" onClick={() => { if (jarMemoryQuery.isError) void jarMemoryQuery.refetch(); else syncJarMemory({ uid: userId, next: memory }); }}>Try again</button></div>}
     </div>
   );
 }
