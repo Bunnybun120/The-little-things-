@@ -109,10 +109,12 @@ function Jar() {
   useEffect(() => {
     if (!loaded || loadedForKey !== storageKey || !userId || !jarMemoryQuery.isSuccess || cloudLoadedFor === userId) return;
     const cloud = jarMemoryQuery.data ?? { favorites: [], answers: {}, remaining: [] };
+    const localIsNewer = Date.parse(memory.updatedAt ?? "") > Date.parse(cloud.updatedAt ?? "");
     const merged: JarMemory = {
       favorites: [...new Set([...memory.favorites, ...cloud.favorites])],
-      answers: { ...memory.answers, ...cloud.answers },
-      remaining: cloud.remaining.length ? cloud.remaining : memory.remaining,
+      answers: localIsNewer ? { ...cloud.answers, ...memory.answers } : { ...memory.answers, ...cloud.answers },
+      remaining: localIsNewer && memory.remaining.length ? memory.remaining : cloud.remaining.length ? cloud.remaining : memory.remaining,
+      updatedAt: localIsNewer ? memory.updatedAt : cloud.updatedAt ?? memory.updatedAt,
     };
     setMemory(merged);
     setCloudLoadedFor(userId);
