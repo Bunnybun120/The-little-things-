@@ -212,7 +212,7 @@ export function InterstitialsEditor() {
               <select className={input} value={i.trigger_type} onChange={(e) => { const next = e.target.value; setDirty(true); update.mutate({ id: i.id, patch: { trigger_type: next, question_id: null, chapter_id: null } }); }}>
                 {Object.entries(TRIGGERS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
               </select>
-              {(i.trigger_type === "random" || i.trigger_type === "milestone") && <label className="text-xs">Answer number / frequency
+              {i.trigger_type === "milestone" && <label className="text-xs">Answer number
                 <input type="number" min={1} max={1000} className={input} value={i.every_n ?? 7} onChange={(e) => update.mutate({ id: i.id, patch: { every_n: Math.max(1, Number(e.target.value) || 1) } })} />
               </label>}
               {i.trigger_type === "chapter_end" && <select className={input} aria-label="Trigger chapter" value={i.chapter_id ?? ""} onChange={(e) => update.mutate({ id: i.id, patch: { chapter_id: e.target.value || null } })}>
