@@ -136,9 +136,10 @@ export function CreativeStudio({ room }: { room: string }) {
 
   const save = useMutation({
     mutationFn: async ({ snapshot, name }: { snapshot: StudioDesign; name?: string }) => {
+      const trimmedName = name?.trim();
       const { data, error } = await supabase.rpc("publish_studio_design", {
         p_design: snapshot as unknown as import("@/integrations/supabase/types").Json,
-        p_name: name?.trim() || undefined,
+        ...(trimmedName ? { p_name: trimmedName } : {}),
       });
       if (error) throw error;
       const row = Array.isArray(data) ? data[0] : data;
