@@ -156,7 +156,11 @@ export function ThemeAtelier({ design, setDesign }: { design: StudioDesign; setD
   const pagePalette = page === "home" ? design.palette : design.pagePalettes?.[page] ?? design.palette;
   const typography = design.typography ?? { headingFamily: "'DM Serif Display', Georgia, serif", bodyFamily: "'DM Sans', sans-serif", headingScale: 100, bodyScale: 100, letterSpacing: 0, lineHeight: 1.65 };
   const motion = design.animationSettings ?? { enabled: design.motion, intensity: 55, speed: 100, hover: true, reveal: true };
-  const updatePalette = (key: keyof Palette, value: string) => setDesign({ ...design, palette: { ...design.palette, [key]: value } });
+  const updatePalette = (key: keyof Palette, value: string) => {
+    const pagePalettes = { ...design.pagePalettes };
+    delete pagePalettes.home;
+    setDesign({ ...design, palette: { ...design.palette, [key]: value }, pagePalettes });
+  };
   const updatePagePalette = (key: keyof Palette, value: string) => setDesign({ ...design, pagePalettes: { ...design.pagePalettes, [page]: { ...pagePalette, [key]: value } } });
   const contrast = (foreground: string, background: string) => {
     const channel = (hex: string) => {
