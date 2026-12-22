@@ -63,13 +63,13 @@ export function BackupCentre() {
       const [people, answers, questions] = await Promise.all([
         readAll("respondents"), readAll("answers"), readAll("questions"),
       ]);
-      const names = new Map(people.map((row) => [String(row.user_id), String(row.display_name || row.email || "Visitor")]));
-      const prompts = new Map(questions.map((row) => [String(row.id), String(row.text ?? "")]));
+      const names = new Map(people.map((row) => [String(row["user_id"]), String(row["display_name"] || row["email"] || "Visitor")]));
+      const prompts = new Map(questions.map((row) => [String(row["id"]), String(row["text"] ?? "")]));
       const quote = (value: unknown) => `"${String(value ?? "").replace(/"/g, '""').replace(/\r?\n/g, " ")}"`;
       const rows = answers.map((row) => [
-        names.get(String(row.user_id)) ?? "Visitor",
-        prompts.get(String(row.question_id)) ?? String(row.question_id ?? ""),
-        row.answer, row.follow_up, row.status, row.is_private ? "private" : "shared", row.updated_at,
+        names.get(String(row["user_id"])) ?? "Visitor",
+        prompts.get(String(row["question_id"])) ?? String(row["question_id"] ?? ""),
+        row["answer"], row["follow_up"], row["status"], row["is_private"] ? "private" : "shared", row["updated_at"],
       ].map(quote).join(","));
       download("little-things-visitor-answers.csv", ["Name,Question,Answer,Follow-up,Status,Visibility,Updated", ...rows].join("\n"), "text/csv;charset=utf-8");
       toast.success("Visitor answers exported ♡");
