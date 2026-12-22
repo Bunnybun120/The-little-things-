@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
-import { bankQuery, interstitialsQuery, pickInterstitial, repliesQuery, settingsQuery, type Question, type Interstitial } from "@/lib/bank";
+import { bankQuery, interstitialsQuery, pickInterstitial, repliesQuery, settingsQuery, DEFAULT_MODE_DESCRIPTIONS, type Question, type Interstitial } from "@/lib/bank";
 import { TypedReply } from "./TypedReply";
 import { AnswerInput } from "./AnswerInput";
 import { SaveFeedback } from "./SaveFeedback";
@@ -40,6 +40,14 @@ function Inner({ app, ch, q, userId }: { app: Kind; ch: number; q: number; userI
   const settings = useQuery(settingsQuery);
   const replies = useQuery(repliesQuery);
   const inter = useQuery(interstitialsQuery(userId));
+  const [nosyOverride, setNosyOverride] = useState<boolean | null>(null);
+  useEffect(() => {
+    const saved = localStorage.getItem(`ltbu-mode-${app}`);
+    setNosyOverride(saved === "standard" ? false : saved === "nosy" ? true : null);
+  }, [app]);
+  const globalNosy = settings.data?.nosy_mode[app] ?? true;
+  const nosyEnabled = nosyOverride ?? globalNosy;
+  const modeDescriptions = settings.data?.mode_descriptions ?? DEFAULT_MODE_DESCRIPTIONS;
   const answers = useQuery({
     queryKey: ["answers", userId],
     queryFn: async () => {
@@ -50,12 +58,11 @@ function Inner({ app, ch, q, userId }: { app: Kind; ch: number; q: number; userI
   });
 
   const chapters = useMemo(() => {
-    const nosy = settings.data?.nosy_mode[app] ?? true;
     return (bank.data ?? [])
-      .filter((c) => !c.hidden && (nosy || !c.is_nosy))
+      .filter((c) => !c.hidden && (nosyEnabled || !c.is_nosy))
       .map((c) => ({ ...c, questions: c.questions.filter((x) => !x.hidden && !x.archived_at) }))
       .filter((c) => c.questions.length > 0);
-  }, [bank.data, settings.data, app]);
+  }, [bank.data, nosyEnabled]);
 
   if (bank.error || settings.error || answers.error) return <p className="text-destructive">Something went wrong loading the questions. Please refresh the page.</p>;
   if (!bank.data || !settings.data || !answers.data || !replies.data || !inter.data) return <p className="font-hand text-mauve">Unfolding the pages…</p>;
@@ -99,6 +106,10 @@ function Inner({ app, ch, q, userId }: { app: Kind; ch: number; q: number; userI
   return (
     <div className="conversation-page">
       <div className="eyebrow">{app === "romantic" ? "♡ A conversation about maybe-more" : "✿ A conversation about friendship"}</div>
+      <section className="paper mb-5 flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between" aria-label="Conversation mode">
+        <div><span className="eyebrow">{nosyEnabled ? "FULL CONVERSATION · NOSY MODE" : "GENTLE INTRODUCTION · STANDARD MODE"}</span><p className="mt-1 text-sm text-muted-foreground">{modeDescriptions[app]?.[nosyEnabled ? "nosy" : "standard"] ?? DEFAULT_MODE_DESCRIPTIONS[app][nosyEnabled ? "nosy" : "standard"]}</p></div>
+        <button type="button" className="question-nav-secondary shrink-0" onClick={() => { const next = !nosyEnabled; setNosyOverride(next); localStorage.setItem(`ltbu-mode-${app}`, next ? "nosy" : "standard"); navigate({ to: app === "romantic" ? "/romantic" : "/friendship", search: { ch: 0, q: 0 } }); }} aria-pressed={nosyEnabled}>{nosyEnabled ? "Switch to Standard Mode" : "Enable Nosy Mode"} ♡</button>
+      </section>
       <header className="conversation-heading">
         <div>
           <h1>{meta.title}</h1>
