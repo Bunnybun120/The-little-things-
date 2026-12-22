@@ -133,6 +133,7 @@ function Jar() {
   const current = all.find((slip) => slip.id === currentId) ?? null;
   const favoriteSlips = all.filter((slip) => memory.favorites.includes(slip.id));
   const answerCount = Object.values(memory.answers).filter((answer) => answer.trim()).length;
+  const jarReady = loaded && (!userId || cloudLoadedFor === userId || jarMemoryQuery.isError);
 
   useEffect(() => {
     setAnswerDraft(currentId ? memory.answers[currentId] ?? "" : "");
@@ -188,7 +189,7 @@ function Jar() {
           <div key={current.id} className="bubble-me fade-in">
             <span className="bubble-label text-mauve">{current.chapter}</span>
             <p className="question-jar-prompt">{current.text}</p>
-            <button onClick={() => setMemory((previous) => ({
+            <button disabled={!jarReady} onClick={() => setMemory((previous) => ({
               ...previous,
               updatedAt: new Date().toISOString(),
               favorites: previous.favorites.includes(current.id)
@@ -199,21 +200,21 @@ function Jar() {
               {memory.favorites.includes(current.id) ? "Saved to favorites" : "Keep this question"}
             </button>
             <label className="mt-6 block text-sm font-semibold" htmlFor="jar-answer">Your answer</label>
-            <textarea id="jar-answer" value={answerDraft} onChange={(event) => setAnswerDraft(event.target.value)}
+            <textarea id="jar-answer" disabled={!jarReady} value={answerDraft} onChange={(event) => setAnswerDraft(event.target.value)}
               placeholder="There's room for the long version..." rows={4}
               className="mt-2 w-full rounded-xl border border-border bg-background/80 p-3 text-foreground outline-none focus:ring-2 focus:ring-primary/40" />
             <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs text-muted-foreground">{userId ? (jarMemoryQuery.isError || syncError ? "Saved on this device; account sync is paused." : cloudLoadedFor !== userId || syncMemory.isPending ? "Syncing your jar…" : "Saved to your account and this browser.") : "Saved on this browser when you tap save."}</span>
-              <button onClick={saveAnswer} className="rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">Save my answer</button>
+              <button disabled={!jarReady} onClick={saveAnswer} className="rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">Save my answer</button>
             </div>
           </div>
         ) : <p className="font-hand text-lg text-mauve">The jar is full of folded little slips. Go on, pull one out ♡</p>}
 
         <div className="mt-6 flex flex-wrap gap-2">
-          <button disabled={!all.length} onClick={pullNext} className="question-jar-action inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 font-bold text-primary-foreground">
+          <button disabled={!all.length || !jarReady} onClick={pullNext} className="question-jar-action inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 font-bold text-primary-foreground">
             <Shuffle size={16} /> {current ? "Pull another question" : "Pull a question"} ✧
           </button>
-          <button onClick={() => setShowFavorites(true)} className="inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm">
+          <button disabled={!jarReady} onClick={() => setShowFavorites(true)} className="inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm">
             <BookmarkCheck size={16} /> Favorites ({favoriteSlips.length})
           </button>
           <span className="ml-auto self-center text-xs text-muted-foreground">{answerCount} answer{answerCount === 1 ? "" : "s"} saved · no repeats until the jar cycles</span>
