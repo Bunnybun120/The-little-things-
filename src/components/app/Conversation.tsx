@@ -216,7 +216,7 @@ function QuestionCard(props: {
 
   const answered = answer && answer.status === "answered" && !editing;
   const replyText = reply?.body?.trim() ? reply.body : settings.missing_reply;
-  const mode = reply && reply.reveal_mode !== "default" ? (reply.reveal_mode as "instant") : settings.reveal.mode;
+  const mode = reply && reply.reveal_mode !== "default" ? (reply.reveal_mode as import("@/lib/bank").RevealMode) : settings.reveal.mode;
   const prompt = reply?.follow_up_prompt || "And then, one more thing… anything you'd like to say back?";
 
   return (
