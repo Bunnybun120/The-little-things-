@@ -7,6 +7,8 @@ type App = "romantic" | "friendship";
 type BubbleStyle = NonNullable<NonNullable<StudioDesign["replyBubbles"]>[App]>;
 
 const defaults: BubbleStyle = {
+  backgroundColor: "#f8e9e9",
+  borderColor: "#e7cbd1",
   overlay: 18,
   overlayColor: "#ffffff",
   fit: "cover",
@@ -65,13 +67,14 @@ export function ReplyBubbleEditor({ design, setDesign }: {
   const previewStyle = {
     color: style.textColor,
     borderRadius: `${style.radius}px`,
-    backgroundColor: "#f8e9e9",
+    backgroundColor: style.backgroundColor ?? "#f8e9e9",
     backgroundImage: style.imageUrl
       ? `linear-gradient(${style.overlayColor ?? "#ffffff"}${Math.round(overlay * 2.55).toString(16).padStart(2, "0")}, ${style.overlayColor ?? "#ffffff"}${Math.round(overlay * 2.55).toString(16).padStart(2, "0")}), url("${style.imageUrl}")`
       : undefined,
     backgroundSize: style.fit === "contain" ? "contain" : "cover",
     backgroundPosition: style.position ?? "center",
     backgroundRepeat: "no-repeat",
+    border: `1px solid ${style.borderColor ?? "#e7cbd1"}`,
   } as CSSProperties;
 
   return <div className="studio-panel-stack">
@@ -100,6 +103,12 @@ export function ReplyBubbleEditor({ design, setDesign }: {
           </label>
         </div>
         <div className="space-y-3">
+          <label className="block text-sm font-semibold">Bubble color
+            <input className="mt-1 block h-10 w-full" type="color" value={style.backgroundColor ?? "#f8e9e9"} onChange={e => patch({ backgroundColor: e.target.value })}/>
+          </label>
+          <label className="block text-sm font-semibold">Bubble border color
+            <input className="mt-1 block h-10 w-full" type="color" value={style.borderColor ?? "#e7cbd1"} onChange={e => patch({ borderColor: e.target.value })}/>
+          </label>
           <label className="block text-sm font-semibold">Soft overlay · {overlay}%
             <input className="mt-1 block w-full" type="range" min="0" max="90" value={overlay} onChange={e => patch({ overlay: Number(e.target.value) })}/>
           </label>
