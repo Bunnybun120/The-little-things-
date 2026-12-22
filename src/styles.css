@@ -1020,3 +1020,13 @@ html[style*="--studio-body-font"] .house-content { letter-spacing:var(--studio-l
   .studio-import-feature { align-items: flex-start; }
   .studio-import-feature a { width: 100%; }
 }
+
+
+/* Reply reveal styles used by both the Animation Workshop and visitor conversations. */
+.reply-reveal-fade { animation: reply-fade-in .72s ease both; }
+.reply-reveal-slide { animation: reply-slide-in .72s cubic-bezier(.2,.75,.25,1) both; }
+.reply-reveal-pop { animation: reply-pop-in .62s cubic-bezier(.2,.85,.25,1.25) both; transform-origin: left bottom; }
+@keyframes reply-fade-in { from { opacity: 0; filter: blur(5px); } to { opacity: 1; filter: blur(0); } }
+@keyframes reply-slide-in { from { opacity: 0; transform: translateX(-18px) translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes reply-pop-in { from { opacity: 0; transform: scale(.88) rotate(-1.5deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
+@media (prefers-reduced-motion: reduce) { .reply-reveal-fade, .reply-reveal-slide, .reply-reveal-pop { animation: none !important; } }
