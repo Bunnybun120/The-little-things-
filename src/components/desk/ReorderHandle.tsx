@@ -61,6 +61,7 @@ export function ReorderHandle({
     <button
       type="button"
       className={`reorder-handle${dragging ? " is-dragging" : ""}`}
+      style={{ touchAction: "none", userSelect: "none", WebkitUserSelect: "none" }}
       aria-label={`Drag to reorder ${label}. Use the move up and down buttons as an alternative.`}
       title={`Drag to reorder ${label}`}
       disabled={disabled}
