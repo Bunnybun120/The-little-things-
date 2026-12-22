@@ -5,6 +5,7 @@ import { ownerBankQuery, btn, input } from "./shared";
 
 type Respondent = { user_id: string; email: string | null; display_name: string; created_at: string };
 type Answer = { id: string; user_id: string; question_id: string; answer: string; follow_up: string; status: string; is_private: boolean; updated_at: string };
+type BonusGameAnswer = { id: string; user_id: string; round_number: number; selected_option: string | null; answer: string; updated_at: string };
 
 const CSV = (v: string) => `"${(v ?? "").replace(/"/g, '""').replace(/\r?\n/g, " ")}"`;
 
@@ -41,9 +42,24 @@ export function Respondents() {
     },
   });
 
+  const bonusAnswers = useQuery({
+    queryKey: ["all-bonus-game-answers"],
+    queryFn: async () => {
+      const out: BonusGameAnswer[] = [];
+      for (let f = 0; ; f += 1000) {
+        const { data, error } = await supabase.from("bonus_game_answers").select("*").range(f, f + 999);
+        if (error) throw error;
+        out.push(...data);
+        if (data.length < 1000) break;
+      }
+      return out;
+    },
+  });
+
   const invalidate = () => {
     void qc.invalidateQueries({ queryKey: ["respondents"] });
     void qc.invalidateQueries({ queryKey: ["all-answers"] });
+    void qc.invalidateQueries({ queryKey: ["all-bonus-game-answers"] });
   };
 
   const removeRespondent = useMutation({
@@ -54,7 +70,8 @@ export function Respondents() {
     onSuccess: () => { setOpenId(null); invalidate(); },
   });
 
-  if (!people.data || !answers.data || !bank.data) return <p className="font-hand text-mauve">Looking up the guest list…</p>;
+  if (people.isError || answers.isError || bonusAnswers.isError || bank.isError) return <p role="alert" className="text-sm text-destructive">The guest answers could not be loaded. {people.error?.message ?? answers.error?.message ?? bonusAnswers.error?.message ?? bank.error?.message}</p>;
+  if (!people.data || !answers.data || !bonusAnswers.data || !bank.data) return <p className="font-hand text-mauve">Looking up the guest list…</p>;
 
   const questionText = new Map<string, string>();
   for (const app of ["romantic", "friendship", "jar"] as const)
@@ -62,6 +79,8 @@ export function Respondents() {
 
   const byUser = new Map<string, Answer[]>();
   for (const a of answers.data) byUser.set(a.user_id, [...(byUser.get(a.user_id) ?? []), a]);
+  const bonusByUser = new Map<string, BonusGameAnswer[]>();
+  for (const answer of bonusAnswers.data) bonusByUser.set(answer.user_id, [...(bonusByUser.get(answer.user_id) ?? []), answer]);
 
   const exportCsv = (userId: string, name: string) => {
     const rows = (byUser.get(userId) ?? [])
