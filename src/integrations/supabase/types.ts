@@ -235,6 +235,12 @@ export type Database = {
           },
         ]
       }
+      recovered_reply_matches: {
+        Row: { app: string; archive_number: number; created_at: string; id: string; question_id: string; question_text: string; updated_at: string }
+        Insert: { app: string; archive_number: number; created_at?: string; id?: string; question_id: string; question_text: string; updated_at?: string }
+        Update: { app?: string; archive_number?: number; created_at?: string; id?: string; question_id?: string; question_text?: string; updated_at?: string }
+        Relationships: [{ foreignKeyName: "recovered_reply_matches_question_id_fkey"; columns: ["question_id"]; isOneToOne: false; referencedRelation: "questions"; referencedColumns: ["id"] }]
+      }
       questions: {
         Row: {
           archived_at: string | null
