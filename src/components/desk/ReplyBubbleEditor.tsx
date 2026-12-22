@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { ImagePlus, Trash2 } from "lucide-react";
+import { useState, type CSSProperties } from "react";
+import { Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { StudioDesign } from "@/lib/bank";
 
@@ -72,7 +72,7 @@ export function ReplyBubbleEditor({ design, setDesign }: {
     backgroundSize: style.fit === "contain" ? "contain" : "cover",
     backgroundPosition: style.position ?? "center",
     backgroundRepeat: "no-repeat",
-  } as React.CSSProperties;
+  } as CSSProperties;
 
   return <div className="studio-panel-stack">
     <div className="studio-panel">
