@@ -14,7 +14,7 @@ type ReviewEntry = {
   reason: string;
   questionId?: string;
   existingKind?: "published" | "draft";
-  existingBody?: string;
+  existingBody?: string | undefined;
 };
 
 type Report = {
