@@ -1023,9 +1023,9 @@ html[style*="--studio-body-font"] .house-content { letter-spacing:var(--studio-l
 
 
 /* Reply reveal styles used by both the Animation Workshop and visitor conversations. */
-.reply-reveal-fade { animation: reply-fade-in .72s ease both; }
-.reply-reveal-slide { animation: reply-slide-in .72s cubic-bezier(.2,.75,.25,1) both; }
-.reply-reveal-pop { animation: reply-pop-in .62s cubic-bezier(.2,.85,.25,1.25) both; transform-origin: left bottom; }
+.reply-reveal-fade { animation: reply-fade-in calc(var(--studio-motion-speed, 1s) * .72) ease both; }
+.reply-reveal-slide { animation: reply-slide-in calc(var(--studio-motion-speed, 1s) * .72) cubic-bezier(.2,.75,.25,1) both; }
+.reply-reveal-pop { animation: reply-pop-in calc(var(--studio-motion-speed, 1s) * .62) cubic-bezier(.2,.85,.25,1.25) both; transform-origin: left bottom; }
 @keyframes reply-fade-in { from { opacity: 0; filter: blur(5px); } to { opacity: 1; filter: blur(0); } }
 @keyframes reply-slide-in { from { opacity: 0; transform: translateX(-18px) translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes reply-pop-in { from { opacity: 0; transform: scale(.88) rotate(-1.5deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
@@ -1046,7 +1046,7 @@ html[style*="--studio-body-font"] .house-content { letter-spacing:var(--studio-l
 
 /* Global workshop toggles now control the same visitor-facing effects. */
 html[data-studio-reveal="off"] .fade-in, html[data-studio-reveal="off"] .reply-reveal-fade, html[data-studio-reveal="off"] .reply-reveal-slide, html[data-studio-reveal="off"] .reply-reveal-pop { animation:none!important; }
-html[data-studio-hover="off"] .lift:hover { transform:none!important; box-shadow:inherit!important; }
+html[data-studio-hover="off"] .lift:hover, html[data-studio-hover="off"] :is(a,button,[role="button"]):hover { transform:none!important; box-shadow:inherit!important; transition:none!important; }
 
 /* Briefly spotlight a question opened from the all-sections search. */
 .question-search-target { animation: question-search-spotlight 1.8s ease both; scroll-margin-block: 28px; }
