@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";\nimport type { ReplyBubbleStyle } from "@/lib/bank";
 import type { RevealMode } from "@/lib/bank";
 
 /** Presentation-only reveal of an already-written reply. */
-export function TypedReply({ text, mode, charDelayMs, indicatorMs, motionDurationMs, paragraphDelayMs = 900, label = "My turn ♡" }: { text: string; mode: RevealMode; charDelayMs: number; indicatorMs: number; motionDurationMs?: number; paragraphDelayMs?: number; label?: string }) {
+export function TypedReply({ text, mode, charDelayMs, indicatorMs, motionDurationMs, paragraphDelayMs = 900, label = "My turn ♡", background }: { text: string; mode: RevealMode; charDelayMs: number; indicatorMs: number; motionDurationMs?: number; paragraphDelayMs?: number; label?: string; background?: ReplyBubbleStyle }) {
   const reduced = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const effective: RevealMode = reduced ? "instant" : mode;
   const [phase, setPhase] = useState<"typing" | "writing" | "done">(effective === "instant" ? "done" : "typing");
@@ -45,6 +45,18 @@ export function TypedReply({ text, mode, charDelayMs, indicatorMs, motionDuratio
   const skip = () => { setShown(text.length); setParas(paragraphs.length); setPhase("done"); };
   const visible = phase === "done" || effective === "fade" || effective === "slide" || effective === "pop" ? text : effective === "paragraph" ? paragraphs.slice(0, paras).join("\n\n") : text.slice(0, shown);
 
+  const bubbleStyle: CSSProperties = background ? {
+    color: background.textColor ?? undefined,
+    borderRadius: background.radius ? `${background.radius}px` : undefined,
+    backgroundColor: background.imageUrl ? "#f8e9e9" : undefined,
+    backgroundImage: background.imageUrl
+      ? `linear-gradient(${background.overlayColor ?? "#ffffff"}${Math.round(Math.max(0, Math.min(90, background.overlay ?? 18)) * 2.55).toString(16).padStart(2, "0")}, ${background.overlayColor ?? "#ffffff"}${Math.round(Math.max(0, Math.min(90, background.overlay ?? 18)) * 2.55).toString(16).padStart(2, "0")}), url("${background.imageUrl}")`
+      : undefined,
+    backgroundSize: background.fit === "contain" ? "contain" : "cover",
+    backgroundPosition: background.position ?? "center",
+    backgroundRepeat: "no-repeat",
+  } : undefined;
+
   const revealClass = phase === "writing" && (effective === "fade" || effective === "slide" || effective === "pop")
     ? ` reply-reveal-${effective}`
     : "";
@@ -52,12 +64,12 @@ export function TypedReply({ text, mode, charDelayMs, indicatorMs, motionDuratio
   return (
     <div className="mr-auto max-w-[88%] fade-in" aria-live="polite">
       {phase === "typing" ? (
-        <div className="bubble-reply inline-flex items-center gap-2" aria-label="typing">
+        <div className="bubble-reply inline-flex items-center gap-2" style={bubbleStyle} aria-label="typing">
           <span className="typing-dots"><span /><span /><span /></span>
           <span className="font-hand text-sm">typing…</span>
         </div>
       ) : (
-        <div className={`bubble-reply${revealClass}`}><span className="bubble-label">{label}</span>{visible}</div>
+        <div className={`bubble-reply${revealClass}`} style={bubbleStyle}><span className="bubble-label">{label}</span>{visible}</div>
       )}
       {phase !== "done" && (
         <button type="button" onClick={skip} className="mt-1 ml-2 font-hand text-sm text-muted-foreground underline">skip the dramatic typing →</button>
