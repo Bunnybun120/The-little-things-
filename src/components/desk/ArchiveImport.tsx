@@ -1,5 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { ownerBankQuery, btn, btnPrimary, input } from "./shared";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { recoveredReplies } from "@/data/recovered-replies.generated";
@@ -43,6 +45,36 @@ async function loadAllQuestionIds(table: "published_replies" | "reply_drafts") {
 export function ArchiveImport() {
   const queryClient = useQueryClient();
   const [report, setReport] = useState<Report | null>(null);
+  const bank = useQuery(ownerBankQuery);
+  const [editedAnswers, setEditedAnswers] = useState<Record<number, string>>({});
+  const [selectedQuestions, setSelectedQuestions] = useState<Record<number, string>>({});
+  const [savingEntry, setSavingEntry] = useState<number | null>(null);
+
+  const questionChoices = (app: ReviewEntry["app"]) => (bank.data?.[app] ?? []).flatMap((chapter) => chapter.questions.map((question) => ({ id: question.id, text: question.text, chapter: chapter.title }))); 
+  const saveReviewedEntry = async (entry: ReviewEntry, mode: "draft" | "publish") => {
+    const questionId = selectedQuestions[entry.number];
+    const body = (editedAnswers[entry.number] ?? entry.answer).trim();
+    if (!questionId) { toast.error("Choose the matching question first."); return; }
+    if (!body) { toast.error("Add an answer before saving."); return; }
+    setSavingEntry(entry.number);
+    try {
+      const payload = { question_id: questionId, body, follow_up_prompt: "", reveal_mode: "default" };
+      const { error } = await supabase.from("reply_drafts").upsert(payload, { onConflict: "question_id" });
+      if (error) throw error;
+      if (mode === "publish") {
+        const { error: publishError } = await supabase.from("published_replies").upsert(payload, { onConflict: "question_id" });
+        if (publishError) throw publishError;
+      }
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["published_replies"] }),
+        queryClient.invalidateQueries({ queryKey: ["reply-drafts"] }),
+      ]);
+      setReport((current) => current ? { ...current, unmatchedEntries: current.unmatchedEntries.filter((item) => item.number !== entry.number), skippedEntries: current.skippedEntries.filter((item) => item.number !== entry.number) } : current);
+      toast.success(mode === "publish" ? "Reply published ♡" : "Reply saved as a draft ♡");
+    } catch (cause) {
+      toast.error(cause instanceof Error ? cause.message : "That reply could not be saved.");
+    } finally { setSavingEntry(null); }
+  };
 
   const runImport = useMutation({
     mutationFn: async (): Promise<Report> => {
@@ -219,7 +251,19 @@ export function ArchiveImport() {
                       <article key={entry.number} className="rounded-lg border border-border/70 p-3 text-sm">
                         <div className="flex flex-wrap items-center justify-between gap-2"><b>Archive #{entry.number} · {entry.app}</b><span className="text-xs text-destructive">{entry.reason}</span></div>
                         <p className="mt-2 font-medium">{entry.question}</p>
-                        <p className="mt-2 whitespace-pre-wrap text-muted-foreground">{entry.answer || "No recovered answer text."}</p>
+                        <label className="mt-3 block text-xs font-semibold">Match this to a question
+                          <select className={`${input} mt-1`} value={selectedQuestions[entry.number] ?? ""} onChange={(event) => setSelectedQuestions((current) => ({ ...current, [entry.number]: event.target.value }))}>
+                            <option value="">Choose a question…</option>
+                            {questionChoices(entry.app).map((question) => <option key={question.id} value={question.id}>{question.chapter} · {question.text}</option>)}
+                          </select>
+                        </label>
+                        <label className="mt-3 block text-xs font-semibold">Recovered answer · edit before saving
+                          <textarea className={`${input} mt-1`} rows={5} value={editedAnswers[entry.number] ?? entry.answer} onChange={(event) => setEditedAnswers((current) => ({ ...current, [entry.number]: event.target.value }))} placeholder="Write or restore the missing answer here…" />
+                        </label>
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          <button className={btn} disabled={savingEntry === entry.number} onClick={() => void saveReviewedEntry(entry, "draft")}>Save draft</button>
+                          <button className={btnPrimary} disabled={savingEntry === entry.number} onClick={() => void saveReviewedEntry(entry, "publish")}>{savingEntry === entry.number ? "Saving…" : "Publish reply ♡"}</button>
+                        </div>
                       </article>
                     ))}
                   </div>
