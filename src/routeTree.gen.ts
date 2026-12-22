@@ -94,6 +94,7 @@ export interface FileRoutesById {
   '/desk': typeof DeskRoute
   '/friendship': typeof FriendshipRoute
   '/jar': typeof JarRoute
+  '/keeps': typeof KeepsRoute
   '/login': typeof LoginRoute
   '/romantic': typeof RomanticRoute
   '/studio': typeof StudioRoute
@@ -106,7 +107,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     '/bonus-game' |
-    '/' | '/desk' | '/friendship' | '/jar' | '/login' | '/romantic' | '/studio'
+    '/' | '/desk' | '/friendship' | '/jar' | '/keeps' | '/login' | '/romantic' | '/studio'
   id:
     | '__root__'
     | '/bonus-game'
