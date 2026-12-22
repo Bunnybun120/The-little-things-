@@ -1,12 +1,23 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { BookmarkCheck, Heart, Shuffle } from "lucide-react";
 import { bankQuery } from "@/lib/bank";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/lib/auth";
 
 type JarSlip = { id: string; chapter: string; text: string };
 type JarMemory = { favorites: string[]; answers: Record<string, string>; remaining: string[] };
 const STORAGE_KEY = "little-things-question-jar-v1";
+
+function parseJarMemory(value: unknown): JarMemory {
+  const source = value && typeof value === "object" ? value as Partial<JarMemory> : {};
+  return {
+    favorites: Array.isArray(source.favorites) ? source.favorites.filter((id): id is string => typeof id === "string") : [],
+    answers: source.answers && typeof source.answers === "object" && !Array.isArray(source.answers) ? source.answers as Record<string, string> : {},
+    remaining: Array.isArray(source.remaining) ? source.remaining.filter((id): id is string => typeof id === "string") : [],
+  };
+}
 
 function shuffle<T,>(items: T[]): T[] {
   const copy = [...items];
@@ -36,6 +47,34 @@ export const Route = createFileRoute("/jar")({
 
 function Jar() {
   const bank = useQuery(bankQuery("jar", "visitor"));
+  const { userId, ready: authReady } = useAuth();
+  const storageKey = userId ? STORAGE_KEY + ":" + userId : STORAGE_KEY + ":guest";
+  const jarMemoryQuery = useQuery({
+    queryKey: ["question-jar-memory", userId],
+    enabled: authReady && Boolean(userId),
+    queryFn: async () => {
+      if (!userId) return null;
+      const { data, error } = await supabase.from("question_jar_memories").select("favorites,answers,remaining").eq("user_id", userId).maybeSingle();
+      if (error) throw error;
+      return data ? parseJarMemory(data) : null;
+    },
+  });
+  const [cloudLoadedFor, setCloudLoadedFor] = useState<string | null>(null);
+  const [syncError, setSyncError] = useState<string | null>(null);
+  const syncMemory = useMutation({
+    mutationFn: async ({ uid, next }: { uid: string; next: JarMemory }) => {
+      const { error } = await supabase.from("question_jar_memories").upsert({
+        user_id: uid,
+        favorites: next.favorites,
+        answers: next.answers,
+        remaining: next.remaining,
+        updated_at: new Date().toISOString(),
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => setSyncError(null),
+    onError: (error) => setSyncError(error instanceof Error ? error.message : "Your jar could not sync yet."),
+  });
   const all = useMemo<JarSlip[]>(
     () => (bank.data ?? []).filter((chapter) => !chapter.hidden).flatMap((chapter) =>
       chapter.questions.filter((question) => !question.hidden && !question.archived_at)
