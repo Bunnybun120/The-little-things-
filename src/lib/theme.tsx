@@ -112,14 +112,22 @@ export function applyStudioDesign(
   }
 }
 
-export function useSiteTheme() {
+export function useSiteTheme(pathname = "/") {
   const settings = useQuery(settingsQuery);
   useEffect(() => {
     if (!settings.data) return;
     const m = settings.data as unknown as Record<string, unknown>;
     applyTheme(typeof m["theme"] === "string" ? m["theme"] : "rosewater");
-    applyStudioDesign(settings.data.studio_design);
-  }, [settings.data]);
+    const design = settings.data.studio_design;
+    applyStudioDesign(design);
+    const page: "home" | "romantic" | "friendship" | "jar" | "bonus" =
+      pathname === "/" ? "home" :
+      pathname.startsWith("/romantic") ? "romantic" :
+      pathname.startsWith("/friendship") ? "friendship" :
+      pathname.startsWith("/jar") ? "jar" :
+      pathname.startsWith("/bonus-game") ? "bonus" : "home";
+    applyPageStudioPalette(design, page);
+  }, [settings.data, pathname]);
 }
 
 
