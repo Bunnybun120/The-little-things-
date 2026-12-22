@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ownerBankQuery, btn, btnPrimary, input } from "./shared";
 import { toast } from "sonner";
@@ -64,22 +64,26 @@ export function ArchiveImport() {
   const [reviewApp, setReviewApp] = useState<"all" | "romantic" | "friendship" | "jar">("all");
 
   const filterReviewEntries = (entries: ReviewEntry[]) => entries.filter((entry) => (reviewApp === "all" || entry.app === reviewApp) && (!reviewSearch.trim() || [entry.question, entry.answer, entry.reason, String(entry.number)].join(" ").toLocaleLowerCase().includes(reviewSearch.trim().toLocaleLowerCase())));
-  const questionChoices = () => (["romantic", "friendship", "jar"] as const).flatMap((app) => (bank.data?.[app] ?? []).flatMap((chapter) => chapter.questions
+  const allQuestionChoices = useMemo(() => (["romantic", "friendship", "jar"] as const).flatMap((app) => (bank.data?.[app] ?? []).flatMap((chapter) => chapter.questions
     .filter((question) => !question.archived_at)
-    .map((question) => ({ id: question.id, text: question.text, chapter: chapter.title, chapterId: chapter.id, app, subsection: question.subsection ?? "", type: question.qtype ?? "" }))));
+    .map((question) => ({ id: question.id, text: question.text, chapter: chapter.title, chapterId: chapter.id, app, subsection: question.subsection ?? "", type: question.qtype ?? "" })))), [bank.data]);
+  const chapterChoices = useMemo(() => {
+    const seen = new Set<string>();
+    return allQuestionChoices.flatMap((question) => {
+      if (seen.has(question.chapterId)) return [];
+      seen.add(question.chapterId);
+      return [{ id: question.chapterId, app: question.app, title: question.chapter }];
+    });
+  }, [allQuestionChoices]);
+  const typeChoices = useMemo(() => [...new Set(allQuestionChoices.map((question) => question.type).filter(Boolean))], [allQuestionChoices]);
   const visibleQuestionChoices = (entry: ReviewEntry) => {
     const query = (matchSearch[entry.number] ?? "").trim().toLocaleLowerCase();
-    return questionChoices().filter((question) =>
+    return allQuestionChoices.filter((question) =>
       (!matchChapter[entry.number] || question.chapterId === matchChapter[entry.number]) &&
       (!matchType[entry.number] || question.type === matchType[entry.number]) &&
       (!query || [question.text, question.chapter, question.app, question.subsection, question.type].join(" ").toLocaleLowerCase().includes(query))
     );
   };
-  const questionChapters = () => questionChoices().reduce((items, question) => {
-    if (!items.some((item) => item.id === question.chapterId)) items.push({ id: question.chapterId, app: question.app, title: question.chapter });
-    return items;
-  }, [] as { id: string; app: ReviewEntry["app"]; title: string }[]);
-  const questionTypes = () => [...new Set(questionChoices().map((question) => question.type).filter(Boolean))];
   const saveReviewedEntry = async (entry: ReviewEntry, mode: "draft" | "publish") => {
     const questionId = selectedQuestions[entry.number];
     const body = (editedAnswers[entry.number] ?? entry.answer).trim();
@@ -173,8 +177,12 @@ export function ArchiveImport() {
         const chapter = chapterApps.get(question.chapter_id);
         if (!chapter) continue;
         const key = `${chapter.app}:${normalize(question.text)}`;
-        byText.set(key, [...(byText.get(key) ?? []), question]);
-        byApp.set(chapter.app, [...(byApp.get(chapter.app) ?? []), question]);
+        const exactMatches = byText.get(key);
+        if (exactMatches) exactMatches.push(question);
+        else byText.set(key, [question]);
+        const appQuestions = byApp.get(chapter.app);
+        if (appQuestions) appQuestions.push(question);
+        else byApp.set(chapter.app, [question]);
       }
       for (const questions of byApp.values()) {
         questions.sort((a, b) => {
@@ -187,6 +195,7 @@ export function ArchiveImport() {
       const candidates: Array<{ question_id: string; body: string; follow_up_prompt: string; reveal_mode: string; review: ReviewEntry }> = [];
       const unmatchedEntries: ReviewEntry[] = [];
       const skippedEntries: ReviewEntry[] = [];
+      const newMatches: Array<{ archive_number: number; app: string; question_id: string; question_text: string }> = [];
       let unmatchedQuestions = 0;
       for (const item of recoveredReplies) {
         const app = expectedApp(item.number);
@@ -219,10 +228,7 @@ export function ArchiveImport() {
           });
           continue;
         }
-        if (!savedMatch) {
-          const { error: rememberError } = await supabase.from("recovered_reply_matches").upsert({ archive_number: item.number, app, question_id: question.id, question_text: item.text }, { onConflict: "app,archive_number" });
-          if (rememberError) throw rememberError;
-        }
+        if (!savedMatch) newMatches.push({ archive_number: item.number, app, question_id: question.id, question_text: item.text });
         candidates.push({
           question_id: question.id,
           body: item.answer,
@@ -230,6 +236,12 @@ export function ArchiveImport() {
           reveal_mode: "default",
           review: { number: item.number, app, question: item.text, answer: item.answer, reason: "" },
         });
+      }
+
+      for (let from = 0; from < newMatches.length; from += 100) {
+        const { error } = await supabase.from("recovered_reply_matches")
+          .upsert(newMatches.slice(from, from + 100), { onConflict: "app,archive_number" });
+        if (error) throw error;
       }
 
       let publishedAdded = 0;
@@ -340,13 +352,13 @@ export function ArchiveImport() {
                             <label className="block text-xs font-semibold">Chapter
                               <select className={`${input} mt-1`} value={matchChapter[entry.number] ?? ""} onChange={(event) => setMatchChapter((current) => ({ ...current, [entry.number]: event.target.value }))}>
                                 <option value="">All chapters</option>
-                                {questionChapters().map((chapter) => <option key={chapter.id} value={chapter.id}>{chapter.app} · {chapter.title}</option>)}
+                                {chapterChoices.map((chapter) => <option key={chapter.id} value={chapter.id}>{chapter.app} · {chapter.title}</option>)}
                               </select>
                             </label>
                             <label className="block text-xs font-semibold">Answer format
                               <select className={`${input} mt-1`} value={matchType[entry.number] ?? ""} onChange={(event) => setMatchType((current) => ({ ...current, [entry.number]: event.target.value }))}>
                                 <option value="">All formats</option>
-                                {questionTypes().map((type) => <option key={type} value={type}>{type.replace(/_/g, " ")}</option>)}
+                                {typeChoices.map((type) => <option key={type} value={type}>{type.replace(/_/g, " ")}</option>)}
                               </select>
                             </label>
                           </div>
@@ -360,8 +372,8 @@ export function ArchiveImport() {
                             ))}
                             {visibleQuestionChoices(entry).length === 0 && <p className="p-3 text-sm text-muted-foreground">No questions found. Try another search or clear a filter.</p>}
                           </div>
-                          <p className="text-xs text-muted-foreground">{visibleQuestionChoices(entry).length} matching questions · {questionChoices().filter((question) => question.app === entry.app).length} in {entry.app}</p>
-                          {selectedQuestions[entry.number] && <p className="text-xs font-medium text-primary">Selected: {(() => { const selected = questionChoices().find((question) => question.id === selectedQuestions[entry.number]); return selected ? `${selected.app} · ${selected.chapter} · ${selected.text}` : "Question selected"; })()}</p>}
+                          <p className="text-xs text-muted-foreground">{visibleQuestionChoices(entry).length} matching questions · {allQuestionChoices.filter((question) => question.app === entry.app).length} in {entry.app}</p>
+                          {selectedQuestions[entry.number] && <p className="text-xs font-medium text-primary">Selected: {(() => { const selected = allQuestionChoices.find((question) => question.id === selectedQuestions[entry.number]); return selected ? `${selected.app} · ${selected.chapter} · ${selected.text}` : "Question selected"; })()}</p>}
                         </div>
                         <label className="mt-3 block text-xs font-semibold">Recovered answer · edit before saving
                           <textarea className={`${input} mt-1`} rows={5} value={editedAnswers[entry.number] ?? entry.answer} onChange={(event) => setEditedAnswers((current) => ({ ...current, [entry.number]: event.target.value }))} placeholder="Write or restore the missing answer here…" />
