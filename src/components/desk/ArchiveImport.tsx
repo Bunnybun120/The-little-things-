@@ -54,9 +54,13 @@ export function ArchiveImport() {
   const [savingEntry, setSavingEntry] = useState<number | null>(null);
   const [reviewSearch, setReviewSearch] = useState("");
   const [reviewApp, setReviewApp] = useState<"all" | "romantic" | "friendship" | "jar">("all");
+  const [choiceSearch, setChoiceSearch] = useState<Record<number, string>>({});
 
   const filterReviewEntries = (entries: ReviewEntry[]) => entries.filter((entry) => (reviewApp === "all" || entry.app === reviewApp) && (!reviewSearch.trim() || [entry.question, entry.answer, entry.reason, String(entry.number)].join(" ").toLocaleLowerCase().includes(reviewSearch.trim().toLocaleLowerCase())));
-  const questionChoices = (app: ReviewEntry["app"]) => (bank.data?.[app] ?? []).flatMap((chapter) => chapter.questions.map((question) => ({ id: question.id, text: question.text, chapter: chapter.title }))); 
+  const questionChoices = (entryNumber: number) => {
+    const term = (choiceSearch[entryNumber] ?? "").trim().toLocaleLowerCase();
+    return (["romantic", "friendship", "jar"] as const).flatMap((app) => (bank.data?.[app] ?? []).flatMap((chapter) => chapter.questions.filter((question) => !question.archived_at && (!term || question.text.toLocaleLowerCase().includes(term))).map((question) => ({ id: question.id, text: question.text, chapter: chapter.title, app }))));
+  }; 
   const saveReviewedEntry = async (entry: ReviewEntry, mode: "draft" | "publish") => {
     const questionId = selectedQuestions[entry.number];
     const body = (editedAnswers[entry.number] ?? entry.answer).trim();
@@ -296,10 +300,11 @@ export function ArchiveImport() {
                       <article key={entry.number} className="rounded-lg border border-border/70 p-3 text-sm">
                         <div className="flex flex-wrap items-center justify-between gap-2"><b>Archive #{entry.number} · {entry.app}</b><span className="text-xs text-destructive">{entry.reason}</span></div>
                         <p className="mt-2 font-medium">{entry.question}</p>
-                        <label className="mt-3 block text-xs font-semibold">Match this to a question
-                          <select className={`${input} mt-1`} value={selectedQuestions[entry.number] ?? ""} onChange={(event) => setSelectedQuestions((current) => ({ ...current, [entry.number]: event.target.value }))}>
-                            <option value="">Choose a question…</option>
-                            {questionChoices(entry.app).map((question) => <option key={question.id} value={question.id}>{question.chapter} · {question.text}</option>)}
+                        <label className="mt-3 block text-xs font-semibold">Find the right question across every section
+                          <input className={`${input} mt-1`} type="search" value={choiceSearch[entry.number] ?? ""} onChange={(event) => setChoiceSearch((current) => ({ ...current, [entry.number]: event.target.value }))} placeholder="Search all romantic, friendship, and jar questions…" />
+                          <select className={`${input} mt-1`} size={Math.min(7, Math.max(3, questionChoices(entry.number).length + 1))} value={selectedQuestions[entry.number] ?? ""} onChange={(event) => setSelectedQuestions((current) => ({ ...current, [entry.number]: event.target.value }))}>
+                            <option value="">Choose a matching question…</option>
+                            {questionChoices(entry.number).map((question) => <option key={question.id} value={question.id}>{question.app} · {question.chapter} · {question.text}</option>)}
                           </select>
                         </label>
                         <label className="mt-3 block text-xs font-semibold">Recovered answer · edit before saving
