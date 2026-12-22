@@ -86,7 +86,10 @@ export function Respondents() {
     const rows = (byUser.get(userId) ?? [])
       .sort((a, b) => a.updated_at.localeCompare(b.updated_at))
       .map((a) => [questionText.get(a.question_id) ?? a.question_id, a.answer, a.follow_up, a.is_private ? "private" : "shared", a.updated_at].map(CSV).join(","));
-    const blob = new Blob([`"Question","Answer","Follow-up","Visibility","Answered at"\n${rows.join("\n")}`], { type: "text/csv" });
+    const bonusRows = (bonusByUser.get(userId) ?? [])
+      .sort((a, b) => a.round_number - b.round_number)
+      .map((a) => [("Bonus Game · Round #" + a.round_number), a.selected_option ?? "", a.answer, "Bonus Game", a.updated_at].map(CSV).join(","));
+    const blob = new Blob([`"Question / Round","Answer / Choice","Follow-up / Detail","Visibility","Answered at"\n${[...rows, ...bonusRows].join("\n")}`], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -100,6 +103,7 @@ export function Respondents() {
       <p className="text-sm text-muted-foreground">{people.data.length} people have signed in. Open someone to read their answers, export them, or remove their record.</p>
       {people.data.map((p) => {
         const mine = byUser.get(p.user_id) ?? [];
+        const bonusMine = bonusByUser.get(p.user_id) ?? [];
         const answered = mine.filter((a) => a.status === "answered" || a.answer).length;
         const open = openId === p.user_id;
         const name = p.display_name || p.email || p.user_id.slice(0, 8);
@@ -119,13 +123,22 @@ export function Respondents() {
             </div>
             {open && (
               <ul className="mt-3 max-h-[420px] space-y-2 overflow-auto border-t pt-3">
-                {mine.length === 0 && <li className="text-sm text-muted-foreground">No answers yet.</li>}
+                {mine.length === 0 && bonusMine.length === 0 && <li className="text-sm text-muted-foreground">No answers yet.</li>}
                 {mine.map((a) => (
                   <li key={a.id} className="rounded-xl bg-muted p-3 text-sm">
                     <p className="font-medium">{questionText.get(a.question_id) ?? "Question"}</p>
                     <p className="mt-1 whitespace-pre-wrap">{a.answer || <i>— {a.status === "skipped" ? "skipped" : "no answer"} —</i>}</p>
                     {a.follow_up && <p className="mt-1 text-muted-foreground">Follow-up: {a.follow_up}</p>}
                     <p className="mt-1 text-xs text-muted-foreground">{a.is_private ? "Private answer" : "Shared"} · updated {new Date(a.updated_at).toLocaleString()}</p>
+                  </li>
+                ))}
+                {bonusMine.length > 0 && <li className="pt-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Bonus Game answers</li>}
+                {bonusMine.sort((a, b) => a.round_number - b.round_number).map((a) => (
+                  <li key={"bonus-" + a.id} className="rounded-xl border border-border/70 bg-background/60 p-3 text-sm">
+                    <p className="font-medium">Bonus Game · Round #{a.round_number}</p>
+                    {a.selected_option && <p className="mt-1">Choice: {a.selected_option}</p>}
+                    <p className="mt-1 whitespace-pre-wrap">{a.answer || <i>No written detail</i>}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">Updated {new Date(a.updated_at).toLocaleString()}</p>
                   </li>
                 ))}
               </ul>
