@@ -261,6 +261,45 @@ export type Database = {
         }
         Relationships: []
       }
+      little_things_spaces: {
+        Row: {
+          answer_snapshots: NonNullable<Json>
+          challenges: NonNullable<Json>
+          constellations: NonNullable<Json>
+          discoveries: NonNullable<Json>
+          letters: NonNullable<Json>
+          reactions: NonNullable<Json>
+          timeline: NonNullable<Json>
+          updated_at: string
+          user_id: string
+          vault: NonNullable<Json>
+        }
+        Insert: {
+          answer_snapshots?: NonNullable<Json>
+          challenges?: NonNullable<Json>
+          constellations?: NonNullable<Json>
+          discoveries?: NonNullable<Json>
+          letters?: NonNullable<Json>
+          reactions?: NonNullable<Json>
+          timeline?: NonNullable<Json>
+          updated_at?: string
+          user_id: string
+          vault?: NonNullable<Json>
+        }
+        Update: {
+          answer_snapshots?: NonNullable<Json>
+          challenges?: NonNullable<Json>
+          constellations?: NonNullable<Json>
+          discoveries?: NonNullable<Json>
+          letters?: NonNullable<Json>
+          reactions?: NonNullable<Json>
+          timeline?: NonNullable<Json>
+          updated_at?: string
+          user_id?: string
+          vault?: NonNullable<Json>
+        }
+        Relationships: []
+      }
       questions: {
         Row: {
           archived_at: string | null
