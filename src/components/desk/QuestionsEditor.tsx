@@ -27,6 +27,7 @@ export function QuestionsEditor() {
   const replies = useQuery(repliesQuery);
   const [app, setApp] = useState<App>("romantic");
   const [chapterId, setChapterId] = useState<string | null>(null);
+  const [questionSearch, setQuestionSearch] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
   const [draftBody, setDraftBody] = useState("");
   const [draftPrompt, setDraftPrompt] = useState("");
@@ -104,11 +105,19 @@ export function QuestionsEditor() {
   });
 
   const addQuestion = useMutation({
-    mutationFn: async (chapterId: string) => {
-      const count = bank.data?.[app].find((c) => c.id === chapterId)?.questions.length ?? 0;
-      const { data, error } = await supabase.from("questions").insert({ chapter_id: chapterId, position: count, text: "New question — edit me", qtype: "long" }).select("id").single();
+    mutationFn: async ({ chapterId, atTop = false }: { chapterId: string; atTop?: boolean }) => {
+      const questions = bank.data?.[app].find((c) => c.id === chapterId)?.questions ?? [];
+      if (atTop) {
+        for (const question of questions) {
+          const { data, error } = await supabase.from("questions").update({ position: question.position + 1 }).eq("id", question.id).select("id").single();
+          if (error) throw error;
+          if (!data) throw new Error("A question could not be shifted to make room at the top.");
+        }
+      }
+      const { data, error } = await supabase.from("questions").insert({ chapter_id: chapterId, position: atTop ? 0 : questions.length, text: "New question — edit me", qtype: "long" }).select("id").single();
       if (error) throw error;
       if (!data) throw new Error("The new question was not confirmed by Supabase.");
+      return data.id;
     },
     onSuccess: () => onSaved("questions"),
     onError,
