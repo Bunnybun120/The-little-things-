@@ -2,12 +2,12 @@ import { useEffect, useState } from "react";
 import type { RevealMode } from "@/lib/bank";
 
 /** Presentation-only reveal of an already-written reply. */
-export function TypedReply({ text, mode, charDelayMs, indicatorMs, label = "My turn ♡" }: { text: string; mode: RevealMode; charDelayMs: number; indicatorMs: number; label?: string }) {
+export function TypedReply({ text, mode, charDelayMs, indicatorMs, motionDurationMs, paragraphDelayMs = 900, label = "My turn ♡" }: { text: string; mode: RevealMode; charDelayMs: number; indicatorMs: number; motionDurationMs?: number; paragraphDelayMs?: number; label?: string }) {
   const reduced = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const effective: RevealMode = reduced ? "instant" : mode;
   const [phase, setPhase] = useState<"typing" | "writing" | "done">(effective === "instant" ? "done" : "typing");
   const [shown, setShown] = useState(effective === "instant" ? text.length : 0);
-  const paragraphs = text.split(/\n\s*\n/);
+  const paragraphs = text.split(/\n\s*\n/);\n  const animationDuration = motionDurationMs ?? (effective === "pop" ? 620 : 720);
   const [paras, setParas] = useState(effective === "instant" ? paragraphs.length : 0);
 
   useEffect(() => {
@@ -31,15 +31,15 @@ export function TypedReply({ text, mode, charDelayMs, indicatorMs, label = "My t
     }
     if (effective === "paragraph") {
       if (paras >= paragraphs.length) { setPhase("done"); return; }
-      const t = setTimeout(() => setParas((p) => p + 1), paras === 0 ? 0 : 900);
+      const t = setTimeout(() => setParas((p) => p + 1), paras === 0 ? 0 : paragraphDelayMs);
       return () => clearTimeout(t);
     }
     if (effective === "fade" || effective === "slide" || effective === "pop") {
-      const t = setTimeout(() => setPhase("done"), 720);
+      const t = setTimeout(() => setPhase("done"), animationDuration);
       return () => clearTimeout(t);
     }
     return undefined;
-  }, [phase, shown, paras, effective, text.length, paragraphs.length, charDelayMs]);
+  }, [phase, shown, paras, effective, text.length, paragraphs.length, charDelayMs, animationDuration, paragraphDelayMs]);
 
   const skip = () => { setShown(text.length); setParas(paragraphs.length); setPhase("done"); };
   const visible = phase === "done" || effective === "fade" || effective === "slide" || effective === "pop" ? text : effective === "paragraph" ? paragraphs.slice(0, paras).join("\n\n") : text.slice(0, shown);
