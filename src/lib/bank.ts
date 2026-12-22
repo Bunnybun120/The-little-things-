@@ -14,7 +14,7 @@ export type RevealSettings = { mode: RevealMode; charDelayMs: number; indicatorM
 export type AppsSettings = Record<"romantic" | "friendship", { title: string; intro: string }>;
 export type StudioDecoration = { id: string; glyph: string; label: string; x: number; y: number; size: number; rotate: number; opacity: number; page: string; visible: boolean; animation?: "none" | "float" | "sway" | "twinkle"; positions?: Record<string, { x: number; y: number; size: number }>; assetId?: string };
 export type StudioAsset = { id: string; name: string; data: string; kind: "image"; storagePath?: string };
-export type ReplyBubbleStyle = { imageUrl?: string; storagePath?: string; overlay?: number; overlayColor?: string; fit?: "cover" | "contain"; position?: string; textColor?: string; radius?: number };
+export type ReplyBubbleStyle = { imageUrl?: string; storagePath?: string; backgroundColor?: string; borderColor?: string; overlay?: number; overlayColor?: string; fit?: "cover" | "contain"; position?: string; textColor?: string; radius?: number };
 export type StudioDesign = {
   replyBubbles?: Partial<Record<"romantic" | "friendship", ReplyBubbleStyle>>;
   pagePalettes?: Partial<Record<"home" | "romantic" | "friendship" | "jar" | "bonus", { paper: string; ink: string; rose: string; berry: string; gold: string }>>;
