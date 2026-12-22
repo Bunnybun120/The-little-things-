@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 
 type JarSlip = { id: string; chapter: string; text: string };
-type JarMemory = { favorites: string[]; answers: Record<string, string>; remaining: string[]; updatedAt?: string };
+type JarMemory = { favorites: string[]; answers: Record<string, string>; remaining: string[]; updatedAt?: string | undefined };
 const STORAGE_KEY = "little-things-question-jar-v1";
 
 function parseJarMemory(value: unknown): JarMemory {
