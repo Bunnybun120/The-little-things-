@@ -176,12 +176,26 @@ export function InterstitialsEditor() {
             )}
             <label className="block text-sm">
               <span className="font-semibold">Shows in</span>
-              <select className={`${input} mt-1`} value={targetApp} onChange={(e) => setTargetApp(e.target.value as App | "")}>
-                <option value="">Both romantic & friendship</option>
+              <select className={`${input} mt-1`} value={targetApp} onChange={(e) => { setTargetApp(e.target.value as App | ""); setTargetChapterId(""); setTargetQuestionId(""); }}>
+                <option value="">Choose automatically / all apps</option>
                 {APPS.map((a) => <option key={a} value={a}>{APP_LABEL[a]}</option>)}
               </select>
             </label>
-            <button className={btnPrimary} disabled={!body.trim() || create.isPending} onClick={() => create.mutate()}>Add interruption</button>
+            {trigger === "chapter_end" && <label className="block text-sm">
+              <span className="font-semibold">After which chapter?</span>
+              <select className={`${input} mt-1`} value={targetChapterId} onChange={(e) => setTargetChapterId(e.target.value)}>
+                <option value="">Choose a chapter…</option>
+                {APPS.filter((app) => !targetApp || targetApp === app).flatMap((app) => bank.data?.[app].map((chapter) => <option key={chapter.id} value={chapter.id}>{APP_LABEL[app]} · {chapter.title}</option>) ?? [])}
+              </select>
+            </label>}
+            {trigger === "after_question" && <label className="block text-sm">
+              <span className="font-semibold">After which question?</span>
+              <select className={`${input} mt-1`} value={targetQuestionId} onChange={(e) => setTargetQuestionId(e.target.value)}>
+                <option value="">Choose a question…</option>
+                {APPS.filter((app) => !targetApp || targetApp === app).flatMap((app) => bank.data?.[app].flatMap((chapter) => chapter.questions.filter((question) => !question.archived_at).map((question) => <option key={question.id} value={question.id}>{APP_LABEL[app]} · {chapter.title} · {question.text}</option>)) ?? [])}
+              </select>
+            </label>}
+            <button className={btnPrimary} disabled={!body.trim() || create.isPending || (trigger === "chapter_end" && !targetChapterId) || (trigger === "after_question" && !targetQuestionId)} onClick={() => create.mutate()}>Add interruption</button>
           </div>
         </div>
       </div>
@@ -195,8 +209,19 @@ export function InterstitialsEditor() {
                 onBlur={(e) => e.target.value.trim() && e.target.value !== i.body ? update.mutate({ id: i.id, patch: { body: e.target.value.trim() } }) : setDirty(false)} />
             </div>
             <div className="interstitial-editor-controls">
-              <select className={input} value={i.trigger_type} onChange={(e) => { setDirty(true); update.mutate({ id: i.id, patch: { trigger_type: e.target.value } }); }}>
+              <select className={input} value={i.trigger_type} onChange={(e) => { const next = e.target.value; setDirty(true); update.mutate({ id: i.id, patch: { trigger_type: next, question_id: null, chapter_id: null } }); }}>
                 {Object.entries(TRIGGERS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+              </select>
+              {(i.trigger_type === "random" || i.trigger_type === "milestone") && <label className="text-xs">Answer number / frequency
+                <input type="number" min={1} max={1000} className={input} value={i.every_n ?? 7} onChange={(e) => update.mutate({ id: i.id, patch: { every_n: Math.max(1, Number(e.target.value) || 1) } })} />
+              </label>}
+              {i.trigger_type === "chapter_end" && <select className={input} aria-label="Trigger chapter" value={i.chapter_id ?? ""} onChange={(e) => update.mutate({ id: i.id, patch: { chapter_id: e.target.value || null } })}>
+                <option value="">Choose chapter…</option>
+                {APPS.flatMap((app) => bank.data[app].map((chapter) => <option key={chapter.id} value={chapter.id}>{APP_LABEL[app]} · {chapter.title}</option>))}
+              </select>}
+              {i.trigger_type === "after_question" && <select className={input} aria-label="Trigger question" value={i.question_id ?? ""} onChange={(e) => update.mutate({ id: i.id, patch: { question_id: e.target.value || null } })}>
+                <option value="">Choose question…</option>
+                {APPS.flatMap((app) => bank.data[app].flatMap((chapter) => chapter.questions.filter((question) => !question.archived_at).map((question) => <option key={question.id} value={question.id}>{APP_LABEL[app]} · {chapter.title} · {question.text}</option>)))}
               </select>
               <select className={input} value={i.app ?? ""} onChange={(e) => { setDirty(true); update.mutate({ id: i.id, patch: { app: e.target.value || null } }); }}>
                 <option value="">Both apps</option>
