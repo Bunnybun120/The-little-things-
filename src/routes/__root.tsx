@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -137,6 +138,7 @@ function RootComponent() {
 }
 
 function ThemeApplier() {
-  useSiteTheme();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  useSiteTheme(pathname);
   return null;
 }
