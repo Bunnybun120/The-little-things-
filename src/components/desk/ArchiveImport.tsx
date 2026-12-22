@@ -49,7 +49,10 @@ export function ArchiveImport() {
   const [editedAnswers, setEditedAnswers] = useState<Record<number, string>>({});
   const [selectedQuestions, setSelectedQuestions] = useState<Record<number, string>>({});
   const [savingEntry, setSavingEntry] = useState<number | null>(null);
+  const [reviewSearch, setReviewSearch] = useState("");
+  const [reviewApp, setReviewApp] = useState<"all" | "romantic" | "friendship" | "jar">("all");
 
+  const filterReviewEntries = (entries: ReviewEntry[]) => entries.filter((entry) => (reviewApp === "all" || entry.app === reviewApp) && (!reviewSearch.trim() || [entry.question, entry.answer, entry.reason, String(entry.number)].join(" ").toLocaleLowerCase().includes(reviewSearch.trim().toLocaleLowerCase())));
   const questionChoices = (app: ReviewEntry["app"]) => (bank.data?.[app] ?? []).flatMap((chapter) => chapter.questions.map((question) => ({ id: question.id, text: question.text, chapter: chapter.title }))); 
   const saveReviewedEntry = async (entry: ReviewEntry, mode: "draft" | "publish") => {
     const questionId = selectedQuestions[entry.number];
@@ -250,11 +253,17 @@ export function ArchiveImport() {
           {(report.unmatchedEntries.length > 0 || report.skippedEntries.length > 0) && (
             <div className="mt-5 space-y-3 border-t border-border pt-4">
               <h4 className="font-semibold">Review the entries that weren't added</h4>
+              <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
+                <input className={input} value={reviewSearch} onChange={(event) => setReviewSearch(event.target.value)} placeholder="Search questions, answers, reasons, or archive numbers…" aria-label="Search unadded archive entries" />
+                <select className={input} value={reviewApp} onChange={(event) => setReviewApp(event.target.value as typeof reviewApp)} aria-label="Filter unadded entries by application">
+                  <option value="all">All sections</option><option value="romantic">Romantic</option><option value="friendship">Friendship</option><option value="jar">Question jar</option>
+                </select>
+              </div>
               {report.unmatchedEntries.length > 0 && (
                 <details className="rounded-xl border border-border bg-background/50 p-3" open>
                   <summary className="cursor-pointer font-medium">{report.unmatchedEntries.length} unmatched entries · need a closer look</summary>
                   <div className="mt-3 space-y-3">
-                    {report.unmatchedEntries.map((entry) => (
+                    {filterReviewEntries(report.unmatchedEntries).map((entry) => (
                       <article key={entry.number} className="rounded-lg border border-border/70 p-3 text-sm">
                         <div className="flex flex-wrap items-center justify-between gap-2"><b>Archive #{entry.number} · {entry.app}</b><span className="text-xs text-destructive">{entry.reason}</span></div>
                         <p className="mt-2 font-medium">{entry.question}</p>
@@ -280,7 +289,7 @@ export function ArchiveImport() {
                 <details className="rounded-xl border border-border bg-background/50 p-3">
                   <summary className="cursor-pointer font-medium">{report.skippedEntries.length} existing replies or drafts · preserved</summary>
                   <div className="mt-3 space-y-3">
-                    {report.skippedEntries.map((entry) => (
+                    {filterReviewEntries(report.skippedEntries).map((entry) => (
                       <article key={entry.number} className="rounded-lg border border-border/70 p-3 text-sm">
                         <div className="flex flex-wrap items-center justify-between gap-2"><b>Archive #{entry.number} · {entry.app}</b><span className="text-xs text-muted-foreground">{entry.reason}</span></div>
                         <p className="mt-2 font-medium">{entry.question}</p>
