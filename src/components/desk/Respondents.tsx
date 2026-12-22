@@ -104,7 +104,7 @@ export function Respondents() {
       {people.data.map((p) => {
         const mine = byUser.get(p.user_id) ?? [];
         const bonusMine = bonusByUser.get(p.user_id) ?? [];
-        const answered = mine.filter((a) => a.status === "answered" || a.answer).length;
+        const answered = mine.filter((a) => a.status === "answered" || a.answer).length + bonusMine.filter((a) => a.answer || a.selected_option).length;
         const open = openId === p.user_id;
         const name = p.display_name || p.email || p.user_id.slice(0, 8);
         return (
