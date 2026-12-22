@@ -58,6 +58,13 @@ export function ArchiveImport() {
     if (!body) { toast.error("Add an answer before saving."); return; }
     setSavingEntry(entry.number);
     try {
+      const [publishedCheck, draftCheck] = await Promise.all([
+        supabase.from("published_replies").select("question_id").eq("question_id", questionId).maybeSingle(),
+        supabase.from("reply_drafts").select("question_id").eq("question_id", questionId).maybeSingle(),
+      ]);
+      if (publishedCheck.error) throw publishedCheck.error;
+      if (draftCheck.error) throw draftCheck.error;
+      if (publishedCheck.data || draftCheck.data) throw new Error("That question already has a published reply or saved draft. Choose a different question so existing work stays untouched.");
       const payload = { question_id: questionId, body, follow_up_prompt: "", reveal_mode: "default" };
       const { error } = await supabase.from("reply_drafts").upsert(payload, { onConflict: "question_id" });
       if (error) throw error;
