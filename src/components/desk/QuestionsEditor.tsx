@@ -392,7 +392,7 @@ export function QuestionsEditor() {
                   <button className={btn} disabled={index === 0 || busy} onClick={() => {
                     setDirty(true);
                     setSaveError(null);
-                    reorderQuestions.mutate({ ids: orderedIds, visibleIds, movedId: q.id, targetId: visibleIds[0], placement: "before", app, chapterId: current.id });
+                    reorderQuestions.mutate({ ids: orderedIds, visibleIds, movedId: q.id, targetId: visibleIds[0] ?? q.id, placement: "before", app, chapterId: current.id });
                   }}>Put at top</button>
                   <button className={btn} disabled={busy} onClick={() => { setMovingQuestionId(movingQuestionId === q.id ? null : q.id); setTargetChapterId(""); }}>Move…</button>
                   <button className={btn} disabled={busy || updateQuestion.isPending} onClick={() => updateQuestion.mutate({ id: q.id, patch: { archived_at: q.archived_at ? null : new Date().toISOString() } })}>{q.archived_at ? "Restore" : "Archive"}</button>
