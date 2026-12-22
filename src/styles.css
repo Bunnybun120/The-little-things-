@@ -1030,3 +1030,16 @@ html[style*="--studio-body-font"] .house-content { letter-spacing:var(--studio-l
 @keyframes reply-slide-in { from { opacity: 0; transform: translateX(-18px) translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes reply-pop-in { from { opacity: 0; transform: scale(.88) rotate(-1.5deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
 @media (prefers-reduced-motion: reduce) { .reply-reveal-fade, .reply-reveal-slide, .reply-reveal-pop { animation: none !important; } }
+
+/* The archive import action should read and behave like a primary action on every theme. */
+.archive-import-run { display:inline-flex; min-height:46px; align-items:center; justify-content:center; gap:9px; border:1px solid var(--berry); border-radius:13px; padding:11px 18px; background:var(--berry); color:var(--card); font:700 13px var(--ff-sans); box-shadow:0 5px 14px color-mix(in srgb,var(--berry) 18%,transparent); cursor:pointer; transition:transform .18s ease,box-shadow .18s ease,opacity .18s ease; }
+.archive-import-run:hover:not(:disabled) { transform:translateY(-1px); box-shadow:0 8px 18px color-mix(in srgb,var(--berry) 24%,transparent); }
+.archive-import-run:focus-visible { outline:3px solid var(--ring); outline-offset:3px; }
+.archive-import-run:disabled { opacity:.55; cursor:wait; box-shadow:none; }
+.studio-reply-animation-preview { display:grid; gap:12px; margin-top:15px; padding:16px; border:1px solid var(--border); border-radius:15px; background:color-mix(in srgb,var(--card) 90%,var(--rosewater)); }
+.studio-reply-preview-heading { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; color:var(--berry); font-size:13px; }
+.studio-reply-preview-heading > div { display:grid; gap:3px; }
+.studio-reply-preview-heading small { color:var(--muted-foreground); font-size:11px; font-weight:400; }
+.studio-reply-preview-heading label { display:grid; gap:4px; font-size:11px; font-weight:650; }
+.studio-reply-preview-heading select { min-height:36px; border:1px solid var(--border); border-radius:9px; padding:5px 9px; background:var(--card); color:var(--foreground); }
+@media(max-width:600px) { .archive-import-run { width:100%; } .studio-reply-preview-heading { align-items:stretch; } .studio-reply-preview-heading label,.studio-reply-preview-heading select { width:100%; } }
