@@ -95,6 +95,7 @@ function Jar() {
     setLoaded(false);
     setLoadedForKey(null);
     setCloudLoadedFor(null);
+    setSyncError(null);
     setCurrentId(null);
     setShowFavorites(false);
     setAnswerDraft("");
@@ -127,7 +128,7 @@ function Jar() {
     if (userId && cloudLoadedFor === userId && jarMemoryQuery.isSuccess) {
       syncMemory.mutate({ uid: userId, next: memory });
     }
-  }, [loaded, loadedForKey, memory, storageKey, userId, cloudLoadedFor, jarMemoryQuery.isSuccess]);
+  }, [loaded, loadedForKey, memory, storageKey, userId, cloudLoadedFor, jarMemoryQuery.isSuccess, syncMemory.mutate]);
 
   const current = all.find((slip) => slip.id === currentId) ?? null;
   const favoriteSlips = all.filter((slip) => memory.favorites.includes(slip.id));
