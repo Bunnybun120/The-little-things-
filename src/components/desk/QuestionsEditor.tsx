@@ -258,6 +258,11 @@ export function QuestionsEditor() {
   const visibleQuestions = current?.questions.filter((question) => !question.archived_at) ?? [];
   const orderedIds = current?.questions.map((question) => question.id) ?? [];
   const visibleIds = visibleQuestions.map((question) => question.id);
+  const allSearchResults = questionSearch.trim()
+    ? APPS.flatMap((searchApp) => bank.data![searchApp].flatMap((chapter) => chapter.questions
+      .filter((question) => !question.archived_at && question.text.toLocaleLowerCase().includes(questionSearch.trim().toLocaleLowerCase()))
+      .map((question) => ({ id: question.id, text: question.text, app: searchApp, chapterTitle: chapter.title, chapterId: chapter.id }))))
+    : [];
   const busy = updateQuestion.isPending || addQuestion.isPending || saveDraft.isPending || publish.isPending || unpublish.isPending || reorderQuestions.isPending || moveQuestion.isPending;
   const status = busy ? "saving" : saveError ? "error" : dirty ? "unsaved" : lastSavedAt ? "saved" : "idle";
   const moveBy = (ids: string[], visibleIds: string[], questionId: string, delta: -1 | 1) => {
