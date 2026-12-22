@@ -247,15 +247,6 @@ export function QuestionsEditor() {
     onError,
   });
 
-  if (bank.error || drafts.error || replies.error) {
-    const error = bank.error ?? drafts.error ?? replies.error;
-    return <p role="alert" className="text-destructive">The question library could not be loaded: {error?.message}</p>;
-  }
-  if (!bank.data || !drafts.data || !replies.data) return <p className="font-hand text-mauve">Fetching every question…</p>;
-
-  const chapters = bank.data[app];
-  const current = chapters.find((c) => c.id === chapterId) ?? chapters[0];
-
   useEffect(() => {
     if (!focusQuestionId) return;
     const element = document.querySelector<HTMLElement>(`[data-question-id="${focusQuestionId}"]`);
@@ -266,6 +257,16 @@ export function QuestionsEditor() {
     setFocusQuestionId(null);
     return () => window.clearTimeout(cleanup);
   }, [focusQuestionId, app, chapterId, bank.data]);
+
+  if (bank.error || drafts.error || replies.error) {
+    const error = bank.error ?? drafts.error ?? replies.error;
+    return <p role="alert" className="text-destructive">The question library could not be loaded: {error?.message}</p>;
+  }
+  if (!bank.data || !drafts.data || !replies.data) return <p className="font-hand text-mauve">Fetching every question…</p>;
+
+  const chapters = bank.data[app];
+  const current = chapters.find((c) => c.id === chapterId) ?? chapters[0];
+
   if (!current) return <p className="font-hand text-mauve">There are no chapters in this application yet.</p>;
   const open = current?.questions.find((q) => q.id === openId) ?? null;
   const visibleQuestions = current?.questions.filter((question) => showArchived || !question.archived_at) ?? [];
