@@ -49,13 +49,14 @@ export function TypedReply({ text, mode, charDelayMs, indicatorMs, motionDuratio
   const bubbleStyle: CSSProperties = background ? {
     color: background.textColor ?? undefined,
     borderRadius: background.radius ? `${background.radius}px` : undefined,
-    backgroundColor: background.imageUrl ? "#f8e9e9" : undefined,
+    backgroundColor: background.backgroundColor ?? "#f8e9e9",
     backgroundImage: background.imageUrl
       ? `linear-gradient(${background.overlayColor ?? "#ffffff"}${Math.round(Math.max(0, Math.min(90, background.overlay ?? 18)) * 2.55).toString(16).padStart(2, "0")}, ${background.overlayColor ?? "#ffffff"}${Math.round(Math.max(0, Math.min(90, background.overlay ?? 18)) * 2.55).toString(16).padStart(2, "0")}), url("${background.imageUrl}")`
       : undefined,
     backgroundSize: background.fit === "contain" ? "contain" : "cover",
     backgroundPosition: background.position ?? "center",
     backgroundRepeat: "no-repeat",
+    border: background.borderColor ? `1px solid ${background.borderColor}` : undefined,
   } : {};
 
   const revealClass = phase === "writing" && (effective === "fade" || effective === "slide" || effective === "pop")
