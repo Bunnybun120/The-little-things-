@@ -29,6 +29,7 @@ export function QuestionsEditor() {
   const [chapterId, setChapterId] = useState<string | null>(null);
   const [questionSearch, setQuestionSearch] = useState("");
   const [showArchived, setShowArchived] = useState(false);
+  const [replyFilter, setReplyFilter] = useState<"all" | "missing" | "draft" | "published">("all");
   const [focusQuestionId, setFocusQuestionId] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const [draftBody, setDraftBody] = useState("");
@@ -269,7 +270,15 @@ export function QuestionsEditor() {
 
   if (!current) return <p className="font-hand text-mauve">There are no chapters in this application yet.</p>;
   const open = current?.questions.find((q) => q.id === openId) ?? null;
-  const visibleQuestions = current?.questions.filter((question) => showArchived || !question.archived_at) ?? [];
+  const visibleQuestions = current?.questions.filter((question) => {
+    if (!showArchived && question.archived_at) return false;
+    const hasPublishedReply = replies.data.has(question.id);
+    const hasSavedDraft = drafts.data.has(question.id);
+    if (replyFilter === "missing") return !hasPublishedReply && !hasSavedDraft;
+    if (replyFilter === "draft") return !hasPublishedReply && hasSavedDraft;
+    if (replyFilter === "published") return hasPublishedReply;
+    return true;
+  }) ?? [];
   const orderedIds = current?.questions.map((question) => question.id) ?? [];
   const visibleIds = visibleQuestions.map((question) => question.id);
   const allSearchResults = questionSearch.trim()
@@ -359,6 +368,13 @@ export function QuestionsEditor() {
         </select>
         <button className={btn} disabled={addQuestion.isPending || !current} onClick={() => current && addQuestion.mutate({ chapterId: current.id })}>+ Add question</button>
         <button className={btnPrimary} disabled={addQuestion.isPending || !current} onClick={() => current && addQuestion.mutate({ chapterId: current.id, atTop: true })}>Add at top</button>
+        <label className="flex items-center gap-2 text-sm" htmlFor="question-reply-filter">Reply status</label>
+        <select id="question-reply-filter" className={`${input} w-auto min-w-36`} value={replyFilter} onChange={(event) => setReplyFilter(event.target.value as typeof replyFilter)}>
+          <option value="all">All questions</option>
+          <option value="missing">No reply or draft</option>
+          <option value="draft">Draft only</option>
+          <option value="published">Published reply</option>
+        </select>
         <label className="ml-auto flex items-center gap-2 text-sm"><input type="checkbox" checked={showArchived} onChange={(event) => { if (replyDraftDirty.current && !window.confirm("Discard the unsaved reply changes?")) return; replyDraftDirty.current = false; setShowArchived(event.target.checked); setOpenId(null); updateDirtyFromEditors(); }} /> Show archived</label>
       </div>
       <SaveFeedback status={status} lastSavedAt={lastSavedAt} error={saveError} />
