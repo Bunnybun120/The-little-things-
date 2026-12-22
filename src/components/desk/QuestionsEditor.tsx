@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import type { Question } from "@/lib/bank";
+import type { Question, RevealMode } from "@/lib/bank";
 import { QUESTION_TYPES, repliesQuery } from "@/lib/bank";
 import { ownerBankQuery, draftsQuery, btn, btnPrimary, input, APP_LABEL } from "./shared";
 import { ReorderHandle } from "./ReorderHandle";
@@ -30,6 +30,7 @@ export function QuestionsEditor() {
   const [openId, setOpenId] = useState<string | null>(null);
   const [draftBody, setDraftBody] = useState("");
   const [draftPrompt, setDraftPrompt] = useState("");
+  const [draftRevealMode, setDraftRevealMode] = useState<RevealMode | "default">("default");
   const [movingQuestionId, setMovingQuestionId] = useState<string | null>(null);
   const [targetChapterId, setTargetChapterId] = useState("");
   const [fullscreenReply, setFullscreenReply] = useState(false);
@@ -114,10 +115,10 @@ export function QuestionsEditor() {
   });
 
   const saveDraft = useMutation({
-    mutationFn: async ({ questionId, body, prompt }: { questionId: string; body: string; prompt: string }) => {
+    mutationFn: async ({ questionId, body, prompt, revealMode }: { questionId: string; body: string; prompt: string; revealMode: RevealMode | "default" }) => {
       const { data, error } = await supabase
         .from("reply_drafts")
-        .upsert({ question_id: questionId, body, follow_up_prompt: prompt, reveal_mode: "default" })
+        .upsert({ question_id: questionId, body, follow_up_prompt: prompt, reveal_mode: revealMode })
         .select("question_id")
         .single();
       if (error) throw error;
@@ -131,17 +132,17 @@ export function QuestionsEditor() {
   });
 
   const publish = useMutation({
-    mutationFn: async ({ questionId, body, prompt }: { questionId: string; body: string; prompt: string }) => {
+    mutationFn: async ({ questionId, body, prompt, revealMode }: { questionId: string; body: string; prompt: string; revealMode: RevealMode | "default" }) => {
       const { data: draft, error: draftError } = await supabase
         .from("reply_drafts")
-        .upsert({ question_id: questionId, body, follow_up_prompt: prompt, reveal_mode: "default" })
+        .upsert({ question_id: questionId, body, follow_up_prompt: prompt, reveal_mode: revealMode })
         .select("question_id")
         .single();
       if (draftError) throw draftError;
       if (!draft) throw new Error("The reply draft was not confirmed before publishing.");
       const { data, error } = await supabase
         .from("published_replies")
-        .upsert({ question_id: questionId, body, follow_up_prompt: prompt, reveal_mode: "default" })
+        .upsert({ question_id: questionId, body, follow_up_prompt: prompt, reveal_mode: revealMode })
         .select("question_id")
         .single();
       if (error) throw error;
@@ -267,6 +268,7 @@ export function QuestionsEditor() {
     setOpenId(q.id);
     setDraftBody(draft?.body ?? published?.body ?? "");
     setDraftPrompt(draft?.follow_up_prompt ?? published?.follow_up_prompt ?? "");
+    setDraftRevealMode((draft?.reveal_mode ?? published?.reveal_mode ?? "default") as RevealMode | "default");
     replyDraftDirty.current = false;
     updateDirtyFromEditors();
     setSaveError(null);
@@ -404,9 +406,14 @@ export function QuestionsEditor() {
                     <p className="text-sm font-semibold">Your reply (what they'll hear in your voice after they answer)</p>
                     <textarea className={`${input} reply-body-input`} rows={8} placeholder="Write the answer you'd give…" value={draftBody} onChange={(e) => { draftBodyRef.current = e.target.value; setDraftBody(e.target.value); markReplyDirty(); }} />
                     <input className={input} placeholder='Follow-up prompt (optional), e.g. "Tell me more!"' value={draftPrompt} onChange={(e) => { draftPromptRef.current = e.target.value; setDraftPrompt(e.target.value); markReplyDirty(); }} />
+                    <label className="block text-sm font-semibold">Visitor reply animation
+                      <select className={input + " mt-1"} value={draftRevealMode} onChange={(e) => { setDraftRevealMode(e.target.value as RevealMode | "default"); markReplyDirty(); }}>
+                        <option value="default">Use the site-wide default</option><option value="typing">Typewriter</option><option value="paragraph">One paragraph at a time</option><option value="indicator">Typing indicator, then reveal</option><option value="fade">Soft fade</option><option value="slide">Slide into the conversation</option><option value="pop">Little pop-in</option><option value="instant">Instant</option>
+                      </select>
+                    </label>
                     <div className="flex flex-wrap gap-2">
-                      <button className={btn} disabled={saveDraft.isPending} onClick={() => saveDraft.mutate({ questionId: open.id, body: draftBody, prompt: draftPrompt })}>Save draft</button>
-                      <button className={btnPrimary} disabled={!draftBody.trim() || publish.isPending} onClick={() => publish.mutate({ questionId: open.id, body: draftBody, prompt: draftPrompt })}>Publish reply</button>
+                      <button className={btn} disabled={saveDraft.isPending} onClick={() => saveDraft.mutate({ questionId: open.id, body: draftBody, prompt: draftPrompt, revealMode: draftRevealMode })}>Save draft</button>
+                      <button className={btnPrimary} disabled={!draftBody.trim() || publish.isPending} onClick={() => publish.mutate({ questionId: open.id, body: draftBody, prompt: draftPrompt, revealMode: draftRevealMode })}>Publish reply</button>
                       {hasReply && <button className={btn} disabled={unpublish.isPending} onClick={() => unpublish.mutate(open.id)}>Unpublish</button>}
                     </div>
                   </div>

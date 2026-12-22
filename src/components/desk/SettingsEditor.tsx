@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
-import type { Settings } from "@/lib/bank";
+import type { Settings, RevealMode } from "@/lib/bank";
 import { settingsQuery } from "@/lib/bank";
 import { THEMES } from "@/lib/theme";
 import { btnPrimary, input } from "./shared";
@@ -132,6 +132,12 @@ export function SettingsEditor() {
         <label className="block text-sm">
           <span className="font-semibold">Fallback message when a reply isn't written yet</span>
           <textarea className={`${input} mt-1`} rows={3} value={form.missing_reply} onChange={(e) => set({ missing_reply: e.target.value })} />
+        </label>
+        <label className="block text-sm">
+          <span className="font-semibold">Default visitor reply animation</span>
+          <select className={input + " mt-1"} value={form.reveal.mode} onChange={(e) => set({ reveal: { ...form.reveal, mode: e.target.value as RevealMode } })}>
+            <option value="typing">Typewriter</option><option value="paragraph">One paragraph at a time</option><option value="indicator">Typing indicator, then reveal</option><option value="fade">Soft fade</option><option value="slide">Slide into the conversation</option><option value="pop">Little pop-in</option><option value="instant">Instant</option>
+          </select>
         </label>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block text-sm">

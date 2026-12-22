@@ -53,6 +53,9 @@ export function ArchiveImport() {
   const [selectedQuestions, setSelectedQuestions] = useState<Record<number, string>>({});
   const [savingEntry, setSavingEntry] = useState<number | null>(null);
   const [reviewSearch, setReviewSearch] = useState("");
+  const [matchSearch, setMatchSearch] = useState<Record<number, string>>({});
+  const [matchChapter, setMatchChapter] = useState<Record<number, string>>({});
+  const [matchType, setMatchType] = useState<Record<number, string>>({});
   const savedMatches = useQuery({ queryKey: ["recovered-reply-matches"], queryFn: async () => {
     const { data, error } = await supabase.from("recovered_reply_matches").select("archive_number,app,question_id,question_text");
     if (error) throw error;
@@ -61,7 +64,17 @@ export function ArchiveImport() {
   const [reviewApp, setReviewApp] = useState<"all" | "romantic" | "friendship" | "jar">("all");
 
   const filterReviewEntries = (entries: ReviewEntry[]) => entries.filter((entry) => (reviewApp === "all" || entry.app === reviewApp) && (!reviewSearch.trim() || [entry.question, entry.answer, entry.reason, String(entry.number)].join(" ").toLocaleLowerCase().includes(reviewSearch.trim().toLocaleLowerCase())));
-  const questionChoices = (app: ReviewEntry["app"]) => (bank.data?.[app] ?? []).flatMap((chapter) => chapter.questions.map((question) => ({ id: question.id, text: question.text, chapter: chapter.title }))); 
+  const questionChoices = (app: ReviewEntry["app"]) => (bank.data?.[app] ?? []).flatMap((chapter) => chapter.questions.map((question) => ({ id: question.id, text: question.text, chapter: chapter.title, subsection: question.subsection ?? "", type: question.qtype ?? "" })));
+  const visibleQuestionChoices = (entry: ReviewEntry) => {
+    const query = (matchSearch[entry.number] ?? "").trim().toLocaleLowerCase();
+    return questionChoices(entry.app).filter((question) =>
+      (!matchChapter[entry.number] || question.chapter === matchChapter[entry.number]) &&
+      (!matchType[entry.number] || question.type === matchType[entry.number]) &&
+      (!query || [question.text, question.chapter, question.subsection, question.type].join(" ").toLocaleLowerCase().includes(query))
+    );
+  };
+  const questionChapters = (app: ReviewEntry["app"]) => [...new Set(questionChoices(app).map((question) => question.chapter))];
+  const questionTypes = (app: ReviewEntry["app"]) => [...new Set(questionChoices(app).map((question) => question.type).filter(Boolean))];
   const saveReviewedEntry = async (entry: ReviewEntry, mode: "draft" | "publish") => {
     const questionId = selectedQuestions[entry.number];
     const body = (editedAnswers[entry.number] ?? entry.answer).trim();
@@ -281,7 +294,7 @@ export function ArchiveImport() {
         <b>{recoveredReplies.length}</b> recovered answers are eligible for import from the completed archive.
         <span className="mt-1 block text-muted-foreground">Question wording is checked before an answer is attached, so uncertain matches are skipped for review.</span>
       </div>
-      <button className="question-send" disabled={runImport.isPending} onClick={() => runImport.mutate()}>
+      <button type="button" className="archive-import-run" disabled={runImport.isPending || bank.isLoading || savedMatches.isLoading} onClick={() => runImport.mutate()}>
         {runImport.isPending ? "Checking and importing… please keep this room open" : "Import missing replies safely ♡"}
       </button>
       {savedMatches.isError && <p role="alert" className="text-sm text-destructive">Saved question matches could not be loaded: {savedMatches.error.message}</p>}
@@ -314,12 +327,37 @@ export function ArchiveImport() {
                       <article key={entry.number} className="rounded-lg border border-border/70 p-3 text-sm">
                         <div className="flex flex-wrap items-center justify-between gap-2"><b>Archive #{entry.number} · {entry.app}</b><span className="text-xs text-destructive">{entry.reason}</span></div>
                         <p className="mt-2 font-medium">{entry.question}</p>
-                        <label className="mt-3 block text-xs font-semibold">Match this to a question
-                          <select className={`${input} mt-1`} value={selectedQuestions[entry.number] ?? ""} onChange={(event) => setSelectedQuestions((current) => ({ ...current, [entry.number]: event.target.value }))}>
-                            <option value="">Choose a question…</option>
-                            {questionChoices(entry.app).map((question) => <option key={question.id} value={question.id}>{question.chapter} · {question.text}</option>)}
-                          </select>
-                        </label>
+                        <div className="mt-3 space-y-2">
+                          <label className="block text-xs font-semibold">Find the matching question
+                            <input className={`${input} mt-1`} value={matchSearch[entry.number] ?? ""} onChange={(event) => setMatchSearch((current) => ({ ...current, [entry.number]: event.target.value }))} placeholder="Search question wording, chapter, or topic…" />
+                          </label>
+                          <div className="grid gap-2 sm:grid-cols-2">
+                            <label className="block text-xs font-semibold">Chapter
+                              <select className={`${input} mt-1`} value={matchChapter[entry.number] ?? ""} onChange={(event) => setMatchChapter((current) => ({ ...current, [entry.number]: event.target.value }))}>
+                                <option value="">All chapters</option>
+                                {questionChapters(entry.app).map((chapter) => <option key={chapter} value={chapter}>{chapter}</option>)}
+                              </select>
+                            </label>
+                            <label className="block text-xs font-semibold">Answer format
+                              <select className={`${input} mt-1`} value={matchType[entry.number] ?? ""} onChange={(event) => setMatchType((current) => ({ ...current, [entry.number]: event.target.value }))}>
+                                <option value="">All formats</option>
+                                {questionTypes(entry.app).map((type) => <option key={type} value={type}>{type.replace(/_/g, " ")}</option>)}
+                              </select>
+                            </label>
+                          </div>
+                          <div className="max-h-64 space-y-2 overflow-y-auto rounded-xl border border-border bg-background/50 p-2">
+                            {visibleQuestionChoices(entry).map((question) => (
+                              <button type="button" key={question.id} onClick={() => setSelectedQuestions((current) => ({ ...current, [entry.number]: question.id }))} className={"w-full rounded-lg border p-3 text-left text-sm transition-colors " + (selectedQuestions[entry.number] === question.id ? "border-primary bg-primary/10" : "border-border hover:bg-muted")}>
+                                <span className="block text-xs font-semibold text-muted-foreground">{question.chapter}{question.subsection ? " · " + question.subsection : ""}</span>
+                                <span className="mt-1 block">{question.text}</span>
+                                {question.type && <span className="mt-1 block text-[11px] capitalize text-muted-foreground">{question.type.replace(/_/g, " ")}</span>}
+                              </button>
+                            ))}
+                            {visibleQuestionChoices(entry).length === 0 && <p className="p-3 text-sm text-muted-foreground">No questions found. Try another search or clear a filter.</p>}
+                          </div>
+                          <p className="text-xs text-muted-foreground">{visibleQuestionChoices(entry).length} matching questions · {questionChoices(entry.app).length} in {entry.app}</p>
+                          {selectedQuestions[entry.number] && <p className="text-xs font-medium text-primary">Selected: {questionChoices(entry.app).find((question) => question.id === selectedQuestions[entry.number])?.text ?? "Question selected"}</p>}
+                        </div>
                         <label className="mt-3 block text-xs font-semibold">Recovered answer · edit before saving
                           <textarea className={`${input} mt-1`} rows={5} value={editedAnswers[entry.number] ?? entry.answer} onChange={(event) => setEditedAnswers((current) => ({ ...current, [entry.number]: event.target.value }))} placeholder="Write or restore the missing answer here…" />
                         </label>
