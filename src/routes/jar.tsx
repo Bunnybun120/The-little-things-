@@ -75,8 +75,8 @@ function Jar() {
   const answerCount = Object.values(memory.answers).filter((answer) => answer.trim()).length;
 
   useEffect(() => {
-    setAnswerDraft(current ? memory.answers[current.id] ?? "" : "");
-  }, [current?.id, memory.answers]);
+    setAnswerDraft(currentId ? memory.answers[currentId] ?? "" : "");
+  }, [currentId, memory.answers]);
 
   function pullNext() {
     if (!all.length) return;
