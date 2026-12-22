@@ -73,6 +73,28 @@ function Inner({ app, ch, q, userId }: { app: Kind; ch: number; q: number; userI
   const go = (c: number, qq: number) => navigate({ to: app === "romantic" ? "/romantic" : "/friendship", search: { ch: c, q: qq } });
   const next = () => (qi < chapter.questions.length - 1 ? go(ci, qi + 1) : ci < chapters.length - 1 ? go(ci + 1, 0) : toast("That's the very last question ♡ You can revisit any chapter whenever you like."));
   const prev = () => (qi > 0 ? go(ci, qi - 1) : ci > 0 ? go(ci - 1, (chapters[ci - 1]?.questions.length ?? 1) - 1) : undefined);
+  const skipped = [...answers.data.values()].filter((item) => item.status === "skipped").length;
+
+  if (done === total) {
+    return (
+      <div className="conversation-page">
+        <article className="paper mx-auto max-w-2xl space-y-4 p-7 text-center md:p-10">
+          <div className="text-5xl" aria-hidden="true">{app === "romantic" ? "💌" : "🍓"}</div>
+          <span className="eyebrow">A LITTLE MILESTONE</span>
+          <h1 className="text-3xl md:text-4xl">You made it through every little question. ♡</h1>
+          <p className="mx-auto max-w-lg text-muted-foreground">Your progress is saved to your account. You can come back to read, change or add to any answer whenever you like.</p>
+          <div className="rounded-xl bg-muted p-4 text-sm">
+            <b>{done} of {total}</b> questions have a saved response
+            {skipped > 0 && <p className="mt-1 text-muted-foreground">{skipped} marked to skip for now. You can still revisit them.</p>}
+          </div>
+          <div className="flex flex-wrap justify-center gap-2">
+            <button className="question-nav-primary" onClick={() => go(0, 0)}>Revisit the conversation</button>
+            <Link to="/" className="question-nav-secondary">Back to the front porch</Link>
+          </div>
+        </article>
+      </div>
+    );
+  }
 
   return (
     <div className="conversation-page">
