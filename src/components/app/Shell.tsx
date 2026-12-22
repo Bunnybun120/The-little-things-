@@ -7,7 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { settingsQuery } from "@/lib/bank";
 import { applyPageStudioPalette } from "@/lib/theme";
 import { applyStudioElementOverrides, registerStudioElements } from "@/lib/studio-elements";
-import { Flower2, Gamepad2, Heart, House, Mail, Sparkles, WandSparkles } from "lucide-react";
+import { BookHeart, Flower2, Gamepad2, Heart, House, Mail, Sparkles, WandSparkles } from "lucide-react";
 import { toast } from "sonner";
 
 const correspondence = [
@@ -18,7 +18,7 @@ const correspondence = [
 
 const curiosities = [
   { to: "/jar", label: "The Little Question Jar", note: "Pick something unexpected", icon: Sparkles },
-  { to: "/bonus-game", label: "The Bonus Game", note: "322 little side quests", icon: Gamepad2 },
+  { to: "/bonus-game", label: "The Bonus Game", note: "322 little side quests", icon: Gamepad2 },\n  { to: "/keeps", label: "The Little Things", note: "Your private keepsake world", icon: BookHeart },
 ] as const;
 
 export function Shell({ children }: { children: ReactNode }) {
