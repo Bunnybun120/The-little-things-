@@ -134,7 +134,15 @@ function Jar() {
     }
   }, [loaded, loadedForKey, memory, storageKey, userId, cloudLoadedFor, jarMemoryQuery.isSuccess, syncJarMemory]);
 
-  const current = all.find((slip) => slip.id === currentId) ?? null;
+  const current = all.find((slip) => slip.id === currentId) ?? null; 
+  const today = new Date();
+  const dayNumber = Math.floor(new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime() / 86400000);
+  const dailySlip = all.length ? all[((dayNumber % all.length) + all.length) % all.length] : null;
+  const trailGroups = useMemo(() => {
+    const grouped = new Map<string, JarSlip[]>();
+    for (const slip of all) grouped.set(slip.chapter, [...(grouped.get(slip.chapter) ?? []), slip]);
+    return [...grouped.entries()].map(([chapter, slips]) => ({ chapter, slips }));
+  }, [all]);
   const favoriteSlips = all.filter((slip) => memory.favorites.includes(slip.id));
   const answerCount = Object.values(memory.answers).filter((answer) => answer.trim()).length;
   const jarReady = loaded && (!userId || cloudLoadedFor === userId || jarMemoryQuery.isError);
@@ -166,6 +174,15 @@ function Jar() {
   function openSlip(slip: JarSlip) {
     if (answerDraftDirty && !window.confirm("Discard this unsaved jar answer and open another question?")) return;
     setCurrentId(slip.id);
+    setShowFavorites(false);
+  } 
+
+  function startTrail(slips: JarSlip[]) {
+    if (!slips.length) return;
+    if (answerDraftDirty && !window.confirm("Discard this unsaved jar answer and begin a new question trail?")) return;
+    const ids = slips.map((slip) => slip.id);
+    setCurrentId(ids[0] ?? null);
+    setMemory((previous) => ({ ...previous, remaining: [...ids.slice(1), ...previous.remaining.filter((id) => !ids.includes(id))], updatedAt: new Date().toISOString() }));
     setShowFavorites(false);
   }
 
