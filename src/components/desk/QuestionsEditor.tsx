@@ -143,14 +143,14 @@ export function QuestionsEditor() {
     mutationFn: async ({ questionId, body, prompt }: { questionId: string; body: string; prompt: string }) => {
       const { data: draft, error: draftError } = await supabase
         .from("reply_drafts")
-        .upsert({ question_id: questionId, body, follow_up_prompt: prompt, reveal_mode: "default" })
+        .upsert({ question_id: questionId, body, follow_up_prompt: prompt, reveal_mode: replyRevealMode })
         .select("question_id")
         .single();
       if (draftError) throw draftError;
       if (!draft) throw new Error("The reply draft was not confirmed before publishing.");
       const { data, error } = await supabase
         .from("published_replies")
-        .upsert({ question_id: questionId, body, follow_up_prompt: prompt, reveal_mode: "default" })
+        .upsert({ question_id: questionId, body, follow_up_prompt: prompt, reveal_mode: replyRevealMode })
         .select("question_id")
         .single();
       if (error) throw error;
