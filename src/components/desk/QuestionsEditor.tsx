@@ -32,6 +32,7 @@ export function QuestionsEditor() {
   const [draftPrompt, setDraftPrompt] = useState("");
   const [movingQuestionId, setMovingQuestionId] = useState<string | null>(null);
   const [targetChapterId, setTargetChapterId] = useState("");
+  const [questionSearch, setQuestionSearch] = useState("");
   const [fullscreenReply, setFullscreenReply] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
@@ -248,6 +249,7 @@ export function QuestionsEditor() {
   const visibleQuestions = current?.questions.filter((question) => !question.archived_at) ?? [];
   const orderedIds = current?.questions.map((question) => question.id) ?? [];
   const visibleIds = visibleQuestions.map((question) => question.id);
+  const allSearchResults = questionSearch.trim() ? APPS.flatMap((searchApp) => bank.data![searchApp].flatMap((chapter) => chapter.questions.filter((question) => !question.archived_at && question.text.toLocaleLowerCase().includes(questionSearch.trim().toLocaleLowerCase())).map((question) => ({ ...question, app: searchApp, chapterTitle: chapter.title, chapterId: chapter.id })))) : [];
   const busy = updateQuestion.isPending || addQuestion.isPending || saveDraft.isPending || publish.isPending || unpublish.isPending || reorderQuestions.isPending || moveQuestion.isPending;
   const status = busy ? "saving" : saveError ? "error" : dirty ? "unsaved" : lastSavedAt ? "saved" : "idle";
   const moveBy = (ids: string[], visibleIds: string[], questionId: string, delta: -1 | 1) => {
@@ -334,6 +336,7 @@ export function QuestionsEditor() {
                   }} disabled={busy} />
                   <button className={btn} aria-label={`Move question ${index + 1} up`} disabled={index === 0 || busy} onClick={() => moveBy(orderedIds, visibleIds, q.id, -1)}>↑</button>
                   <button className={btn} aria-label={`Move question ${index + 1} down`} disabled={index === visibleQuestions.length - 1 || busy} onClick={() => moveBy(orderedIds, visibleIds, q.id, 1)}>↓</button>
+                  <button className={btn} disabled={index === 0 || busy} onClick={() => { setDirty(true); setSaveError(null); reorderQuestions.mutate({ ids: orderedIds, visibleIds, movedId: q.id, targetId: visibleIds[0], placement: "before", app, chapterId: current.id }); }}>Put at top</button>
                   <button className={btn} disabled={busy} onClick={() => { setMovingQuestionId(movingQuestionId === q.id ? null : q.id); setTargetChapterId(""); }}>Move…</button>
                 </div>
               </div>
