@@ -30,6 +30,7 @@ export function QuestionsEditor() {
   const [questionSearch, setQuestionSearch] = useState("");
   const [showArchived, setShowArchived] = useState(false);
   const [replyFilter, setReplyFilter] = useState<"all" | "missing" | "draft" | "published">("all");
+  const [questionSort, setQuestionSort] = useState<"default" | "missing-first">("default");
   const [focusQuestionId, setFocusQuestionId] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const [draftBody, setDraftBody] = useState("");
@@ -270,7 +271,7 @@ export function QuestionsEditor() {
 
   if (!current) return <p className="font-hand text-mauve">There are no chapters in this application yet.</p>;
   const open = current?.questions.find((q) => q.id === openId) ?? null;
-  const visibleQuestions = current?.questions.filter((question) => {
+  const visibleQuestions = (current?.questions.filter((question) => {
     if (!showArchived && question.archived_at) return false;
     const hasPublishedReply = replies.data.has(question.id);
     const hasSavedDraft = drafts.data.has(question.id);
@@ -278,7 +279,12 @@ export function QuestionsEditor() {
     if (replyFilter === "draft") return !hasPublishedReply && hasSavedDraft;
     if (replyFilter === "published") return hasPublishedReply;
     return true;
-  }) ?? [];
+  }) ?? []).slice().sort((left, right) => {
+    if (questionSort === "default") return 0;
+    const leftHasReply = replies.data.has(left.id) || drafts.data.has(left.id);
+    const rightHasReply = replies.data.has(right.id) || drafts.data.has(right.id);
+    return Number(leftHasReply) - Number(rightHasReply);
+  });
   const orderedIds = current?.questions.map((question) => question.id) ?? [];
   const visibleIds = visibleQuestions.map((question) => question.id);
   const allSearchResults = questionSearch.trim()
@@ -374,6 +380,11 @@ export function QuestionsEditor() {
           <option value="missing">No reply or draft</option>
           <option value="draft">Draft only</option>
           <option value="published">Published reply</option>
+        </select>
+        <label className="flex items-center gap-2 text-sm" htmlFor="question-sort">Order</label>
+        <select id="question-sort" className={`${input} w-auto min-w-36`} value={questionSort} onChange={(event) => setQuestionSort(event.target.value as typeof questionSort)}>
+          <option value="default">Original order</option>
+          <option value="missing-first">Missing replies first</option>
         </select>
         <label className="ml-auto flex items-center gap-2 text-sm"><input type="checkbox" checked={showArchived} onChange={(event) => { if (replyDraftDirty.current && !window.confirm("Discard the unsaved reply changes?")) return; replyDraftDirty.current = false; setShowArchived(event.target.checked); setOpenId(null); updateDirtyFromEditors(); }} /> Show archived</label>
       </div>
