@@ -100,7 +100,7 @@ function Jar() {
     setShowFavorites(false);
     setAnswerDraft("");
     try {
-      const raw = window.localStorage.getItem(storageKey);
+      const raw = window.localStorage.getItem(storageKey) ?? (!userId ? window.localStorage.getItem(STORAGE_KEY) : null);
       setMemory(raw ? parseJarMemory(JSON.parse(raw)) : { favorites: [], answers: {}, remaining: [] });
     } catch { setMemory({ favorites: [], answers: {}, remaining: [] }); }
     setLoaded(true);
