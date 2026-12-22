@@ -10,6 +10,56 @@ export const THEMES = [
 ] as const;
 export type ThemeSlug = (typeof THEMES)[number]["slug"];
 
+/** Keep every semantic surface token in step with the active palette. */
+function applyPaletteTokens(
+  palette: import("@/lib/bank").StudioDesign["palette"],
+  root: HTMLElement,
+) {
+  const { paper, ink, rose, berry, gold } = palette;
+  const set = (name: string, value: string) => root.style.setProperty(name, value);
+  set("--background", paper);
+  set("--foreground", ink);
+  set("--primary", rose);
+  set("--primary-foreground", paper);
+  set("--rose", rose);
+  set("--berry", berry);
+  set("--gold", gold);
+  set("--card", `color-mix(in srgb, ${paper} 94%, ${rose})`);
+  set("--card-foreground", ink);
+  set("--popover", `color-mix(in srgb, ${paper} 96%, ${rose})`);
+  set("--popover-foreground", ink);
+  set("--secondary", `color-mix(in srgb, ${paper} 82%, ${rose})`);
+  set("--secondary-foreground", berry);
+  set("--muted", `color-mix(in srgb, ${paper} 90%, ${ink})`);
+  set("--muted-foreground", `color-mix(in srgb, ${ink} 70%, ${paper})`);
+  set("--accent", `color-mix(in srgb, ${paper} 82%, ${gold})`);
+  set("--accent-foreground", berry);
+  set("--border", `color-mix(in srgb, ${paper} 76%, ${ink})`);
+  set("--input", `color-mix(in srgb, ${paper} 72%, ${ink})`);
+  set("--ring", rose);
+  set("--sidebar", `color-mix(in srgb, ${paper} 88%, ${rose})`);
+  set("--sidebar-foreground", ink);
+  set("--sidebar-primary", rose);
+  set("--sidebar-primary-foreground", paper);
+  set("--sidebar-accent", `color-mix(in srgb, ${paper} 92%, ${gold})`);
+  set("--sidebar-accent-foreground", berry);
+  set("--sidebar-border", `color-mix(in srgb, ${paper} 76%, ${ink})`);
+  set("--sidebar-ring", rose);
+  set("--blush", `color-mix(in srgb, ${paper} 84%, ${rose})`);
+  set("--rosewater", `color-mix(in srgb, ${paper} 78%, ${rose})`);
+  set("--petal", `color-mix(in srgb, ${paper} 70%, ${rose})`);
+  set("--lavender", `color-mix(in srgb, ${paper} 84%, ${berry})`);
+  set("--mauve", berry);
+  set("--peach", `color-mix(in srgb, ${paper} 80%, ${gold})`);
+  set("--champagne", `color-mix(in srgb, ${paper} 78%, ${gold})`);
+  set("--champagne-ink", berry);
+  set("--sage", `color-mix(in srgb, ${paper} 84%, ${ink})`);
+  set("--sage-ink", ink);
+  set("--lace", `color-mix(in srgb, ${paper} 90%, ${gold})`);
+  set("--dot", `color-mix(in srgb, ${paper} 82%, ${rose})`);
+  set("--shadow-soft", `0 14px 36px -12px color-mix(in srgb, ${berry} 22%, transparent), 0 2px 0 color-mix(in srgb, ${gold} 12%, transparent)`);
+}
+
 /** Applies the slug as data-theme on <html>; rosewater (default) removes the attribute. */
 export function applyTheme(slug: string) {
   const root = document.documentElement;
@@ -23,12 +73,7 @@ export function applyStudioDesign(
   root: HTMLElement = document.documentElement,
 ) {
   if (!design) return;
-  root.style.setProperty("--background", design.palette.paper);
-  root.style.setProperty("--foreground", design.palette.ink);
-  root.style.setProperty("--primary", design.palette.rose);
-  root.style.setProperty("--rose", design.palette.rose);
-  root.style.setProperty("--berry", design.palette.berry);
-  root.style.setProperty("--gold", design.palette.gold);
+  applyPaletteTokens(design.palette, root);
   root.style.setProperty("--site-max-width", design.canvas === "narrow" ? "1080px" : design.canvas === "wide" ? "1580px" : "1320px");
   root.dataset["ornaments"] = design.ornaments;
   root.dataset["motion"] = design.motion ? "on" : "off";
@@ -83,10 +128,5 @@ export function applyPageStudioPalette(
 ) {
   if (!design) return;
   const palette = design.pagePalettes?.[page] ?? design.palette;
-  root.style.setProperty("--background", palette.paper);
-  root.style.setProperty("--foreground", palette.ink);
-  root.style.setProperty("--primary", palette.rose);
-  root.style.setProperty("--rose", palette.rose);
-  root.style.setProperty("--berry", palette.berry);
-  root.style.setProperty("--gold", palette.gold);
+  applyPaletteTokens(palette, root);
 }
