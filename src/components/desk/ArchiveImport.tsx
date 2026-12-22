@@ -30,6 +30,10 @@ type Report = {
 const expectedApp = (number: number) => number <= 565 ? "romantic" : number <= 813 ? "friendship" : "jar";
 const normalize = (value: string) => value.toLocaleLowerCase()
   .replace(/[’‘]/g, "'")
+  // The recovered archive and the live question bank use mixed US/UK spelling.
+  .replace(/\bcolour\b/g, "color")
+  .replace(/\bbehaviour\b/g, "behavior")
+  .replace(/\bhumour\b/g, "humor")
   .replace(/[^\p{L}\p{N}']+/gu, " ")
   .replace(/\s+/g, " ")
   .trim();
@@ -133,11 +137,14 @@ export function ArchiveImport() {
       }
 
       const payload = { question_id: questionId, body, follow_up_prompt: "", reveal_mode: "default" };
-      const { error } = await supabase.from("reply_drafts").upsert(payload, { onConflict: "question_id" });
-      if (error) throw error;
       if (mode === "publish") {
-        const { error: publishError } = await supabase.from("published_replies").upsert(payload, { onConflict: "question_id" });
-        if (publishError) throw publishError;
+        // A published reply is the saved record. Do not also create a draft:
+        // keeping both made the same answer appear twice in Studio.
+        const { error } = await supabase.from("published_replies").upsert(payload, { onConflict: "question_id" });
+        if (error) throw error;
+      } else {
+        const { error } = await supabase.from("reply_drafts").upsert(payload, { onConflict: "question_id" });
+        if (error) throw error;
       }
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["published_replies"] }),
@@ -172,7 +179,7 @@ export function ArchiveImport() {
   };
 
   const runImport = useMutation({
-    mutationFn: async (): Promise<Report> => {
+    mutationFn: async (reviewOnly: boolean): Promise<Report> => {
       const [chaptersResult, publishedRecords, draftRecords, savedMatchResult] = await Promise.all([
         supabase.from("chapters").select("id,app,position"),
         loadExistingRecords("published_replies"),
@@ -269,10 +276,14 @@ export function ArchiveImport() {
         });
       }
 
-      for (let from = 0; from < newMatches.length; from += 100) {
-        const { error } = await supabase.from("recovered_reply_matches")
-          .upsert(newMatches.slice(from, from + 100), { onConflict: "app,archive_number" });
-        if (error) throw error;
+      // Reviewing remaining entries is read-only. The initial import writes
+      // mappings once; subsequent matching sessions never re-import the archive.
+      if (!reviewOnly) {
+        for (let from = 0; from < newMatches.length; from += 100) {
+          const { error } = await supabase.from("recovered_reply_matches")
+            .upsert(newMatches.slice(from, from + 100), { onConflict: "app,archive_number" });
+          if (error) throw error;
+        }
       }
 
       let publishedAdded = 0;
@@ -293,7 +304,7 @@ export function ArchiveImport() {
             });
           }
         }
-        if (missing.length) {
+        if (missing.length && !reviewOnly) {
           const { data, error } = await supabase.from("published_replies")
             .upsert(missing.map(({ review: _review, ...row }) => row), { onConflict: "question_id", ignoreDuplicates: true })
             .select("question_id");
@@ -313,13 +324,13 @@ export function ArchiveImport() {
         skippedEntries,
       };
     },
-    onSuccess: async (next) => {
+    onSuccess: async (next, reviewOnly) => {
       setReport(next);
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["published_replies"] }),
         queryClient.invalidateQueries({ queryKey: ["reply-drafts"] }),
       ]);
-      toast("The recovered replies have been checked and safely imported. ♡");
+      toast(reviewOnly ? "Your saved archive progress has been loaded. No replies were re-imported. ♡" : "The recovered replies have been checked and safely imported. ♡");
     },
     onError: (cause) => {
       console.error("[Archive import] Import failed.", cause);
@@ -333,18 +344,23 @@ export function ArchiveImport() {
         <span className="eyebrow">THE RECOVERED ARCHIVE</span>
         <h3 className="mt-2 text-2xl">Bring the completed replies into the library.</h3>
         <p className="mt-2 max-w-3xl text-sm text-muted-foreground">
-          The build checks all 903 numbered questions and prepares only answers with a recovered response.
-          This import matches each recovered answer to its app and exact question wording. Existing published replies and
-          drafts are left exactly as they are; missing entries are added without replacing anything.
+          The recovered archive is imported once. After that, use the review button to reopen only your remaining
+          unmatched entries; it reads your saved mappings and replies without importing the archive again.
+          Existing published replies and drafts are preserved.
         </p>
       </div>
       <div className="rounded-xl border border-border bg-background/60 p-4 text-sm">
         <b>{recoveredReplies.length}</b> recovered answers are eligible for import from the completed archive.
         <span className="mt-1 block text-muted-foreground">Question wording is checked before an answer is attached, so uncertain matches are skipped for review.</span>
       </div>
-      <button type="button" className="archive-import-run" disabled={runImport.isPending || bank.isLoading || savedMatches.isLoading} onClick={() => runImport.mutate()}>
-        {runImport.isPending ? "Checking and importing… please keep this room open" : "Import missing replies safely ♡"}
-      </button>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className={btn} disabled={runImport.isPending || bank.isLoading || savedMatches.isLoading} onClick={() => runImport.mutate(true)}>
+          {runImport.isPending ? "Loading archive status…" : "Review remaining matches"}
+        </button>
+        <button type="button" className="archive-import-run" disabled={runImport.isPending || bank.isLoading || savedMatches.isLoading} onClick={() => runImport.mutate(false)}>
+          {runImport.isPending ? "Checking and importing…" : "Run initial / missing-replies import"}
+        </button>
+      </div>
       {savedMatches.isError && <p role="alert" className="text-sm text-destructive">Saved question matches could not be loaded: {savedMatches.error.message}</p>}
       {runImport.isError && <p role="alert" className="text-sm text-destructive">{runImport.error.message}</p>}
       {report && (
