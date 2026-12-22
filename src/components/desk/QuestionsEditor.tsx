@@ -313,6 +313,28 @@ export function QuestionsEditor() {
           </button>
         ))}
       </div>
+      <div className="paper space-y-2 p-3">
+        <label className="block text-sm font-semibold" htmlFor="question-search-all">Search every question across all sections</label>
+        <input id="question-search-all" type="search" className={input} value={questionSearch} onChange={(event) => setQuestionSearch(event.target.value)} placeholder="Search romantic, friendship, and question-jar wording…" />
+        {questionSearch.trim() && <div className="max-h-64 space-y-1 overflow-y-auto" role="listbox" aria-label="Matching questions">
+          {allSearchResults.slice(0, 80).map((result) => <button key={result.id} type="button" className="block w-full rounded-lg border border-border/60 px-3 py-2 text-left text-sm hover:bg-muted/60" onClick={() => {
+            if (replyDraftDirty.current && !window.confirm("Discard the unsaved reply changes?")) return;
+            replyDraftDirty.current = false;
+            setOpenId(null);
+            setApp(result.app);
+            setChapterId(result.chapterId);
+            setMovingQuestionId(null);
+            setQuestionSearch("");
+            updateDirtyFromEditors();
+          }}>
+            <span className="mr-2 rounded-full bg-muted px-2 py-0.5 text-[10px] uppercase">{APP_LABEL[result.app]}</span>
+            <span className="font-medium">{result.chapterTitle}</span>
+            <span className="mt-1 block">{result.text}</span>
+          </button>)}
+          {allSearchResults.length === 0 && <p className="px-3 py-2 text-sm text-muted-foreground">No matching questions. Try a shorter phrase.</p>}
+          {allSearchResults.length > 80 && <p className="px-3 py-2 text-xs text-muted-foreground">Showing the first 80 matches. Refine your search to narrow the list.</p>}
+        </div>}
+      </div>
       <div className="flex flex-wrap items-center gap-2">
         <label className="text-sm text-muted-foreground" htmlFor="chapter-pick">Chapter</label>
         <select id="chapter-pick" className={`${input} max-w-md`} value={current?.id ?? ""} onChange={(e) => setChapterId(e.target.value)}>
