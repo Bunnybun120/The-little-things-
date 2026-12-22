@@ -27,9 +27,11 @@ export function QuestionsEditor() {
   const replies = useQuery(repliesQuery);
   const [app, setApp] = useState<App>("romantic");
   const [chapterId, setChapterId] = useState<string | null>(null);
+  const [questionSearch, setQuestionSearch] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
   const [draftBody, setDraftBody] = useState("");
   const [draftPrompt, setDraftPrompt] = useState("");
+  const [replyRevealMode, setReplyRevealMode] = useState<"default" | "instant" | "indicator" | "typing" | "paragraph">("default");
   const [movingQuestionId, setMovingQuestionId] = useState<string | null>(null);
   const [targetChapterId, setTargetChapterId] = useState("");
   const [fullscreenReply, setFullscreenReply] = useState(false);
@@ -103,11 +105,18 @@ export function QuestionsEditor() {
   });
 
   const addQuestion = useMutation({
-    mutationFn: async (chapterId: string) => {
-      const count = bank.data?.[app].find((c) => c.id === chapterId)?.questions.length ?? 0;
-      const { data, error } = await supabase.from("questions").insert({ chapter_id: chapterId, position: count, text: "New question — edit me", qtype: "long" }).select("id").single();
+    mutationFn: async ({ chapterId, atTop = false }: { chapterId: string; atTop?: boolean }) => {
+      const questions = bank.data?.[app].find((c) => c.id === chapterId)?.questions ?? [];
+      if (atTop) {
+        for (const question of questions) {
+          const { error } = await supabase.from("questions").update({ position: question.position + 1 }).eq("id", question.id);
+          if (error) throw error;
+        }
+      }
+      const { data, error } = await supabase.from("questions").insert({ chapter_id: chapterId, position: atTop ? 0 : questions.length, text: "New question — edit me", qtype: "long" }).select("id").single();
       if (error) throw error;
       if (!data) throw new Error("The new question was not confirmed by Supabase.");
+      return data.id;
     },
     onSuccess: () => onSaved("questions"),
     onError,
@@ -117,7 +126,7 @@ export function QuestionsEditor() {
     mutationFn: async ({ questionId, body, prompt }: { questionId: string; body: string; prompt: string }) => {
       const { data, error } = await supabase
         .from("reply_drafts")
-        .upsert({ question_id: questionId, body, follow_up_prompt: prompt, reveal_mode: "default" })
+        .upsert({ question_id: questionId, body, follow_up_prompt: prompt, reveal_mode: replyRevealMode })
         .select("question_id")
         .single();
       if (error) throw error;
@@ -246,6 +255,7 @@ export function QuestionsEditor() {
   if (!current) return <p className="font-hand text-mauve">There are no chapters in this application yet.</p>;
   const open = current?.questions.find((q) => q.id === openId) ?? null;
   const visibleQuestions = current?.questions.filter((question) => !question.archived_at) ?? [];
+  const allQuestionMatches = APPS.flatMap((section) => bank.data[section].flatMap((chapter) => chapter.questions.filter((question) => !question.archived_at && (!questionSearch.trim() || question.text.toLocaleLowerCase().includes(questionSearch.trim().toLocaleLowerCase()))).map((question) => ({ question, app: section, chapter }))));
   const orderedIds = current?.questions.map((question) => question.id) ?? [];
   const visibleIds = visibleQuestions.map((question) => question.id);
   const busy = updateQuestion.isPending || addQuestion.isPending || saveDraft.isPending || publish.isPending || unpublish.isPending || reorderQuestions.isPending || moveQuestion.isPending;
@@ -267,6 +277,7 @@ export function QuestionsEditor() {
     setOpenId(q.id);
     setDraftBody(draft?.body ?? published?.body ?? "");
     setDraftPrompt(draft?.follow_up_prompt ?? published?.follow_up_prompt ?? "");
+    setReplyRevealMode((draft?.reveal_mode ?? published?.reveal_mode ?? "default") as typeof replyRevealMode);
     replyDraftDirty.current = false;
     updateDirtyFromEditors();
     setSaveError(null);
@@ -304,8 +315,11 @@ export function QuestionsEditor() {
             <option key={c.id} value={c.id}>{c.number ? `Ch. ${c.number}` : "Ch."} {c.title} ({c.questions.filter((q) => !q.archived_at).length})</option>
           ))}
         </select>
-        <button className={btn} disabled={addQuestion.isPending || !current} onClick={() => current && addQuestion.mutate(current.id)}>+ Add question</button>
+        <button className={btn} disabled={addQuestion.isPending || !current} onClick={() => current && addQuestion.mutate({ chapterId: current.id })}>+ Add question</button>
+        <button className={btnPrimary} disabled={addQuestion.isPending || !current} onClick={() => current && addQuestion.mutate({ chapterId: current.id, atTop: true })}>Add at top ↑</button>
       </div>
+      <label className="block space-y-1 text-sm"><span className="font-semibold">Search every question</span><input className={input} type="search" value={questionSearch} onChange={(event) => setQuestionSearch(event.target.value)} placeholder="Search romantic, friendship and question jar…" /><span className="text-xs text-muted-foreground">{questionSearch.trim() ? `${allQuestionMatches.length} matching questions across all sections` : "Searches all applications and chapters, not just the selected chapter."}</span></label>
+      {questionSearch.trim() && <div className="max-h-72 space-y-1 overflow-y-auto rounded-xl border bg-card p-2">{allQuestionMatches.slice(0,100).map(({question,app:matchApp,chapter})=><button type="button" key={question.id} className="block w-full rounded-lg p-2 text-left text-sm hover:bg-muted" onClick={()=>{setApp(matchApp);setChapterId(chapter.id);setOpenId(question.id);const draft=drafts.data.get(question.id);const published=replies.data.get(question.id);setDraftBody(draft?.body??published?.body??"");setDraftPrompt(draft?.follow_up_prompt??published?.follow_up_prompt??"");setReplyRevealMode((draft?.reveal_mode??published?.reveal_mode??"default") as typeof replyRevealMode);}}><b>{APP_LABEL[matchApp]} · {chapter.title}</b><span className="block">{question.text}</span></button>)}{allQuestionMatches.length>100&&<p className="p-2 text-xs text-muted-foreground">Showing first 100 matches. Refine your search to narrow the list.</p>}{allQuestionMatches.length===0&&<p className="p-2 text-sm">No questions match that search.</p>}</div>}
       <SaveFeedback status={status} lastSavedAt={lastSavedAt} error={saveError} />
 
       <ul className="space-y-2">
@@ -402,6 +416,7 @@ export function QuestionsEditor() {
 
                   <div className="space-y-2 rounded-xl bg-muted p-3">
                     <p className="text-sm font-semibold">Your reply (what they'll hear in your voice after they answer)</p>
+                    <label className="block text-sm"><span className="font-semibold">Reply reveal animation</span><select className={`${input} mt-1`} value={replyRevealMode} onChange={(event)=>{setReplyRevealMode(event.target.value as typeof replyRevealMode);markReplyDirty();}}><option value="default">Use site-wide animation</option><option value="instant">Show immediately</option><option value="indicator">Typing indicator, then reveal</option><option value="typing">Type the reply character by character</option><option value="paragraph">Reveal one paragraph at a time</option></select></label>
                     <textarea className={`${input} reply-body-input`} rows={8} placeholder="Write the answer you'd give…" value={draftBody} onChange={(e) => { draftBodyRef.current = e.target.value; setDraftBody(e.target.value); markReplyDirty(); }} />
                     <input className={input} placeholder='Follow-up prompt (optional), e.g. "Tell me more!"' value={draftPrompt} onChange={(e) => { draftPromptRef.current = e.target.value; setDraftPrompt(e.target.value); markReplyDirty(); }} />
                     <div className="flex flex-wrap gap-2">
