@@ -28,11 +28,19 @@ export function TypedReply({ text, mode, charDelayMs, indicatorMs, label = "My t
       const t = setTimeout(() => setParas((p) => p + 1), paras === 0 ? 0 : 900);
       return () => clearTimeout(t);
     }
+    if (effective === "fade" || effective === "slide" || effective === "pop") {
+      const t = setTimeout(() => setPhase("done"), 720);
+      return () => clearTimeout(t);
+    }
     return undefined;
   }, [phase, shown, paras, effective, text.length, paragraphs.length, charDelayMs]);
 
   const skip = () => { setShown(text.length); setParas(paragraphs.length); setPhase("done"); };
   const visible = phase === "done" ? text : effective === "paragraph" ? paragraphs.slice(0, paras).join("\n\n") : text.slice(0, shown);
+
+  const revealClass = phase === "writing" && (effective === "fade" || effective === "slide" || effective === "pop")
+    ? ` reply-reveal-${effective}`
+    : "";
 
   return (
     <div className="mr-auto max-w-[88%] fade-in" aria-live="polite">
@@ -42,7 +50,7 @@ export function TypedReply({ text, mode, charDelayMs, indicatorMs, label = "My t
           <span className="font-hand text-sm">typing…</span>
         </div>
       ) : (
-        <div className="bubble-reply"><span className="bubble-label">{label}</span>{visible}</div>
+        <div className={`bubble-reply${revealClass}`}><span className="bubble-label">{label}</span>{visible}</div>
       )}
       {phase !== "done" && (
         <button type="button" onClick={skip} className="mt-1 ml-2 font-hand text-sm text-muted-foreground underline">skip the dramatic typing →</button>
