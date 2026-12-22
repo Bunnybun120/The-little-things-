@@ -54,9 +54,11 @@ export function ArchiveImport() {
   const [savingEntry, setSavingEntry] = useState<number | null>(null);
   const [reviewSearch, setReviewSearch] = useState("");
   const [reviewApp, setReviewApp] = useState<"all" | "romantic" | "friendship" | "jar">("all");
+  const [assignmentSearch, setAssignmentSearch] = useState("");
+  const [assignmentChapter, setAssignmentChapter] = useState("all");
 
   const filterReviewEntries = (entries: ReviewEntry[]) => entries.filter((entry) => (reviewApp === "all" || entry.app === reviewApp) && (!reviewSearch.trim() || [entry.question, entry.answer, entry.reason, String(entry.number)].join(" ").toLocaleLowerCase().includes(reviewSearch.trim().toLocaleLowerCase())));
-  const questionChoices = (app: ReviewEntry["app"]) => (bank.data?.[app] ?? []).flatMap((chapter) => chapter.questions.map((question) => ({ id: question.id, text: question.text, chapter: chapter.title }))); 
+  const questionChoices = (app: ReviewEntry["app"]) => (bank.data?.[app] ?? []).flatMap((chapter) => chapter.questions.filter((question) => !question.archived_at && (assignmentChapter === "all" || chapter.id === assignmentChapter) && (!assignmentSearch.trim() || question.text.toLocaleLowerCase().includes(assignmentSearch.trim().toLocaleLowerCase()))).map((question) => ({ id: question.id, text: question.text, chapter: chapter.title }))); 
   const saveReviewedEntry = async (entry: ReviewEntry, mode: "draft" | "publish") => {
     const questionId = selectedQuestions[entry.number];
     const body = (editedAnswers[entry.number] ?? entry.answer).trim();
@@ -282,10 +284,18 @@ export function ArchiveImport() {
           {(report.unmatchedEntries.length > 0 || report.skippedEntries.length > 0) && (
             <div className="mt-5 space-y-3 border-t border-border pt-4">
               <h4 className="font-semibold">Review the entries that weren't added</h4>
+              <p className="text-xs text-muted-foreground">Narrow the archive list by application, then narrow matching destinations by chapter and question wording.</p>
               <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
                 <input className={input} value={reviewSearch} onChange={(event) => setReviewSearch(event.target.value)} placeholder="Search questions, answers, reasons, or archive numbers…" aria-label="Search unadded archive entries" />
                 <select className={input} value={reviewApp} onChange={(event) => setReviewApp(event.target.value as typeof reviewApp)} aria-label="Filter unadded entries by application">
                   <option value="all">All sections</option><option value="romantic">Romantic</option><option value="friendship">Friendship</option><option value="jar">Question jar</option>
+                </select>
+              </div>
+              <div className="grid gap-2 sm:grid-cols-2">
+                <input className={input} type="search" value={assignmentSearch} onChange={(event) => setAssignmentSearch(event.target.value)} placeholder="Search destination question wording…" aria-label="Search questions to assign recovered replies" />
+                <select className={input} value={assignmentChapter} onChange={(event) => setAssignmentChapter(event.target.value)} aria-label="Filter destination questions by chapter">
+                  <option value="all">All chapters</option>
+                  {(bank.data?.[reviewApp === "all" ? "romantic" : reviewApp] ?? []).map((chapter) => <option key={chapter.id} value={chapter.id}>{chapter.title}</option>)}
                 </select>
               </div>
               {report.unmatchedEntries.length > 0 && (
