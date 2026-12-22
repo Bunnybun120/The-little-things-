@@ -17,7 +17,8 @@ import { StudioWorkbench, type StudioExtended } from "./StudioWorkbench";
 import { SaveFeedback } from "@/components/app/SaveFeedback";
 import { useUnsavedChangesWarning } from "@/components/app/save-state";
 import { stableJson } from "@/lib/stable-json";
-import { ThemeAtelier, ThemeWardrobe } from "./ThemeRooms";\nimport { ReplyBubbleEditor } from "./ReplyBubbleEditor";
+import { ThemeAtelier, ThemeWardrobe } from "./ThemeRooms";
+import { ReplyBubbleEditor } from "./ReplyBubbleEditor";
 
 const DEFAULT_DESIGN: StudioDesign = {
   palette: { paper: "#fff8ef", ink: "#573e48", rose: "#c98d9f", berry: "#874d68", gold: "#c6a46a" },
@@ -29,7 +30,8 @@ const DEFAULT_DESIGN: StudioDesign = {
 const ROOMS = [
   { id: "overview", label: "Studio overview", note: "Your whole little world", icon: LayoutDashboard, group: "THE STUDIO" },
   { id: "page", label: "Page architect", note: "Visual canvas & composition", icon: PanelsTopLeft, group: "DESIGN ROOMS" },
-  { id: "palette", label: "Theme Atelier", note: "Build every detail of the atmosphere", icon: Palette, group: "DESIGN ROOMS" },\n  { id: "reply-bubbles", label: "Reply bubble atelier", note: "Upload chat backgrounds & style replies", icon: Mail, group: "DESIGN ROOMS" },
+  { id: "palette", label: "Theme Atelier", note: "Build every detail of the atmosphere", icon: Palette, group: "DESIGN ROOMS" },
+  { id: "reply-bubbles", label: "Reply bubble atelier", note: "Upload chat backgrounds & style replies", icon: Mail, group: "DESIGN ROOMS" },
   { id: "themes", label: "Theme wardrobe", note: "Create and save visual identities", icon: Flower2, group: "DESIGN ROOMS" },
   { id: "type", label: "Typography room", note: "The voice on the page", icon: Type, group: "DESIGN ROOMS" },
   { id: "ornaments", label: "Decoration archive", note: "Little details & layers", icon: Flower2, group: "DESIGN ROOMS" },
@@ -298,7 +300,8 @@ export function CreativeStudio({ room }: { room: string }) {
 
 
           {activeRoom === "themes" && <ThemeWardrobe design={design} setDesign={setDesign} />}
-          {activeRoom === "palette" && <ThemeAtelier design={design} setDesign={setDesign} />}\n          {activeRoom === "reply-bubbles" && <ReplyBubbleEditor design={design} setDesign={setDesign} />}
+          {activeRoom === "palette" && <ThemeAtelier design={design} setDesign={setDesign} />}
+          {activeRoom === "reply-bubbles" && <ReplyBubbleEditor design={design} setDesign={setDesign} />}
           {activeRoom === "history" && <div className="studio-panel-stack"><div className="studio-panel"><h3>The revision library</h3><p>Every successful publish creates its own named, restorable database record. Revisions no longer overwrite one shared JSON array, so simultaneous saves do not silently replace one another.</p><label className="studio-revision-name">Name the next revision<input className={input} value={revisionName} onChange={e=>setRevisionName(e.target.value)} placeholder="e.g. Rosewater homepage polish" /></label><button className={btn} onClick={publishDesign} disabled={save.isPending}>Save a named revision & publish</button></div><div className="studio-panel"><h3>Saved revisions · {revisionsQuery.data?.length ?? 0}</h3>{revisionsQuery.isLoading?<p>Opening the archive…</p>:!revisionsQuery.data?.length?<p>No revisions yet. Publish a design to create the first snapshot. The revision library migration must be applied to your Supabase project.</p>:revisionsQuery.data.map((r)=><div className="studio-revision-row" key={r.id}><div><b>{r.name}</b><small>{new Date(r.createdAt).toLocaleString()}</small></div><button className="studio-quiet-action" onClick={()=>{if(window.confirm(`Restore “${r.name}” into the editor? Your current unsaved work will be replaced.`))setDesign(r.design);}}>Restore to editor</button><button className="studio-quiet-action" onClick={()=>{setDesign(r.design);setRevisionName(`Restored copy of ${r.name}`);}}>Open as copy</button></div>)}</div></div>}
 
 
