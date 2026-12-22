@@ -359,7 +359,7 @@ export function QuestionsEditor() {
         </select>
         <button className={btn} disabled={addQuestion.isPending || !current} onClick={() => current && addQuestion.mutate({ chapterId: current.id })}>+ Add question</button>
         <button className={btnPrimary} disabled={addQuestion.isPending || !current} onClick={() => current && addQuestion.mutate({ chapterId: current.id, atTop: true })}>Add at top</button>
-        <label className="ml-auto flex items-center gap-2 text-sm"><input type="checkbox" checked={showArchived} onChange={(event) => { setShowArchived(event.target.checked); setOpenId(null); }} /> Show archived</label>
+        <label className="ml-auto flex items-center gap-2 text-sm"><input type="checkbox" checked={showArchived} onChange={(event) => { if (replyDraftDirty.current && !window.confirm("Discard the unsaved reply changes?")) return; replyDraftDirty.current = false; setShowArchived(event.target.checked); setOpenId(null); updateDirtyFromEditors(); }} /> Show archived</label>
       </div>
       <SaveFeedback status={status} lastSavedAt={lastSavedAt} error={saveError} />
 
