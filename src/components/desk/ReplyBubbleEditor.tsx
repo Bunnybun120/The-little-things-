@@ -87,7 +87,7 @@ export function ReplyBubbleEditor({ design, setDesign }: {
           <label className="block text-sm font-semibold">Background image</label>
           <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" disabled={uploading} onChange={event => { void upload(event.target.files?.[0]); event.currentTarget.value = ""; }} />
           <p className="text-xs text-muted-foreground">JPG, PNG, WebP, or GIF · up to 12 MB.</p>
-          {style.imageUrl && <button className="studio-quiet-action inline-flex items-center gap-2" onClick={() => patch({ imageUrl: undefined, storagePath: undefined })}><Trash2 size={15}/> Remove background from this reply style</button>}
+          {style.imageUrl && <button className="studio-quiet-action inline-flex items-center gap-2" onClick={() => { const next = { ...style }; delete next.imageUrl; delete next.storagePath; patch(next); }}><Trash2 size={15}/> Remove background from this reply style</button>}
           <label className="block text-sm font-semibold">Image fit
             <select className="mt-1 block w-full rounded-lg border bg-background p-2" value={style.fit ?? "cover"} onChange={e => patch({ fit: e.target.value as "cover" | "contain" })}>
               <option value="cover">Fill the bubble</option><option value="contain">Show the whole image</option>
