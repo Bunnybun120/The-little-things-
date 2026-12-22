@@ -85,12 +85,14 @@ function Jar() {
   const [currentId, setCurrentId] = useState<string | null>(null);
   const [memory, setMemory] = useState<JarMemory>({ favorites: [], answers: {}, remaining: [] });
   const [loaded, setLoaded] = useState(false);
+  const [loadedForKey, setLoadedForKey] = useState<string | null>(null);
   const [showFavorites, setShowFavorites] = useState(false);
   const [answerDraft, setAnswerDraft] = useState("");
 
   useEffect(() => {
     if (!authReady) return;
     setLoaded(false);
+    setLoadedForKey(null);
     setCloudLoadedFor(null);
     setCurrentId(null);
     setShowFavorites(false);
@@ -100,10 +102,11 @@ function Jar() {
       setMemory(raw ? parseJarMemory(JSON.parse(raw)) : { favorites: [], answers: {}, remaining: [] });
     } catch { setMemory({ favorites: [], answers: {}, remaining: [] }); }
     setLoaded(true);
+    setLoadedForKey(storageKey);
   }, [authReady, storageKey]);
 
   useEffect(() => {
-    if (!loaded || !userId || !jarMemoryQuery.isSuccess || cloudLoadedFor === userId) return;
+    if (!loaded || loadedForKey !== storageKey || !userId || !jarMemoryQuery.isSuccess || cloudLoadedFor === userId) return;
     const cloud = jarMemoryQuery.data ?? { favorites: [], answers: {}, remaining: [] };
     const merged: JarMemory = {
       favorites: [...new Set([...memory.favorites, ...cloud.favorites])],
@@ -112,16 +115,16 @@ function Jar() {
     };
     setMemory(merged);
     setCloudLoadedFor(userId);
-  }, [loaded, userId, jarMemoryQuery.isSuccess, jarMemoryQuery.data, cloudLoadedFor, memory]);
+  }, [loaded, loadedForKey, storageKey, userId, jarMemoryQuery.isSuccess, jarMemoryQuery.data, cloudLoadedFor, memory]);
 
   useEffect(() => {
-    if (!loaded) return;
+    if (!loaded || loadedForKey !== storageKey) return;
     try { window.localStorage.setItem(storageKey, JSON.stringify(memory)); }
     catch { /* The jar remains usable when browser storage is unavailable. */ }
     if (userId && cloudLoadedFor === userId && jarMemoryQuery.isSuccess) {
       syncMemory.mutate({ uid: userId, next: memory });
     }
-  }, [loaded, memory, storageKey, userId, cloudLoadedFor, jarMemoryQuery.isSuccess]);
+  }, [loaded, loadedForKey, memory, storageKey, userId, cloudLoadedFor, jarMemoryQuery.isSuccess]);
 
   const current = all.find((slip) => slip.id === currentId) ?? null;
   const favoriteSlips = all.filter((slip) => memory.favorites.includes(slip.id));
