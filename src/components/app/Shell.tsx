@@ -18,7 +18,8 @@ const correspondence = [
 
 const curiosities = [
   { to: "/jar", label: "The Little Question Jar", note: "Pick something unexpected", icon: Sparkles },
-  { to: "/bonus-game", label: "The Bonus Game", note: "322 little side quests", icon: Gamepad2 },\n  { to: "/keeps", label: "The Little Things", note: "Your private keepsake world", icon: BookHeart },
+  { to: "/bonus-game", label: "The Bonus Game", note: "322 little side quests", icon: Gamepad2 },
+  { to: "/keeps", label: "The Little Things", note: "Your private keepsake world", icon: BookHeart },
 ] as const;
 
 export function Shell({ children }: { children: ReactNode }) {
@@ -146,7 +147,7 @@ export function Shell({ children }: { children: ReactNode }) {
             return (
               <Link key={item.to} to={item.to} className={`house-nav-link ${active ? "is-current" : ""}`}>
                 <span className="nav-icon"><Icon size={17} strokeWidth={1.65} /></span>
-                <span className="nav-copy"><span>{item.to === "/jar" ? labels?.jar ?? item.label : labels?.bonus ?? item.label}</span><small>{item.note}</small></span>
+                <span className="nav-copy"><span>{item.to === "/jar" ? labels?.jar ?? item.label : item.to === "/bonus-game" ? labels?.bonus ?? item.label : item.label}</span><small>{item.note}</small></span>
                 <span className="nav-flourish" aria-hidden="true">›</span>
               </Link>
             );
