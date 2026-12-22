@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { bankQuery, interstitialsQuery, pickInterstitial, repliesQuery, settingsQuery, DEFAULT_MODE_DESCRIPTIONS, type Question, type Interstitial } from "@/lib/bank";
-import { TypedReply } from "./TypedReply";
+import { TypedReply } from "./TypedReply";\nimport { isCompletionCheckpoint } from "./conversation-state";
 import { AnswerInput } from "./AnswerInput";
 import { SaveFeedback } from "./SaveFeedback";
 import { useUnsavedChangesWarning } from "./save-state";
@@ -82,7 +82,7 @@ function Inner({ app, ch, q, userId }: { app: Kind; ch: number; q: number; userI
   const prev = () => (qi > 0 ? go(ci, qi - 1) : ci > 0 ? go(ci - 1, (chapters[ci - 1]?.questions.length ?? 1) - 1) : undefined);
   const skipped = [...answers.data.values()].filter((item) => item.status === "skipped").length;
 
-  if (done === total) {
+  if (isCompletionCheckpoint({ completed: done, total, chapterIndex: ci, chapterCount: chapters.length, questionIndex: qi, questionCount: chapter.questions.length })) {
     return (
       <div className="conversation-page">
         <article className="paper mx-auto max-w-2xl space-y-4 p-7 text-center md:p-10">
