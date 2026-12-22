@@ -56,7 +56,7 @@ export function TypedReply({ text, mode, charDelayMs, indicatorMs, motionDuratio
     backgroundSize: background.fit === "contain" ? "contain" : "cover",
     backgroundPosition: background.position ?? "center",
     backgroundRepeat: "no-repeat",
-  } : undefined;
+  } : {};
 
   const revealClass = phase === "writing" && (effective === "fade" || effective === "slide" || effective === "pop")
     ? ` reply-reveal-${effective}`
