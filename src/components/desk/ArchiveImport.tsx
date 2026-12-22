@@ -64,7 +64,7 @@ export function ArchiveImport() {
   const [reviewApp, setReviewApp] = useState<"all" | "romantic" | "friendship" | "jar">("all");
 
   const filterReviewEntries = (entries: ReviewEntry[]) => entries.filter((entry) => (reviewApp === "all" || entry.app === reviewApp) && (!reviewSearch.trim() || [entry.question, entry.answer, entry.reason, String(entry.number)].join(" ").toLocaleLowerCase().includes(reviewSearch.trim().toLocaleLowerCase())));
-  const questionChoices = (app: ReviewEntry["app"]) => (bank.data?.[app] ?? []).flatMap((chapter) => chapter.questions.map((question) => ({ id: question.id, text: question.text, chapter: chapter.title, subsection: question.subsection ?? "", type: question.type ?? "" })));
+  const questionChoices = (app: ReviewEntry["app"]) => (bank.data?.[app] ?? []).flatMap((chapter) => chapter.questions.map((question) => ({ id: question.id, text: question.text, chapter: chapter.title, subsection: question.subsection ?? "", type: question.qtype ?? "" })));
   const visibleQuestionChoices = (entry: ReviewEntry) => {
     const query = (matchSearch[entry.number] ?? "").trim().toLocaleLowerCase();
     return questionChoices(entry.app).filter((question) =>
