@@ -47,16 +47,19 @@ function makePreset(name: string, design: StudioDesign): ThemePreset {
 }
 
 function applyPreset(design: StudioDesign, preset: ThemePreset): StudioDesign {
-  return {
+  const next: StudioDesign = {
     ...design,
     palette: { ...preset.palette },
     font: preset.font,
     canvas: preset.canvas,
     ornaments: preset.ornaments,
-    ...(preset.pagePalettes ? { pagePalettes: clone(preset.pagePalettes) } : { pagePalettes: undefined }),
+    ...(preset.pagePalettes ? { pagePalettes: clone(preset.pagePalettes) } : {}),
     ...(preset.typography ? { typography: clone(preset.typography) } : {}),
     ...(preset.animationSettings ? { animationSettings: clone(preset.animationSettings), motion: preset.animationSettings.enabled } : {}),
   };
+  if (!preset.pagePalettes) delete next.pagePalettes;
+  if (!preset.typography) delete next.typography;
+  return next;
 }
 
 export function ThemeWardrobe({ design, setDesign }: { design: StudioDesign; setDesign: (value: StudioDesign) => void }) {
@@ -150,7 +153,7 @@ export function ThemeWardrobe({ design, setDesign }: { design: StudioDesign; set
 export function ThemeAtelier({ design, setDesign }: { design: StudioDesign; setDesign: (value: StudioDesign) => void }) {
   const [page, setPage] = useState<PageKey>("home");
   const [activeTab, setActiveTab] = useState<"color" | "type" | "layout" | "motion">("color");
-  const pagePalette = design.pagePalettes?.[page] ?? design.palette;
+  const pagePalette = page === "home" ? design.palette : design.pagePalettes?.[page] ?? design.palette;
   const typography = design.typography ?? { headingFamily: "'DM Serif Display', Georgia, serif", bodyFamily: "'DM Sans', sans-serif", headingScale: 100, bodyScale: 100, letterSpacing: 0, lineHeight: 1.65 };
   const motion = design.animationSettings ?? { enabled: design.motion, intensity: 55, speed: 100, hover: true, reveal: true };
   const updatePalette = (key: keyof Palette, value: string) => setDesign({ ...design, palette: { ...design.palette, [key]: value } });
