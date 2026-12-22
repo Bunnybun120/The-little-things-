@@ -228,6 +228,24 @@ function Jar() {
           <span className="ml-auto self-center text-xs text-muted-foreground">{answerCount} answer{answerCount === 1 ? "" : "s"} saved · no repeats until the jar cycles</span>
         </div>
       </div>
+      <section className="mt-7 grid gap-4 lg:grid-cols-[0.9fr_1.1fr]" aria-label="Daily question and question trails">
+        <div className="paper rounded-2xl p-5 md:p-6">
+          <span className="bubble-label text-mauve">A little thing for today · {today.toLocaleDateString(undefined, { month: "long", day: "numeric" })}</span>
+          <h2 className="mt-2 text-2xl">The Daily Little Thing</h2>
+          {dailySlip ? <><p className="mt-3 text-lg">{dailySlip.text}</p><p className="mt-2 text-xs text-muted-foreground">{dailySlip.chapter}</p><button disabled={!jarReady} onClick={() => openSlip(dailySlip)} className="mt-4 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">Open today's question ♡</button></> : <p className="mt-3 text-muted-foreground">The jar is still being filled.</p>}
+          <p className="mt-3 text-xs text-muted-foreground">The same question stays here all day, then a new little one appears tomorrow.</p>
+        </div>
+        <div className="paper rounded-2xl p-5 md:p-6">
+          <span className="bubble-label text-mauve">Follow a thread</span>
+          <h2 className="mt-2 text-2xl">Question Trails</h2>
+          <p className="mt-2 text-sm text-muted-foreground">Take a little detour through one chapter instead of pulling completely random slips.</p>
+          <div className="mt-4 grid gap-2 sm:grid-cols-2">
+            {trailGroups.map((group) => <button key={group.chapter} disabled={!jarReady} onClick={() => startTrail(group.slips)} className="rounded-xl border border-border/70 bg-background/65 p-3 text-left transition hover:border-primary">
+              <b className="block text-sm">{group.chapter}</b><span className="text-xs text-muted-foreground">{group.slips.length} little question{group.slips.length === 1 ? "" : "s"} · start this trail →</span>
+            </button>)}
+          </div>
+        </div>
+      </section>
       <p className="mt-4 font-hand text-sm text-muted-foreground">{userId ? "Your favorites, answers, and question queue sync to your account across devices." : "Guest saves stay on this browser. Sign in to sync your account jar across devices."}</p>{userId && (jarMemoryQuery.isError || syncError) && <div role="alert" className="mt-2 flex flex-wrap items-center gap-2 text-sm text-destructive"><span>Cloud sync is paused: {syncError ?? jarMemoryQuery.error?.message}</span><button className="rounded-lg border px-3 py-1 text-xs" onClick={() => { if (jarMemoryQuery.isError) void jarMemoryQuery.refetch(); else syncJarMemory({ uid: userId, next: memory }); }}>Try again</button></div>}
     </div>
   );
