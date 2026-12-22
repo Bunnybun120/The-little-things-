@@ -5,6 +5,7 @@ import { BookmarkCheck, Heart, Shuffle } from "lucide-react";
 import { bankQuery } from "@/lib/bank";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
+import { useUnsavedChangesWarning } from "@/components/app/save-state";
 
 type JarSlip = { id: string; chapter: string; text: string };
 type JarMemory = { favorites: string[]; answers: Record<string, string>; remaining: string[]; updatedAt?: string | undefined };
@@ -89,6 +90,8 @@ function Jar() {
   const [loadedForKey, setLoadedForKey] = useState<string | null>(null);
   const [showFavorites, setShowFavorites] = useState(false);
   const [answerDraft, setAnswerDraft] = useState("");
+  const [answerDraftDirty, setAnswerDraftDirty] = useState(false);
+  useUnsavedChangesWarning(answerDraftDirty);
 
   useEffect(() => {
     if (!authReady) return;
@@ -99,6 +102,7 @@ function Jar() {
     setCurrentId(null);
     setShowFavorites(false);
     setAnswerDraft("");
+    setAnswerDraftDirty(false);
     try {
       const raw = window.localStorage.getItem(storageKey) ?? (!userId ? window.localStorage.getItem(STORAGE_KEY) : null);
       setMemory(raw ? parseJarMemory(JSON.parse(raw)) : { favorites: [], answers: {}, remaining: [] });
@@ -137,10 +141,12 @@ function Jar() {
 
   useEffect(() => {
     setAnswerDraft(currentId ? memory.answers[currentId] ?? "" : "");
+    setAnswerDraftDirty(false);
   }, [currentId, memory.answers]);
 
   function pullNext() {
     if (!all.length) return;
+    if (answerDraftDirty && !window.confirm("Discard this unsaved jar answer and pull another question?")) return;
     let deck = memory.remaining.filter((id) => all.some((slip) => slip.id === id));
     if (!deck.length) deck = shuffle(all.filter((slip) => slip.id !== currentId).map((slip) => slip.id));
     const [next, ...rest] = deck;
@@ -154,9 +160,11 @@ function Jar() {
   function saveAnswer() {
     if (!current) return;
     setMemory((previous) => ({ ...previous, answers: { ...previous.answers, [current.id]: answerDraft }, updatedAt: new Date().toISOString() }));
+    setAnswerDraftDirty(false);
   }
 
   function openSlip(slip: JarSlip) {
+    if (answerDraftDirty && !window.confirm("Discard this unsaved jar answer and open another question?")) return;
     setCurrentId(slip.id);
     setShowFavorites(false);
   }
@@ -200,12 +208,12 @@ function Jar() {
               {memory.favorites.includes(current.id) ? "Saved to favorites" : "Keep this question"}
             </button>
             <label className="mt-6 block text-sm font-semibold" htmlFor="jar-answer">Your answer</label>
-            <textarea id="jar-answer" disabled={!jarReady} value={answerDraft} onChange={(event) => setAnswerDraft(event.target.value)}
+            <textarea id="jar-answer" disabled={!jarReady} value={answerDraft} onChange={(event) => { setAnswerDraft(event.target.value); setAnswerDraftDirty(true); }}
               placeholder="There's room for the long version..." rows={4}
               className="mt-2 w-full rounded-xl border border-border bg-background/80 p-3 text-foreground outline-none focus:ring-2 focus:ring-primary/40" />
             <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs text-muted-foreground">{userId ? (jarMemoryQuery.isError || syncError ? "Saved on this device; account sync is paused." : cloudLoadedFor !== userId || syncMemory.isPending ? "Syncing your jar…" : "Saved to your account and this browser.") : "Saved on this browser when you tap save."}</span>
-              <button disabled={!jarReady} onClick={saveAnswer} className="rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">Save my answer</button>
+              <button disabled={!jarReady || !answerDraftDirty} onClick={saveAnswer} className="rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">Save my answer</button>
             </div>
           </div>
         ) : <p className="font-hand text-lg text-mauve">The jar is full of folded little slips. Go on, pull one out ♡</p>}
