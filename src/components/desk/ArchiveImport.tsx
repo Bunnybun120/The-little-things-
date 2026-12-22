@@ -53,6 +53,11 @@ export function ArchiveImport() {
   const [selectedQuestions, setSelectedQuestions] = useState<Record<number, string>>({});
   const [savingEntry, setSavingEntry] = useState<number | null>(null);
   const [reviewSearch, setReviewSearch] = useState("");
+  const savedMatches = useQuery({ queryKey: ["recovered-reply-matches"], queryFn: async () => {
+    const { data, error } = await supabase.from("recovered_reply_matches").select("archive_number,app,question_id,question_text");
+    if (error) throw error;
+    return new Map(data.map((row) => [row.app + ":" + row.archive_number, row]));
+  } });
   const [reviewApp, setReviewApp] = useState<"all" | "romantic" | "friendship" | "jar">("all");
 
   const filterReviewEntries = (entries: ReviewEntry[]) => entries.filter((entry) => (reviewApp === "all" || entry.app === reviewApp) && (!reviewSearch.trim() || [entry.question, entry.answer, entry.reason, String(entry.number)].join(" ").toLocaleLowerCase().includes(reviewSearch.trim().toLocaleLowerCase())));
@@ -64,6 +69,9 @@ export function ArchiveImport() {
     if (!body) { toast.error("Add an answer before saving."); return; }
     setSavingEntry(entry.number);
     try {
+      const { error: matchError } = await supabase.from("recovered_reply_matches").upsert({ archive_number: entry.number, app: entry.app, question_id: questionId, question_text: entry.question }, { onConflict: "app,archive_number" });
+      if (matchError) throw matchError;
+      await queryClient.invalidateQueries({ queryKey: ["recovered-reply-matches"] });
       const [publishedCheck, draftCheck] = await Promise.all([
         supabase.from("published_replies").select("question_id").eq("question_id", questionId).maybeSingle(),
         supabase.from("reply_drafts").select("question_id").eq("question_id", questionId).maybeSingle(),
@@ -112,12 +120,15 @@ export function ArchiveImport() {
 
   const runImport = useMutation({
     mutationFn: async (): Promise<Report> => {
-      const [chaptersResult, publishedRecords, draftRecords] = await Promise.all([
+      const [chaptersResult, publishedRecords, draftRecords, savedMatchResult] = await Promise.all([
         supabase.from("chapters").select("id,app,position"),
         loadExistingRecords("published_replies"),
         loadExistingRecords("reply_drafts"),
+        supabase.from("recovered_reply_matches").select("archive_number,app,question_id,question_text"),
       ]);
       if (chaptersResult.error) throw chaptersResult.error;
+      if (savedMatchResult.error) throw savedMatchResult.error;
+      const savedMatchMap = new Map(savedMatchResult.data.map((row) => [row.app + ":" + row.archive_number, row]));
 
       const publishedIds = new Set(publishedRecords.keys());
       const draftIds = new Set(draftRecords.keys());
@@ -163,7 +174,9 @@ export function ArchiveImport() {
         const app = expectedApp(item.number);
         const key = `${app}:${normalize(item.text)}`;
         const matches = byText.get(key) ?? [];
-        let question = matches.length === 1 ? matches[0] : undefined;
+        const savedMatch = savedMatchMap.get(app + ":" + item.number);
+        let question = savedMatch ? questionRows.find((row) => row.id === savedMatch.question_id && chapterApps.get(row.chapter_id)?.app === app) : undefined;
+        if (!question) question = matches.length === 1 ? matches[0] : undefined;
 
         // A handful of prompts intentionally repeat. Use the archive's global
         // question number only to disambiguate those exact-text matches.
@@ -187,6 +200,10 @@ export function ArchiveImport() {
             reason: !item.answer.trim() ? "The recovered entry has no answer text." : "No safe exact-wording match was found in this app's question bank.",
           });
           continue;
+        }
+        if (!savedMatch) {
+          const { error: rememberError } = await supabase.from("recovered_reply_matches").upsert({ archive_number: item.number, app, question_id: question.id, question_text: item.text }, { onConflict: "app,archive_number" });
+          if (rememberError) throw rememberError;
         }
         candidates.push({
           question_id: question.id,
@@ -267,6 +284,7 @@ export function ArchiveImport() {
       <button className="question-send" disabled={runImport.isPending} onClick={() => runImport.mutate()}>
         {runImport.isPending ? "Checking and importing… please keep this room open" : "Import missing replies safely ♡"}
       </button>
+      {savedMatches.isError && <p role="alert" className="text-sm text-destructive">Saved question matches could not be loaded: {savedMatches.error.message}</p>}
       {runImport.isError && <p role="alert" className="text-sm text-destructive">{runImport.error.message}</p>}
       {report && (
         <div className="rounded-xl border border-border bg-background/60 p-4">
