@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 
 type JarSlip = { id: string; chapter: string; text: string };
-type JarMemory = { favorites: string[]; answers: Record<string, string>; remaining: string[] };
+type JarMemory = { favorites: string[]; answers: Record<string, string>; remaining: string[]; updatedAt?: string };
 const STORAGE_KEY = "little-things-question-jar-v1";
 
 function parseJarMemory(value: unknown): JarMemory {
@@ -16,6 +16,7 @@ function parseJarMemory(value: unknown): JarMemory {
     favorites: Array.isArray(source.favorites) ? source.favorites.filter((id): id is string => typeof id === "string") : [],
     answers: source.answers && typeof source.answers === "object" && !Array.isArray(source.answers) ? source.answers as Record<string, string> : {},
     remaining: Array.isArray(source.remaining) ? source.remaining.filter((id): id is string => typeof id === "string") : [],
+    updatedAt: typeof source.updatedAt === "string" ? source.updatedAt : undefined,
   };
 }
 
@@ -54,9 +55,9 @@ function Jar() {
     enabled: authReady && Boolean(userId),
     queryFn: async () => {
       if (!userId) return null;
-      const { data, error } = await supabase.from("question_jar_memories").select("favorites,answers,remaining").eq("user_id", userId).maybeSingle();
+      const { data, error } = await supabase.from("question_jar_memories").select("favorites,answers,remaining,updated_at").eq("user_id", userId).maybeSingle();
       if (error) throw error;
-      return data ? parseJarMemory(data) : null;
+      return data ? parseJarMemory({ ...data, updatedAt: data.updated_at }) : null;
     },
   });
   const [cloudLoadedFor, setCloudLoadedFor] = useState<string | null>(null);
@@ -141,14 +142,14 @@ function Jar() {
     const [next, ...rest] = deck;
     if (next) {
       setCurrentId(next);
-      setMemory((previous) => ({ ...previous, remaining: rest }));
+      setMemory((previous) => ({ ...previous, remaining: rest, updatedAt: new Date().toISOString() }));
       setShowFavorites(false);
     }
   }
 
   function saveAnswer() {
     if (!current) return;
-    setMemory((previous) => ({ ...previous, answers: { ...previous.answers, [current.id]: answerDraft } }));
+    setMemory((previous) => ({ ...previous, answers: { ...previous.answers, [current.id]: answerDraft }, updatedAt: new Date().toISOString() }));
   }
 
   function openSlip(slip: JarSlip) {
@@ -186,6 +187,7 @@ function Jar() {
             <p className="question-jar-prompt">{current.text}</p>
             <button onClick={() => setMemory((previous) => ({
               ...previous,
+              updatedAt: new Date().toISOString(),
               favorites: previous.favorites.includes(current.id)
                 ? previous.favorites.filter((id) => id !== current.id)
                 : [...previous.favorites, current.id],
