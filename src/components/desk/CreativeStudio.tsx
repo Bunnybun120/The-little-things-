@@ -17,6 +17,7 @@ import { StudioWorkbench, type StudioExtended } from "./StudioWorkbench";
 import { SaveFeedback } from "@/components/app/SaveFeedback";
 import { useUnsavedChangesWarning } from "@/components/app/save-state";
 import { stableJson } from "@/lib/stable-json";
+import { ThemeAtelier, ThemeWardrobe } from "./ThemeRooms";
 
 const DEFAULT_DESIGN: StudioDesign = {
   palette: { paper: "#fff8ef", ink: "#573e48", rose: "#c98d9f", berry: "#874d68", gold: "#c6a46a" },
@@ -28,7 +29,7 @@ const DEFAULT_DESIGN: StudioDesign = {
 const ROOMS = [
   { id: "overview", label: "Studio overview", note: "Your whole little world", icon: LayoutDashboard, group: "THE STUDIO" },
   { id: "page", label: "Page architect", note: "Visual canvas & composition", icon: PanelsTopLeft, group: "DESIGN ROOMS" },
-  { id: "palette", label: "Color atelier", note: "Color & atmosphere", icon: Palette, group: "DESIGN ROOMS" },
+  { id: "palette", label: "Theme Atelier", note: "Build every detail of the atmosphere", icon: Palette, group: "DESIGN ROOMS" },
   { id: "themes", label: "Theme wardrobe", note: "Create and save visual identities", icon: Flower2, group: "DESIGN ROOMS" },
   { id: "type", label: "Typography room", note: "The voice on the page", icon: Type, group: "DESIGN ROOMS" },
   { id: "ornaments", label: "Decoration archive", note: "Little details & layers", icon: Flower2, group: "DESIGN ROOMS" },
@@ -49,21 +50,6 @@ const ROOMS = [
 ] as const;
 
 
-const paletteFields: { key: keyof StudioDesign["palette"]; label: string; hint: string }[] = [
-  { key: "paper", label: "Paper", hint: "The page beneath everything" },
-  { key: "ink", label: "Ink", hint: "Body text and quiet details" },
-  { key: "rose", label: "Rose", hint: "Buttons and highlighted moments" },
-  { key: "berry", label: "Berry", hint: "Headings and important accents" },
-  { key: "gold", label: "Antique gold", hint: "Ornaments and tiny flourishes" },
-];
-
-const DEFAULT_THEME_PRESETS: ThemePreset[] = [
-  { id: "rosewater", name: "Rosewater Blush", palette: { paper: "#fff8ef", ink: "#573e48", rose: "#eabcc9", berry: "#874d68", gold: "#c6a46a" }, font: "serif", canvas: "comfortable", ornaments: "layered" },
-  { id: "library", name: "Antique Library", palette: { paper: "#f2e6cf", ink: "#49372d", rose: "#bd9472", berry: "#684735", gold: "#b28b45" }, font: "classic", canvas: "comfortable", ornaments: "maximal" },
-  { id: "lavender", name: "Lavender Correspondence", palette: { paper: "#f8f1f8", ink: "#51445a", rose: "#c8b3d5", berry: "#715b80", gold: "#b99b72" }, font: "classic", canvas: "comfortable", ornaments: "layered" },
-  { id: "peach", name: "Peach & Sage", palette: { paper: "#fff5e9", ink: "#4f5144", rose: "#edc1a9", berry: "#8b685f", gold: "#b69b69" }, font: "handwritten", canvas: "wide", ornaments: "maximal" },
-];
-
 export function CreativeStudio({ room }: { room: string }) {
   const qc = useQueryClient();
   const bank = useQuery(ownerBankQuery);
@@ -71,8 +57,6 @@ export function CreativeStudio({ room }: { room: string }) {
   const [design, setDesign] = useState<StudioDesign>(DEFAULT_DESIGN);
   const [loaded, setLoaded] = useState(false);
   const [viewport, setViewport] = useState<"desktop" | "tablet" | "mobile">("desktop");
-  const [themeName, setThemeName] = useState("");
-  const [themePage, setThemePage] = useState<"home" | "romantic" | "friendship" | "jar" | "bonus">("home");
   const [revisionName, setRevisionName] = useState("");
   const [draftStatus, setDraftStatus] = useState<"idle" | "unsaved" | "saving" | "saved" | "error">("idle");
   const [draftSavedAt, setDraftSavedAt] = useState<string | null>(null);
@@ -313,7 +297,8 @@ export function CreativeStudio({ room }: { room: string }) {
           {activeRoom === "components" && <StudioWorkbench initialTab="components" value={design as StudioDesign & StudioExtended} onChange={(v) => setDesign((d) => ({ ...d, ...v }))} onSaveDraft={saveDraftNow} onPublish={publishDesign} onRestore={restorePublished} onLoadDraft={loadDraft} hasDraft={!!draftQuery.data} canSaveDraft={!draftQuery.isLoading && !draftQuery.error} />}
 
 
-          {activeRoom === "themes" && <ThemeWardrobe design={design} savedPresets={draftQuery.data?.design.themePresets} setDesign={setDesign} themeName={themeName} setThemeName={setThemeName} themePage={themePage} setThemePage={setThemePage} />}
+          {activeRoom === "themes" && <ThemeWardrobe design={design} setDesign={setDesign} />}
+          {activeRoom === "palette" && <ThemeAtelier design={design} setDesign={setDesign} />}
           {activeRoom === "history" && <div className="studio-panel-stack"><div className="studio-panel"><h3>The revision library</h3><p>Every successful publish creates its own named, restorable database record. Revisions no longer overwrite one shared JSON array, so simultaneous saves do not silently replace one another.</p><label className="studio-revision-name">Name the next revision<input className={input} value={revisionName} onChange={e=>setRevisionName(e.target.value)} placeholder="e.g. Rosewater homepage polish" /></label><button className={btn} onClick={publishDesign} disabled={save.isPending}>Save a named revision & publish</button></div><div className="studio-panel"><h3>Saved revisions · {revisionsQuery.data?.length ?? 0}</h3>{revisionsQuery.isLoading?<p>Opening the archive…</p>:!revisionsQuery.data?.length?<p>No revisions yet. Publish a design to create the first snapshot. The revision library migration must be applied to your Supabase project.</p>:revisionsQuery.data.map((r)=><div className="studio-revision-row" key={r.id}><div><b>{r.name}</b><small>{new Date(r.createdAt).toLocaleString()}</small></div><button className="studio-quiet-action" onClick={()=>{if(window.confirm(`Restore “${r.name}” into the editor? Your current unsaved work will be replaced.`))setDesign(r.design);}}>Restore to editor</button><button className="studio-quiet-action" onClick={()=>{setDesign(r.design);setRevisionName(`Restored copy of ${r.name}`);}}>Open as copy</button></div>)}</div></div>}
 
           {activeRoom === "palette" && <div className="studio-panel-stack"><div className="studio-panel"><h3>The house palette</h3><p>These colors apply across the site and are saved as one design setting. Choose the little swatches or enter a precise color value.</p><div className="studio-palette-list">{paletteFields.map((f) => <label key={f.key} className="studio-color-row"><input type="color" value={design.palette[f.key]} onChange={(e) => patchPalette(f.key, e.target.value)} /><span><b>{f.label}</b><small>{f.hint}</small></span><code>{design.palette[f.key].toUpperCase()}</code></label>)}</div><div className="studio-swatch-preview">{Object.entries(design.palette).map(([k, v]) => <span key={k} style={{ background: v }} title={`${k}: ${v}`} />)}</div></div><div className="studio-panel"><h3>Palette notes</h3><p>Keep text contrast strong. Decorative gold and pale pink should be accents, never the only color carrying important information.</p><button className={btn} onClick={() => setDesign({ ...design, palette: DEFAULT_DESIGN.palette })}>Restore signature palette</button></div></div>}
@@ -335,14 +320,4 @@ export function CreativeStudio({ room }: { room: string }) {
       </div>
     </div>
   );
-}
-
-
-type ThemePreset = NonNullable<StudioDesign["themePresets"]>[number];
-function ThemeWardrobe({ design, savedPresets, setDesign, themeName, setThemeName, themePage, setThemePage }: { design: StudioDesign; savedPresets: ThemePreset[] | undefined; setDesign: (v: StudioDesign) => void; themeName: string; setThemeName: (v: string) => void; themePage: "home" | "romantic" | "friendship" | "jar" | "bonus"; setThemePage: (v: "home" | "romantic" | "friendship" | "jar" | "bonus") => void }) {
-  const presets: ThemePreset[] = savedPresets ?? design.themePresets ?? DEFAULT_THEME_PRESETS;
-  const savePresets = (next: ThemePreset[]) => setDesign({ ...design, themePresets: next });
-  const apply = (t: ThemePreset) => setDesign({ ...design, palette: { ...t.palette }, font: t.font, canvas: t.canvas, ornaments: t.ornaments });
-  const saveCurrent = () => { const name = themeName.trim(); if (!name) return; const next = [...presets.filter(p => p.name.toLowerCase() !== name.toLowerCase()), { id: `custom-${Date.now()}`, name, palette: { ...design.palette }, font: design.font, canvas: design.canvas, ornaments: design.ornaments }]; savePresets(next); setThemeName(""); };
-  return <div className="studio-panel-stack"><div className="studio-panel"><h3>The theme wardrobe</h3><p>Presets are kept in the saved Studio draft, so they return when you reopen the editor. Publishing is still a separate step and is required only to change the live site.</p><div className="studio-theme-grid">{presets.map(t=><article className="studio-theme-card" key={t.id}><div className="studio-theme-swatches">{Object.values(t.palette).map((c,i)=><span key={i} style={{background:c}} />)}</div><b>{t.name}</b><small>{t.font} · {t.ornaments} · {t.canvas}</small><button className="studio-quiet-action" onClick={()=>apply(t)}>Apply theme</button>{t.id.startsWith("custom-")&&<button className="studio-quiet-action" onClick={()=>savePresets(presets.filter(p=>p.id!==t.id))}>Delete saved theme</button>}</article>)}</div></div><div className="studio-panel"><h3>Keep this look</h3><p>Save the current palette, typography and canvas settings as a reusable theme.</p><label className="studio-revision-name">Theme name<input className="studio-input" value={themeName} onChange={e=>setThemeName(e.target.value)} placeholder="A name for this little atmosphere" /></label><button className="studio-save-button" onClick={saveCurrent} disabled={!themeName.trim()}>Save current design as theme</button></div><div className="studio-panel"><h3>Different atmosphere for each room</h3><p>Set a separate five-color palette for each visitor experience. Any page without its own palette inherits the house palette.</p><label className="studio-revision-name">Choose a page<select value={themePage} onChange={e=>setThemePage(e.target.value as typeof themePage)}><option value="home">The Front Porch</option><option value="romantic">The Maybe-More File</option><option value="friendship">The Friend-Shaped File</option><option value="jar">The Little Question Jar</option><option value="bonus">The Bonus Game</option></select></label><div className="studio-palette-list">{paletteFields.map(f=><label className="studio-color-row" key={f.key}><input type="color" value={design.pagePalettes?.[themePage]?.[f.key] ?? design.palette[f.key]} onChange={e=>setDesign({...design,pagePalettes:{...design.pagePalettes,[themePage]:{...(design.pagePalettes?.[themePage]??design.palette),[f.key]:e.target.value}}})}/><span><b>{f.label}</b><small>{f.hint}</small></span><code>{(design.pagePalettes?.[themePage]?.[f.key] ?? design.palette[f.key]).toUpperCase()}</code></label>)}</div><button className="studio-quiet-action" onClick={()=>{const pagePalettes={...design.pagePalettes};delete pagePalettes[themePage];setDesign({...design,pagePalettes});}}>Use house palette on this page</button></div></div>;
 }
