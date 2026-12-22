@@ -295,7 +295,7 @@ export function ArchiveImport() {
                 <input className={input} type="search" value={assignmentSearch} onChange={(event) => setAssignmentSearch(event.target.value)} placeholder="Search destination question wording…" aria-label="Search questions to assign recovered replies" />
                 <select className={input} value={assignmentChapter} onChange={(event) => setAssignmentChapter(event.target.value)} aria-label="Filter destination questions by chapter">
                   <option value="all">All chapters</option>
-                  {(bank.data?.[reviewApp === "all" ? "romantic" : reviewApp] ?? []).map((chapter) => <option key={chapter.id} value={chapter.id}>{chapter.title}</option>)}
+                  {(["romantic", "friendship", "jar"] as const).filter((section) => reviewApp === "all" || reviewApp === section).flatMap((section) => (bank.data?.[section] ?? []).map((chapter) => <option key={chapter.id} value={chapter.id}>{section === "romantic" ? "Romantic" : section === "friendship" ? "Friendship" : "Question jar"} · {chapter.title}</option>))}
                 </select>
               </div>
               {report.unmatchedEntries.length > 0 && (
