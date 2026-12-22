@@ -18,8 +18,8 @@ describe("TypedReply", () => {
   });
 
   it("shows instant replies without a typing delay", () => {
-    render(<TypedReply text="A little answer ♡" mode="instant" charDelayMs={10} indicatorMs={1000} />);
-    expect(screen.getByText("A little answer ♡")).toBeTruthy();
+    const { container } = render(<TypedReply text="A little answer ♡" mode="instant" charDelayMs={10} indicatorMs={1000} />);
+    expect(container.textContent).toContain("A little answer ♡");
     expect(screen.queryByText("typing…")).toBeNull();
   });
 
@@ -28,12 +28,12 @@ describe("TypedReply", () => {
     expect(screen.getByText("typing…")).toBeTruthy();
     act(() => { vi.advanceTimersByTime(100); });
     expect(container.querySelector(".reply-reveal-fade")).toBeTruthy();
-    expect(screen.getByText("A soft little reveal.")).toBeTruthy();
+    expect(container.textContent).toContain("A soft little reveal.");
   });
 
   it("restarts when the selected animation changes", () => {
     const { rerender, container } = render(<TypedReply text="A changing reply." mode="instant" charDelayMs={10} indicatorMs={100} />);
-    expect(screen.getByText("A changing reply.")).toBeTruthy();
+    expect(container.textContent).toContain("A changing reply.");
     rerender(<TypedReply text="A changing reply." mode="slide" charDelayMs={10} indicatorMs={100} />);
     expect(screen.getByText("typing…")).toBeTruthy();
     act(() => { vi.advanceTimersByTime(100); });
@@ -42,8 +42,8 @@ describe("TypedReply", () => {
 
   it("respects the visitor's reduced-motion preference", () => {
     vi.mocked(window.matchMedia).mockReturnValue({ matches: true } as MediaQueryList);
-    render(<TypedReply text="No motion needed." mode="typing" charDelayMs={10} indicatorMs={1000} />);
-    expect(screen.getByText("No motion needed.")).toBeTruthy();
+    const { container } = render(<TypedReply text="No motion needed." mode="typing" charDelayMs={10} indicatorMs={1000} />);
+    expect(container.textContent).toContain("No motion needed.");
     expect(screen.queryByText("typing…")).toBeNull();
   });
 });
