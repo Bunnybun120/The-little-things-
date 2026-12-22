@@ -1045,5 +1045,5 @@ html[style*="--studio-body-font"] .house-content { letter-spacing:var(--studio-l
 @media(max-width:600px) { .archive-import-run { width:100%; } .studio-reply-preview-heading { align-items:stretch; } .studio-reply-preview-heading label,.studio-reply-preview-heading select { width:100%; } }
 
 /* Global workshop toggles now control the same visitor-facing effects. */
-html[data-studio-reveal="off"] .fade-in { animation:none!important; }
+html[data-studio-reveal="off"] .fade-in, html[data-studio-reveal="off"] .reply-reveal-fade, html[data-studio-reveal="off"] .reply-reveal-slide, html[data-studio-reveal="off"] .reply-reveal-pop { animation:none!important; }
 html[data-studio-hover="off"] .lift:hover { transform:none!important; box-shadow:inherit!important; }
