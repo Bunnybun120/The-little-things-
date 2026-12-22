@@ -76,6 +76,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           answer?: string
           created_at?: string
@@ -235,11 +236,30 @@ export type Database = {
           },
         ]
       }
-      recovered_reply_matches: {
-        Row: { app: string; archive_number: number; created_at: string; id: string; question_id: string; question_text: string; updated_at: string }
-        Insert: { app: string; archive_number: number; created_at?: string; id?: string; question_id: string; question_text: string; updated_at?: string }
-        Update: { app?: string; archive_number?: number; created_at?: string; id?: string; question_id?: string; question_text?: string; updated_at?: string }
-        Relationships: [{ foreignKeyName: "recovered_reply_matches_question_id_fkey"; columns: ["question_id"]; isOneToOne: false; referencedRelation: "questions"; referencedColumns: ["id"] }]
+      question_jar_memories: {
+        Row: {
+          answers: NonNullable<Json>
+          favorites: NonNullable<Json>
+          remaining: NonNullable<Json>
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          answers?: NonNullable<Json>
+          favorites?: NonNullable<Json>
+          remaining?: NonNullable<Json>
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          answers?: NonNullable<Json>
+          favorites?: NonNullable<Json>
+          remaining?: NonNullable<Json>
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       questions: {
         Row: {
@@ -307,6 +327,45 @@ export type Database = {
           },
         ]
       }
+      recovered_reply_matches: {
+        Row: {
+          app: string
+          archive_number: number
+          created_at: string
+          id: string
+          question_id: string
+          question_text: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          app: string
+          archive_number: number
+          created_at?: string
+          id?: string
+          question_id: string
+          question_text: string
+          updated_at?: string
+        }
+        Update: {
+          app?: string
+          archive_number?: number
+          created_at?: string
+          id?: string
+          question_id?: string
+          question_text?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recovered_reply_matches_question_id_fkey"
+            columns: ["question_id"]
+            isOneToOne: false
+            referencedRelation: "questions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       reply_drafts: {
         Row: {
           body: string
@@ -362,30 +421,6 @@ export type Database = {
         }
         Relationships: []
       }
-      studio_revisions: {
-        Row: {
-          id: string
-          name: string
-          design: Json
-          created_by: string | null
-          created_at: string
-        }
-        Insert: {
-          id?: string
-          name: string
-          design: Json
-          created_by?: string | null
-          created_at?: string
-        }
-        Update: {
-          id?: string
-          name?: string
-          design?: Json
-          created_by?: string | null
-          created_at?: string
-        }
-        Relationships: []
-      }
       site_settings: {
         Row: {
           key: string
@@ -402,6 +437,31 @@ export type Database = {
           key?: string
           updated_at?: string
           value?: NonNullable<Json>
+        }
+        Relationships: []
+      }
+      studio_revisions: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          design: NonNullable<Json>
+          id: string
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          design: NonNullable<Json>
+          id?: string
+          name: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          design?: NonNullable<Json>
+          id?: string
+          name?: string
         }
         Relationships: []
       }
@@ -437,8 +497,20 @@ export type Database = {
         Returns: boolean
       }
       publish_studio_design: {
-        Args: { p_design: Json; p_name?: string | null }
-        Returns: Database["public"]["Tables"]["studio_revisions"]["Row"]
+        Args: { p_design: Json; p_name?: string }
+        Returns: {
+          created_at: string
+          created_by: string | null
+          design: NonNullable<Json>
+          id: string
+          name: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "studio_revisions"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
     }
     Enums: {
