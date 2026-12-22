@@ -42,7 +42,7 @@ export function TypedReply({ text, mode, charDelayMs, indicatorMs, label = "My t
   }, [phase, shown, paras, effective, text.length, paragraphs.length, charDelayMs]);
 
   const skip = () => { setShown(text.length); setParas(paragraphs.length); setPhase("done"); };
-  const visible = phase === "done" ? text : effective === "paragraph" ? paragraphs.slice(0, paras).join("\n\n") : text.slice(0, shown);
+  const visible = phase === "done" || effective === "fade" || effective === "slide" || effective === "pop" ? text : effective === "paragraph" ? paragraphs.slice(0, paras).join("\n\n") : text.slice(0, shown);
 
   const revealClass = phase === "writing" && (effective === "fade" || effective === "slide" || effective === "pop")
     ? ` reply-reveal-${effective}`
