@@ -91,6 +91,8 @@ export function applyStudioDesign(
   }
   if (design.animationSettings) {
     root.dataset["studioAnimations"] = design.animationSettings.enabled ? "on" : "off";
+    root.dataset["studioHover"] = design.animationSettings.hover ? "on" : "off";
+    root.dataset["studioReveal"] = design.animationSettings.reveal ? "on" : "off";
     root.style.setProperty("--studio-motion-intensity", String(design.animationSettings.intensity / 100));
     root.style.setProperty("--studio-motion-speed", `${100 / Math.max(50, design.animationSettings.speed)}s`);
   }
