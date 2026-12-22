@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { settingsQuery, interstitialsQuery } from "@/lib/bank";
+import { ownerBankQuery } from "./shared";
 import { btn, btnPrimary, input, APP_LABEL } from "./shared";
 import { ReorderHandle } from "./ReorderHandle";
 import { SaveFeedback } from "@/components/app/SaveFeedback";
@@ -26,13 +27,18 @@ export function InterstitialsEditor() {
   const qc = useQueryClient();
   const list = useQuery(interstitialsQuery("desk"));
   const settings = useQuery(settingsQuery);
+  const bank = useQuery(ownerBankQuery);
   const [body, setBody] = useState("");
   const [trigger, setTrigger] = useState("random");
   const [everyN, setEveryN] = useState(7);
   const [targetApp, setTargetApp] = useState<App | "">("");
+  const [targetChapterId, setTargetChapterId] = useState("");
+  const [targetQuestionId, setTargetQuestionId] = useState("");
   const [dirty, setDirty] = useState(false);
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const targetQuestionApp = APPS.find((app) => bank.data?.[app].some((chapter) => chapter.questions.some((question) => question.id === targetQuestionId))) ?? null;
+  const targetChapterApp = APPS.find((app) => bank.data?.[app].some((chapter) => chapter.id === targetChapterId)) ?? null;
   useUnsavedChangesWarning(dirty);
 
   const invalidate = async () => {
@@ -58,7 +64,9 @@ export function InterstitialsEditor() {
         body,
         trigger_type: trigger,
         every_n: trigger === "random" || trigger === "milestone" ? everyN : null,
-        app: targetApp || null,
+        app: targetApp || (trigger === "after_question" ? targetQuestionApp : trigger === "chapter_end" ? targetChapterApp : null),
+        chapter_id: trigger === "chapter_end" ? targetChapterId || null : null,
+        question_id: trigger === "after_question" ? targetQuestionId || null : null,
         published: true,
         position: (list.data?.length ?? 0),
       }).select("id").single();
@@ -119,7 +127,7 @@ export function InterstitialsEditor() {
     const error = list.error ?? settings.error;
     return <p role="alert" className="text-destructive">The interruption library could not be loaded: {error?.message}</p>;
   }
-  if (!list.data || !settings.data) return <p className="font-hand text-mauve">Sorting through the interruptions…</p>;
+  if (!list.data || !settings.data || !bank.data) return <p className="font-hand text-mauve">Sorting through the interruptions…</p>;
   const ordered = [...list.data].sort((a, b) => a.position - b.position);
   const busy = create.isPending || update.isPending || remove.isPending || setFrequency.isPending || reorder.isPending;
   const status = busy ? "saving" : saveError ? "error" : dirty ? "unsaved" : lastSavedAt ? "saved" : "idle";
