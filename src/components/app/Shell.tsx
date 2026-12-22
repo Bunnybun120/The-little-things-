@@ -201,6 +201,7 @@ export function Shell({ children }: { children: ReactNode }) {
           })}
           <Link to="/jar" className={pathname.startsWith("/jar") ? "is-current" : ""}><Sparkles size={15} /> {labels?.jar ?? "Question Jar"}</Link>
           <Link to="/bonus-game" className={pathname.startsWith("/bonus-game") ? "is-current" : ""}><Gamepad2 size={15} /> {labels?.bonus ?? "Bonus Game"}</Link>
+          <Link to="/keeps" className={pathname.startsWith("/keeps") ? "is-current" : ""}><BookHeart size={15} /> Little Things</Link>
         </nav>
         <main className="house-content">
           {siteSettings.isError && (
