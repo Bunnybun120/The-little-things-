@@ -9,7 +9,7 @@ export type Reply = Tables<"published_replies">;
 export type Interstitial = Tables<"interstitials">;
 export type ChapterWithQs = Chapter & { questions: Question[] };
 
-export type RevealMode = "instant" | "indicator" | "typing" | "paragraph";
+export type RevealMode = "instant" | "indicator" | "typing" | "paragraph" | "fade" | "slide" | "pop";
 export type RevealSettings = { mode: RevealMode; charDelayMs: number; indicatorMs: number };
 export type AppsSettings = Record<"romantic" | "friendship", { title: string; intro: string }>;
 export type StudioDecoration = { id: string; glyph: string; label: string; x: number; y: number; size: number; rotate: number; opacity: number; page: string; visible: boolean; animation?: "none" | "float" | "sway" | "twinkle"; positions?: Record<string, { x: number; y: number; size: number }>; assetId?: string };
