@@ -112,8 +112,12 @@ export function BonusGameEditor() {
     setOptions((items) => {
       const destination = index + direction;
       if (destination < 0 || destination >= items.length) return items;
+      const current = items[index];
+      const target = items[destination];
+      if (current === undefined || target === undefined) return items;
       const next = [...items];
-      [next[index], next[destination]] = [next[destination], next[index]];
+      next[index] = target;
+      next[destination] = current;
       return next;
     });
   };

@@ -12,6 +12,9 @@ type ReviewEntry = {
   question: string;
   answer: string;
   reason: string;
+  questionId?: string;
+  existingKind?: "published" | "draft";
+  existingBody?: string | undefined;
 };
 
 type Report = {
@@ -31,15 +34,15 @@ const normalize = (value: string) => value.toLocaleLowerCase()
   .replace(/\s+/g, " ")
   .trim();
 
-async function loadAllQuestionIds(table: "published_replies" | "reply_drafts") {
-  const ids: string[] = [];
+async function loadExistingRecords(table: "published_replies" | "reply_drafts") {
+  const records = new Map<string, string>();
   for (let from = 0; ; from += 500) {
-    const { data, error } = await supabase.from(table).select("question_id").range(from, from + 499);
+    const { data, error } = await supabase.from(table).select("question_id,body").range(from, from + 499);
     if (error) throw error;
-    ids.push(...data.map((row) => row.question_id));
+    for (const row of data) records.set(row.question_id, row.body ?? "");
     if (data.length < 500) break;
   }
-  return new Set(ids);
+  return records;
 }
 
 export function ArchiveImport() {
@@ -86,15 +89,38 @@ export function ArchiveImport() {
     } finally { setSavingEntry(null); }
   };
 
+  const replaceExistingEntry = async (entry: ReviewEntry) => {
+    if (!entry.questionId || !entry.existingKind) return;
+    const body = (editedAnswers[entry.number] ?? entry.answer).trim();
+    if (!body) { toast.error("Add an answer before replacing the existing reply."); return; }
+    if (!window.confirm("Replace the existing saved reply with this recovered archive answer? This changes only this one reply.")) return;
+    setSavingEntry(entry.number);
+    try {
+      const table = entry.existingKind === "published" ? "published_replies" : "reply_drafts";
+      const { error } = await supabase.from(table).update({ body }).eq("question_id", entry.questionId);
+      if (error) throw error;
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["published_replies"] }),
+        queryClient.invalidateQueries({ queryKey: ["reply-drafts"] }),
+      ]);
+      setReport((current) => current ? { ...current, skippedEntries: current.skippedEntries.filter((item) => item.number !== entry.number) } : current);
+      toast.success("The selected existing reply was updated ♡");
+    } catch (cause) {
+      toast.error(cause instanceof Error ? cause.message : "The existing reply could not be updated.");
+    } finally { setSavingEntry(null); }
+  };
+
   const runImport = useMutation({
     mutationFn: async (): Promise<Report> => {
-      const [chaptersResult, publishedIds, draftIds] = await Promise.all([
+      const [chaptersResult, publishedRecords, draftRecords] = await Promise.all([
         supabase.from("chapters").select("id,app,position"),
-        loadAllQuestionIds("published_replies"),
-        loadAllQuestionIds("reply_drafts"),
+        loadExistingRecords("published_replies"),
+        loadExistingRecords("reply_drafts"),
       ]);
       if (chaptersResult.error) throw chaptersResult.error;
 
+      const publishedIds = new Set(publishedRecords.keys());
+      const draftIds = new Set(draftRecords.keys());
       const chapterApps = new Map<string, { app: string; position: number }>(
         chaptersResult.data.map((chapter) => [chapter.id, { app: chapter.app, position: chapter.position }] as const),
       );
@@ -183,6 +209,9 @@ export function ArchiveImport() {
             skippedEntries.push({
               ...row.review,
               reason: publishedIds.has(row.question_id) ? "A published reply already exists; it was left untouched." : "A saved reply draft already exists; it was left untouched.",
+              questionId: row.question_id,
+              existingKind: publishedIds.has(row.question_id) ? "published" : "draft",
+              existingBody: publishedIds.has(row.question_id) ? publishedRecords.get(row.question_id) : draftRecords.get(row.question_id),
             });
           }
         }
@@ -249,7 +278,7 @@ export function ArchiveImport() {
             <li>{report.existingRecordsSkipped} questions with existing replies/drafts skipped</li>
             <li>{report.unmatchedQuestions} unmatched entries skipped</li>
           </ul>
-          <p className="mt-3 text-xs text-muted-foreground">The importer never updates, publishes over, or deletes an existing reply or draft. You can safely run it again; already imported records will be ignored.</p>
+          <p className="mt-3 text-xs text-muted-foreground">The automatic import never replaces existing work. For skipped entries, you can inspect the current reply, edit the recovered text, and explicitly confirm a one-reply replacement. You can safely run the automatic import again; existing records are preserved.</p>
           {(report.unmatchedEntries.length > 0 || report.skippedEntries.length > 0) && (
             <div className="mt-5 space-y-3 border-t border-border pt-4">
               <h4 className="font-semibold">Review the entries that weren't added</h4>
@@ -293,7 +322,12 @@ export function ArchiveImport() {
                       <article key={entry.number} className="rounded-lg border border-border/70 p-3 text-sm">
                         <div className="flex flex-wrap items-center justify-between gap-2"><b>Archive #{entry.number} · {entry.app}</b><span className="text-xs text-muted-foreground">{entry.reason}</span></div>
                         <p className="mt-2 font-medium">{entry.question}</p>
-                        <p className="mt-2 whitespace-pre-wrap text-muted-foreground">{entry.answer}</p>
+                        <p className="mt-2 text-xs font-semibold">Current saved reply ({entry.existingKind === "published" ? "published" : "draft"})</p>
+                        <p className="mt-1 whitespace-pre-wrap rounded-lg bg-muted p-2">{entry.existingBody || "The saved reply is currently blank."}</p>
+                        <label className="mt-3 block text-xs font-semibold">Recovered archive answer · edit before replacing
+                          <textarea className={`${input} mt-1`} rows={5} value={editedAnswers[entry.number] ?? entry.answer} onChange={(event) => setEditedAnswers((current) => ({ ...current, [entry.number]: event.target.value }))} />
+                        </label>
+                        <button className={btnPrimary} disabled={savingEntry === entry.number} onClick={() => void replaceExistingEntry(entry)}>{savingEntry === entry.number ? "Updating…" : "Replace this existing reply with recovered answer ♡"}</button>
                       </article>
                     ))}
                   </div>
