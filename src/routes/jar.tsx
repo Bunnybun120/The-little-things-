@@ -89,25 +89,39 @@ function Jar() {
   const [answerDraft, setAnswerDraft] = useState("");
 
   useEffect(() => {
+    if (!authReady) return;
+    setLoaded(false);
+    setCloudLoadedFor(null);
+    setCurrentId(null);
+    setShowFavorites(false);
+    setAnswerDraft("");
     try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as Partial<JarMemory>;
-        setMemory({
-          favorites: Array.isArray(parsed.favorites) ? parsed.favorites.filter((id): id is string => typeof id === "string") : [],
-          answers: parsed.answers && typeof parsed.answers === "object" ? parsed.answers as Record<string, string> : {},
-          remaining: Array.isArray(parsed.remaining) ? parsed.remaining.filter((id): id is string => typeof id === "string") : [],
-        });
-      }
-    } catch { /* A malformed or blocked local save must not prevent the jar from opening. */ }
+      const raw = window.localStorage.getItem(storageKey);
+      setMemory(raw ? parseJarMemory(JSON.parse(raw)) : { favorites: [], answers: {}, remaining: [] });
+    } catch { setMemory({ favorites: [], answers: {}, remaining: [] }); }
     setLoaded(true);
-  }, []);
+  }, [authReady, storageKey]);
+
+  useEffect(() => {
+    if (!loaded || !userId || !jarMemoryQuery.isSuccess || cloudLoadedFor === userId) return;
+    const cloud = jarMemoryQuery.data ?? { favorites: [], answers: {}, remaining: [] };
+    const merged: JarMemory = {
+      favorites: [...new Set([...memory.favorites, ...cloud.favorites])],
+      answers: { ...memory.answers, ...cloud.answers },
+      remaining: cloud.remaining.length ? cloud.remaining : memory.remaining,
+    };
+    setMemory(merged);
+    setCloudLoadedFor(userId);
+  }, [loaded, userId, jarMemoryQuery.isSuccess, jarMemoryQuery.data, cloudLoadedFor, memory]);
 
   useEffect(() => {
     if (!loaded) return;
-    try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(memory)); }
+    try { window.localStorage.setItem(storageKey, JSON.stringify(memory)); }
     catch { /* The jar remains usable when browser storage is unavailable. */ }
-  }, [loaded, memory]);
+    if (userId && cloudLoadedFor === userId && jarMemoryQuery.isSuccess) {
+      syncMemory.mutate({ uid: userId, next: memory });
+    }
+  }, [loaded, memory, storageKey, userId, cloudLoadedFor, jarMemoryQuery.isSuccess]);
 
   const current = all.find((slip) => slip.id === currentId) ?? null;
   const favoriteSlips = all.filter((slip) => memory.favorites.includes(slip.id));
