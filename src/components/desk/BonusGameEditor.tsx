@@ -147,7 +147,7 @@ export function BonusGameEditor() {
       </section>
       <section className="studio-panel bonus-round-builder">
         <div className="bonus-editor-section-head"><div><span className="studio-room-overline">ROUND BUILDER</span><h3>Choose a round to edit</h3><p>Pick any of the 322 recovered rounds. Changes are saved separately over the original archive.</p></div>
-          <label className="bonus-round-picker"><span>Round number</span><select className="studio-input" value={number} onChange={(event) => setNumber(Number(event.target.value))}>{bonusRounds.map((round) => <option key={round.number} value={round.number}>#{round.number} · {round.title}</option>)}</select></label>
+          <label className="bonus-round-picker"><span>Round number</span><select className="studio-input" value={number} onChange={(event) => { if (dirty && !window.confirm("Discard unsaved changes to this round?")) return; setDirty(false); setNumber(Number(event.target.value)); }}>{bonusRounds.map((round) => <option key={round.number} value={round.number}>#{round.number} · {round.title}</option>)}</select></label>
         </div>
         <div className="bonus-editor-fields">
           <label className="bonus-editor-field"><span>Round heading <small>A short title for this scenario</small></span><input className="studio-input" value={title} onChange={(event) => { setDirty(true); setTitle(event.target.value); }} placeholder="Give this round a title…" /></label>
