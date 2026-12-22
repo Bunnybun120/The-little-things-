@@ -101,13 +101,13 @@ function Keeps() {
       const payload = {
         user_id: userId,
         vault: next.vault as unknown as NonNullable<Json>,
-        letters: next.letters as unknown as Json,
-        timeline: next.timeline as unknown as Json,
-        reactions: next.reactions as unknown as Json,
-        challenges: next.challenges as unknown as Json,
-        constellations: next.constellations as unknown as Json,
-        discoveries: next.discoveries as unknown as Json,
-        answer_snapshots: next.answer_snapshots as unknown as Json,
+        letters: next.letters as unknown as NonNullable<Json>,
+        timeline: next.timeline as unknown as NonNullable<Json>,
+        reactions: next.reactions as unknown as NonNullable<Json>,
+        challenges: next.challenges as unknown as NonNullable<Json>,
+        constellations: next.constellations as unknown as NonNullable<Json>,
+        discoveries: next.discoveries as unknown as NonNullable<Json>,
+        answer_snapshots: next.answer_snapshots as unknown as NonNullable<Json>,
         updated_at: new Date().toISOString(),
       };
       const { error } = await supabase.from("little_things_spaces").upsert(payload, { onConflict: "user_id" });
