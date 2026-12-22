@@ -22,10 +22,9 @@ export function ReorderHandle({
 
     const finish = (event: globalThis.PointerEvent) => {
       if (pointerId.current !== event.pointerId) return;
-      const element = document.elementFromPoint(event.clientX, event.clientY);
-      const row = element instanceof Element
-        ? element.closest<HTMLElement>("[data-reorder-id]")
-        : null;
+      const hit = document.elementsFromPoint(event.clientX, event.clientY);
+      const row = hit.map((element) => element.closest<HTMLElement>("[data-reorder-id>"))
+        .find((candidate) => candidate && candidate.dataset["reorderId"] !== id) ?? null;
       const target = row?.dataset["reorderId"];
       if (target && target !== id) {
         const rect = row.getBoundingClientRect();
@@ -53,7 +52,9 @@ export function ReorderHandle({
     if (event.button !== 0) return;
     event.preventDefault();
     pointerId.current = event.pointerId;
-    event.currentTarget.setPointerCapture(event.pointerId);
+    // Do not capture the pointer: on iPad Safari capture can make the dragged
+    // handle remain the hit-tested element, hiding the row underneath it.
+    // Window-level pointer listeners still complete the gesture reliably.
     setDragging(true);
   };
 
