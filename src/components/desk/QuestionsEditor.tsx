@@ -453,9 +453,31 @@ export function QuestionsEditor() {
                   <label className="block text-sm font-semibold" htmlFor={`qtext-${q.id}`}>Question wording</label>
                   <textarea id={`qtext-${q.id}`} className={input} rows={2} defaultValue={open.text}
                     onChange={() => markQuestionFieldDirty(`${open.id}:text`)}
-                    onBlur={(e) => e.target.value.trim() && e.target.value !== open.text
-                      ? updateQuestion.mutate({ id: open.id, patch: { text: e.target.value.trim() }, fieldKey: `${open.id}:text` })
-                      : settleQuestionField(`${open.id}:text`)} />
+                    onBlur={(e) => {
+                      const nextText = e.target.value.trim();
+                      if (!nextText || nextText === open.text) {
+                        settleQuestionField(`${open.id}:text`);
+                        return;
+                      }
+                      const normalizePrompt = (value: string) => value.toLocaleLowerCase()
+                        .replace(/[’‘]/g, "'")
+                        .replace(/[^\p{L}\p{N}']+/gu, " ")
+                        .replace(/\s+/g, " ")
+                        .trim();
+                      const duplicateLocations = APPS.flatMap((searchApp) => bank.data![searchApp].flatMap((chapter) =>
+                        chapter.questions
+                          .filter((question) => question.id !== open.id && !question.archived_at && normalizePrompt(question.text) === normalizePrompt(nextText))
+                          .map((question) => `${APP_LABEL[searchApp]} · ${chapter.title}`)
+                      ));
+                      if (duplicateLocations.length && !window.confirm(
+                        `This wording already exists in ${duplicateLocations.length} active question(s):\n\n${duplicateLocations.slice(0, 5).join("\n")}${duplicateLocations.length > 5 ? "\n…and more" : ""}\n\nKeep this repeated question anyway? Repeated prompts can be intentional.`
+                      )) {
+                        e.target.value = open.text;
+                        settleQuestionField(`${open.id}:text`);
+                        return;
+                      }
+                      updateQuestion.mutate({ id: open.id, patch: { text: nextText }, fieldKey: `${open.id}:text` });
+                    }} />
 
                   <div className="grid gap-3 sm:grid-cols-3">
                     <label className="block text-sm">
