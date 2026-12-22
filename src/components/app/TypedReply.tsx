@@ -11,6 +11,12 @@ export function TypedReply({ text, mode, charDelayMs, indicatorMs, label = "My t
   const [paras, setParas] = useState(effective === "instant" ? paragraphs.length : 0);
 
   useEffect(() => {
+    setPhase(effective === "instant" ? "done" : "typing");
+    setShown(effective === "instant" ? text.length : 0);
+    setParas(effective === "instant" ? paragraphs.length : 0);
+  }, [text, effective, paragraphs.length]);
+
+  useEffect(() => {
     if (effective === "instant") return;
     const t = setTimeout(() => setPhase(effective === "indicator" ? "done" : "writing"), indicatorMs);
     return () => clearTimeout(t);
