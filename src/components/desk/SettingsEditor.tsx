@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
-import type { Settings, RevealMode } from "@/lib/bank";
+import type { Settings, RevealMode, ModeDescriptions } from "@/lib/bank";
+import { DEFAULT_MODE_DESCRIPTIONS } from "@/lib/bank";
 import { settingsQuery } from "@/lib/bank";
 import { THEMES } from "@/lib/theme";
 import { btnPrimary, input } from "./shared";
@@ -19,6 +20,7 @@ export function SettingsEditor() {
   const [theme, setTheme] = useState<string>("rosewater");
   const [allowRevise, setAllowRevise] = useState({ romantic: true, friendship: true });
   const [siteCopy, setSiteCopy] = useState<Record<string, string>>({});
+  const [modeDescriptions, setModeDescriptions] = useState<ModeDescriptions>(DEFAULT_MODE_DESCRIPTIONS);
   const [dirty, setDirty] = useState(false);
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
   useUnsavedChangesWarning(dirty);
@@ -32,6 +34,8 @@ export function SettingsEditor() {
     setTheme(typeof m["theme"] === "string" && THEMES.some((t) => t.slug === m["theme"]) ? m["theme"] : "rosewater");
     setAllowRevise((m["allow_revise"] as Settings["nosy_mode"]) ?? { romantic: true, friendship: true });
     setSiteCopy((m["site_copy"] as Record<string, string>) ?? {});
+    const savedModes = m["mode_descriptions"] as ModeDescriptions | undefined;
+    setModeDescriptions({ romantic: { ...DEFAULT_MODE_DESCRIPTIONS.romantic, ...savedModes?.romantic }, friendship: { ...DEFAULT_MODE_DESCRIPTIONS.friendship, ...savedModes?.friendship } });
   }, [settings.data, dirty]);
 
   const save = useMutation({
@@ -70,6 +74,7 @@ export function SettingsEditor() {
       { key: "theme", value: theme },
       { key: "allow_revise", value: allowRevise },
       { key: "site_copy", value: siteCopy },
+      { key: "mode_descriptions", value: modeDescriptions },
     ]);
 
   const set = (patch: Partial<Settings>) => { setDirty(true); setForm({ ...form, ...patch }); };
@@ -164,6 +169,19 @@ export function SettingsEditor() {
           ))}
         </div>
         <p className="text-sm text-muted-foreground">The theme you pick restyles the whole site for every visitor.</p>
+      </div>
+
+      <div className="paper space-y-4 p-5">
+        <h3 className="text-2xl">Standard & Nosy mode descriptions</h3>
+        <p className="text-sm text-muted-foreground">These descriptions appear to visitors above the questions. Edit all four independently; the visitor can switch modes at any time without changing your global default.</p>
+        {(["romantic", "friendship"] as App[]).map((a) => (
+          <section key={a} className="space-y-2 rounded-xl border border-border/60 p-3">
+            <h4 className="font-serif text-lg capitalize">{a} application</h4>
+            {(["standard", "nosy"] as const).map((mode) => (
+              <label key={mode} className="block text-sm"><span className="font-semibold capitalize">{mode} mode description</span><textarea className={`${input} mt-1`} rows={3} value={modeDescriptions[a][mode]} onChange={(e) => { setDirty(true); setModeDescriptions((current) => ({ ...current, [a]: { ...current[a], [mode]: e.target.value } })); }} /></label>
+            ))}
+          </section>
+        ))}
       </div>
 
       <div className="paper space-y-3 p-5">
