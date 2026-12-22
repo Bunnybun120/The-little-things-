@@ -228,7 +228,7 @@ function Jar() {
           <span className="ml-auto self-center text-xs text-muted-foreground">{answerCount} answer{answerCount === 1 ? "" : "s"} saved · no repeats until the jar cycles</span>
         </div>
       </div>
-      <p className="mt-4 font-hand text-sm text-muted-foreground">{userId ? "Your favorites, answers, and question queue sync to your account across devices." : "Your favorites and answers stay on this browser. Sign in to sync your little jar across devices."}</p>{userId && (jarMemoryQuery.isError || syncError) && <div role="alert" className="mt-2 flex flex-wrap items-center gap-2 text-sm text-destructive"><span>Cloud sync is paused: {syncError ?? jarMemoryQuery.error?.message}</span><button className="rounded-lg border px-3 py-1 text-xs" onClick={() => { if (jarMemoryQuery.isError) void jarMemoryQuery.refetch(); else syncMemory.mutate({ uid: userId, next: memory }); }}>Try again</button></div>}
+      <p className="mt-4 font-hand text-sm text-muted-foreground">{userId ? "Your favorites, answers, and question queue sync to your account across devices." : "Guest saves stay on this browser. Sign in to sync your account jar across devices."}</p>{userId && (jarMemoryQuery.isError || syncError) && <div role="alert" className="mt-2 flex flex-wrap items-center gap-2 text-sm text-destructive"><span>Cloud sync is paused: {syncError ?? jarMemoryQuery.error?.message}</span><button className="rounded-lg border px-3 py-1 text-xs" onClick={() => { if (jarMemoryQuery.isError) void jarMemoryQuery.refetch(); else syncMemory.mutate({ uid: userId, next: memory }); }}>Try again</button></div>}
     </div>
   );
 }
