@@ -35,7 +35,7 @@ const ROOMS = [
   { id: "motion", label: "Animation workshop", note: "Movement & timing", icon: WandSparkles, group: "DESIGN ROOMS" },
   { id: "content", label: "Words & content", note: "Site copy & messages", icon: Sparkles, group: "CONTENT & REPLIES" },
   { id: "questions", label: "Question & reply library", note: "The application banks", icon: CircleHelp, group: "CONTENT & REPLIES" },
-  { id: "archive", label: "Recovered archive import", note: "Safely fill missing replies", icon: BookOpen, group: "CONTENT & REPLIES" },
+  { id: "archive", label: "IMPORT · Recovered replies", note: "Bring in missing answers safely", icon: BookOpen, group: "CONTENT & REPLIES" },
   { id: "bonus-game", label: "Bonus Game editor", note: "Edit all 322 rounds", icon: Sparkles, group: "CONTENT & REPLIES" },
   { id: "chapters", label: "Chapter organizer", note: "Order & structure", icon: BookOpen, group: "CONTENT & REPLIES" },
   { id: "interstitials", label: "Little interruptions", note: "Your funny asides", icon: Mail, group: "CONTENT & REPLIES" },
@@ -299,6 +299,7 @@ export function CreativeStudio({ room }: { room: string }) {
             <div className="studio-stat-grid">{totals?.map((t) => <div className="studio-stat-card" key={t.app}><span>{APP_LABEL[t.app]}</span><b>{t.questions.toLocaleString()}</b><small>questions · {t.chapters} chapters</small></div>) ?? <div className="studio-stat-card">Counting the archive…</div>}<div className="studio-stat-card"><span>Published replies</span><b>{replies.data?.size ?? "—"}</b><small>your words, ready to reveal</small></div></div>
             <div className="studio-section-title"><h3>Choose a room</h3><span>THE WORKTABLE</span></div>
             <div className="studio-quick-rooms">{ROOMS.filter((r) => ["page", "palette", "themes", "type", "ornaments", "motion", "content", "questions", "archive", "bonus-game", "preview", "media", "responsive", "components", "history"].includes(r.id)).map((r) => { const Icon = r.icon; return <Link key={r.id} to="/studio" search={{ room: r.id }}><Icon size={19} /><b>{r.label}</b><small>{r.note}</small><span>Open room ↗</span></Link>; })}</div>
+            <div className="studio-import-feature"><div><span className="studio-room-overline">NEED TO BRING YOUR ARCHIVE IN?</span><h3>Import recovered replies</h3><p>Run the safe importer for the recovered application answers. It matches original question numbers and wording, adds only missing replies, and leaves existing replies and drafts alone.</p></div><Link to="/studio" search={{ room: "archive" }}><BookOpen size={17}/> Open the import room <ChevronRight size={16}/></Link></div>
             <div className="studio-caution-note"><b>Preservation promise</b><p>The question archive and respondent records are separate from the design settings. Changing the look of the site does not rewrite the questions or erase anyone's answers.</p></div>
           </div>}
 
