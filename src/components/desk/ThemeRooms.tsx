@@ -40,9 +40,9 @@ function makePreset(name: string, design: StudioDesign): ThemePreset {
     font: design.font,
     canvas: design.canvas,
     ornaments: design.ornaments,
-    pagePalettes: design.pagePalettes ? clone(design.pagePalettes) : undefined,
-    typography: design.typography ? clone(design.typography) : undefined,
-    animationSettings: design.animationSettings ? clone(design.animationSettings) : undefined,
+    ...(design.pagePalettes ? { pagePalettes: clone(design.pagePalettes) } : {}),
+    ...(design.typography ? { typography: clone(design.typography) } : {}),
+    ...(design.animationSettings ? { animationSettings: clone(design.animationSettings) } : {}),
   };
 }
 
