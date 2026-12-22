@@ -35,13 +35,13 @@ export function BackupCentre() {
     if (busy) return;
     setBusy(true);
     try {
-      const tables = ["chapters", "questions", "interstitials", "published_replies", "reply_drafts", "respondents", "answers", "bonus_game_answers", "recovered_reply_matches", "studio_revisions", "site_settings", "user_roles"];
+      const tables = ["chapters", "questions", "interstitials", "published_replies", "reply_drafts", "respondents", "answers", "bonus_game_answers", "recovered_reply_matches", "studio_revisions", "site_settings", "user_roles", "question_jar_memories"];
       const entries = await Promise.all(tables.map(async (table) => [table, await readAll(table)] as const));
       const backup = {
         format: "the-little-things-between-us-backup",
         version: 1,
         exportedAt: new Date().toISOString(),
-        note: "Read-only database backup. It includes application content, replies, visitor answers, Bonus Game answers, recovered-reply mappings, studio revisions, site settings, and the current account's visible role record. Uploaded binary files in Supabase Storage are not embedded; keep those storage objects separately.",
+        note: "Read-only database backup. It includes application content, replies, visitor answers, Bonus Game answers, recovered-reply mappings, studio revisions, site settings, and the current account's visible role record, and that account's private Question Jar memory. Account-private tables are limited by RLS to the signed-in account. Uploaded binary files in Supabase Storage are not embedded; keep those storage objects separately.",
         settings: settings.data ?? null,
         includedTables: tables,
         tables: Object.fromEntries(entries),
@@ -84,7 +84,7 @@ export function BackupCentre() {
   return (
     <section className="paper space-y-4 p-5 md:p-7">
       <div><span className="eyebrow">KEEPER'S SAFETY DRAWER</span><h2 className="mt-2 text-2xl">Backups & keepsakes</h2>
-        <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Make a copy of the complete application database, including the question bank, replies, respondent answers, Bonus Game answers, recovered-reply mappings, Studio revisions, site settings and the current account's visible role record. This only reads existing data; it never changes or deletes anything in Supabase.</p>
+        <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Make a copy of the complete application database, including the question bank, replies, respondent answers, Bonus Game answers, recovered-reply mappings, Studio revisions, site settings and the current account's visible role record and private Question Jar memory. Account-private rows remain limited by RLS. This only reads existing data; it never changes or deletes anything in Supabase.</p>
       </div>
       <div className="grid gap-3 md:grid-cols-2">
         <article className="rounded-xl border border-border bg-background/60 p-4">
