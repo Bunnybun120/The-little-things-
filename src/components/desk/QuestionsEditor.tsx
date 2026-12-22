@@ -28,6 +28,7 @@ export function QuestionsEditor() {
   const [app, setApp] = useState<App>("romantic");
   const [chapterId, setChapterId] = useState<string | null>(null);
   const [questionSearch, setQuestionSearch] = useState("");
+  const [showArchived, setShowArchived] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const [draftBody, setDraftBody] = useState("");
   const [draftPrompt, setDraftPrompt] = useState("");
@@ -255,7 +256,7 @@ export function QuestionsEditor() {
   const current = chapters.find((c) => c.id === chapterId) ?? chapters[0];
   if (!current) return <p className="font-hand text-mauve">There are no chapters in this application yet.</p>;
   const open = current?.questions.find((q) => q.id === openId) ?? null;
-  const visibleQuestions = current?.questions.filter((question) => !question.archived_at) ?? [];
+  const visibleQuestions = current?.questions.filter((question) => showArchived || !question.archived_at) ?? [];
   const orderedIds = current?.questions.map((question) => question.id) ?? [];
   const visibleIds = visibleQuestions.map((question) => question.id);
   const allSearchResults = questionSearch.trim()
@@ -342,7 +343,9 @@ export function QuestionsEditor() {
             <option key={c.id} value={c.id}>{c.number ? `Ch. ${c.number}` : "Ch."} {c.title} ({c.questions.filter((q) => !q.archived_at).length})</option>
           ))}
         </select>
-        <button className={btn} disabled={addQuestion.isPending || !current} onClick={() => current && addQuestion.mutate(current.id)}>+ Add question</button>
+        <button className={btn} disabled={addQuestion.isPending || !current} onClick={() => current && addQuestion.mutate({ chapterId: current.id })}>+ Add question</button>
+        <button className={btnPrimary} disabled={addQuestion.isPending || !current} onClick={() => current && addQuestion.mutate({ chapterId: current.id, atTop: true })}>Add at top</button>
+        <label className="ml-auto flex items-center gap-2 text-sm"><input type="checkbox" checked={showArchived} onChange={(event) => { setShowArchived(event.target.checked); setOpenId(null); }} /> Show archived</label>
       </div>
       <SaveFeedback status={status} lastSavedAt={lastSavedAt} error={saveError} />
 
@@ -373,6 +376,7 @@ export function QuestionsEditor() {
                   <button className={btn} aria-label={`Move question ${index + 1} up`} disabled={index === 0 || busy} onClick={() => moveBy(orderedIds, visibleIds, q.id, -1)}>↑</button>
                   <button className={btn} aria-label={`Move question ${index + 1} down`} disabled={index === visibleQuestions.length - 1 || busy} onClick={() => moveBy(orderedIds, visibleIds, q.id, 1)}>↓</button>
                   <button className={btn} disabled={busy} onClick={() => { setMovingQuestionId(movingQuestionId === q.id ? null : q.id); setTargetChapterId(""); }}>Move…</button>
+                  <button className={btn} disabled={busy || updateQuestion.isPending} onClick={() => updateQuestion.mutate({ id: q.id, patch: { archived_at: q.archived_at ? null : new Date().toISOString() } })}>{q.archived_at ? "Restore" : "Archive"}</button>
                 </div>
               </div>
 
@@ -408,6 +412,24 @@ export function QuestionsEditor() {
                       : settleQuestionField(`${open.id}:text`)} />
 
                   <div className="grid gap-3 sm:grid-cols-3">
+                    <label className="block text-sm">
+                      <span className="font-semibold">Subsection / label</span>
+                      <input className={input + " mt-1"} defaultValue={open.subsection ?? ""} placeholder="Optional section label" onBlur={(event) => {
+                        const value = event.target.value.trim() || null;
+                        if (value !== open.subsection) updateQuestion.mutate({ id: open.id, patch: { subsection: value } });
+                      }} />
+                    </label>
+                    <label className="block text-sm">
+                      <span className="font-semibold">Tags (comma separated)</span>
+                      <input className={input + " mt-1"} defaultValue={open.tags.join(", ")} placeholder="Optional tags" onBlur={(event) => {
+                        const tags = [...new Set(event.target.value.split(",").map((tag) => tag.trim()).filter(Boolean))];
+                        if (JSON.stringify(tags) !== JSON.stringify(open.tags)) updateQuestion.mutate({ id: open.id, patch: { tags } });
+                      }} />
+                    </label>
+                    <label className="flex items-end gap-2 text-sm">
+                      <input type="checkbox" checked={open.sensitive} onChange={(event) => updateQuestion.mutate({ id: open.id, patch: { sensitive: event.target.checked } })} />
+                      <span>Mark as sensitive</span>
+                    </label>
                     <label className="block text-sm">
                       <span className="font-semibold">Answer type</span>
                       <select className={`${input} mt-1`} value={open.qtype} onChange={(e) => { const fieldKey = `${open.id}:qtype`; markQuestionFieldDirty(fieldKey); updateQuestion.mutate({ id: open.id, patch: { qtype: e.target.value }, fieldKey }); }}>
