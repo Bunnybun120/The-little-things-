@@ -40,14 +40,15 @@ export function SettingsEditor() {
 
   const save = useMutation({
     mutationFn: async (rows: { key: string; value: Json }[]) => {
-      for (const r of rows) {
-        const { data, error } = await supabase.from("site_settings")
-          .upsert({ key: r.key, value: r.value as NonNullable<Json> })
-          .select("key,value")
-          .single();
-        if (error) throw error;
-        if (data?.key !== r.key || stableJson(data.value) !== stableJson(r.value)) {
-          throw new Error(`Supabase did not confirm the exact value for “${r.key}”.`);
+      const payload = rows.map((row) => ({ key: row.key, value: row.value as NonNullable<Json> }));
+      const { data, error } = await supabase.from("site_settings")
+        .upsert(payload, { onConflict: "key" })
+        .select("key,value");
+      if (error) throw error;
+      const confirmed = new Map((data ?? []).map((row) => [row.key, row.value]));
+      for (const row of rows) {
+        if (!confirmed.has(row.key) || stableJson(confirmed.get(row.key)) !== stableJson(row.value)) {
+          throw new Error(`Supabase did not confirm the exact value for “${row.key}”.`);
         }
       }
     },
