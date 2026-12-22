@@ -360,8 +360,8 @@ export function ArchiveImport() {
                             ))}
                             {visibleQuestionChoices(entry).length === 0 && <p className="p-3 text-sm text-muted-foreground">No questions found. Try another search or clear a filter.</p>}
                           </div>
-                          <p className="text-xs text-muted-foreground">{visibleQuestionChoices(entry).length} matching questions · {questionChoices(entry.app).length} in {entry.app}</p>
-                          {selectedQuestions[entry.number] && <p className="text-xs font-medium text-primary">Selected: {questionChoices(entry.app).find((question) => question.id === selectedQuestions[entry.number])?.text ?? "Question selected"}</p>}
+                          <p className="text-xs text-muted-foreground">{visibleQuestionChoices(entry).length} matching questions · {questionChoices().filter((question) => question.app === entry.app).length} in {entry.app}</p>
+                          {selectedQuestions[entry.number] && <p className="text-xs font-medium text-primary">Selected: {(() => { const selected = questionChoices().find((question) => question.id === selectedQuestions[entry.number]); return selected ? `${selected.app} · ${selected.chapter} · ${selected.text}` : "Question selected"; })()}</p>}
                         </div>
                         <label className="mt-3 block text-xs font-semibold">Recovered answer · edit before saving
                           <textarea className={`${input} mt-1`} rows={5} value={editedAnswers[entry.number] ?? entry.answer} onChange={(event) => setEditedAnswers((current) => ({ ...current, [entry.number]: event.target.value }))} placeholder="Write or restore the missing answer here…" />
