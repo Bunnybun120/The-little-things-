@@ -78,11 +78,16 @@ export function ArchiveImport() {
   const typeChoices = useMemo(() => [...new Set(allQuestionChoices.map((question) => question.type).filter(Boolean))], [allQuestionChoices]);
   const visibleQuestionChoices = (entry: ReviewEntry) => {
     const query = (matchSearch[entry.number] ?? "").trim().toLocaleLowerCase();
+    const chapterId = matchChapter[entry.number] ?? "";
+    const type = matchType[entry.number] ?? "";
+    // Avoid mounting hundreds of buttons for every unmatched archive entry.
+    if (!query && !chapterId && !type) return [];
     return allQuestionChoices.filter((question) =>
-      (!matchChapter[entry.number] || question.chapterId === matchChapter[entry.number]) &&
-      (!matchType[entry.number] || question.type === matchType[entry.number]) &&
+      question.app === entry.app &&
+      (!chapterId || question.chapterId === chapterId) &&
+      (!type || question.type === type) &&
       (!query || [question.text, question.chapter, question.app, question.subsection, question.type].join(" ").toLocaleLowerCase().includes(query))
-    );
+    ).slice(0, 40);
   };
   const saveReviewedEntry = async (entry: ReviewEntry, mode: "draft" | "publish") => {
     const questionId = selectedQuestions[entry.number];
@@ -91,9 +96,6 @@ export function ArchiveImport() {
     if (!body) { toast.error("Add an answer before saving."); return; }
     setSavingEntry(entry.number);
     try {
-      const { error: matchError } = await supabase.from("recovered_reply_matches").upsert({ archive_number: entry.number, app: entry.app, question_id: questionId, question_text: entry.question }, { onConflict: "app,archive_number" });
-      if (matchError) throw matchError;
-      await queryClient.invalidateQueries({ queryKey: ["recovered-reply-matches"] });
       const [publishedCheck, draftCheck] = await Promise.all([
         supabase.from("published_replies").select("question_id").eq("question_id", questionId).maybeSingle(),
         supabase.from("reply_drafts").select("question_id").eq("question_id", questionId).maybeSingle(),
@@ -101,6 +103,9 @@ export function ArchiveImport() {
       if (publishedCheck.error) throw publishedCheck.error;
       if (draftCheck.error) throw draftCheck.error;
       if (publishedCheck.data || draftCheck.data) throw new Error("That question already has a published reply or saved draft. Choose a different question so existing work stays untouched.");
+      const { error: matchError } = await supabase.from("recovered_reply_matches").upsert({ archive_number: entry.number, app: entry.app, question_id: questionId, question_text: entry.question }, { onConflict: "app,archive_number" });
+      if (matchError) throw matchError;
+      await queryClient.invalidateQueries({ queryKey: ["recovered-reply-matches"] });
       const payload = { question_id: questionId, body, follow_up_prompt: "", reveal_mode: "default" };
       const { error } = await supabase.from("reply_drafts").upsert(payload, { onConflict: "question_id" });
       if (error) throw error;
@@ -363,6 +368,7 @@ export function ArchiveImport() {
                             </label>
                           </div>
                           <div className="max-h-64 space-y-2 overflow-y-auto rounded-xl border border-border bg-background/50 p-2">
+                            {!((matchSearch[entry.number] ?? "").trim() || matchChapter[entry.number] || matchType[entry.number]) && <p className="p-3 text-sm text-muted-foreground">Start typing a question or choose a chapter or format to find matches. Results are limited to 40 to keep the editor responsive.</p>}
                             {visibleQuestionChoices(entry).map((question) => (
                               <button type="button" key={question.id} onClick={() => setSelectedQuestions((current) => ({ ...current, [entry.number]: question.id }))} className={"w-full rounded-lg border p-3 text-left text-sm transition-colors " + (selectedQuestions[entry.number] === question.id ? "border-primary bg-primary/10" : "border-border hover:bg-muted")}>
                                 <span className="block text-xs font-semibold text-muted-foreground">{question.chapter}{question.subsection ? " · " + question.subsection : ""}</span>
@@ -370,7 +376,8 @@ export function ArchiveImport() {
                                 {question.type && <span className="mt-1 block text-[11px] capitalize text-muted-foreground">{question.type.replace(/_/g, " ")}</span>}
                               </button>
                             ))}
-                            {visibleQuestionChoices(entry).length === 0 && <p className="p-3 text-sm text-muted-foreground">No questions found. Try another search or clear a filter.</p>}
+                            {(matchSearch[entry.number]?.trim() || matchChapter[entry.number] || matchType[entry.number]) && visibleQuestionChoices(entry).length === 0 && <p className="p-3 text-sm text-muted-foreground">No questions found in {entry.app}. Try another search or clear a filter.</p>}
+                            {visibleQuestionChoices(entry).length === 40 && <p className="px-3 pb-2 text-xs text-muted-foreground">Showing the first 40 matches. Add more search terms to narrow the list.</p>}
                           </div>
                           <p className="text-xs text-muted-foreground">{visibleQuestionChoices(entry).length} matching questions · {allQuestionChoices.filter((question) => question.app === entry.app).length} in {entry.app}</p>
                           {selectedQuestions[entry.number] && <p className="text-xs font-medium text-primary">Selected: {(() => { const selected = allQuestionChoices.find((question) => question.id === selectedQuestions[entry.number]); return selected ? `${selected.app} · ${selected.chapter} · ${selected.text}` : "Question selected"; })()}</p>}
