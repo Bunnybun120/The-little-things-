@@ -46,7 +46,14 @@ export type SiteCopy = {
   disclaimerEyebrow: string; disclaimerTitle: string; disclaimerAside: string; disclaimerSignoff: string;
   jarEyebrow: string; jarTitle: string; jarDescription: string; finalQuote: string;
 };
+export type ModeDescriptions = Record<"romantic" | "friendship", Record<"standard" | "nosy", string>>;
+export const DEFAULT_MODE_DESCRIPTIONS: ModeDescriptions = {
+  romantic: { standard: "A comfortable introduction to the important things, with the more personal chapters tucked away.", nosy: "The full, extra-curious version: includes the more personal questions so we can get to know each other properly. You can switch back whenever you like." },
+  friendship: { standard: "A relaxed getting-to-know-you conversation, with the more personal chapters tucked away.", nosy: "The full, extra-curious friendship edition, including the more personal questions. Skip anything you do not want to answer." },
+};
+
 export type Settings = {
+  mode_descriptions?: ModeDescriptions;
   disclaimer: string;
   missing_reply: string;
   reveal: RevealSettings;
@@ -170,6 +177,7 @@ export const settingsQuery = queryOptions({
       missing_reply: normalizeAmericanEnglish(String(m["missing_reply"] ?? "")),
       reveal: (m["reveal"] as RevealSettings) ?? { mode: "typing", charDelayMs: 22, indicatorMs: 1200 },
       nosy_mode: (m["nosy_mode"] as Settings["nosy_mode"]) ?? { romantic: true, friendship: true },
+      mode_descriptions: (m["mode_descriptions"] as ModeDescriptions) ?? DEFAULT_MODE_DESCRIPTIONS,
       apps: m["apps"] as AppsSettings,
       theme: typeof m["theme"] === "string" ? m["theme"] : "rosewater",
       ...(studioDesign ? { studio_design: studioDesign } : {}),
