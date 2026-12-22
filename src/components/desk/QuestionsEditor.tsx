@@ -275,7 +275,7 @@ export function QuestionsEditor() {
   const allSearchResults = questionSearch.trim()
     ? APPS.flatMap((searchApp) => bank.data![searchApp].flatMap((chapter) => chapter.questions
       .filter((question) => !question.archived_at && question.text.toLocaleLowerCase().includes(questionSearch.trim().toLocaleLowerCase()))
-      .map((question) => ({ id: question.id, text: question.text, app: searchApp, chapterTitle: chapter.title, chapterId: chapter.id }))))
+      .map((question) => ({ id: question.id, text: question.text, question, app: searchApp, chapterTitle: chapter.title, chapterId: chapter.id }))))
     : [];
   const busy = updateQuestion.isPending || addQuestion.isPending || saveDraft.isPending || publish.isPending || unpublish.isPending || reorderQuestions.isPending || moveQuestion.isPending;
   const status = busy ? "saving" : saveError ? "error" : dirty ? "unsaved" : lastSavedAt ? "saved" : "idle";
@@ -334,9 +334,9 @@ export function QuestionsEditor() {
           {allSearchResults.slice(0, 80).map((result) => <button key={result.id} type="button" className="block w-full rounded-lg border border-border/60 px-3 py-2 text-left text-sm hover:bg-muted/60" onClick={() => {
             if (replyDraftDirty.current && !window.confirm("Discard the unsaved reply changes?")) return;
             replyDraftDirty.current = false;
-            setOpenId(null);
             setApp(result.app);
             setChapterId(result.chapterId);
+            openReplyEditor(result.question);
             setFocusQuestionId(result.id);
             setMovingQuestionId(null);
             setQuestionSearch("");
@@ -389,6 +389,11 @@ export function QuestionsEditor() {
                   }} disabled={busy} />
                   <button className={btn} aria-label={`Move question ${index + 1} up`} disabled={index === 0 || busy} onClick={() => moveBy(orderedIds, visibleIds, q.id, -1)}>↑</button>
                   <button className={btn} aria-label={`Move question ${index + 1} down`} disabled={index === visibleQuestions.length - 1 || busy} onClick={() => moveBy(orderedIds, visibleIds, q.id, 1)}>↓</button>
+                  <button className={btn} disabled={index === 0 || busy} onClick={() => {
+                    setDirty(true);
+                    setSaveError(null);
+                    reorderQuestions.mutate({ ids: orderedIds, visibleIds, movedId: q.id, targetId: visibleIds[0], placement: "before", app, chapterId: current.id });
+                  }}>Put at top</button>
                   <button className={btn} disabled={busy} onClick={() => { setMovingQuestionId(movingQuestionId === q.id ? null : q.id); setTargetChapterId(""); }}>Move…</button>
                   <button className={btn} disabled={busy || updateQuestion.isPending} onClick={() => updateQuestion.mutate({ id: q.id, patch: { archived_at: q.archived_at ? null : new Date().toISOString() } })}>{q.archived_at ? "Restore" : "Archive"}</button>
                 </div>
