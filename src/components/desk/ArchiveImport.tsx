@@ -278,7 +278,7 @@ export function ArchiveImport() {
             <li>{report.existingRecordsSkipped} questions with existing replies/drafts skipped</li>
             <li>{report.unmatchedQuestions} unmatched entries skipped</li>
           </ul>
-          <p className="mt-3 text-xs text-muted-foreground">The importer never updates, publishes over, or deletes an existing reply or draft. You can safely run it again; already imported records will be ignored.</p>
+          <p className="mt-3 text-xs text-muted-foreground">The automatic import never replaces existing work. For skipped entries, you can inspect the current reply, edit the recovered text, and explicitly confirm a one-reply replacement. You can safely run the automatic import again; existing records are preserved.</p>
           {(report.unmatchedEntries.length > 0 || report.skippedEntries.length > 0) && (
             <div className="mt-5 space-y-3 border-t border-border pt-4">
               <h4 className="font-semibold">Review the entries that weren't added</h4>
