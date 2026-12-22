@@ -64,17 +64,22 @@ export function ArchiveImport() {
   const [reviewApp, setReviewApp] = useState<"all" | "romantic" | "friendship" | "jar">("all");
 
   const filterReviewEntries = (entries: ReviewEntry[]) => entries.filter((entry) => (reviewApp === "all" || entry.app === reviewApp) && (!reviewSearch.trim() || [entry.question, entry.answer, entry.reason, String(entry.number)].join(" ").toLocaleLowerCase().includes(reviewSearch.trim().toLocaleLowerCase())));
-  const questionChoices = (app: ReviewEntry["app"]) => (bank.data?.[app] ?? []).flatMap((chapter) => chapter.questions.map((question) => ({ id: question.id, text: question.text, chapter: chapter.title, subsection: question.subsection ?? "", type: question.qtype ?? "" })));
+  const questionChoices = () => (["romantic", "friendship", "jar"] as const).flatMap((app) => (bank.data?.[app] ?? []).flatMap((chapter) => chapter.questions
+    .filter((question) => !question.archived_at)
+    .map((question) => ({ id: question.id, text: question.text, chapter: chapter.title, chapterId: chapter.id, app, subsection: question.subsection ?? "", type: question.qtype ?? "" }))));
   const visibleQuestionChoices = (entry: ReviewEntry) => {
     const query = (matchSearch[entry.number] ?? "").trim().toLocaleLowerCase();
-    return questionChoices(entry.app).filter((question) =>
-      (!matchChapter[entry.number] || question.chapter === matchChapter[entry.number]) &&
+    return questionChoices().filter((question) =>
+      (!matchChapter[entry.number] || question.chapterId === matchChapter[entry.number]) &&
       (!matchType[entry.number] || question.type === matchType[entry.number]) &&
-      (!query || [question.text, question.chapter, question.subsection, question.type].join(" ").toLocaleLowerCase().includes(query))
+      (!query || [question.text, question.chapter, question.app, question.subsection, question.type].join(" ").toLocaleLowerCase().includes(query))
     );
   };
-  const questionChapters = (app: ReviewEntry["app"]) => [...new Set(questionChoices(app).map((question) => question.chapter))];
-  const questionTypes = (app: ReviewEntry["app"]) => [...new Set(questionChoices(app).map((question) => question.type).filter(Boolean))];
+  const questionChapters = () => questionChoices().reduce((items, question) => {
+    if (!items.some((item) => item.id === question.chapterId)) items.push({ id: question.chapterId, app: question.app, title: question.chapter });
+    return items;
+  }, [] as { id: string; app: ReviewEntry["app"]; title: string }[]);
+  const questionTypes = () => [...new Set(questionChoices().map((question) => question.type).filter(Boolean))];
   const saveReviewedEntry = async (entry: ReviewEntry, mode: "draft" | "publish") => {
     const questionId = selectedQuestions[entry.number];
     const body = (editedAnswers[entry.number] ?? entry.answer).trim();
@@ -335,13 +340,13 @@ export function ArchiveImport() {
                             <label className="block text-xs font-semibold">Chapter
                               <select className={`${input} mt-1`} value={matchChapter[entry.number] ?? ""} onChange={(event) => setMatchChapter((current) => ({ ...current, [entry.number]: event.target.value }))}>
                                 <option value="">All chapters</option>
-                                {questionChapters(entry.app).map((chapter) => <option key={chapter} value={chapter}>{chapter}</option>)}
+                                {questionChapters().map((chapter) => <option key={chapter.id} value={chapter.id}>{chapter.app} · {chapter.title}</option>)}
                               </select>
                             </label>
                             <label className="block text-xs font-semibold">Answer format
                               <select className={`${input} mt-1`} value={matchType[entry.number] ?? ""} onChange={(event) => setMatchType((current) => ({ ...current, [entry.number]: event.target.value }))}>
                                 <option value="">All formats</option>
-                                {questionTypes(entry.app).map((type) => <option key={type} value={type}>{type.replace(/_/g, " ")}</option>)}
+                                {questionTypes().map((type) => <option key={type} value={type}>{type.replace(/_/g, " ")}</option>)}
                               </select>
                             </label>
                           </div>
