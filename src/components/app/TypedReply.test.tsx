@@ -53,7 +53,7 @@ describe("TypedReply", () => {
   });
 
   it("uses the configured pace between paragraphs", () => {
-    const { container } = render(<TypedReply text={"First paragraph.\\n\\nSecond paragraph."} mode="paragraph" charDelayMs={10} indicatorMs={100} paragraphDelayMs={2000} />);
+    const { container } = render(<TypedReply text={"First paragraph.\n\nSecond paragraph."} mode="paragraph" charDelayMs={10} indicatorMs={100} paragraphDelayMs={2000} />);
     act(() => { vi.advanceTimersByTime(100); });
     act(() => { vi.advanceTimersByTime(0); });
     expect(container.textContent).toContain("First paragraph.");
