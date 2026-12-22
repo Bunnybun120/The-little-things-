@@ -926,12 +926,12 @@ html[style*="--studio-body-font"] .house-content { letter-spacing:var(--studio-l
 .studio-visitor-frame.preview-tablet { width: 100%; max-width: 1024px; margin-inline: auto; }
 .studio-visitor-frame.preview-desktop { width: 100%; margin-inline: auto; }
 @media (max-width: 680px) { .studio-visitor-frame iframe { min-height: 680px; } }
-@keyframes studio-decoration-float { 0%,100% { translate:0 0; } 50% { translate:0 -9px; } }
-@keyframes studio-decoration-sway { 0%,100% { rotate:-5deg; } 50% { rotate:5deg; } }
+@keyframes studio-decoration-float { 0%,100% { translate:0 0; } 50% { translate:0 calc(-9px * var(--studio-motion-intensity, .45)); } }
+@keyframes studio-decoration-sway { 0%,100% { rotate:calc(-5deg * var(--studio-motion-intensity, .45)); } 50% { rotate:calc(5deg * var(--studio-motion-intensity, .45)); } }
 @keyframes studio-decoration-twinkle { 0%,100% { opacity:.55; scale:.94; } 50% { opacity:1; scale:1.08; } }
-.site-decoration-float { animation:studio-decoration-float 5s ease-in-out infinite; }
-.site-decoration-sway { animation:studio-decoration-sway 4s ease-in-out infinite; }
-.site-decoration-twinkle { animation:studio-decoration-twinkle 3.2s ease-in-out infinite; }
+.site-decoration-float { animation:studio-decoration-float calc(var(--studio-motion-speed, 1s) * 5) ease-in-out infinite; }
+.site-decoration-sway { animation:studio-decoration-sway calc(var(--studio-motion-speed, 1s) * 4) ease-in-out infinite; }
+.site-decoration-twinkle { animation:studio-decoration-twinkle calc(var(--studio-motion-speed, 1s) * 3.2) ease-in-out infinite; }
 @media(prefers-reduced-motion:reduce){.site-decoration-float,.site-decoration-sway,.site-decoration-twinkle{animation:none!important}}
 
 
@@ -1043,3 +1043,7 @@ html[style*="--studio-body-font"] .house-content { letter-spacing:var(--studio-l
 .studio-reply-preview-heading label { display:grid; gap:4px; font-size:11px; font-weight:650; }
 .studio-reply-preview-heading select { min-height:36px; border:1px solid var(--border); border-radius:9px; padding:5px 9px; background:var(--card); color:var(--foreground); }
 @media(max-width:600px) { .archive-import-run { width:100%; } .studio-reply-preview-heading { align-items:stretch; } .studio-reply-preview-heading label,.studio-reply-preview-heading select { width:100%; } }
+
+/* Global workshop toggles now control the same visitor-facing effects. */
+html[data-studio-reveal="off"] .fade-in { animation:none!important; }
+html[data-studio-hover="off"] .lift:hover { transform:none!important; box-shadow:inherit!important; }
