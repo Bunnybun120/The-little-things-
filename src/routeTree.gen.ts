@@ -14,7 +14,8 @@ import { Route as DeskRouteImport } from './routes/desk'
 import { Route as BonusGameRouteImport } from './routes/bonus-game'
 import { Route as FriendshipRouteImport } from './routes/friendship'
 import { Route as JarRouteImport } from './routes/jar'
-import { Route as LoginRouteImport } from './routes/login'\nimport { Route as KeepsRouteImport } from './routes/keeps'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as KeepsRouteImport } from './routes/keeps'
 import { Route as RomanticRouteImport } from './routes/romantic'
 import { Route as StudioRouteImport } from './routes/studio'
 
@@ -43,7 +44,12 @@ const JarRoute = JarRouteImport.update({
   path: '/jar',
   getParentRoute: () => rootRouteImport,
 } as any)
-const KeepsRoute = KeepsRouteImport.update({\n  id: '/keeps',\n  path: '/keeps',\n  getParentRoute: () => rootRouteImport,\n} as any)\nconst LoginRoute = LoginRouteImport.update({
+const KeepsRoute = KeepsRouteImport.update({
+  id: '/keeps',
+  path: '/keeps',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
   getParentRoute: () => rootRouteImport,
@@ -65,7 +71,8 @@ export interface FileRoutesByFullPath {
   '/bonus-game': typeof BonusGameRoute
   '/friendship': typeof FriendshipRoute
   '/jar': typeof JarRoute
-  '/keeps': typeof KeepsRoute\n  '/keeps': typeof KeepsRoute\n  '/login': typeof LoginRoute
+  '/keeps': typeof KeepsRoute
+  '/login': typeof LoginRoute
   '/romantic': typeof RomanticRoute
   '/studio': typeof StudioRoute
 }
@@ -75,6 +82,7 @@ export interface FileRoutesByTo {
   '/desk': typeof DeskRoute
   '/friendship': typeof FriendshipRoute
   '/jar': typeof JarRoute
+  '/keeps': typeof KeepsRoute
   '/login': typeof LoginRoute
   '/romantic': typeof RomanticRoute
   '/studio': typeof StudioRoute
@@ -94,7 +102,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     '/bonus-game' |
-    '/' | '/desk' | '/friendship' | '/jar' | '/login' | '/romantic' | '/studio'
+    '/' | '/desk' | '/friendship' | '/jar' | '/keeps' | '/login' | '/romantic' | '/studio'
   fileRoutesByTo: FileRoutesByTo
   to:
     '/bonus-game' |
@@ -106,6 +114,7 @@ export interface FileRouteTypes {
     | '/desk'
     | '/friendship'
     | '/jar'
+    | '/keeps'
     | '/login'
     | '/romantic'
     | '/studio'
@@ -117,7 +126,8 @@ export interface RootRouteChildren {
   BonusGameRoute: typeof BonusGameRoute
   FriendshipRoute: typeof FriendshipRoute
   JarRoute: typeof JarRoute
-  KeepsRoute: typeof KeepsRoute\n  LoginRoute: typeof LoginRoute
+  KeepsRoute: typeof KeepsRoute
+  LoginRoute: typeof LoginRoute
   RomanticRoute: typeof RomanticRoute
   StudioRoute: typeof StudioRoute
 }
@@ -159,6 +169,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof JarRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/keeps': {
+      id: '/keeps'
+      path: '/keeps'
+      fullPath: '/keeps'
+      preLoaderRoute: typeof KeepsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
@@ -189,7 +206,8 @@ const rootRouteChildren: RootRouteChildren = {
   BonusGameRoute: BonusGameRoute,
   FriendshipRoute: FriendshipRoute,
   JarRoute: JarRoute,
-  KeepsRoute: KeepsRoute,\n  LoginRoute: LoginRoute,
+  KeepsRoute: KeepsRoute,
+  LoginRoute: LoginRoute,
   RomanticRoute: RomanticRoute,
   StudioRoute: StudioRoute,
 }
