@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -29,6 +29,7 @@ export function QuestionsEditor() {
   const [chapterId, setChapterId] = useState<string | null>(null);
   const [questionSearch, setQuestionSearch] = useState("");
   const [showArchived, setShowArchived] = useState(false);
+  const [focusQuestionId, setFocusQuestionId] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const [draftBody, setDraftBody] = useState("");
   const [draftPrompt, setDraftPrompt] = useState("");
@@ -254,6 +255,17 @@ export function QuestionsEditor() {
 
   const chapters = bank.data[app];
   const current = chapters.find((c) => c.id === chapterId) ?? chapters[0];
+
+  useEffect(() => {
+    if (!focusQuestionId) return;
+    const element = document.querySelector<HTMLElement>(`[data-question-id="${focusQuestionId}"]`);
+    if (!element) return;
+    element.scrollIntoView({ behavior: "smooth", block: "center" });
+    element.classList.add("question-search-target");
+    const cleanup = window.setTimeout(() => element.classList.remove("question-search-target"), 1800);
+    setFocusQuestionId(null);
+    return () => window.clearTimeout(cleanup);
+  }, [focusQuestionId, app, chapterId, bank.data]);
   if (!current) return <p className="font-hand text-mauve">There are no chapters in this application yet.</p>;
   const open = current?.questions.find((q) => q.id === openId) ?? null;
   const visibleQuestions = current?.questions.filter((question) => showArchived || !question.archived_at) ?? [];
@@ -324,6 +336,7 @@ export function QuestionsEditor() {
             setOpenId(null);
             setApp(result.app);
             setChapterId(result.chapterId);
+            setFocusQuestionId(result.id);
             setMovingQuestionId(null);
             setQuestionSearch("");
             updateDirtyFromEditors();
@@ -354,7 +367,7 @@ export function QuestionsEditor() {
           const hasReply = replies.data.has(q.id);
           const hasDraft = drafts.data.has(q.id);
           return (
-            <li key={q.id} data-reorder-id={q.id} className="paper question-editor-row p-4">
+            <li key={q.id} data-reorder-id={q.id} data-question-id={q.id} className="paper question-editor-row p-4">
               <div className="question-editor-heading">
                 <div className="question-editor-copy">
                   <p className="font-hand text-lg leading-snug">{q.text}</p>
