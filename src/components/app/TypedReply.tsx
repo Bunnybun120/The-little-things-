@@ -7,7 +7,8 @@ export function TypedReply({ text, mode, charDelayMs, indicatorMs, motionDuratio
   const effective: RevealMode = reduced ? "instant" : mode;
   const [phase, setPhase] = useState<"typing" | "writing" | "done">(effective === "instant" ? "done" : "typing");
   const [shown, setShown] = useState(effective === "instant" ? text.length : 0);
-  const paragraphs = text.split(/\n\s*\n/);\n  const animationDuration = motionDurationMs ?? (effective === "pop" ? 620 : 720);
+  const paragraphs = text.split(/\n\s*\n/);
+  const animationDuration = motionDurationMs ?? (effective === "pop" ? 620 : 720);
   const [paras, setParas] = useState(effective === "instant" ? paragraphs.length : 0);
 
   useEffect(() => {
