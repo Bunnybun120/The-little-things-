@@ -222,7 +222,7 @@ export function InterstitialsEditor() {
               {i.trigger_type === "after_question" && <select className={input} aria-label="Trigger question" value={i.question_id ?? ""} onChange={(e) => update.mutate({ id: i.id, patch: { question_id: e.target.value || null } })}>
                 <option value="">Choose question…</option>
                 {APPS.flatMap((app) => bank.data[app].flatMap((chapter) => chapter.questions.filter((question) => !question.archived_at).map((question) => <option key={question.id} value={question.id}>{APP_LABEL[app]} · {chapter.title} · {question.text}</option>)))}
-              </select>
+              </select>}
               <select className={input} value={i.app ?? ""} onChange={(e) => { setDirty(true); update.mutate({ id: i.id, patch: { app: e.target.value || null } }); }}>
                 <option value="">Both apps</option>
                 {APPS.map((a) => <option key={a} value={a}>{APP_LABEL[a]}</option>)}
