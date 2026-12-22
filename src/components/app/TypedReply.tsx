@@ -10,6 +10,14 @@ export function TypedReply({ text, mode, charDelayMs, indicatorMs, label = "My t
   const paragraphs = text.split(/\n\s*\n/);
   const [paras, setParas] = useState(effective === "instant" ? paragraphs.length : 0);
 
+  // Restart the reveal whenever its text or selected animation changes. Without
+  // this, an editor preview (or a newly loaded reply) can remain stuck at done.
+  useEffect(() => {
+    setPhase(effective === "instant" ? "done" : "typing");
+    setShown(effective === "instant" ? text.length : 0);
+    setParas(effective === "instant" ? paragraphs.length : 0);
+  }, [text, effective]);
+
   useEffect(() => {
     if (effective === "instant") return;
     const t = setTimeout(() => setPhase(effective === "indicator" ? "done" : "writing"), indicatorMs);
