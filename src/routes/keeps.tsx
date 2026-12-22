@@ -5,6 +5,7 @@ import { Check, Copy, Gift, Heart, LockKeyhole, MapPin, Plus, Sparkles, Unlock }
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import type { Json } from "@/integrations/supabase/types";
+import { SharedKeepsakes } from "@/components/keeps/SharedKeepsakes";
 
 type VaultItem = { id: string; title: string; detail: string; category: string; favorite: boolean; createdAt: string };
 type Letter = { id: string; title: string; openWhen: string; body: string; revealAt: string; createdAt: string };
@@ -25,6 +26,8 @@ const tabs = [
   ["challenge", "Little Challenge", "How well do you know me?"],
   ["constellation", "Compatibility", "Two perspectives, one sky"],
   ["ending", "Your Little Ending", "A letter made from your answers"],
+  ["together", "Together", "Share answers, letters & reactions"],
+  ["secrets", "Little secrets", "Find the hidden notes"],
 ] as const;
 type Tab = typeof tabs[number][0];
 
@@ -138,6 +141,9 @@ function Keeps() {
     { id: "memory-maker", title: "Keeper of moments", description: "You saved a memory to your map.", unlocked: space.timeline.length > 0, secret: "A place becomes special when a memory lives there." },
     { id: "constellation", title: "Two stars, one sky", description: "You made your first compatibility constellation.", unlocked: space.constellations.length > 0, secret: "Being different doesn't mean being distant." },
     { id: "curious-heart", title: "Curiosity looks good on you", description: "You saved five or more little things.", unlocked: space.vault.length >= 5, secret: "You notice more than you think." },
+    { id: "keeper-of-details", title: "Keeper of tiny details", description: "You saved ten things in your Vault.", unlocked: space.vault.length >= 10, secret: "Attention is one of the loveliest ways to care." },
+    { id: "memory-weaver", title: "A map made of moments", description: "You saved three memories.", unlocked: space.timeline.length >= 3, secret: "The little moments are the story." },
+    { id: "conversation-archivist", title: "A heart full of answers", description: "You answered twenty-five questions.", unlocked: answers.length >= 25, secret: "Every honest answer adds another page to your story." },
     { id: "secret-tap", title: "You found the hidden note", description: "You tapped the tiny heart five times.", unlocked: secretTaps >= 5 || space.discoveries.includes("secret-tap"), secret: "Psst. The best parts of this place are the things you discover by accident. ♡" },
   ];
   const ending = useMemo(() => {
@@ -155,7 +161,12 @@ function Keeps() {
 
   useEffect(() => {
     const newlyUnlocked = discoveries.filter((d) => d.unlocked && !space.discoveries.includes(d.id)).map((d) => d.id);
-    if (newlyUnlocked.length) update((current) => ({ ...current, discoveries: [...current.discoveries, ...newlyUnlocked] }));
+    if (newlyUnlocked.length) {
+      const next = { ...space, discoveries: [...space.discoveries, ...newlyUnlocked] };
+      setSpace(next);
+      setDirty(false);
+      save.mutate(next);
+    }
   // Discovery writes are deliberately tied only to unlock state.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [discoveries.map((d) => d.unlocked).join("|")]);
@@ -168,7 +179,7 @@ function Keeps() {
     <div className="mb-6 rounded-[2rem] border border-rose-200/50 bg-gradient-to-br from-rose-50/90 via-background to-amber-50/80 p-6 shadow-sm md:p-9">
       <div className="flex items-center justify-between gap-3">
         <div><div className="eyebrow">A little world of your own</div><h1 className="mt-2 text-4xl md:text-5xl">The Little Things <span className="font-hand text-berry">♡</span></h1></div>
-        <button aria-label="Tap the secret heart" onClick={() => { const next = secretTaps + 1; setSecretTaps(next); if (next >= 5) update((current) => ({ ...current, discoveries: [...new Set([...current.discoveries, "secret-tap"])] })); }} className="rounded-full border border-rose-200 bg-white/70 p-3 text-2xl text-rose-500 transition hover:rotate-12 hover:scale-110">♡</button>
+        <div className="flex flex-col items-center gap-1"><button aria-label="Tap the secret heart five times" onClick={() => { const next = secretTaps + 1; setSecretTaps(next); if (next >= 5 && !space.discoveries.includes("secret-tap")) update((current) => ({ ...current, discoveries: [...new Set([...current.discoveries, "secret-tap"])] })); }} className="rounded-full border border-rose-200 bg-white/70 p-3 text-2xl text-rose-500 transition hover:rotate-12 hover:scale-110">♡</button><span className="text-[10px] text-muted-foreground">{secretTaps > 0 && secretTaps < 5 ? `${secretTaps}/5` : " "}</span></div>
       </div>
       <p className="mt-3 max-w-2xl text-muted-foreground">A place for the details, words, and memories you don't want to lose. Your keepsakes are private to your account.</p>
       <div className="mt-5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><span className="rounded-full bg-white/70 px-3 py-1.5">♡ {space.vault.length} keeps</span><span className="rounded-full bg-white/70 px-3 py-1.5">✉ {space.letters.length} letters</span><span className="rounded-full bg-white/70 px-3 py-1.5">✧ {space.timeline.length} memories</span><span className="rounded-full bg-white/70 px-3 py-1.5">☼ {space.discoveries.length} discoveries</span></div>
@@ -186,14 +197,12 @@ function Keeps() {
       {tab === "reactions" && <Reactions answers={answers} reactions={space.reactions} update={update}/>}
       {tab === "challenge" && <Challenges space={space} update={update}/>}
       {tab === "constellation" && <ConstellationRoom space={space} update={update}/>}
+      {tab === "together" && <SharedKeepsakes userId={userId}/>}
+      {tab === "secrets" && <section><div className="eyebrow">A little treasure hunt</div><h2 className="mt-2 text-3xl">Little discoveries</h2><p className="mt-2 text-muted-foreground">Some notes appear as you explore. Tap the tiny heart at the top of this page five times to find one more.</p><div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{discoveries.map((item) => <article key={item.id} className="rounded-2xl border bg-background/70 p-4"><div className="flex items-center gap-2 text-sm font-semibold">{item.unlocked ? <Unlock size={15}/> : <LockKeyhole size={15}/>} {item.unlocked ? item.title : "Something is tucked away…"}</div><p className="mt-2 text-xs text-muted-foreground">{item.unlocked ? item.description : "Keep exploring and this little secret may find you."}</p>{item.unlocked && <p className="mt-3 font-hand text-sm text-berry">{item.secret}</p>}</article>)}</div><p className="mt-4 text-xs text-muted-foreground">{discoveries.filter(d=>d.unlocked).length} of {discoveries.length} discoveries found. Unlocks are saved automatically.</p></section>}
       {tab === "ending" && <section><div className="eyebrow">A little letter, made from your own words</div><h2 className="mt-2 text-3xl">Your Little Ending</h2><p className="mt-2 text-muted-foreground">A changing keepsake made from the details and memories you've chosen to save, plus your own answered questions. Nothing is invented about another person.</p><div className="mt-5 whitespace-pre-wrap rounded-2xl border border-rose-200/60 bg-rose-50/50 p-5 font-serif text-lg leading-relaxed">{ending}</div><div className="mt-4 flex flex-wrap gap-2"><button onClick={() => { void navigator.clipboard.writeText(ending); setShowEnding(true); }} className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 font-bold text-primary-foreground"><Copy size={16}/> Copy my little letter</button><button onClick={() => setShowEnding((v) => !v)} className="rounded-xl border px-4 py-2 text-sm">{showEnding ? "Hide" : "Show"} what shaped it</button></div>{showEnding && <p className="mt-3 text-sm text-muted-foreground">Built from {space.vault.length} saved details, {space.timeline.length} memories, and {answers.length} answered questions.</p>}</section>}
     </div>
 
-    <section className="mt-6 rounded-3xl border border-border/70 bg-card/60 p-5 md:p-7">
-      <div className="flex items-center gap-2"><Sparkles size={18}/><h2 className="text-xl">Little discoveries</h2></div>
-      <p className="mt-1 text-sm text-muted-foreground">A few things are tucked away until you find them.</p>
-      <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{discoveries.map((item) => <div key={item.id} className="rounded-2xl border bg-background/70 p-4"><div className="flex items-center gap-2 text-sm font-semibold">{item.unlocked ? <Unlock size={15}/> : <LockKeyhole size={15}/>} {item.unlocked ? item.title : "Something is tucked away…"}</div><p className="mt-2 text-xs text-muted-foreground">{item.unlocked ? item.description : "Keep exploring and this little secret may find you."}</p>{item.unlocked && <p className="mt-3 font-hand text-sm text-berry">{item.secret}</p>}</div>)}</div>
-    </section>
+
 
     <div className="sticky bottom-3 z-10 mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-200/70 bg-background/95 p-3 shadow-lg backdrop-blur">
       <span className="text-sm text-muted-foreground">{notice || (dirty ? "You have little changes waiting to be saved." : "Everything tucked away.")}</span>
