@@ -294,7 +294,7 @@ export function ArchiveImport() {
         <b>{recoveredReplies.length}</b> recovered answers are eligible for import from the completed archive.
         <span className="mt-1 block text-muted-foreground">Question wording is checked before an answer is attached, so uncertain matches are skipped for review.</span>
       </div>
-      <button className="question-send" disabled={runImport.isPending} onClick={() => runImport.mutate()}>
+      <button type="button" className="archive-import-run" disabled={runImport.isPending || bank.isLoading || savedMatches.isLoading} onClick={() => runImport.mutate()}>
         {runImport.isPending ? "Checking and importing… please keep this room open" : "Import missing replies safely ♡"}
       </button>
       {savedMatches.isError && <p role="alert" className="text-sm text-destructive">Saved question matches could not be loaded: {savedMatches.error.message}</p>}
