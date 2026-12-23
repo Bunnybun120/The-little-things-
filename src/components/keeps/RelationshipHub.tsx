@@ -16,7 +16,7 @@ type Profile = {
 type Connection = {id:string;inviter_id:string;invitee_id:string|null;status:string};
 type Row = {
  [key:string]:any;
- id:string; options?:Array<{level?:string;category?:string}>; user_id?:string; sender_id?:string; recipient_id?:string; media_path?:string|null;
+ id:string; question_id?:string; answer?:string; question?:string; options?:Array<{level?:string;category?:string}>; user_id?:string; sender_id?:string; recipient_id?:string; media_path?:string|null;
  loveLanguage?:string; conflictStyle?:string; affection?:string; lifestyle?:string; values?:string; thingsToKnow?:string;
  entry_type?:string; created_at:string; title?:string; body?:string; url?:string|null;
  event_type?:string; event_date?:string; note?:string; reminder_days?:number; opened_at?:string|null; deliver_at:string;
