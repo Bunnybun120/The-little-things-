@@ -44,7 +44,8 @@ export function RelationshipHub({userId}:{userId:string}) {
    .on("postgres_changes",{event:"*",schema:"public",table:"little_things_game_rounds",filter:"connection_id=eq."+cid},()=>{void qc.invalidateQueries({queryKey:["lt-hub-games",cid]});})
    .on("postgres_changes",{event:"*",schema:"public",table:"little_things_game_responses"},()=>{void qc.invalidateQueries({queryKey:["lt-hub-game-responses",cid]});})
    .subscribe();
-  return()=>{void supabase.removeChannel(channel);};
+  const refresh=window.setInterval(()=>{void qc.invalidateQueries({queryKey:["lt-hub-surprises",cid,userId]});void qc.invalidateQueries({queryKey:["lt-hub-inbox-events",cid,userId]});void qc.invalidateQueries({queryKey:["little-things-delivered-letters",userId]});void qc.invalidateQueries({queryKey:["little-things-secrets",cid,userId]});},60000);
+  return()=>{window.clearInterval(refresh);void supabase.removeChannel(channel);};
  },[cid,qc,userId]);
  const own=useQuery({queryKey:["lt-hub-profile",userId],queryFn:async()=>{const {data,error}=await (supabase as any).from("little_things_profiles").select("profile,visibility").eq("user_id",userId).maybeSingle();if(error)throw error;return data;}});
  useEffect(()=>{if(own.data){setProfile(own.data.profile??{});setVisibility(own.data.visibility??"private");}},[own.data]);
