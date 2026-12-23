@@ -237,6 +237,7 @@ export function ArchiveImport() {
       const newMatches: Array<{ archive_number: number; app: string; question_id: string; question_text: string }> = [];
       const usedQuestionIds = new Set<string>();
       let unmatchedQuestions = 0;
+      let completedMatches = 0;
       for (const item of recoveredReplies) {
         const app = expectedApp(item.number);
         const key = `${app}:${normalize(item.text)}`;
@@ -270,6 +271,12 @@ export function ArchiveImport() {
         }
         if (usedQuestionIds.has(question.id)) continue;
         usedQuestionIds.add(question.id);
+        // A saved mapping with an existing published reply or draft is complete.
+        // Keep it out of both review lists on every subsequent import check.
+        if (savedMatch && (publishedIds.has(question.id) || draftIds.has(question.id))) {
+          completedMatches += 1;
+          continue;
+        }
         if (!savedMatch) newMatches.push({ archive_number: item.number, app, question_id: question.id, question_text: item.text });
         candidates.push({
           question_id: question.id,
@@ -320,7 +327,7 @@ export function ArchiveImport() {
 
       return {
         sourceReplies: recoveredReplies.length,
-        matchedQuestions: candidates.length,
+        matchedQuestions: candidates.length + completedMatches,
         unmatchedQuestions,
         publishedAdded,
         existingRecordsSkipped,
