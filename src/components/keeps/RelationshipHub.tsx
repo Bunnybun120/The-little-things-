@@ -6,16 +6,17 @@ import { supabase } from "@/integrations/supabase/client";
 import { countMutualSharedStreak, dailyQuestionForDate } from "./relationship-utils";
 
 type Profile = {
- [key:string]:string|undefined;
- name?:string; preferredName?:string; age?:string; appearance?:string; bodyType?:string; height?:string; style?:string;
- loveLanguage?:string; conflictStyle?:string; affection?:string; lifestyle?:string; values?:string; idealRelationship?:string;
- greenFlags?:string; dealbreakers?:string; boundaries?:string; thingsToKnow?:string; favorites?:string; music?:string;
- filmsBooks?:string; hobbies?:string; socialLinks?:string; birthday?:string; anniversary?:string;
+ [key:string]:any;
+ privateFields?:string[]; photoURL?:string; name?:string; preferredName?:string; age?:string; appearance?:string;
+ bodyType?:string; height?:string; style?:string; loveLanguage?:string; conflictStyle?:string; affection?:string;
+ lifestyle?:string; values?:string; idealRelationship?:string; greenFlags?:string; dealbreakers?:string; boundaries?:string;
+ thingsToKnow?:string; favorites?:string; music?:string; filmsBooks?:string; hobbies?:string; socialLinks?:string;
+ birthday?:string; anniversary?:string;
 };
 type Connection = {id:string;inviter_id:string;invitee_id:string|null;status:string};
 type Row = {
  [key:string]:any;
- id:string; user_id?:string; sender_id?:string; recipient_id?:string; media_path?:string|null;
+ id:string; options?:Array<{level?:string;category?:string}>; user_id?:string; sender_id?:string; recipient_id?:string; media_path?:string|null;
  loveLanguage?:string; conflictStyle?:string; affection?:string; lifestyle?:string; values?:string; thingsToKnow?:string;
  entry_type?:string; created_at:string; title?:string; body?:string; url?:string|null;
  event_type?:string; event_date?:string; note?:string; reminder_days?:number; opened_at?:string|null; deliver_at:string;
@@ -60,7 +61,7 @@ export function RelationshipHub({userId}:{userId:string}) {
  const respond=useMutation({mutationFn:async({id,response}:{id:string;response:string})=>{const {error}=await (supabase as any).from("little_things_game_responses").upsert({round_id:id,user_id:userId,response},{onConflict:"round_id,user_id"});if(error)throw error;},onSuccess:()=>void qc.invalidateQueries({queryKey:["lt-hub-game-responses",cid]})});
  const prefs=useQuery({queryKey:["lt-hub-prefs",userId],queryFn:async()=>{const {data,error}=await (supabase as any).from("little_things_notification_preferences").select("preferences").eq("user_id",userId).maybeSingle();if(error)throw error;return data?.preferences??{daily_question:false,surprises:true,calendar:true,compliments:false,streaks:false};}});
  const savePrefs=useMutation({mutationFn:async(next:Record<string,boolean>)=>{const {error}=await (supabase as any).from("little_things_notification_preferences").upsert({user_id:userId,preferences:next,updated_at:new Date().toISOString()},{onConflict:"user_id"});if(error)throw error;},onSuccess:()=>void qc.invalidateQueries({queryKey:["lt-hub-prefs",userId]})});
- const fields:Array<[keyof Profile,string]>=[["photoURL","Profile photo URL"],["name","Name"],["preferredName","Preferred name"],["age","Age"],["appearance","Appearance"],["bodyType","Body type"],["height","Height"],["style","Personal style"],["loveLanguage","Love language"],["conflictStyle","Conflict style"],["affection","Affection preferences"],["lifestyle","Lifestyle"],["values","Values and beliefs"],["idealRelationship","Ideal relationship"],["greenFlags","Green flags"],["dealbreakers","Dealbreakers"],["boundaries","Boundaries"],["thingsToKnow","Things you should know about me"],["favorites","Favorite things"],["music","Music"],["filmsBooks","Films and books"],["hobbies","Hobbies"],["socialLinks","Social links"],["birthday","Birthday"],["anniversary","Important date"]];
+ const fields:Array<[string,string]>=[["photoURL","Profile photo URL"],["name","Name"],["preferredName","Preferred name"],["age","Age"],["appearance","Appearance"],["bodyType","Body type"],["height","Height"],["style","Personal style"],["loveLanguage","Love language"],["conflictStyle","Conflict style"],["affection","Affection preferences"],["lifestyle","Lifestyle"],["values","Values and beliefs"],["idealRelationship","Ideal relationship"],["greenFlags","Green flags"],["dealbreakers","Dealbreakers"],["boundaries","Boundaries"],["thingsToKnow","Things you should know about me"],["favorites","Favorite things"],["music","Music"],["filmsBooks","Films and books"],["hobbies","Hobbies"],["socialLinks","Social links"],["birthday","Birthday"],["anniversary","Important date"]];
  const portrait=useMemo(()=>[profile.loveLanguage,profile.conflictStyle,profile.affection,profile.lifestyle,profile.values].filter(Boolean).join(" · "),[profile]);
  const hiddenFields=profile.privateFields??[];
  const promptsHistory=useQuery({queryKey:["lt-hub-streak-prompts",cid],enabled:Boolean(cid),queryFn:async()=>{const {data,error}=await (supabase as any).from("little_things_daily_prompts").select("id,prompt_date").eq("connection_id",cid).order("prompt_date",{ascending:false}).limit(30);if(error)throw error;return data??[];}});
