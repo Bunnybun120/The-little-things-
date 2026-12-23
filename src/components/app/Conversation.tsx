@@ -181,6 +181,7 @@ function QuestionCard(props: {
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(answer?.updated_at ?? null);
   const [voicePath, setVoicePath] = useState<string | null>(answer?.voice_path ?? null);
+  const [removedVoicePath, setRemovedVoicePath] = useState<string | null>(null);
   const [voiceDuration, setVoiceDuration] = useState(answer?.voice_duration_ms ?? 0);
   const [voiceColor, setVoiceColor] = useState(answer?.voice_color ?? "#f7dce8");
   const [voiceAccent, setVoiceAccent] = useState(answer?.voice_accent ?? "#b85c83");
@@ -189,6 +190,7 @@ function QuestionCard(props: {
 
   useEffect(() => {
     setVoicePath(answer?.voice_path ?? null);
+    setRemovedVoicePath(null);
     setVoiceDuration(answer?.voice_duration_ms ?? 0);
     setVoiceColor(answer?.voice_color ?? "#f7dce8");
     setVoiceAccent(answer?.voice_accent ?? "#b85c83");
@@ -225,6 +227,7 @@ function QuestionCard(props: {
     if (status === "answered" && !text.trim() && !voicePath) { toast("Write a little something or leave a voice message first ♡"); return; }
     save.mutate({ status, answer: status === "answered" ? text : "", follow_up: follow, is_private: isPrivate }, {
     onSuccess: async (saved, variables) => {
+      if (removedVoicePath) await supabase.storage.from("little-things-personal-voice").remove([removedVoicePath]);
       await props.onSaved();
       if (localStorage.getItem(draftKey) === variables.answer) localStorage.removeItem(draftKey);
       if (localStorage.getItem(privateDraftKey) === String(variables.is_private)) localStorage.removeItem(privateDraftKey);
@@ -264,7 +267,7 @@ function QuestionCard(props: {
           <AnswerInput question={question} inputId={`answer-${question.id}`} value={text} onChange={(v) => { setText(v); setHasUnsavedChanges(true); localStorage.setItem(draftKey, v); }} />
           <div className="mt-4 rounded-2xl border border-dashed border-berry/30 bg-rose-50/40 p-3 sm:p-4">
             <p className="mb-2 font-hand text-base text-mauve">Or say it out loud… 🎙️</p>
-            {voicePath ? <div className="space-y-3"><VoiceAnswerPlayer path={voicePath} durationMs={voiceDuration} background={voiceColor} accent={voiceAccent} decoration={voiceDecoration} /><div className="flex flex-wrap items-center gap-2"><button type="button" className="rounded-full border px-3 py-1.5 text-xs" onClick={async () => { await supabase.storage.from("little-things-personal-voice").remove([voicePath]); setVoicePath(null); setVoiceDuration(0); setHasUnsavedChanges(true); }}>Remove voice message</button><span className="text-xs text-muted-foreground">You can record a new one after removing this.</span></div></div> : <VoiceMessageComposer key={`${question.id}-${voicePath ?? "new"}`} connectionId="" userId={userId} personal onUploaded={(path, duration) => { setVoicePath(path); setVoiceDuration(duration); setHasUnsavedChanges(true); }} />}
+            {voicePath ? <div className="space-y-3"><VoiceAnswerPlayer path={voicePath} durationMs={voiceDuration} background={voiceColor} accent={voiceAccent} decoration={voiceDecoration} /><div className="flex flex-wrap items-center gap-2"><button type="button" className="rounded-full border px-3 py-1.5 text-xs" onClick={() => { setRemovedVoicePath(voicePath); setVoicePath(null); setVoiceDuration(0); setHasUnsavedChanges(true); }}>Remove voice message</button><span className="text-xs text-muted-foreground">You can record a new one after removing this.</span></div></div> : <VoiceMessageComposer key={`${question.id}-${voicePath ?? "new"}`} connectionId="" userId={userId} personal onUploaded={(path, duration) => { setVoicePath(path); setVoiceDuration(duration); setHasUnsavedChanges(true); }} />}
             {voicePath && <div className="mt-3 space-y-2"><p className="text-xs font-semibold text-mauve">Make this voice bubble yours</p><div className="flex flex-wrap items-center gap-3"><label className="flex items-center gap-2 text-xs">Bubble <input aria-label="Voice bubble color" type="color" value={voiceColor} onChange={(e) => { setVoiceColor(e.target.value); setHasUnsavedChanges(true); }} className="h-8 w-10 cursor-pointer rounded border-0 bg-transparent" /></label><label className="flex items-center gap-2 text-xs">Waveform <input aria-label="Voice waveform color" type="color" value={voiceAccent} onChange={(e) => { setVoiceAccent(e.target.value); setHasUnsavedChanges(true); }} className="h-8 w-10 cursor-pointer rounded border-0 bg-transparent" /></label><label className="flex items-center gap-2 text-xs">Decoration <select aria-label="Voice message decoration" value={voiceDecoration} onChange={(e) => { setVoiceDecoration(e.target.value); setHasUnsavedChanges(true); }} className="rounded-lg border bg-card px-2 py-1"><option>♡</option><option>✿</option><option>✦</option><option>★</option><option>🦋</option><option>🍓</option><option>🌷</option><option>✨</option></select></label></div></div>}
           </div>
           <label className="answer-private">
