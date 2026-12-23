@@ -41,7 +41,8 @@ export function SharedKeepsakes({ userId }: { userId:string }) {
       .on("postgres_changes",{event:"*",schema:"public",table:"little_things_inbox_events",filter:"connection_id=eq."+connection!.id},()=>{void qc.invalidateQueries({queryKey:["little-things-delivered-letters",userId]});})
       .on("postgres_changes",{event:"*",schema:"public",table:"little_things_answer_reactions"},()=>{void qc.invalidateQueries({queryKey:["little-things-shared-reactions",userId]});})
       .subscribe();
-    return()=>{void supabase.removeChannel(channel);};
+    const refresh=window.setInterval(()=>{void qc.invalidateQueries({queryKey:["little-things-delivered-letters",userId]});},60000);
+    return()=>{window.clearInterval(refresh);void supabase.removeChannel(channel);};
   },[partnerId,userId,qc,connection?.id]);
   const stageRequests=useQuery({queryKey:["little-things-stage-requests",connection?.id],enabled:Boolean(connection?.id),queryFn:async()=>{
     const {data,error}=await (supabase as any).from("little_things_stage_requests").select("*").eq("connection_id",connection!.id).order("created_at",{ascending:false});
