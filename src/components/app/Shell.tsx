@@ -205,7 +205,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <Link to="/keeps" className={pathname.startsWith("/keeps") ? "is-current" : ""}><BookHeart size={15} /> Little Things</Link>
         </nav>
         <main className="house-content">
-          {siteSettings.isError && (
+          {siteSettings.isError && pathname !== "/preview" && (
             <p role="alert" className="mb-5 rounded-xl border border-destructive/30 bg-card p-3 text-sm text-destructive">
               Some saved site content could not be loaded from Supabase. Please try again later.
             </p>
