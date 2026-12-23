@@ -18,7 +18,7 @@ const THEME_STYLE_PROPERTIES = [
   "--sidebar", "--sidebar-foreground", "--sidebar-primary", "--sidebar-primary-foreground", "--sidebar-accent",
   "--sidebar-accent-foreground", "--sidebar-border", "--sidebar-ring", "--blush", "--rosewater", "--petal",
   "--lavender", "--mauve", "--peach", "--champagne", "--champagne-ink", "--sage", "--sage-ink", "--lace",
-  "--dot", "--shadow-soft", "--site-max-width", "--studio-heading-font", "--studio-body-font",
+  "--dot", "--shadow-soft", "--site-max-width", "--site-width-desktop", "--site-width-tablet", "--site-width-mobile", "--site-padding-desktop", "--site-padding-tablet", "--site-padding-mobile", "--site-type-scale-desktop", "--site-type-scale-tablet", "--site-type-scale-mobile", "--studio-heading-font", "--studio-body-font",
   "--studio-heading-scale", "--studio-body-scale", "--studio-letter-spacing", "--studio-line-height",
   "--studio-motion-intensity", "--studio-motion-speed", "--studio-card-radius",
 ];
