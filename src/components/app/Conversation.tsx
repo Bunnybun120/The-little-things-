@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
+import { VoiceMessageComposer } from "@/components/keeps/VoiceMessageComposer";
+import { VoiceAnswerPlayer } from "./VoiceAnswerPlayer";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -178,7 +180,20 @@ function QuestionCard(props: {
   const [inter, setInter] = useState<Interstitial | null>(null);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(answer?.updated_at ?? null);
+  const [voicePath, setVoicePath] = useState<string | null>(answer?.voice_path ?? null);
+  const [voiceDuration, setVoiceDuration] = useState(answer?.voice_duration_ms ?? 0);
+  const [voiceColor, setVoiceColor] = useState(answer?.voice_color ?? "#f7dce8");
+  const [voiceAccent, setVoiceAccent] = useState(answer?.voice_accent ?? "#b85c83");
+  const [voiceDecoration, setVoiceDecoration] = useState(answer?.voice_decoration ?? "♡");
   useUnsavedChangesWarning(hasUnsavedChanges);
+
+  useEffect(() => {
+    setVoicePath(answer?.voice_path ?? null);
+    setVoiceDuration(answer?.voice_duration_ms ?? 0);
+    setVoiceColor(answer?.voice_color ?? "#f7dce8");
+    setVoiceAccent(answer?.voice_accent ?? "#b85c83");
+    setVoiceDecoration(answer?.voice_decoration ?? "♡");
+  }, [answer]);
 
   useEffect(() => {
     const d = localStorage.getItem(draftKey);
@@ -193,7 +208,7 @@ function QuestionCard(props: {
   const save = useMutation({
     mutationFn: async (v: { status: string; answer?: string; follow_up?: string; is_private: boolean }) => {
       const { data, error } = await supabase.from("answers").upsert(
-        { user_id: userId, question_id: question.id, answer: v.answer ?? text, status: v.status, is_private: v.is_private, follow_up: v.follow_up ?? follow, updated_at: new Date().toISOString() },
+        { user_id: userId, question_id: question.id, answer: v.answer ?? text, status: v.status, is_private: v.is_private, follow_up: v.follow_up ?? follow, voice_path: voicePath, voice_duration_ms: voiceDuration || null, voice_color: voiceColor, voice_accent: voiceAccent, voice_decoration: voiceDecoration, updated_at: new Date().toISOString() },
         { onConflict: "user_id,question_id" },
       ).select("id,updated_at").single();
       if (error) throw error;
@@ -207,7 +222,7 @@ function QuestionCard(props: {
   });
 
   const submit = (status: string) => {
-    if (status === "answered" && !text.trim()) { toast("Write a little something first, or skip this one ♡"); return; }
+    if (status === "answered" && !text.trim() && !voicePath) { toast("Write a little something or leave a voice message first ♡"); return; }
     save.mutate({ status, answer: status === "answered" ? text : "", follow_up: follow, is_private: isPrivate }, {
     onSuccess: async (saved, variables) => {
       await props.onSaved();
@@ -247,6 +262,11 @@ function QuestionCard(props: {
         <div className="answer-editor">
           <label htmlFor={`answer-${question.id}`} className="ml-2 font-hand text-mauve">Your side of the conversation…</label>
           <AnswerInput question={question} inputId={`answer-${question.id}`} value={text} onChange={(v) => { setText(v); setHasUnsavedChanges(true); localStorage.setItem(draftKey, v); }} />
+          <div className="mt-4 rounded-2xl border border-dashed border-berry/30 bg-rose-50/40 p-3 sm:p-4">
+            <p className="mb-2 font-hand text-base text-mauve">Or say it out loud… 🎙️</p>
+            {voicePath ? <div className="space-y-3"><VoiceAnswerPlayer path={voicePath} durationMs={voiceDuration} background={voiceColor} accent={voiceAccent} decoration={voiceDecoration} /><div className="flex flex-wrap items-center gap-2"><button type="button" className="rounded-full border px-3 py-1.5 text-xs" onClick={async () => { await supabase.storage.from("little-things-personal-voice").remove([voicePath]); setVoicePath(null); setVoiceDuration(0); setHasUnsavedChanges(true); }}>Remove voice message</button><span className="text-xs text-muted-foreground">You can record a new one after removing this.</span></div></div> : <VoiceMessageComposer key={`${question.id}-${voicePath ?? "new"}`} connectionId="" userId={userId} personal onUploaded={(path, duration) => { setVoicePath(path); setVoiceDuration(duration); setHasUnsavedChanges(true); }} />}
+            {voicePath && <div className="mt-3 space-y-2"><p className="text-xs font-semibold text-mauve">Make this voice bubble yours</p><div className="flex flex-wrap items-center gap-3"><label className="flex items-center gap-2 text-xs">Bubble <input aria-label="Voice bubble color" type="color" value={voiceColor} onChange={(e) => { setVoiceColor(e.target.value); setHasUnsavedChanges(true); }} className="h-8 w-10 cursor-pointer rounded border-0 bg-transparent" /></label><label className="flex items-center gap-2 text-xs">Waveform <input aria-label="Voice waveform color" type="color" value={voiceAccent} onChange={(e) => { setVoiceAccent(e.target.value); setHasUnsavedChanges(true); }} className="h-8 w-10 cursor-pointer rounded border-0 bg-transparent" /></label><label className="flex items-center gap-2 text-xs">Decoration <select aria-label="Voice message decoration" value={voiceDecoration} onChange={(e) => { setVoiceDecoration(e.target.value); setHasUnsavedChanges(true); }} className="rounded-lg border bg-card px-2 py-1"><option>♡</option><option>✿</option><option>✦</option><option>★</option><option>🦋</option><option>🍓</option><option>🌷</option><option>✨</option></select></label></div></div>}
+          </div>
           <label className="answer-private">
             <input type="checkbox" checked={isPrivate} onChange={(e) => { setPrivate(e.target.checked); localStorage.setItem(privateDraftKey, String(e.target.checked)); setHasUnsavedChanges(true); }} /> Answer privately (only I'll ever read it — never shown anywhere else)
           </label>
@@ -263,7 +283,7 @@ function QuestionCard(props: {
 
       {answered && (
         <div className="mt-5 space-y-4">
-          <div className="ml-auto max-w-[85%] bubble-you fade-in"><span className="bubble-label">Your turn {answer.is_private ? "· private" : ""}</span>{answer.answer}</div>
+          <div className="ml-auto max-w-[85%] bubble-you fade-in"><span className="bubble-label">Your turn {answer.is_private ? "· private" : ""}</span>{answer.answer}{answer.voice_path && <div className="mt-3"><VoiceAnswerPlayer path={answer.voice_path} durationMs={answer.voice_duration_ms ?? 0} background={answer.voice_color ?? "#f7dce8"} accent={answer.voice_accent ?? "#b85c83"} decoration={answer.voice_decoration ?? "♡"} /></div>}</div>
           <button className="ml-auto block font-hand text-sm text-muted-foreground underline" onClick={() => setEditing(true)}>edit my answer</button>
           <TypedReply text={replyText} {...(settings.studio_design?.replyBubbles?.[props.app] ? { background: settings.studio_design.replyBubbles[props.app] } : {})} mode={justSubmitted && settings.studio_design?.animationSettings?.reveal !== false ? mode : "instant"} charDelayMs={Math.max(5, settings.reveal.charDelayMs * 100 / Math.max(50, settings.studio_design?.animationSettings?.speed ?? 100))} indicatorMs={Math.round(settings.reveal.indicatorMs * 100 / Math.max(50, settings.studio_design?.animationSettings?.speed ?? 100))} motionDurationMs={Math.round((mode === "pop" ? 620 : 720) * 100 / Math.max(50, settings.studio_design?.animationSettings?.speed ?? 100))} paragraphDelayMs={Math.round(900 * 100 / Math.max(50, settings.studio_design?.animationSettings?.speed ?? 100))} />
           {inter && <div className="sticker mx-auto max-w-md text-center fade-in">{inter.body}</div>}
