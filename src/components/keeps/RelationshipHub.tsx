@@ -4,9 +4,22 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Camera, Sparkles, Video } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
-type Profile = Record<string,string>;
+type Profile = {
+ [key:string]:string|undefined;
+ name?:string; preferredName?:string; age?:string; appearance?:string; bodyType?:string; height?:string; style?:string;
+ loveLanguage?:string; conflictStyle?:string; affection?:string; lifestyle?:string; values?:string; idealRelationship?:string;
+ greenFlags?:string; dealbreakers?:string; boundaries?:string; thingsToKnow?:string; favorites?:string; music?:string;
+ filmsBooks?:string; hobbies?:string; socialLinks?:string; birthday?:string; anniversary?:string;
+};
 type Connection = {id:string;inviter_id:string;invitee_id:string|null;status:string};
-type Row = Record<string,any>;
+type Row = {
+ [key:string]:any;
+ id:string; user_id?:string; sender_id?:string; recipient_id?:string; media_path?:string|null;
+ loveLanguage?:string; conflictStyle?:string; affection?:string; lifestyle?:string; values?:string; thingsToKnow?:string;
+ entry_type?:string; created_at?:string; title?:string; body?:string; url?:string|null;
+ event_type?:string; event_date?:string; note?:string; reminder_days?:number; opened_at?:string|null; deliver_at?:string;
+ round_id?:string; game_type?:string; prompt?:string; response?:string;
+};
 const dailyPrompts=["What's one little thing that made you smile today?","What is something you wish we did together more often?","What's a tiny detail about you that people rarely notice?","If we had an entirely free day, what would you want us to do?","What's a memory you hope you never forget?","What makes you feel most appreciated?","What's something new you'd like us to try together?","What is a small thing that makes a place feel like home?","What's one question you've been hoping I'd ask?","What's a quality you admire in the people closest to you?"];
 const games:Record<string,string[]>={"This or That":["Sunrise or midnight?","A handwritten letter or a surprise visit?","Beach day or rainy-day movie?"],"Truth or Dare":["Truth: what's a tiny secret talent?","Dare: describe your person using only five emojis."],"Would You Rather":["Would you rather relive a favourite day or preview one future day?","Would you rather get a surprise date or plan one together?"],"Fortune Cookie":["A lovely surprise is closer than you think. What do you hope it is?"],"Finish Each Other's Sentences":["The quickest way to make me laugh is…","I feel most like myself when…"],"Who's More Likely To?":["Forget why they walked into a room?","Adopt a stray animal?"],"Rank Your Favorites":["Rank: cozy night in, spontaneous outing, fancy dinner, quiet walk."],"Guess the Memory":["Give three clues about a shared moment and let the other person guess."],"Make Your Own Quiz":["Write a question only your person would know the answer to."]};
 const niceNotes=["I hope something lovely happens to you today. You deserve a soft place to land. ♡","Just a reminder that your existence makes ordinary days a little brighter.","I was thinking about you. That's the whole message, and somehow it's enough.","Sending you one tiny pocket of affection for whenever you need it."];
@@ -43,7 +56,7 @@ export function RelationshipHub({userId}:{userId:string}) {
  const respond=useMutation({mutationFn:async({id,response}:{id:string;response:string})=>{const {error}=await (supabase as any).from("little_things_game_responses").upsert({round_id:id,user_id:userId,response},{onConflict:"round_id,user_id"});if(error)throw error;},onSuccess:()=>void qc.invalidateQueries({queryKey:["lt-hub-game-responses",cid]})});
  const prefs=useQuery({queryKey:["lt-hub-prefs",userId],queryFn:async()=>{const {data,error}=await (supabase as any).from("little_things_notification_preferences").select("preferences").eq("user_id",userId).maybeSingle();if(error)throw error;return data?.preferences??{daily_question:false,surprises:true,calendar:true,compliments:false};}});
  const savePrefs=useMutation({mutationFn:async(next:Record<string,boolean>)=>{const {error}=await (supabase as any).from("little_things_notification_preferences").upsert({user_id:userId,preferences:next,updated_at:new Date().toISOString()},{onConflict:"user_id"});if(error)throw error;},onSuccess:()=>void qc.invalidateQueries({queryKey:["lt-hub-prefs",userId]})});
- const fields=[["name","Name"],["preferredName","Preferred name"],["age","Age"],["appearance","Appearance"],["bodyType","Body type"],["height","Height"],["style","Personal style"],["loveLanguage","Love language"],["conflictStyle","Conflict style"],["affection","Affection preferences"],["lifestyle","Lifestyle"],["values","Values and beliefs"],["idealRelationship","Ideal relationship"],["greenFlags","Green flags"],["dealbreakers","Dealbreakers"],["boundaries","Boundaries"],["thingsToKnow","Things you should know about me"],["favorites","Favorite things"],["music","Music"],["filmsBooks","Films and books"],["hobbies","Hobbies"],["socialLinks","Social links"],["birthday","Birthday"],["anniversary","Important date"]];
+ const fields:Array<[keyof Profile,string]>=[["name","Name"],["preferredName","Preferred name"],["age","Age"],["appearance","Appearance"],["bodyType","Body type"],["height","Height"],["style","Personal style"],["loveLanguage","Love language"],["conflictStyle","Conflict style"],["affection","Affection preferences"],["lifestyle","Lifestyle"],["values","Values and beliefs"],["idealRelationship","Ideal relationship"],["greenFlags","Green flags"],["dealbreakers","Dealbreakers"],["boundaries","Boundaries"],["thingsToKnow","Things you should know about me"],["favorites","Favorite things"],["music","Music"],["filmsBooks","Films and books"],["hobbies","Hobbies"],["socialLinks","Social links"],["birthday","Birthday"],["anniversary","Important date"]];
  const portrait=useMemo(()=>[profile.loveLanguage,profile.conflictStyle,profile.affection,profile.lifestyle,profile.values].filter(Boolean).join(" · "),[profile]);
  const received=(surprises.data??[]).filter((s:Row)=>s.recipient_id===userId);const sent=(surprises.data??[]).filter((s:Row)=>s.sender_id===userId);
  const now=Date.now();
