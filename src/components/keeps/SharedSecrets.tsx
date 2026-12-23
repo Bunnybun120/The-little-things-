@@ -7,8 +7,8 @@ type Secret = {
   id: string;
   connection_id: string;
   recipient_id: string;
-  title: string;
-  body: string;
+  title: string | null;
+  body: string | null;
   anonymous: boolean;
   reveal_at: string | null;
   opened_at: string | null;
