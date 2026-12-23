@@ -68,7 +68,7 @@ function Preview() {
   const [font,setFont]=useState("Serif");
   const [device,setDevice]=useState("iPad");
   const total=groups.reduce((n,g)=>n+g[2].length,0);
-  const activePalette=palettes[theme]??palettes["Rosewater Blush"];
+  const activePalette=palettes[theme]??{paper:"#fff3f5",ink:"#573444",accent:"#bd6688",reply:"#f7dce8"};
 
   const tabs=[["tour","The little tour"],["together","Together"],["insights","Relationship insights"],["games","Games"],["profile","Profile"],["surprises","Surprises"],["letters","Letters & secrets"],["studio","Creative Studio"]] as const;
 
