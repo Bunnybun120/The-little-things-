@@ -1154,3 +1154,91 @@ html[data-studio-hover="off"] .lift:hover, html[data-studio-hover="off"] :is(a,b
 @media(max-width:900px){.studio-wardrobe-layout,.studio-atelier-layout{grid-template-columns:1fr}.studio-wardrobe-inspector,.studio-atelier-preview{position:static}.studio-wardrobe-inspector{grid-row:1}.studio-atelier-preview{grid-row:1}.studio-wardrobe-inspector-swatch{min-height:120px}}
 @media(max-width:640px){.studio-theme-hero{align-items:flex-start}.studio-theme-hero-mark{flex-basis:44px;width:44px;height:44px;font-size:27px}.studio-theme-toolbar{align-items:stretch}.studio-theme-search{flex-basis:100%}.studio-theme-tabs{flex:1;justify-content:space-around}.studio-theme-sort{justify-content:flex-end}.studio-wardrobe-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.studio-theme-save-row{align-items:stretch;flex-direction:column}.studio-theme-save-controls{flex:1 1 auto}.studio-atelier-field-grid{grid-template-columns:1fr}.studio-atelier-pagebar>span{flex-basis:100%;order:3}}
 @media(max-width:390px){.studio-wardrobe-grid{grid-template-columns:1fr}.studio-theme-tabs button{padding:7px;font-size:9px}.studio-theme-save-controls{flex-direction:column}.studio-theme-save-controls button{width:100%}}
+
+
+/* Universal theme tokens: every shared component reads from the same semantic palette. */
+:root {
+  --surface: var(--card);
+  --surface-alt: var(--secondary);
+  --surface-raised: var(--popover);
+  --theme-border: var(--border);
+  --theme-muted: var(--muted);
+  --theme-muted-ink: var(--muted-foreground);
+  --theme-accent: var(--accent);
+  --theme-accent-ink: var(--accent-foreground);
+  --theme-button: var(--primary);
+  --theme-button-ink: var(--primary-foreground);
+  --theme-link: var(--berry);
+  --theme-input: var(--card);
+  --theme-input-ink: var(--foreground);
+  --theme-romantic-bubble: var(--rosewater);
+  --theme-friendship-bubble: var(--sage);
+  --theme-reply-bubble: var(--lavender);
+  --theme-decorative: var(--gold);
+  --theme-overlay: var(--foreground);
+  --theme-shadow: var(--berry);
+}
+body, .house-shell, .house-main-column, .house-content {
+  color: var(--foreground);
+}
+.house-shell { background: var(--surface); border-color: var(--theme-border); }
+.house-sidebar { background: linear-gradient(180deg, var(--surface-alt), var(--surface)); border-color: var(--theme-border); }
+.paper, .studio-atelier-panel, .studio-wardrobe-card, .studio-wardrobe-inspector,
+.studio-canvas-preview-paper, .studio-theme-save-row, .studio-atelier-paper {
+  background-color: var(--surface);
+  color: var(--foreground);
+  border-color: var(--theme-border);
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+textarea, select {
+  background-color: var(--theme-input);
+  color: var(--theme-input-ink);
+  border-color: var(--theme-border);
+}
+a:not(.house-brand):not(.mobile-brand) { color: var(--theme-link); }
+button:not(.studio-quiet-action):not(.studio-history-buttons button):not(.studio-device-switch button) {
+  border-color: var(--theme-border);
+}
+.bubble-me, .bubble-reply { background: var(--theme-romantic-bubble); color: var(--foreground); }
+.bubble-you { background: var(--theme-friendship-bubble); color: var(--foreground); }
+.bubble-reply, [data-reply-bubble] { background: var(--theme-reply-bubble); }
+.house-nav-link:hover, .house-nav-link.is-current, .mobile-house-nav a.is-current {
+  background: var(--theme-accent);
+  color: var(--theme-accent-ink);
+}
+:where(button, a, input, textarea, select):focus-visible { outline-color: var(--ring); }
+[data-motion="off"] *, [data-studio-animations="off"] * {
+  animation-duration: 0.001ms !important;
+  transition-duration: 0.001ms !important;
+}
+.studio-token-editor { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--theme-border); }
+.studio-token-editor h5 { margin: 6px 0; color: var(--berry); font-family: var(--ff-serif); font-size: 1.2rem; }
+.studio-token-editor p { margin: 0 0 14px; color: var(--theme-muted-ink); font-size: .84rem; line-height: 1.55; }
+.studio-token-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.studio-token-control { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 9px; border: 1px solid var(--theme-border); border-radius: 12px; background: var(--surface-alt); }
+.studio-token-control > input[type="color"] { width: 34px; height: 34px; flex: 0 0 34px; padding: 2px; border: 1px solid var(--theme-border); border-radius: 9px; background: var(--surface); }
+.studio-token-control > span { display: grid; flex: 1; min-width: 0; gap: 2px; }
+.studio-token-control b { overflow: hidden; color: var(--foreground); font-size: .78rem; text-overflow: ellipsis; white-space: nowrap; }
+.studio-token-control small { overflow: hidden; color: var(--theme-muted-ink); font-size: .66rem; text-overflow: ellipsis; }
+.studio-token-control .studio-hex-input { width: 82px; min-width: 0; padding: 5px; font-size: .72rem; }
+@media (max-width: 700px) { .studio-token-grid { grid-template-columns: 1fr; } }
+
+/* Primary actions and controls consume their matching semantic theme tokens. */
+.house-shell button[class*="bg-primary"], .house-shell [role="button"][class*="bg-primary"] {
+  background-color: var(--theme-button);
+  color: var(--theme-button-ink);
+}
+.house-shell button[class*="bg-accent"], .house-shell [data-state="active"] {
+  background-color: var(--theme-accent);
+  color: var(--theme-accent-ink);
+}
+.house-shell input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+.house-shell textarea, .house-shell select {
+  background-color: var(--theme-input);
+  color: var(--theme-input-ink);
+}
+.house-shell .bubble-me { background: var(--theme-romantic-bubble); }
+.house-shell .bubble-you { background: var(--theme-friendship-bubble); }
+.house-shell .bubble-reply { background: var(--theme-reply-bubble); }
+.house-shell .site-decoration { color: var(--theme-decorative); }
+.house-shell .paper, .house-shell [data-studio-surface] { box-shadow: 0 14px 36px -12px color-mix(in srgb, var(--theme-shadow) 22%, transparent); }

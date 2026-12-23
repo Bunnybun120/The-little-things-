@@ -74,6 +74,23 @@ export function applyStudioDesign(
 ) {
   if (!design) return;
   applyPaletteTokens(design.palette, root);
+  const tokenMap: Record<string, string[]> = {
+    surface: ["--surface", "--card"], surfaceAlt: ["--surface-alt", "--secondary"],
+    surfaceRaised: ["--surface-raised", "--popover"], border: ["--theme-border", "--border"],
+    muted: ["--theme-muted", "--muted"], mutedInk: ["--theme-muted-ink", "--muted-foreground"],
+    accent: ["--theme-accent", "--accent"], accentInk: ["--theme-accent-ink", "--accent-foreground"],
+    button: ["--theme-button", "--primary"], buttonInk: ["--theme-button-ink", "--primary-foreground"],
+    link: ["--theme-link"], input: ["--theme-input", "--input"],
+    inputInk: ["--theme-input-ink"], romanticBubble: ["--theme-romantic-bubble"],
+    friendshipBubble: ["--theme-friendship-bubble"], replyBubble: ["--theme-reply-bubble"],
+    decorative: ["--theme-decorative", "--gold"], overlay: ["--theme-overlay"], shadow: ["--theme-shadow"],
+  };
+  for (const [key, variables] of Object.entries(tokenMap)) {
+    const value = design.themeTokens?.[key];
+    if (typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value)) {
+      for (const variable of variables) root.style.setProperty(variable, value);
+    }
+  }
   root.style.setProperty("--site-max-width", design.canvas === "narrow" ? "1080px" : design.canvas === "wide" ? "1580px" : "1320px");
   root.dataset["ornaments"] = design.ornaments;
   root.dataset["motion"] = design.motion ? "on" : "off";
@@ -103,6 +120,9 @@ export function applyStudioDesign(
     root.style.setProperty("--studio-body-scale", String(design.typography.bodyScale / 100));
     root.style.setProperty("--studio-letter-spacing", `${design.typography.letterSpacing}px`);
     root.style.setProperty("--studio-line-height", String(design.typography.lineHeight));
+  }
+  if (typeof window !== "undefined" && root === document.documentElement) {
+    try { window.localStorage.setItem("little-things-theme-cache", JSON.stringify(design)); } catch { /* Storage can be unavailable in private browsing. */ }
   }
   if (design.componentStyles?.["paper-card"]) {
     const card = design.componentStyles["paper-card"];
