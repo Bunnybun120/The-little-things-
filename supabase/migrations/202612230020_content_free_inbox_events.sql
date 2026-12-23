@@ -15,6 +15,7 @@ create table if not exists public.little_things_inbox_events (
 create index if not exists little_things_inbox_events_user_idx
   on public.little_things_inbox_events(connection_id,user_id,created_at desc);
 alter table public.little_things_inbox_events enable row level security;
+revoke all on public.little_things_inbox_events from anon, authenticated;
 grant select on public.little_things_inbox_events to authenticated;
 grant update (opened_at) on public.little_things_inbox_events to authenticated;
 create policy "users read their content-free inbox events" on public.little_things_inbox_events
