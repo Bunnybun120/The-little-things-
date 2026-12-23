@@ -258,3 +258,25 @@ alter table public.little_things_notification_preferences enable row level secur
 create policy "owners manage notification preferences" on public.little_things_notification_preferences
   for all to authenticated using (user_id = (select auth.uid()))
   with check (user_id = (select auth.uid()));
+
+-- Explicit API privileges; row-level policies below remain the authorization boundary.
+revoke all on public.little_things_profiles,
+  public.little_things_calendar_events,
+  public.little_things_daily_prompts,
+  public.little_things_daily_answers,
+  public.little_things_scrapbook_entries,
+  public.little_things_scheduled_surprises,
+  public.little_things_game_rounds,
+  public.little_things_game_responses,
+  public.little_things_notification_preferences
+from anon, authenticated;
+
+grant select, insert, update, delete on public.little_things_profiles to authenticated;
+grant select, insert, update, delete on public.little_things_calendar_events to authenticated;
+grant select, insert on public.little_things_daily_prompts to authenticated;
+grant select, insert, update, delete on public.little_things_daily_answers to authenticated;
+grant select, insert, update, delete on public.little_things_scrapbook_entries to authenticated;
+grant select, insert, delete on public.little_things_scheduled_surprises to authenticated;
+grant select, insert, delete on public.little_things_game_rounds to authenticated;
+grant select, insert, update on public.little_things_game_responses to authenticated;
+grant select, insert, update, delete on public.little_things_notification_preferences to authenticated;
