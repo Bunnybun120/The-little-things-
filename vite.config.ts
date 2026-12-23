@@ -6,7 +6,7 @@ import tailwindcss from "@tailwindcss/vite";
 import tsconfigPaths from "vite-tsconfig-paths";
 
 const nitroOptions =
-  process.env.CLOUDFLARE_WORKERS === "1"
+  process.env["CLOUDFLARE_WORKERS"] === "1"
     ? { preset: "cloudflare_module" as const }
     : {};
 
