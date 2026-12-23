@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { Mic, Square, Upload, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
-export function VoiceMessageComposer({connectionId,userId,onUploaded}:{connectionId:string;userId:string;onUploaded:(path:string,durationMs:number)=>void}){
+export function VoiceMessageComposer({connectionId,userId,onUploaded,personal=false}:{connectionId:string;userId:string;onUploaded:(path:string,durationMs:number)=>void;personal?:boolean}){
   const recorder=useRef<MediaRecorder|null>(null);
   const chunks=useRef<Blob[]>([]);
   const startedAt=useRef(0);
