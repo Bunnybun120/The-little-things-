@@ -25,14 +25,15 @@ const themeBootstrap = `
     var snapshot = JSON.parse(raw);
     if (!snapshot || snapshot.version !== 1) return;
     var root = document.documentElement;
-    if (snapshot.theme && snapshot.theme !== "rosewater") root.setAttribute("data-theme", snapshot.theme);
+    if (snapshot.theme === "rosewater" || !snapshot.theme) root.removeAttribute("data-theme");
+    else root.setAttribute("data-theme", snapshot.theme);
     var styles = snapshot.styles || {};
     Object.keys(styles).forEach(function (key) {
       if (key.indexOf("--") === 0 && typeof styles[key] === "string") root.style.setProperty(key, styles[key]);
     });
     var data = snapshot.data || {};
     Object.keys(data).forEach(function (key) {
-      if (/^(ornaments|motion|studioFont|studioAnimations|studioHover|studioReveal|studioCardShadow|studioCardBorder|hideOrnamentsDesktop|hideOrnamentsTablet|hideOrnamentsMobile)$/.test(key)) {
+      if (/^(ornaments|motion|studioFont|studioAnimations|studioHover|studioReveal|studioCardShadow|studioCardBorder|studioPage|hideOrnamentsDesktop|hideOrnamentsTablet|hideOrnamentsMobile)$/.test(key)) {
         root.dataset[key] = data[key];
       }
     });
