@@ -113,7 +113,7 @@ export function applyStudioDesign(
   root: HTMLElement = document.documentElement,
 ) {
   if (!design) return;
-  applyPaletteTokens(design.palette, root);
+  applyPaletteTokens(design.palette, root, design.semanticColors);
   root.style.setProperty("--site-max-width", design.canvas === "narrow" ? "1080px" : design.canvas === "wide" ? "1580px" : "1320px");
   root.dataset["ornaments"] = design.ornaments;
   root.dataset["motion"] = design.motion ? "on" : "off";
@@ -178,7 +178,7 @@ export function applyPageStudioPalette(
 ) {
   if (!design) return;
   const palette = design.pagePalettes?.[page] ?? design.palette;
-  applyPaletteTokens(palette, root);
+  applyPaletteTokens(palette, root, page === "home" ? design.semanticColors : undefined);
   root.dataset["studioPage"] = page;
   persistThemeSnapshot(root);
 }
