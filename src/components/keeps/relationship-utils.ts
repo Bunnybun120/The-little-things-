@@ -38,3 +38,21 @@ export function countMutualSharedStreak(
   }
   return streak;
 }
+
+/** Returns the next local-calendar occurrence for an annual birthday or anniversary. */
+export function nextCalendarOccurrence(eventDate: string, repeatsAnnually: boolean, today: string): string {
+  if (!repeatsAnnually || !/^\d{4}-\d{2}-\d{2}$/.test(eventDate)) return eventDate;
+  const source = new Date(eventDate + "T00:00:00Z");
+  const current = new Date(today + "T00:00:00Z");
+  if (Number.isNaN(source.getTime()) || Number.isNaN(current.getTime())) return eventDate;
+  const month = source.getUTCMonth();
+  const sourceDay = source.getUTCDate();
+  const makeOccurrence = (year: number) => {
+    // A February 29 celebration falls on February 28 in non-leap years.
+    const lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+    const day = Math.min(sourceDay, lastDay);
+    return new Date(Date.UTC(year, month, day)).toISOString().slice(0, 10);
+  };
+  const thisYear = makeOccurrence(current.getUTCFullYear());
+  return thisYear >= today ? thisYear : makeOccurrence(current.getUTCFullYear() + 1);
+}
