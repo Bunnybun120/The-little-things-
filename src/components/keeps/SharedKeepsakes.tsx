@@ -4,7 +4,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Copy, Heart, Link2, Mail, MessageCircleHeart, Send, Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
-type Connection = { id:string; inviter_id:string; invitee_id:string|null; status:string };
+type Connection = { id:string; inviter_id:string; invitee_id:string|null; status:string; relationship_stage?:string };
+type StageRequest = { id:string; connection_id:string; requester_id:string; target_stage:string; status:string; created_at:string };
+type GardenEntry = { id:string; connection_id:string; author_id:string; entry_type:string; title:string; note:string; created_at:string };
+const stages = [{id:"strangers",label:"Strangers",note:"The first hello"},{id:"acquaintances",label:"Acquaintances",note:"Finding common ground"},{id:"friends",label:"Friends",note:"Trust, stories & inside jokes"},{id:"something_more",label:"Something More?",note:"Only if you both want it"},{id:"our_world",label:"Our Own Little World",note:"A connection you choose to nurture"}] as const;
 type Answer = { id:string; user_id:string; question_id:string; answer:string; updated_at:string; question:string };
 type Letter = { id:string; sender_id:string; recipient_id:string; title:string; open_when:string; body:string; reveal_at:string|null; opened_at:string|null };
 type Reaction = { id:string; reactor_id:string; answer_owner_id:string; answer_id:string; reaction:string };
@@ -15,11 +18,37 @@ export function SharedKeepsakes({ userId }: { userId:string }) {
   const [code,setCode]=useState(""); const [acceptCode,setAcceptCode]=useState("");
   const [title,setTitle]=useState(""); const [body,setBody]=useState(""); const [openWhen,setOpenWhen]=useState("Just because"); const [revealAt,setRevealAt]=useState(""); const [notice,setNotice]=useState("");
   const connections=useQuery({queryKey:["little-things-connections",userId],queryFn:async()=>{
-    const {data,error}=await (supabase as any).from("little_things_connections").select("id,inviter_id,invitee_id,status").or(`inviter_id.eq.${userId},invitee_id.eq.${userId}`);
+    const {data,error}=await (supabase as any).from("little_things_connections").select("id,inviter_id,invitee_id,status,relationship_stage").or(`inviter_id.eq.${userId},invitee_id.eq.${userId}`);
     if(error) throw error; return (data??[]) as Connection[];
   }});
   const connection=connections.data?.find(c=>c.status==="accepted");
   const partnerId=connection?(connection.inviter_id===userId?connection.invitee_id:connection.inviter_id):null;
+  const stageRequests=useQuery({queryKey:["little-things-stage-requests",connection?.id],enabled:Boolean(connection?.id),queryFn:async()=>{
+    const {data,error}=await (supabase as any).from("little_things_stage_requests").select("*").eq("connection_id",connection!.id).order("created_at",{ascending:false});
+    if(error) throw error; return (data??[]) as StageRequest[];
+  }});
+  const garden=useQuery({queryKey:["little-things-garden",connection?.id],enabled:Boolean(connection?.id),queryFn:async()=>{
+    const {data,error}=await (supabase as any).from("little_things_garden_entries").select("*").eq("connection_id",connection!.id).order("created_at",{ascending:true});
+    if(error) throw error; return (data??[]) as GardenEntry[];
+  }});
+  const [gardenTitle,setGardenTitle]=useState(""); const [gardenNote,setGardenNote]=useState(""); const [gardenType,setGardenType]=useState("seed");
+  const currentStage=connection?.relationship_stage??"strangers";
+  const pendingRequest=(stageRequests.data??[]).find(r=>r.status==="pending");
+  const incomingRequest=pendingRequest&&pendingRequest.requester_id!==userId?pendingRequest:null;
+  const requestStage=useMutation({mutationFn:async(target_stage:string)=>{
+    if(!connection) throw new Error("Connect an account first.");
+    const {error}=await (supabase as any).from("little_things_stage_requests").insert({connection_id:connection.id,requester_id:userId,target_stage});
+    if(error) throw error;
+  },onSuccess:()=>{setNotice("A little invitation has been sent. The next stage only happens if you both choose it. ♡");void qc.invalidateQueries({queryKey:["little-things-stage-requests",connection?.id]});}});
+  const respondStage=useMutation({mutationFn:async({id,status}:{id:string;status:"accepted"|"declined"})=>{
+    const {error}=await (supabase as any).from("little_things_stage_requests").update({status,responded_at:new Date().toISOString()}).eq("id",id).eq("status","pending");
+    if(error) throw error;
+  },onSuccess:(_data,vars)=>{setNotice(vars.status==="accepted"?"You chose this next chapter together. ♡":"No pressure. Your current chapter stays just as it is.");void qc.invalidateQueries({queryKey:["little-things-connections",userId]});void qc.invalidateQueries({queryKey:["little-things-stage-requests",connection?.id]});}});
+  const addGardenEntry=useMutation({mutationFn:async()=>{
+    if(!connection||!gardenTitle.trim()) return;
+    const {error}=await (supabase as any).from("little_things_garden_entries").insert({connection_id:connection.id,author_id:userId,entry_type:gardenType,title:gardenTitle.trim(),note:gardenNote.trim()});
+    if(error) throw error;
+  },onSuccess:()=>{setGardenTitle("");setGardenNote("");setNotice("A little thing has taken root in your shared garden. ♡");void qc.invalidateQueries({queryKey:["little-things-garden",connection?.id]});}});
   const answers=useQuery({queryKey:["little-things-shared-answers",userId,partnerId],enabled:Boolean(partnerId),queryFn:async()=>{
     const [p,m]=await Promise.all([
       (supabase as any).from("answers").select("id,user_id,question_id,answer,updated_at").eq("user_id",partnerId).eq("status","answered").eq("is_private",false),
