@@ -23,6 +23,7 @@ export function VoiceAnswerPlayer({ path, durationMs, background, accent, decora
       .then(({ data, error }) => { if (active && !error && data?.signedUrl) setUrl(data.signedUrl); });
     return () => { active = false; };
   }, [path]);
+  useEffect(() => { if (audio.current) audio.current.playbackRate = speed; }, [speed, url]);
   const seek = (event: React.MouseEvent<HTMLDivElement>) => {
     if (!audio.current || !duration) return;
     const rect = event.currentTarget.getBoundingClientRect();
@@ -46,6 +47,5 @@ export function VoiceAnswerPlayer({ path, durationMs, background, accent, decora
       <button type="button" onClick={() => setSpeed((v) => v === 1 ? 1.5 : v === 1.5 ? 2 : 1)} className="rounded-full border border-black/10 px-2 py-1 text-[11px] font-bold">{speed}×</button>
     </div>
     {!url && <p className="mt-1 text-[11px] opacity-70"><Volume2 className="mr-1 inline" size={12} />Preparing private audio…</p>}
-    {audio.current && <span className="sr-only">{audio.current.playbackRate = speed}</span>}
   </div>;
 }
