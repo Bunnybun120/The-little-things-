@@ -4,7 +4,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Copy, Heart, Link2, Mail, MessageCircleHeart, Send, Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { JourneyActivities } from "@/components/keeps/JourneyActivities";
-import { SharedSecrets } from "@/components/keeps/SharedSecrets";
 
 type Connection = { id:string; inviter_id:string; invitee_id:string|null; status:string; relationship_stage?:string };
 type StageRequest = { id:string; connection_id:string; requester_id:string; target_stage:string; status:string; created_at:string };
@@ -153,7 +152,6 @@ export function SharedKeepsakes({ userId }: { userId:string }) {
         {!(garden.data??[]).length&&<p className="rounded-xl bg-white/60 p-3 text-sm text-muted-foreground">Your garden is waiting for its first little seed.</p>}
       </section>
       <JourneyActivities userId={userId} connectionId={connection!.id} stage={currentStage}/>
-      <SharedSecrets userId={userId} partnerId={partnerId!} connectionId={connection!.id}/>
       <div className="space-y-4"><div className="flex items-center gap-2"><MessageCircleHeart size={19}/><h3 className="text-xl font-semibold">Compatibility from your real answers</h3></div><p className="text-sm text-muted-foreground">Matching shared answers are retrieved automatically, but the topics shown depend on your mutually chosen chapter. Strangers start with light introductions; deeper lifestyle and values conversations appear as friendship grows; affection-focused comparisons wait until you both choose Something More. Private answers are always excluded, and there is no score.</p>
         {comparisons.length?comparisons.map(({partner,mine})=><article key={partner.id} className="rounded-2xl border p-4"><div className="flex flex-wrap items-center justify-between gap-2"><h4 className="font-semibold">{partner.question}</h4><span className="rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-800">{compatibilityArea(partner.question)}</span></div><div className="mt-3 grid gap-3 md:grid-cols-2"><div className="rounded-xl bg-rose-50/70 p-3"><span className="text-xs font-semibold uppercase text-mauve">Your answer</span><p className="mt-2 whitespace-pre-wrap text-sm">{mine?.answer}</p></div><div className="rounded-xl bg-indigo-50/70 p-3"><span className="text-xs font-semibold uppercase text-indigo-700">Their shared answer</span><p className="mt-2 whitespace-pre-wrap text-sm">{partner.answer}</p></div></div><div className="mt-3 rounded-xl border border-dashed p-3"><span className="text-xs font-semibold uppercase text-mauve">A gentle follow-up</span><p className="mt-1 text-sm">“What part of this matters most to you?” · “Has your answer changed over time?” · “What would help you feel supported here?”</p></div></article>):<p className="rounded-xl bg-muted/40 p-4 text-sm text-muted-foreground">When you've both answered the same questions and chosen to share them, they'll appear here.</p>}
       </div>
