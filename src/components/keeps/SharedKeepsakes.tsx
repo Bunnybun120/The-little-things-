@@ -34,6 +34,7 @@ export function SharedKeepsakes({ userId }: { userId:string }) {
     if(error) throw error; return (data??[]) as Connection[];
   }});
   const connection=connections.data?.find(c=>c.status==="accepted");
+  const partnerId=connection?(connection.inviter_id===userId?connection.invitee_id:connection.inviter_id):null;
   useEffect(()=>{
     if(!partnerId)return;
     const channel=supabase.channel("little-things-live-"+userId)
@@ -43,7 +44,6 @@ export function SharedKeepsakes({ userId }: { userId:string }) {
       .subscribe();
     return()=>{void supabase.removeChannel(channel);};
   },[partnerId,userId,qc]);
-  const partnerId=connection?(connection.inviter_id===userId?connection.invitee_id:connection.inviter_id):null;
   const stageRequests=useQuery({queryKey:["little-things-stage-requests",connection?.id],enabled:Boolean(connection?.id),queryFn:async()=>{
     const {data,error}=await (supabase as any).from("little_things_stage_requests").select("*").eq("connection_id",connection!.id).order("created_at",{ascending:false});
     if(error) throw error; return (data??[]) as StageRequest[];
