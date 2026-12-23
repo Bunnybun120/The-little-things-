@@ -97,6 +97,19 @@ function applyPreset(design: StudioDesign, preset: ThemePreset): StudioDesign {
   return next;
 }
 
+function presetPreviewBackground(preset: ThemePreset, design: StudioDesign): string {
+  const background = preset.backgrounds?.home;
+  if (!background) return preset.palette.paper;
+  if (background.mode === "gradient") return `linear-gradient(${background.angle}deg, ${background.gradientStart}, ${background.gradientEnd})`;
+  if (background.mode === "image") {
+    const asset = background.assetId ? design.assets?.find((item) => item.id === background.assetId) : undefined;
+    if (asset?.data && (/^https:\/\//i.test(asset.data) || /^data:image\//i.test(asset.data))) {
+      return `linear-gradient(color-mix(in srgb, ${background.overlayColor} ${background.overlay}%, transparent), color-mix(in srgb, ${background.overlayColor} ${background.overlay}%, transparent)), url(${JSON.stringify(asset.data)})`;
+    }
+  }
+  return background.color;
+}
+
 export function ThemeWardrobe({ design, setDesign }: { design: StudioDesign; setDesign: (value: StudioDesign) => void }) {
   const presets = design.themePresets ?? builtInThemes;
   const [search, setSearch] = useState("");
@@ -160,8 +173,8 @@ export function ThemeWardrobe({ design, setDesign }: { design: StudioDesign; set
       <div className="studio-wardrobe-grid">
         {visible.map((preset) => <article className={`studio-wardrobe-card ${selectedId === preset.id ? "is-selected" : ""}`} key={preset.id}>
           <button type="button" className="studio-wardrobe-preview" onClick={() => setSelectedId(preset.id)} aria-label={`Preview ${preset.name}`}>
-            <div className="studio-wardrobe-paper" style={{ background: preset.palette.paper, color: preset.palette.ink }}>
-              <span style={{ color: preset.palette.gold }}>✧ A LITTLE NOTE ✧</span><strong style={{ color: preset.palette.berry }}>Some things are better said slowly.</strong><i style={{ background: preset.palette.rose }}/>
+            <div className="studio-wardrobe-paper" style={{ background: presetPreviewBackground(preset, design), backgroundSize: "cover", color: preset.palette.ink }}>
+              <span style={{ color: preset.palette.gold }}>{preset.decorations?.[0]?.glyph ?? "✧"} A LITTLE NOTE {preset.decorations?.[1]?.glyph ?? "✧"}</span><strong style={{ color: preset.palette.berry }}>Some things are better said slowly.</strong><i style={{ background: preset.palette.rose }}/>
               <small>with a little room for everything in between</small>
               <b style={{ background: preset.palette.rose, color: preset.palette.ink }}>Come on in ♡</b>
             </div>
