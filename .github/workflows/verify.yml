@@ -26,6 +26,8 @@ jobs:
         run: |
           npm audit --json > npm-audit.json || true
           node -e 'const audit = require("./npm-audit.json"); for (const [name, item] of Object.entries(audit.vulnerabilities ?? {})) console.log(JSON.stringify({ name, severity: item.severity, direct: item.isDirect, range: item.range, fixAvailable: item.fixAvailable, via: item.via.map((entry) => typeof entry === "string" ? entry : entry.title) }))'
+      - name: Require a clean dependency audit
+        run: npm audit
       - name: Run tests
         run: npm test
       - name: Typecheck
