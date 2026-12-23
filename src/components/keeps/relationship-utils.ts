@@ -30,7 +30,7 @@ export function countMutualSharedStreak(
       completed.add(prompt.prompt_date);
     }
   }
-  let cursor = new Date(today + "T00:00:00Z");
+  const cursor = new Date(today + "T00:00:00Z");
   let streak = 0;
   while (completed.has(cursor.toISOString().slice(0, 10))) {
     streak += 1;
