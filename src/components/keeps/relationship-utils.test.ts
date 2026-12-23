@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countMutualSharedStreak, dailyQuestionForDate } from "./relationship-utils";
+import { countMutualSharedStreak, dailyQuestionForDate, nextCalendarOccurrence } from "./relationship-utils";
 
 describe("daily relationship prompts", () => {
   it("returns a stable shared prompt for the same date", () => {
@@ -38,5 +38,20 @@ describe("daily relationship prompts", () => {
       { prompt_id: "older", user_id: "b", visibility: "shared" },
     ];
     expect(countMutualSharedStreak(prompts, answers, "a", "2026-12-23")).toBe(0);
+  });
+});
+
+describe("annual calendar reminders", () => {
+  it("moves past birthdays and anniversaries to their next yearly occurrence", () => {
+    expect(nextCalendarOccurrence("2008-12-14", true, "2026-12-23")).toBe("2027-12-14");
+    expect(nextCalendarOccurrence("2008-12-14", true, "2026-12-01")).toBe("2026-12-14");
+  });
+
+  it("keeps one-time dates unchanged", () => {
+    expect(nextCalendarOccurrence("2027-04-05", false, "2026-12-23")).toBe("2027-04-05");
+  });
+
+  it("handles February 29 in non-leap years", () => {
+    expect(nextCalendarOccurrence("2000-02-29", true, "2026-03-01")).toBe("2027-02-28");
   });
 });
