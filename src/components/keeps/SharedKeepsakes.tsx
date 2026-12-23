@@ -13,6 +13,16 @@ type Answer = { id:string; user_id:string; question_id:string; answer:string; up
 type Letter = { id:string; sender_id:string; recipient_id:string; title:string; open_when:string; body:string; reveal_at:string|null; opened_at:string|null };
 type Reaction = { id:string; reactor_id:string; answer_owner_id:string; answer_id:string; reaction:string };
 const choices = ["♡","🥹","😂","✨","Tell me more","This is so you"];
+const compatibilityArea = (question:string) => {
+  const q=question.toLowerCase();
+  if(/communicat|listen|conflict|argument|apolog|talk about|express|emotion/.test(q)) return "Communication";
+  if(/affection|touch|love language|romantic|attract|intimacy|flirt|compliment/.test(q)) return "Affection & connection";
+  if(/religion|faith|politic|moral|value|lgbtq|abortion|family|children|marriage/.test(q)) return "Values & beliefs";
+  if(/career|work|ambition|future|live|relocat|travel|money|home|lifestyle|routine/.test(q)) return "Lifestyle & future";
+  if(/friend|social|party|alone|introvert|extrovert|hobby|interest|music|film|game/.test(q)) return "Personality & interests";
+  return "Getting to know each other";
+};
+
 
 export function SharedKeepsakes({ userId }: { userId:string }) {
   const qc=useQueryClient();
@@ -106,8 +116,8 @@ export function SharedKeepsakes({ userId }: { userId:string }) {
     </div>
     {partnerId&&<>
       <JourneyActivities userId={userId} connectionId={connection!.id} stage={currentStage}/>
-      <div className="space-y-4"><div className="flex items-center gap-2"><MessageCircleHeart size={19}/><h3 className="text-xl font-semibold">Compatibility from your real answers</h3></div><p className="text-sm text-muted-foreground">Matching questions are retrieved from both accounts automatically. Private answers are excluded; no score or pass/fail grade is assigned.</p>
-        {comparisons.length?comparisons.map(({partner,mine})=><article key={partner.id} className="rounded-2xl border p-4"><h4 className="font-semibold">{partner.question}</h4><div className="mt-3 grid gap-3 md:grid-cols-2"><div className="rounded-xl bg-rose-50/70 p-3"><span className="text-xs font-semibold uppercase text-mauve">Your answer</span><p className="mt-2 whitespace-pre-wrap text-sm">{mine?.answer}</p></div><div className="rounded-xl bg-indigo-50/70 p-3"><span className="text-xs font-semibold uppercase text-indigo-700">Their shared answer</span><p className="mt-2 whitespace-pre-wrap text-sm">{partner.answer}</p></div></div></article>):<p className="rounded-xl bg-muted/40 p-4 text-sm text-muted-foreground">When you've both answered the same questions and chosen to share them, they'll appear here.</p>}
+      <div className="space-y-4"><div className="flex items-center gap-2"><MessageCircleHeart size={19}/><h3 className="text-xl font-semibold">Compatibility from your real answers</h3></div><p className="text-sm text-muted-foreground">Matching questions are retrieved from both accounts automatically. Private answers are excluded. We group conversations into communication, affection, values, lifestyle, and interests so you can explore where you align, complement one another, or have something to discuss—without reducing either person to a score.</p>
+        {comparisons.length?comparisons.map(({partner,mine})=><article key={partner.id} className="rounded-2xl border p-4"><div className="flex flex-wrap items-center justify-between gap-2"><h4 className="font-semibold">{partner.question}</h4><span className="rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-800">{compatibilityArea(partner.question)}</span></div><div className="mt-3 grid gap-3 md:grid-cols-2"><div className="rounded-xl bg-rose-50/70 p-3"><span className="text-xs font-semibold uppercase text-mauve">Your answer</span><p className="mt-2 whitespace-pre-wrap text-sm">{mine?.answer}</p></div><div className="rounded-xl bg-indigo-50/70 p-3"><span className="text-xs font-semibold uppercase text-indigo-700">Their shared answer</span><p className="mt-2 whitespace-pre-wrap text-sm">{partner.answer}</p></div></div></article>):<p className="rounded-xl bg-muted/40 p-4 text-sm text-muted-foreground">When you've both answered the same questions and chosen to share them, they'll appear here.</p>}
       </div>
       <div className="space-y-4"><div className="flex items-center gap-2"><Heart size={19}/><h3 className="text-xl font-semibold">Reactions you can both see</h3></div><p className="text-sm text-muted-foreground">React to their shared answers. Your reaction appears on their account, too.</p>
         {(answers.data?.partner??[]).map(a=>{const mine=reactions.data?.find(r=>r.answer_id===a.id&&r.reactor_id===userId);return <article key={a.id} className="rounded-2xl border p-4"><h4 className="font-semibold">{a.question}</h4><p className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground">{a.answer}</p><div className="mt-3 flex flex-wrap gap-2">{choices.map(choice=><button key={choice} onClick={()=>react.mutate({answer:a,reaction:choice})} aria-pressed={mine?.reaction===choice} className={`rounded-full border px-3 py-1.5 text-sm ${mine?.reaction===choice?"border-primary bg-rose-100 text-berry":"bg-background"}`}>{choice}</button>)}</div></article>;})}
