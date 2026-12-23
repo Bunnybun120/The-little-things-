@@ -116,8 +116,8 @@ export function SharedKeepsakes({ userId }: { userId:string }) {
     if(stageIndex<3) return area!=="Affection & connection";
     return true;
   };
-  const visiblePartnerAnswers=(answers.data?.partner??[]).filter(a=>answerAreaUnlocked(a.question));
-  const visibleMineAnswers=(answers.data?.mine??[]).filter(a=>answerAreaUnlocked(a.question));
+  const visiblePartnerAnswers=useMemo(()=>(answers.data?.partner??[]).filter(a=>answerAreaUnlocked(a.question)),[answers.data?.partner,currentStage]);
+  const visibleMineAnswers=useMemo(()=>(answers.data?.mine??[]).filter(a=>answerAreaUnlocked(a.question)),[answers.data?.mine,currentStage]);
   const comparisons=useMemo(()=>{
     const mine=new Map(visibleMineAnswers.map(a=>[a.question_id,a]));
     return visiblePartnerAnswers.map(p=>({partner:p,mine:mine.get(p.question_id)})).filter(x=>x.mine);
