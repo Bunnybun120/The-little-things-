@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { LockKeyhole, Send, Sparkles, Unlock } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -21,6 +21,13 @@ export function SharedSecrets({ userId, partnerId, connectionId }: {
   connectionId: string;
 }) {
   const qc = useQueryClient();
+  useEffect(() => {
+    const channel = supabase.channel("little-things-secret-inbox-" + connectionId)
+      .on("postgres_changes", { event: "*", schema: "public", table: "little_things_inbox_events", filter: "connection_id=eq." + connectionId }, () => {
+        void qc.invalidateQueries({ queryKey: ["little-things-secrets", connectionId, userId] });
+      }).subscribe();
+    return () => { void supabase.removeChannel(channel); };
+  }, [connectionId, userId, qc]);
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [revealAt, setRevealAt] = useState("");
