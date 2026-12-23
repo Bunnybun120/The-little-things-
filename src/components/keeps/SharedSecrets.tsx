@@ -26,7 +26,8 @@ export function SharedSecrets({ userId, partnerId, connectionId }: {
       .on("postgres_changes", { event: "*", schema: "public", table: "little_things_inbox_events", filter: "connection_id=eq." + connectionId }, () => {
         void qc.invalidateQueries({ queryKey: ["little-things-secrets", connectionId, userId] });
       }).subscribe();
-    return () => { void supabase.removeChannel(channel); };
+    const refresh = window.setInterval(() => { void qc.invalidateQueries({ queryKey: ["little-things-secrets", connectionId, userId] }); }, 60000);
+    return () => { window.clearInterval(refresh); void supabase.removeChannel(channel); };
   }, [connectionId, userId, qc]);
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
