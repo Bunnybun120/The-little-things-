@@ -17,6 +17,32 @@ import { Shell } from "../components/app/Shell";
 import { Toaster } from "../components/ui/sonner";
 import { useSiteTheme } from "../lib/theme";
 
+const themeBootstrap = `
+(function () {
+  try {
+    var raw = localStorage.getItem("ltbu:theme-snapshot:v1");
+    if (!raw) return;
+    var snapshot = JSON.parse(raw);
+    if (!snapshot || snapshot.version !== 1) return;
+    var root = document.documentElement;
+    if (snapshot.theme === "rosewater" || !snapshot.theme) root.removeAttribute("data-theme");
+    else root.setAttribute("data-theme", snapshot.theme);
+    var styles = snapshot.styles || {};
+    Object.keys(styles).forEach(function (key) {
+      if (key.indexOf("--") === 0 && typeof styles[key] === "string") root.style.setProperty(key, styles[key]);
+    });
+    var data = snapshot.data || {};
+    Object.keys(data).forEach(function (key) {
+      if (/^(ornaments|motion|studioFont|studioAnimations|studioHover|studioReveal|studioCardShadow|studioCardBorder|studioPage|hideOrnamentsDesktop|hideOrnamentsTablet|hideOrnamentsMobile)$/.test(key)) {
+        root.dataset[key] = data[key];
+      }
+    });
+  } catch (_) {
+    // A missing or blocked local cache must never prevent the application from starting.
+  }
+})();
+`;
+
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -76,9 +102,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
-    // Replace these placeholders with the app's name and description when first building the app.
-    // Each content route, / included, must still set its own head(). Never add og:image or
-    // twitter:image here: every page without its own would inherit the root's preview image.
+    // Each content route sets its own page-specific metadata.
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
@@ -90,10 +114,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
-      {
-        rel: "stylesheet",
-        href: appCss,
-      },
+      { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
       { rel: "alternate icon", href: "/favicon.ico", type: "image/x-icon" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -110,6 +131,7 @@ function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <head>
+        <script dangerouslySetInnerHTML={{ __html: themeBootstrap }} />
         <HeadContent />
       </head>
       <body>
@@ -125,7 +147,6 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <ThemeApplier />
       <AuthProvider>
         <Shell>

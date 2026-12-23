@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Copy, Check, Search, Sparkles, Trash2, RotateCcw, Palette, Type, Layout, Flower2 } from "lucide-react";
-import type { StudioDesign } from "@/lib/bank";
+import type { StudioBackground, StudioDesign } from "@/lib/bank";
 
 type Palette = StudioDesign["palette"];
 type ThemePreset = NonNullable<StudioDesign["themePresets"]>[number];
@@ -22,11 +22,43 @@ const pageOptions: Array<{ id: PageKey; label: string; note: string }> = [
   { id: "bonus", label: "Bonus Game", note: "Rounds, choices and scenarios" },
 ];
 
+const allPageBackgrounds = (background: StudioBackground): NonNullable<StudioDesign["backgrounds"]> => ({
+  home: { ...background }, romantic: { ...background }, friendship: { ...background }, jar: { ...background }, bonus: { ...background },
+});
+const themeDecorationPages = [
+  ...pageOptions.map((page) => ({ id: page.id, label: ({ home: "Front Porch", romantic: "Romantic application", friendship: "Friendship application", jar: "Question Jar", bonus: "Bonus Game" } as const)[page.id] })),
+  { id: "keeps", label: "Little Things" }, { id: "login", label: "Sign-in" },
+];
+const themeDecorations = (prefix: string, glyphs: [string, string, string]): NonNullable<StudioDesign["decorations"]> =>
+  themeDecorationPages.flatMap((page) => glyphs.map((glyph, index) => ({
+    id: `${prefix}-${page.id}-${index}`, glyph, label: glyph,
+    x: [8, 91, 82][index]!, y: [18, 38, 82][index]!, size: [28, 24, 34][index]!,
+    rotate: [-12, 9, 18][index]!, opacity: [58, 48, 42][index]!,
+    page: page.label, visible: true, animation: index === 1 ? "float" as const : "none" as const,
+  })));
+const background = (mode: StudioBackground["mode"], color: string, gradientStart: string, gradientEnd: string, texture: StudioBackground["texture"]): StudioBackground => ({
+  mode, color, gradientStart, gradientEnd, angle: 135, texture, overlay: 12, overlayColor: color,
+});
+
 const builtInThemes: ThemePreset[] = [
-  { id: "rosewater", name: "Rosewater Blush", palette: { paper: "#fff8ef", ink: "#573e48", rose: "#eabcc9", berry: "#874d68", gold: "#c6a46a" }, font: "serif", canvas: "comfortable", ornaments: "layered" },
-  { id: "library", name: "Antique Library", palette: { paper: "#f2e6cf", ink: "#49372d", rose: "#bd9472", berry: "#684735", gold: "#b28b45" }, font: "classic", canvas: "comfortable", ornaments: "maximal" },
-  { id: "lavender", name: "Lavender Correspondence", palette: { paper: "#f8f1f8", ink: "#51445a", rose: "#c8b3d5", berry: "#715b80", gold: "#b99b72" }, font: "classic", canvas: "comfortable", ornaments: "layered" },
-  { id: "peach", name: "Peach & Sage", palette: { paper: "#fff5e9", ink: "#4f5144", rose: "#edc1a9", berry: "#8b685f", gold: "#b69b69" }, font: "handwritten", canvas: "wide", ornaments: "maximal" },
+  { id: "rosewater", name: "Rosewater Blush", palette: { paper: "#fff8ef", ink: "#573e48", rose: "#eabcc9", berry: "#874d68", gold: "#c6a46a" }, backgrounds: allPageBackgrounds(background("gradient", "#fff8ef", "#fff8ef", "#f6e5ed", "paper")), decorations: themeDecorations("rosewater", ["♡", "✿", "✧"]), font: "serif", canvas: "comfortable", ornaments: "layered" },
+  { id: "library", name: "Antique Library", palette: { paper: "#f2e6cf", ink: "#49372d", rose: "#bd9472", berry: "#684735", gold: "#b28b45" }, backgrounds: allPageBackgrounds(background("solid", "#f2e6cf", "#f2e6cf", "#e8d6b9", "grain")), decorations: themeDecorations("library", ["❦", "✒", "✧"]), font: "classic", canvas: "comfortable", ornaments: "maximal" },
+  { id: "lavender", name: "Lavender Correspondence", palette: { paper: "#f8f1f8", ink: "#51445a", rose: "#c8b3d5", berry: "#715b80", gold: "#b99b72" }, backgrounds: allPageBackgrounds(background("gradient", "#f8f1f8", "#f8f1f8", "#ebe4f4", "linen")), decorations: themeDecorations("lavender", ["☾", "✦", "❀"]), font: "classic", canvas: "comfortable", ornaments: "layered" },
+  { id: "peach", name: "Peach & Sage", palette: { paper: "#fff5e9", ink: "#4f5144", rose: "#edc1a9", berry: "#8b685f", gold: "#b69b69" }, backgrounds: allPageBackgrounds(background("gradient", "#fff5e9", "#fff5e9", "#e7eee3", "dots")), decorations: themeDecorations("peach", ["❀", "☘", "✽"]), font: "handwritten", canvas: "wide", ornaments: "maximal" },
+];
+
+const semanticColorFields: Array<{ key: keyof NonNullable<StudioDesign["semanticColors"]>; label: string; hint: string }> = [
+  { key: "surface", label: "Card & popover surface", hint: "Cards, dialogs and floating panels" },
+  { key: "surfaceText", label: "Surface text", hint: "Text inside cards and dialogs" },
+  { key: "secondary", label: "Secondary surface", hint: "Quiet buttons and secondary areas" },
+  { key: "secondaryText", label: "Secondary text", hint: "Labels on secondary surfaces" },
+  { key: "muted", label: "Muted surface", hint: "Subtle fields and inactive areas" },
+  { key: "mutedText", label: "Muted text", hint: "Hints, captions and helper copy" },
+  { key: "accent", label: "Accent surface", hint: "Highlights and selected states" },
+  { key: "accentText", label: "Accent text", hint: "Text on highlighted areas" },
+  { key: "border", label: "Borders", hint: "Dividers, outlines and card edges" },
+  { key: "input", label: "Input borders", hint: "Text fields and form controls" },
+  { key: "focusRing", label: "Focus ring", hint: "Keyboard and accessibility focus" },
 ];
 
 const pageName = (page: PageKey) => pageOptions.find((item) => item.id === page)?.label ?? page;
@@ -37,6 +69,9 @@ function makePreset(name: string, design: StudioDesign): ThemePreset {
     id: `custom-${Date.now()}`,
     name,
     palette: { ...design.palette },
+    ...(design.semanticColors ? { semanticColors: clone(design.semanticColors) } : {}),
+    ...(design.backgrounds ? { backgrounds: clone(design.backgrounds) } : {}),
+    ...(design.decorations ? { decorations: clone(design.decorations) } : {}),
     font: design.font,
     canvas: design.canvas,
     ornaments: design.ornaments,
@@ -50,6 +85,9 @@ function applyPreset(design: StudioDesign, preset: ThemePreset): StudioDesign {
   const next: StudioDesign = {
     ...design,
     palette: { ...preset.palette },
+    ...(preset.semanticColors ? { semanticColors: clone(preset.semanticColors) } : {}),
+    ...(preset.backgrounds ? { backgrounds: clone(preset.backgrounds) } : {}),
+    ...(preset.decorations ? { decorations: clone(preset.decorations) } : {}),
     font: preset.font,
     canvas: preset.canvas,
     ornaments: preset.ornaments,
@@ -57,9 +95,23 @@ function applyPreset(design: StudioDesign, preset: ThemePreset): StudioDesign {
     ...(preset.typography ? { typography: clone(preset.typography) } : {}),
     ...(preset.animationSettings ? { animationSettings: clone(preset.animationSettings), motion: preset.animationSettings.enabled } : {}),
   };
+  if (!preset.semanticColors) delete next.semanticColors;
   if (!preset.pagePalettes) delete next.pagePalettes;
   if (!preset.typography) delete next.typography;
   return next;
+}
+
+function presetPreviewBackground(preset: ThemePreset, design: StudioDesign): string {
+  const background = preset.backgrounds?.home;
+  if (!background) return preset.palette.paper;
+  if (background.mode === "gradient") return `linear-gradient(${background.angle}deg, ${background.gradientStart}, ${background.gradientEnd})`;
+  if (background.mode === "image") {
+    const asset = background.assetId ? design.assets?.find((item) => item.id === background.assetId) : undefined;
+    if (asset?.data && (/^https:\/\//i.test(asset.data) || /^data:image\//i.test(asset.data))) {
+      return `linear-gradient(color-mix(in srgb, ${background.overlayColor} ${background.overlay}%, transparent), color-mix(in srgb, ${background.overlayColor} ${background.overlay}%, transparent)), url(${JSON.stringify(asset.data)})`;
+    }
+  }
+  return background.color;
 }
 
 export function ThemeWardrobe({ design, setDesign }: { design: StudioDesign; setDesign: (value: StudioDesign) => void }) {
@@ -125,8 +177,8 @@ export function ThemeWardrobe({ design, setDesign }: { design: StudioDesign; set
       <div className="studio-wardrobe-grid">
         {visible.map((preset) => <article className={`studio-wardrobe-card ${selectedId === preset.id ? "is-selected" : ""}`} key={preset.id}>
           <button type="button" className="studio-wardrobe-preview" onClick={() => setSelectedId(preset.id)} aria-label={`Preview ${preset.name}`}>
-            <div className="studio-wardrobe-paper" style={{ background: preset.palette.paper, color: preset.palette.ink }}>
-              <span style={{ color: preset.palette.gold }}>✧ A LITTLE NOTE ✧</span><strong style={{ color: preset.palette.berry }}>Some things are better said slowly.</strong><i style={{ background: preset.palette.rose }}/>
+            <div className="studio-wardrobe-paper" style={{ background: presetPreviewBackground(preset, design), backgroundSize: "cover", color: preset.palette.ink }}>
+              <span style={{ color: preset.palette.gold }}>{preset.decorations?.[0]?.glyph ?? "✧"} A LITTLE NOTE {preset.decorations?.[1]?.glyph ?? "✧"}</span><strong style={{ color: preset.palette.berry }}>Some things are better said slowly.</strong><i style={{ background: preset.palette.rose }}/>
               <small>with a little room for everything in between</small>
               <b style={{ background: preset.palette.rose, color: preset.palette.ink }}>Come on in ♡</b>
             </div>
@@ -143,7 +195,7 @@ export function ThemeWardrobe({ design, setDesign }: { design: StudioDesign; set
       </aside>
     </section>
     <section className="studio-theme-save-row">
-      <div><span className="studio-room-overline">MAKE IT YOURS</span><h4>Save the current look</h4><p>Stores your current palette, typography, page palettes and motion settings as a reusable theme.</p></div>
+      <div><span className="studio-room-overline">MAKE IT YOURS</span><h4>Save the current look</h4><p>Stores your palette, semantic surfaces, page backgrounds, decorations, typography and motion as a reusable theme.</p></div>
       <div className="studio-theme-save-controls"><input className="studio-input" value={name} onChange={(event) => setName(event.target.value)} placeholder="Name this atmosphere" aria-label="Theme name"/><button className="studio-save-button" type="button" disabled={!name.trim()} onClick={saveCurrent}>Save to wardrobe</button></div>
     </section>
     {notice && <p className="studio-theme-notice" role="status">{notice}</p>}
@@ -154,8 +206,12 @@ export function ThemeAtelier({ design, setDesign }: { design: StudioDesign; setD
   const [page, setPage] = useState<PageKey>("home");
   const [activeTab, setActiveTab] = useState<"color" | "type" | "layout" | "motion">("color");
   const pagePalette = page === "home" ? design.palette : design.pagePalettes?.[page] ?? design.palette;
+  const currentBackground: StudioBackground = design.backgrounds?.[page] ?? { mode: "solid", color: pagePalette.paper, gradientStart: pagePalette.paper, gradientEnd: pagePalette.rose, angle: 135, texture: "paper", overlay: 12, overlayColor: pagePalette.paper };
+  const updateBackground = (patch: Partial<StudioBackground>) => setDesign({ ...design, backgrounds: { ...design.backgrounds, [page]: { ...currentBackground, ...patch } } });
+  const setBackgroundAsset = (assetId: string) => { const next = { ...currentBackground }; if (assetId) next.assetId = assetId; else delete next.assetId; setDesign({ ...design, backgrounds: { ...design.backgrounds, [page]: next } }); };
   const typography = design.typography ?? { headingFamily: "'DM Serif Display', Georgia, serif", bodyFamily: "'DM Sans', sans-serif", headingScale: 100, bodyScale: 100, letterSpacing: 0, lineHeight: 1.65 };
   const motion = design.animationSettings ?? { enabled: design.motion, intensity: 55, speed: 100, hover: true, reveal: true };
+  const updateSemanticColor = (key: keyof NonNullable<StudioDesign["semanticColors"]>, value: string) => setDesign({ ...design, semanticColors: { ...design.semanticColors, [key]: value } });
   const updatePalette = (key: keyof Palette, value: string) => {
     const pagePalettes = { ...design.pagePalettes };
     delete pagePalettes.home;
@@ -173,13 +229,17 @@ export function ThemeAtelier({ design, setDesign }: { design: StudioDesign; setD
     const l2 = 0.2126 * r2! + 0.7152 * g2! + 0.0722 * b2!;
     return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
   };
+  const backgroundAsset = currentBackground.assetId ? design.assets?.find((asset) => asset.id === currentBackground.assetId) : undefined;
+  const previewBackground = currentBackground.mode === "gradient" ? `linear-gradient(${currentBackground.angle}deg, ${currentBackground.gradientStart}, ${currentBackground.gradientEnd})` : currentBackground.mode === "image" && backgroundAsset ? `linear-gradient(color-mix(in srgb, ${currentBackground.overlayColor} ${currentBackground.overlay}%, transparent), color-mix(in srgb, ${currentBackground.overlayColor} ${currentBackground.overlay}%, transparent)), url(${JSON.stringify(backgroundAsset.data)})` : currentBackground.color;
   const ratio = contrast(pagePalette.ink, pagePalette.paper);
   const setTypography = (patch: Partial<typeof typography>) => setDesign({ ...design, typography: { ...typography, ...patch } });
   const setMotion = (patch: Partial<typeof motion>) => setDesign({ ...design, animationSettings: { ...motion, ...patch }, motion: patch.enabled ?? motion.enabled });
   const resetPage = () => {
     const next = { ...design.pagePalettes };
+    const backgrounds = { ...design.backgrounds };
     delete next[page];
-    setDesign({ ...design, pagePalettes: next });
+    delete backgrounds[page];
+    setDesign({ ...design, pagePalettes: next, backgrounds });
   };
 
   return <div className="studio-theme-suite">
@@ -190,12 +250,12 @@ export function ThemeAtelier({ design, setDesign }: { design: StudioDesign; setD
     <div className="studio-atelier-tabs">{([{id:"color",label:"Color & surfaces",icon:Palette},{id:"type",label:"Typography",icon:Type},{id:"layout",label:"Page shape",icon:Layout},{id:"motion",label:"Motion",icon:Sparkles}] as const).map((tab) => { const Icon = tab.icon; return <button type="button" key={tab.id} className={activeTab === tab.id ? "active" : ""} onClick={() => setActiveTab(tab.id)}><Icon size={16}/>{tab.label}</button>; })}</div>
     <div className="studio-atelier-layout">
       <div className="studio-atelier-controls">
-        {activeTab === "color" && <section className="studio-atelier-panel"><span className="studio-room-overline">THE PALETTE</span><h4>{page === "home" ? "House-wide colors" : `${pageName(page)} colors`}</h4><p>{page === "home" ? "These five anchors feed the semantic color system across the site." : "This page inherits the house palette until you change a color below. Only this visitor experience receives these overrides."}</p><div className="studio-atelier-colors">{paletteFields.map((field) => { const value = pagePalette[field.key]; return <label className="studio-atelier-color" key={field.key}><input type="color" value={value} onChange={(event) => page === "home" ? updatePalette(field.key, event.target.value) : updatePagePalette(field.key, event.target.value)}/><span><b>{field.label}</b><small>{field.hint}</small></span><input className="studio-hex-input" value={value.toUpperCase()} maxLength={7} aria-label={`${field.label} hex value`} onChange={(event) => { const next = event.target.value; if (/^#[0-9a-f]{6}$/i.test(next)) { if (page === "home") updatePalette(field.key, next); else updatePagePalette(field.key, next); } }}/></label>; })}</div>{ratio !== null && <div className={ratio >= 4.5 ? "studio-contrast-pass" : "studio-contrast-warn"}><b>{ratio >= 4.5 ? "Readable text contrast" : "Contrast needs attention"}</b><span>Ink on paper: {ratio.toFixed(2)}:1 · WCAG AA target 4.5:1 for normal text.</span></div>}</section>}
+        {activeTab === "color" && <section className="studio-atelier-panel"><span className="studio-room-overline">THE PALETTE</span><h4>{page === "home" ? "House-wide colors" : `${pageName(page)} colors`}</h4><p>{page === "home" ? "These five anchors feed the semantic color system across the site." : "This page inherits the house palette until you change a color below. Only this visitor experience receives these overrides."}</p><div className="studio-atelier-colors">{paletteFields.map((field) => { const value = pagePalette[field.key]; return <label className="studio-atelier-color" key={field.key}><input type="color" value={value} onChange={(event) => page === "home" ? updatePalette(field.key, event.target.value) : updatePagePalette(field.key, event.target.value)}/><span><b>{field.label}</b><small>{field.hint}</small></span><input className="studio-hex-input" value={value.toUpperCase()} maxLength={7} aria-label={`${field.label} hex value`} onChange={(event) => { const next = event.target.value; if (/^#[0-9a-f]{6}$/i.test(next)) { if (page === "home") updatePalette(field.key, next); else updatePagePalette(field.key, next); } }}/></label>; })}</div><div className="studio-atelier-semantic"><span className="studio-room-overline">THE UNIVERSAL SURFACE SYSTEM</span><h4>Fine-tune every shared component</h4><p>These colors control cards, popovers, secondary buttons, quiet text, borders, fields and focus states throughout the entire site.</p><div className="studio-atelier-colors">{semanticColorFields.map((field) => { const value = design.semanticColors?.[field.key] ?? ""; const fallback = field.key === "surface" ? pagePalette.paper : field.key === "surfaceText" ? pagePalette.ink : field.key === "secondary" ? pagePalette.rose : field.key === "secondaryText" || field.key === "accentText" ? pagePalette.berry : field.key === "muted" ? pagePalette.paper : field.key === "mutedText" ? pagePalette.ink : field.key === "accent" ? pagePalette.gold : field.key === "border" || field.key === "input" ? pagePalette.gold : pagePalette.rose; const color = value || fallback; return <label className="studio-atelier-color" key={field.key}><input type="color" value={color} onChange={(event) => updateSemanticColor(field.key, event.target.value)}/><span><b>{field.label}</b><small>{field.hint}</small></span><input className="studio-hex-input" value={color.toUpperCase()} maxLength={7} aria-label={`${field.label} hex value`} onChange={(event) => { if (/^#[0-9a-f]{6}$/i.test(event.target.value)) updateSemanticColor(field.key, event.target.value); }}/><button type="button" className="studio-quiet-action" onClick={() => { const next = { ...design.semanticColors }; delete next[field.key]; setDesign({ ...design, semanticColors: next }); }}>Inherit</button></label>; })}</div></div><div className="studio-atelier-background"><span className="studio-room-overline">THE PAPER ITSELF</span><h4>Background & texture</h4><p>Give each page its own paper, gradient, artwork and surface texture. Uploaded artwork is shared through the Media library.</p><div className="studio-atelier-field-grid"><label>Background treatment<select value={currentBackground.mode} onChange={(event) => updateBackground({ mode: event.target.value as StudioBackground["mode"] })}><option value="solid">Solid paper</option><option value="gradient">Soft gradient</option><option value="image">Uploaded artwork</option></select></label><label>Texture<select value={currentBackground.texture} onChange={(event) => updateBackground({ texture: event.target.value as StudioBackground["texture"] })}><option value="none">No texture</option><option value="paper">Fine paper grain</option><option value="grain">Vintage grain</option><option value="dots">Tiny dot pattern</option><option value="linen">Woven linen</option></select></label></div>{currentBackground.mode === "solid" && <label className="studio-atelier-color"><input type="color" value={currentBackground.color} onChange={(event) => updateBackground({ color: event.target.value })}/><span><b>Paper color</b><small>Main background color for this page</small></span><input className="studio-hex-input" value={currentBackground.color.toUpperCase()} maxLength={7} aria-label="Background paper hex" onChange={(event) => { if (/^#[0-9a-f]{6}$/i.test(event.target.value)) updateBackground({ color: event.target.value }); }}/></label>}{currentBackground.mode === "gradient" && <div className="studio-atelier-field-grid"><label>Gradient start<input type="color" value={currentBackground.gradientStart} onChange={(event) => updateBackground({ gradientStart: event.target.value })}/></label><label>Gradient end<input type="color" value={currentBackground.gradientEnd} onChange={(event) => updateBackground({ gradientEnd: event.target.value })}/></label><label className="studio-atelier-range">Gradient angle <b>{currentBackground.angle}°</b><input type="range" min="0" max="360" value={currentBackground.angle} onChange={(event) => updateBackground({ angle: Number(event.target.value) })}/></label></div>}{currentBackground.mode === "image" && <div className="studio-atelier-field-grid"><label>Artwork from Media library<select value={currentBackground.assetId ?? ""} onChange={(event) => setBackgroundAsset(event.target.value)}><option value="">Choose an uploaded image</option>{(design.assets ?? []).map((asset) => <option key={asset.id} value={asset.id}>{asset.name}</option>)}</select></label><label>Overlay tint<input type="color" value={currentBackground.overlayColor} onChange={(event) => updateBackground({ overlayColor: event.target.value })}/></label><label className="studio-atelier-range">Overlay strength <b>{currentBackground.overlay}%</b><input type="range" min="0" max="85" value={currentBackground.overlay} onChange={(event) => updateBackground({ overlay: Number(event.target.value) })}/></label>{!(design.assets?.length) && <small>Upload an image in Media & keepsakes first, then select it here.</small>}</div>}</div>{ratio !== null && <div className={ratio >= 4.5 ? "studio-contrast-pass" : "studio-contrast-warn"}><b>{ratio >= 4.5 ? "Readable text contrast" : "Contrast needs attention"}</b><span>Ink on paper: {ratio.toFixed(2)}:1 · WCAG AA target 4.5:1 for normal text.</span></div>}</section>}
         {activeTab === "type" && <section className="studio-atelier-panel"><span className="studio-room-overline">THE VOICE OF THE PAGE</span><h4>Typography & rhythm</h4><div className="studio-atelier-field-grid"><label>Heading family<select value={typography.headingFamily} onChange={(event) => setTypography({ headingFamily: event.target.value })}><option value="'DM Serif Display', Georgia, serif">Editorial display serif</option><option value="Georgia, serif">Classic book serif</option><option value="'Palatino Linotype', serif">Literary humanist</option><option value="system-ui, sans-serif">Modern sans-serif</option></select></label><label>Body family<select value={typography.bodyFamily} onChange={(event) => setTypography({ bodyFamily: event.target.value })}><option value="'DM Sans', sans-serif">Clean sans-serif</option><option value="Georgia, serif">Book serif</option><option value="'Palatino Linotype', serif">Humanist serif</option><option value="system-ui, sans-serif">System sans-serif</option></select></label><label>Heading scale <b>{typography.headingScale}%</b><input type="range" min="75" max="150" value={typography.headingScale} onChange={(event) => setTypography({ headingScale: Number(event.target.value) })}/></label><label>Body scale <b>{typography.bodyScale}%</b><input type="range" min="80" max="135" value={typography.bodyScale} onChange={(event) => setTypography({ bodyScale: Number(event.target.value) })}/></label><label>Letter spacing <b>{typography.letterSpacing.toFixed(1)}px</b><input type="range" min="-1" max="3" step="0.1" value={typography.letterSpacing} onChange={(event) => setTypography({ letterSpacing: Number(event.target.value) })}/></label><label>Line height <b>{typography.lineHeight.toFixed(2)}</b><input type="range" min="1.2" max="2.2" step="0.05" value={typography.lineHeight} onChange={(event) => setTypography({ lineHeight: Number(event.target.value) })}/></label></div></section>}
         {activeTab === "layout" && <section className="studio-atelier-panel"><span className="studio-room-overline">THE PAPER & ITS MARGINS</span><h4>Canvas and decoration</h4><div className="studio-atelier-field-grid"><label>Canvas width<select value={design.canvas} onChange={(event) => setDesign({ ...design, canvas: event.target.value as StudioDesign["canvas"] })}><option value="narrow">Narrow · intimate</option><option value="comfortable">Comfortable · balanced</option><option value="wide">Wide · expansive</option></select></label><label>Ornament density<select value={design.ornaments} onChange={(event) => setDesign({ ...design, ornaments: event.target.value as StudioDesign["ornaments"] })}><option value="light">Light touch</option><option value="layered">Layered details</option><option value="maximal">Maximalist keepsake</option></select></label><label>Legacy font mood<select value={design.font} onChange={(event) => setDesign({ ...design, font: event.target.value as StudioDesign["font"] })}><option value="serif">Romantic editorial</option><option value="classic">Old correspondence</option><option value="handwritten">Personal journal</option></select></label></div></section>}
         {activeTab === "motion" && <section className="studio-atelier-panel"><span className="studio-room-overline">A LITTLE MOVEMENT</span><h4>Atmosphere in motion</h4><label className="studio-atelier-toggle"><span><b>Enable motion</b><small>Still respects visitor reduced-motion settings.</small></span><input type="checkbox" checked={motion.enabled} onChange={(event) => setMotion({ enabled: event.target.checked })}/></label><label className="studio-atelier-toggle"><span><b>Hover response</b><small>Small lifts and visual reactions.</small></span><input type="checkbox" checked={motion.hover} onChange={(event) => setMotion({ hover: event.target.checked })}/></label><label className="studio-atelier-toggle"><span><b>Reveal transitions</b><small>Entrance effects for visitor content.</small></span><input type="checkbox" checked={motion.reveal} onChange={(event) => setMotion({ reveal: event.target.checked })}/></label><label className="studio-atelier-range">Intensity <b>{motion.intensity}%</b><input type="range" min="0" max="100" value={motion.intensity} onChange={(event) => setMotion({ intensity: Number(event.target.value) })}/></label><label className="studio-atelier-range">Speed <b>{motion.speed}%</b><input type="range" min="50" max="200" value={motion.speed} onChange={(event) => setMotion({ speed: Number(event.target.value) })}/></label></section>}
       </div>
-      <aside className="studio-atelier-preview"><span className="studio-room-overline">LIVE SPECIMEN · {pageName(page).toUpperCase()}</span><div className="studio-atelier-paper" style={{ background: pagePalette.paper, color: pagePalette.ink, fontFamily: typography.bodyFamily, lineHeight: typography.lineHeight, letterSpacing: `${typography.letterSpacing}px` }}><span style={{ color: pagePalette.gold }}>A LITTLE CORRESPONDENCE</span><h3 style={{ color: pagePalette.berry, fontFamily: typography.headingFamily, fontSize: `${1.8 * typography.headingScale / 100}rem` }}>Some things are better said slowly.</h3><p>A little room for a long answer, an unexpected tangent, or a story that starts with “you are never going to believe this.”</p><button type="button" style={{ background: pagePalette.rose, color: pagePalette.ink }}>Come on in ♡</button><div className="studio-atelier-preview-footer" style={{ borderColor: pagePalette.gold }}>a note from the other side of the page</div></div><div className="studio-atelier-preview-swatches">{paletteFields.map((field) => <span key={field.key} style={{ background: pagePalette[field.key] }} title={`${field.label}: ${pagePalette[field.key]}`}/>)}</div><small>Preview specimen · your actual visitor pages inherit these tokens where connected.</small></aside>
+      <aside className="studio-atelier-preview"><span className="studio-room-overline">LIVE SPECIMEN · {pageName(page).toUpperCase()}</span><div className="studio-atelier-paper" style={{ background: previewBackground, backgroundSize: "cover", color: pagePalette.ink, fontFamily: typography.bodyFamily, lineHeight: typography.lineHeight, letterSpacing: `${typography.letterSpacing}px` }}><span style={{ color: pagePalette.gold }}>A LITTLE CORRESPONDENCE</span><h3 style={{ color: pagePalette.berry, fontFamily: typography.headingFamily, fontSize: `${1.8 * typography.headingScale / 100}rem` }}>Some things are better said slowly.</h3><p>A little room for a long answer, an unexpected tangent, or a story that starts with “you are never going to believe this.”</p><button type="button" style={{ background: pagePalette.rose, color: pagePalette.ink }}>Come on in ♡</button><div className="studio-atelier-preview-footer" style={{ borderColor: pagePalette.gold }}>a note from the other side of the page</div></div><div className="studio-atelier-preview-swatches">{paletteFields.map((field) => <span key={field.key} style={{ background: pagePalette[field.key] }} title={`${field.label}: ${pagePalette[field.key]}`}/>)}</div><small>Preview specimen · your actual visitor pages inherit these tokens where connected.</small></aside>
     </div>
   </div>;
 }
