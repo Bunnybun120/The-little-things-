@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import type { Json } from "@/integrations/supabase/types";
 import { SharedKeepsakes } from "@/components/keeps/SharedKeepsakes";
+import { RelationshipHub } from "@/components/keeps/RelationshipHub";
 import { VoiceMessageComposer } from "@/components/keeps/VoiceMessageComposer";
 
 type VaultItem = { id: string; title: string; detail: string; category: string; favorite: boolean; createdAt: string };
@@ -28,6 +29,7 @@ const tabs = [
   ["constellation", "Compatibility", "Two perspectives, one sky"],
   ["ending", "Your Little Ending", "A letter made from your answers"],
   ["together", "Together", "Share answers, letters & reactions"],
+  ["our-world", "Our Little World", "Profiles, daily questions, games & surprises"],
   ["secrets", "Little secrets", "Find the hidden notes"],
 ] as const;
 type Tab = typeof tabs[number][0];
@@ -199,6 +201,7 @@ function Keeps() {
       {tab === "challenge" && <Challenges space={space} update={update} userId={userId}/>}
       {tab === "constellation" && <ConstellationRoom space={space} update={update}/>}
       {tab === "together" && <SharedKeepsakes userId={userId}/>}
+      {tab === "our-world" && <RelationshipHub userId={userId}/>}
       {tab === "secrets" && <section><div className="eyebrow">A little treasure hunt</div><h2 className="mt-2 text-3xl">Little discoveries</h2><p className="mt-2 text-muted-foreground">Some notes appear as you explore. Tap the tiny heart at the top of this page five times to find one more.</p><div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{discoveries.map((item) => <article key={item.id} className="rounded-2xl border bg-background/70 p-4"><div className="flex items-center gap-2 text-sm font-semibold">{item.unlocked ? <Unlock size={15}/> : <LockKeyhole size={15}/>} {item.unlocked ? item.title : "Something is tucked away…"}</div><p className="mt-2 text-xs text-muted-foreground">{item.unlocked ? item.description : "Keep exploring and this little secret may find you."}</p>{item.unlocked && <p className="mt-3 font-hand text-sm text-berry">{item.secret}</p>}</article>)}</div><p className="mt-4 text-xs text-muted-foreground">{discoveries.filter(d=>d.unlocked).length} of {discoveries.length} discoveries found. Unlocks are saved automatically.</p></section>}
       {tab === "ending" && <section><div className="eyebrow">A little letter, made from your own words</div><h2 className="mt-2 text-3xl">Your Little Ending</h2><p className="mt-2 text-muted-foreground">A changing keepsake made from the details and memories you've chosen to save, plus your own answered questions. Nothing is invented about another person.</p><div className="mt-5 whitespace-pre-wrap rounded-2xl border border-rose-200/60 bg-rose-50/50 p-5 font-serif text-lg leading-relaxed">{ending}</div><div className="mt-4 flex flex-wrap gap-2"><button onClick={() => { void navigator.clipboard.writeText(ending); setShowEnding(true); }} className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 font-bold text-primary-foreground"><Copy size={16}/> Copy my little letter</button><button onClick={() => setShowEnding((v) => !v)} className="rounded-xl border px-4 py-2 text-sm">{showEnding ? "Hide" : "Show"} what shaped it</button></div>{showEnding && <p className="mt-3 text-sm text-muted-foreground">Built from {space.vault.length} saved details, {space.timeline.length} memories, and {answers.length} answered questions.</p>}</section>}
     </div>
