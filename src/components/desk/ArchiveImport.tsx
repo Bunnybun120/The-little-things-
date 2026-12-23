@@ -199,6 +199,7 @@ export function ArchiveImport() {
       for (let from = 0; ; from += 500) {
         const { data, error } = await supabase.from("questions")
           .select("id,source_number,chapter_id,position,text")
+          .is("archived_at", null)
           .range(from, from + 499);
         if (error) throw error;
         questionRows.push(...data);
@@ -234,6 +235,7 @@ export function ArchiveImport() {
       const unmatchedEntries: ReviewEntry[] = [];
       const skippedEntries: ReviewEntry[] = [];
       const newMatches: Array<{ archive_number: number; app: string; question_id: string; question_text: string }> = [];
+      const usedQuestionIds = new Set<string>();
       let unmatchedQuestions = 0;
       for (const item of recoveredReplies) {
         const app = expectedApp(item.number);
@@ -266,6 +268,8 @@ export function ArchiveImport() {
           });
           continue;
         }
+        if (usedQuestionIds.has(question.id)) continue;
+        usedQuestionIds.add(question.id);
         if (!savedMatch) newMatches.push({ archive_number: item.number, app, question_id: question.id, question_text: item.text });
         candidates.push({
           question_id: question.id,
