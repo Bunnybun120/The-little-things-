@@ -82,11 +82,12 @@ export function SharedSecrets({ userId, partnerId, connectionId }: {
 
   const now = Date.now();
   const rows = secrets.data ?? [];
+  const unread = rows.filter(secret => secret.recipient_id === userId && !secret.opened_at && (!secret.reveal_at || new Date(secret.reveal_at).getTime() <= Date.now())).length;
   return (
     <section className="space-y-4 rounded-3xl border border-violet-200/70 bg-gradient-to-br from-violet-50/80 via-background to-rose-50/70 p-5 md:p-6">
       <div>
         <div className="eyebrow">A note with a little mystery</div>
-        <h3 className="mt-2 flex items-center gap-2 text-2xl"><LockKeyhole size={21}/> Little Secrets</h3>
+        <h3 className="mt-2 flex items-center gap-2 text-2xl"><LockKeyhole size={21}/> Little Secrets {unread>0&&<span className="rounded-full bg-rose-100 px-2 py-1 text-xs font-semibold text-rose-800">{unread} new</span>}</h3>
         <p className="mt-2 text-sm text-muted-foreground">Send a private note to your connected person. Keep it anonymous or seal it until a future date. Only the two connected accounts can access it, and anonymous sender details are not readable by the recipient.</p>
       </div>
 
