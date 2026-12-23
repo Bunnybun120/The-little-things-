@@ -100,7 +100,17 @@ function applyPreset(design: StudioDesign, preset: ThemePreset): StudioDesign {
     ...(preset.animationSettings ? { animationSettings: clone(preset.animationSettings), motion: preset.animationSettings.enabled } : {}),
   };
   if (!preset.pagePalettes) delete next.pagePalettes;
-  if (!preset.typography) delete next.typography;\n  if (!preset.themeTokens) delete next.themeTokens;\n  if (!preset.decorations) delete next.decorations;\n  if (!preset.assets) delete next.assets;\n  if (!preset.responsive) delete next.responsive;\n  if (!preset.componentStyles) delete next.componentStyles;\n  if (!preset.replyBubbles) delete next.replyBubbles;\n  if (!preset.elementStyles) delete next.elementStyles;\n  if (!preset.elementText) delete next.elementText;\n  if (!preset.sectionOrder) delete next.sectionOrder;\n  if (!preset.hiddenSections) delete next.hiddenSections;
+  if (!preset.typography) delete next.typography;
+  if (!preset.themeTokens) delete next.themeTokens;
+  if (!preset.decorations) delete next.decorations;
+  if (!preset.assets) delete next.assets;
+  if (!preset.responsive) delete next.responsive;
+  if (!preset.componentStyles) delete next.componentStyles;
+  if (!preset.replyBubbles) delete next.replyBubbles;
+  if (!preset.elementStyles) delete next.elementStyles;
+  if (!preset.elementText) delete next.elementText;
+  if (!preset.sectionOrder) delete next.sectionOrder;
+  if (!preset.hiddenSections) delete next.hiddenSections;
   return next;
 }
 
