@@ -7,7 +7,12 @@ import tsconfigPaths from "vite-tsconfig-paths";
 
 const nitroOptions =
   process.env["CLOUDFLARE_WORKERS"] === "1"
-    ? { preset: "cloudflare_module" as const }
+    ? {
+        preset: "cloudflare_module" as const,
+        cloudflare: {
+          wrangler: { name: "little-things-between-us-review" },
+        },
+      }
     : {};
 
 export default defineConfig({
