@@ -117,7 +117,10 @@ export function applyStudioDesign(
     root.style.setProperty("--studio-letter-spacing", `${design.typography.letterSpacing}px`);
     root.style.setProperty("--studio-line-height", String(design.typography.lineHeight));
   }
-  if (typeof window !== "undefined" && root === document.documentElement) {\n    try { window.localStorage.setItem("little-things-theme-cache", JSON.stringify(design)); } catch { /* Storage can be unavailable in private browsing. */ }\n  }\n  if (design.componentStyles?.["paper-card"]) {
+  if (typeof window !== "undefined" && root === document.documentElement) {
+    try { window.localStorage.setItem("little-things-theme-cache", JSON.stringify(design)); } catch { /* Storage can be unavailable in private browsing. */ }
+  }
+  if (design.componentStyles?.["paper-card"]) {
     const card = design.componentStyles["paper-card"];
     root.style.setProperty("--studio-card-radius", `${card.radius}px`);
     root.dataset["studioCardShadow"] = card.shadow ? "on" : "off";
