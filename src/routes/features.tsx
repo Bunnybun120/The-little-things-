@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { Search, Heart, Users, Gamepad2, UserRound, CalendarDays, Palette, ArrowUpRight, LockKeyhole } from "lucide-react";
 
-type Feature = { name: string; group: string; description: string; href: string; access: "public" | "account" | "owner"; ready: boolean };
+type Feature = { name: string; group: string; description: string; href: "/" | "/keeps" | "/romantic" | "/bonus-game" | "/jar" | "/studio"; access: "public" | "account" | "owner"; ready: boolean };
 
 const features: Feature[] = [
   // Together
