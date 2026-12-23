@@ -74,18 +74,22 @@ export function applyStudioDesign(
 ) {
   if (!design) return;
   applyPaletteTokens(design.palette, root);
-  const tokenMap: Record<string, string> = {
-    surface: "--surface", surfaceAlt: "--surface-alt", surfaceRaised: "--surface-raised",
-    border: "--theme-border", muted: "--theme-muted", mutedInk: "--theme-muted-ink",
-    accent: "--theme-accent", accentInk: "--theme-accent-ink", button: "--theme-button",
-    buttonInk: "--theme-button-ink", link: "--theme-link", input: "--theme-input",
-    inputInk: "--theme-input-ink", romanticBubble: "--theme-romantic-bubble",
-    friendshipBubble: "--theme-friendship-bubble", replyBubble: "--theme-reply-bubble",
-    decorative: "--theme-decorative", overlay: "--theme-overlay", shadow: "--theme-shadow",
+  const tokenMap: Record<string, string[]> = {
+    surface: ["--surface", "--card"], surfaceAlt: ["--surface-alt", "--secondary"],
+    surfaceRaised: ["--surface-raised", "--popover"], border: ["--theme-border", "--border"],
+    muted: ["--theme-muted", "--muted"], mutedInk: ["--theme-muted-ink", "--muted-foreground"],
+    accent: ["--theme-accent", "--accent"], accentInk: ["--theme-accent-ink", "--accent-foreground"],
+    button: ["--theme-button", "--primary"], buttonInk: ["--theme-button-ink", "--primary-foreground"],
+    link: ["--theme-link"], input: ["--theme-input", "--input"],
+    inputInk: ["--theme-input-ink"], romanticBubble: ["--theme-romantic-bubble"],
+    friendshipBubble: ["--theme-friendship-bubble"], replyBubble: ["--theme-reply-bubble"],
+    decorative: ["--theme-decorative", "--gold"], overlay: ["--theme-overlay"], shadow: ["--theme-shadow"],
   };
-  for (const [key, variable] of Object.entries(tokenMap)) {
+  for (const [key, variables] of Object.entries(tokenMap)) {
     const value = design.themeTokens?.[key];
-    if (typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value)) root.style.setProperty(variable, value);
+    if (typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value)) {
+      for (const variable of variables) root.style.setProperty(variable, value);
+    }
   }
   root.style.setProperty("--site-max-width", design.canvas === "narrow" ? "1080px" : design.canvas === "wide" ? "1580px" : "1320px");
   root.dataset["ornaments"] = design.ornaments;
