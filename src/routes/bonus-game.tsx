@@ -64,7 +64,8 @@ function BonusGame() {
       const local = readLocalAnswers(userId!);
       const { data, error } = await (supabase as any).from("bonus_game_answers").select("*").eq("user_id", userId!);
       if (error) return { rows: local, synced: false };
-      const remoteByRound = new Map(data.map((item) => [item.round_number, item]));
+      const rows = (data ?? []) as SavedBonusAnswer[];
+      const remoteByRound = new Map<number, SavedBonusAnswer>(rows.map((item) => [item.round_number, item]));
       const pending = local.filter((item) => {
         const remote = remoteByRound.get(item.round_number);
         return !remote || new Date(item.updated_at).getTime() > new Date(remote.updated_at).getTime();
@@ -74,11 +75,11 @@ function BonusGame() {
           pending.map((item) => ({ ...item, user_id: userId! })),
           { onConflict: "user_id,round_number" },
         );
-        if (syncError) return { rows: [...data.filter((item) => !pending.some((localItem) => localItem.round_number === item.round_number)), ...pending], synced: false };
+        if (syncError) return { rows: [...rows.filter((item) => !pending.some((localItem) => localItem.round_number === item.round_number)), ...pending], synced: false };
         const { data: refreshed, error: refreshError } = await (supabase as any).from("bonus_game_answers").select("*").eq("user_id", userId!);
-        if (!refreshError) return { rows: refreshed, synced: true };
+        if (!refreshError) return { rows: (refreshed ?? []) as SavedBonusAnswer[], synced: true };
       }
-      return { rows: data, synced: true };
+      return { rows, synced: true };
     },
   });
   const saved = useMemo(() => answers.data?.rows.find((item) => item.round_number === round.number), [answers.data, round.number]);
