@@ -185,7 +185,7 @@ function BonusGame() {
         <div className="answer-editor mt-5">
           <label htmlFor="bonus-response" className="ml-2 font-hand text-mauve">{round.options.length ? "Anything you'd like to add? (optional)" : "Your answer…"} </label>
           <textarea id="bonus-response" value={response} onChange={(event) => setResponse(event.target.value)} rows={5} placeholder="No perfect answers here. Ramble if you feel like it — or record your answer below." />
-          <VoiceMessageComposer connectionId="personal" userId={userId} personal onUploaded={(path, duration) => { setVoicePath(path); setVoiceDuration(duration); }} />
+          <VoiceMessageComposer key={round.number} connectionId="personal" userId={userId} personal onUploaded={(path, duration) => { setVoicePath(path); setVoiceDuration(duration); }} />
           {voiceUrl.data && <div className="mt-3 rounded-xl bg-violet-50 p-3"><span className="mb-1 block text-xs font-semibold">🎙️ Your saved voice answer</span><audio controls preload="none" src={voiceUrl.data} className="w-full" /></div>}
           <div className="question-actions">
             <button className="question-send" onClick={() => save.mutate()} disabled={save.isPending}>{save.isPending ? "Saving…" : "Save my answer ♡"}</button>
