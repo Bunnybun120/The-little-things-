@@ -27,7 +27,7 @@ const compatibilityArea = (question:string) => {
 export function SharedKeepsakes({ userId }: { userId:string }) {
   const qc=useQueryClient();
   const [code,setCode]=useState(""); const [acceptCode,setAcceptCode]=useState("");
-  const [title,setTitle]=useState(""); const [body,setBody]=useState(""); const [openWhen,setOpenWhen]=useState("Just because"); const [revealAt,setRevealAt]=useState(""); const [notice,setNotice]=useState("");
+  const [title,setTitle]=useState(""); const [body,setBody]=useState(""); const [openWhen,setOpenWhen]=useState("Just because"); const [revealAt,setRevealAt]=useState(""); const [notice,setNotice]=useState(""); const [customReactions,setCustomReactions]=useState<Record<string,string>>({});
   const connections=useQuery({queryKey:["little-things-connections",userId],queryFn:async()=>{
     const {data,error}=await (supabase as any).from("little_things_connections").select("id,inviter_id,invitee_id,status,relationship_stage").or(`inviter_id.eq.${userId},invitee_id.eq.${userId}`);
     if(error) throw error; return (data??[]) as Connection[];
