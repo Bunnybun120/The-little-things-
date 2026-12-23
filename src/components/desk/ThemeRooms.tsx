@@ -219,8 +219,10 @@ export function ThemeAtelier({ design, setDesign }: { design: StudioDesign; setD
   const setMotion = (patch: Partial<typeof motion>) => setDesign({ ...design, animationSettings: { ...motion, ...patch }, motion: patch.enabled ?? motion.enabled });
   const resetPage = () => {
     const next = { ...design.pagePalettes };
+    const backgrounds = { ...design.backgrounds };
     delete next[page];
-    setDesign({ ...design, pagePalettes: next });
+    delete backgrounds[page];
+    setDesign({ ...design, pagePalettes: next, backgrounds });
   };
 
   return <div className="studio-theme-suite">
