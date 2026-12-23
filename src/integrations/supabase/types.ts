@@ -25,6 +25,11 @@ export type Database = {
           status: string
           updated_at: string
           user_id: string
+          voice_path: string | null
+          voice_duration_ms: number | null
+          voice_color: string
+          voice_accent: string
+          voice_decoration: string
         }
         ComputedFields: never
         Insert: {
@@ -37,6 +42,11 @@ export type Database = {
           status?: string
           updated_at?: string
           user_id: string
+          voice_path?: string | null
+          voice_duration_ms?: number | null
+          voice_color?: string
+          voice_accent?: string
+          voice_decoration?: string
         }
         Update: {
           answer?: string
@@ -48,6 +58,11 @@ export type Database = {
           status?: string
           updated_at?: string
           user_id?: string
+          voice_path?: string | null
+          voice_duration_ms?: number | null
+          voice_color?: string
+          voice_accent?: string
+          voice_decoration?: string
         }
         Relationships: [
           {
