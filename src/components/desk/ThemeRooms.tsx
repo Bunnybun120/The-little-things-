@@ -51,6 +51,7 @@ function makePreset(name: string, design: StudioDesign): ThemePreset {
     id: `custom-${Date.now()}`,
     name,
     palette: { ...design.palette },
+    ...(design.semanticColors ? { semanticColors: clone(design.semanticColors) } : {}),
     font: design.font,
     canvas: design.canvas,
     ornaments: design.ornaments,
@@ -64,6 +65,7 @@ function applyPreset(design: StudioDesign, preset: ThemePreset): StudioDesign {
   const next: StudioDesign = {
     ...design,
     palette: { ...preset.palette },
+    ...(preset.semanticColors ? { semanticColors: clone(preset.semanticColors) } : {}),
     font: preset.font,
     canvas: preset.canvas,
     ornaments: preset.ornaments,
@@ -170,7 +172,8 @@ export function ThemeAtelier({ design, setDesign }: { design: StudioDesign; setD
   const pagePalette = page === "home" ? design.palette : design.pagePalettes?.[page] ?? design.palette;
   const typography = design.typography ?? { headingFamily: "'DM Serif Display', Georgia, serif", bodyFamily: "'DM Sans', sans-serif", headingScale: 100, bodyScale: 100, letterSpacing: 0, lineHeight: 1.65 };
   const motion = design.animationSettings ?? { enabled: design.motion, intensity: 55, speed: 100, hover: true, reveal: true };
-  const updateSemanticColor = (key: keyof NonNullable<StudioDesign["semanticColors"]>, value: string) => setDesign({ ...design, semanticColors: { ...design.semanticColors, [key]: value } });\n  const updatePalette = (key: keyof Palette, value: string) => {
+  const updateSemanticColor = (key: keyof NonNullable<StudioDesign["semanticColors"]>, value: string) => setDesign({ ...design, semanticColors: { ...design.semanticColors, [key]: value } });\n  const updateSemanticColor = (key: keyof NonNullable<StudioDesign["semanticColors"]>, value: string) => setDesign({ ...design, semanticColors: { ...design.semanticColors, [key]: value } });
+  const updatePalette = (key: keyof Palette, value: string) => {
     const pagePalettes = { ...design.pagePalettes };
     delete pagePalettes.home;
     setDesign({ ...design, palette: { ...design.palette, [key]: value }, pagePalettes });
