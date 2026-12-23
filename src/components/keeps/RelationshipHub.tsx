@@ -106,8 +106,8 @@ export function RelationshipHub({userId}:{userId:string}) {
 function DrawingPad({onSave}:{onSave:(file:File)=>void}) {
  const canvas=useRef<HTMLCanvasElement>(null); const drawing=useRef(false); const [saving,setSaving]=useState(false);
  const point=(event:ReactPointerEvent<HTMLCanvasElement>)=>{const el=canvas.current;if(!el)return;const rect=el.getBoundingClientRect();return {x:(event.clientX-rect.left)*el.width/rect.width,y:(event.clientY-rect.top)*el.height/rect.height};};
- const start=(event:React.PointerEvent<HTMLCanvasElement>)=>{const el=canvas.current;const p=point(event);const ctx=el?.getContext("2d");if(!el||!p||!ctx)return;el.setPointerCapture(event.pointerId);drawing.current=true;ctx.beginPath();ctx.moveTo(p.x,p.y);};
- const move=(event:React.PointerEvent<HTMLCanvasElement>)=>{if(!drawing.current)return;const el=canvas.current;const p=point(event);const ctx=el?.getContext("2d");if(!el||!p||!ctx)return;ctx.lineWidth=4;ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="#9b657d";ctx.lineTo(p.x,p.y);ctx.stroke();};
+ const start=(event:ReactPointerEvent<HTMLCanvasElement>)=>{const el=canvas.current;const p=point(event);const ctx=el?.getContext("2d");if(!el||!p||!ctx)return;el.setPointerCapture(event.pointerId);drawing.current=true;ctx.beginPath();ctx.moveTo(p.x,p.y);};
+ const move=(event:ReactPointerEvent<HTMLCanvasElement>)=>{if(!drawing.current)return;const el=canvas.current;const p=point(event);const ctx=el?.getContext("2d");if(!el||!p||!ctx)return;ctx.lineWidth=4;ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="#9b657d";ctx.lineTo(p.x,p.y);ctx.stroke();};
  const stop=()=>{drawing.current=false;};
  const clear=()=>{const el=canvas.current;const ctx=el?.getContext("2d");if(ctx&&el)ctx.clearRect(0,0,el.width,el.height);};
  const save=()=>{const el=canvas.current;if(!el)return;setSaving(true);el.toBlob(blob=>{if(blob)onSave(new File([blob],"little-things-drawing.png",{type:"image/png"}));setSaving(false);},"image/png");};
