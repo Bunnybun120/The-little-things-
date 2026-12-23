@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { LockKeyhole, Send, Sparkles, Unlock } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -81,7 +80,6 @@ export function SharedSecrets({ userId, partnerId, connectionId }: {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["little-things-secrets", connectionId, userId] }),
   });
 
-  const now = Date.now();
   const rows = secrets.data ?? [];
   const unread = rows.filter(secret => secret.recipient_id === userId && !secret.opened_at && (!secret.reveal_at || new Date(secret.reveal_at).getTime() <= Date.now())).length;
   return (
