@@ -52,6 +52,8 @@ function makePreset(name: string, design: StudioDesign): ThemePreset {
     name,
     palette: { ...design.palette },
     ...(design.semanticColors ? { semanticColors: clone(design.semanticColors) } : {}),
+    ...(design.backgrounds ? { backgrounds: clone(design.backgrounds) } : {}),
+    ...(design.decorations ? { decorations: clone(design.decorations) } : {}),
     font: design.font,
     canvas: design.canvas,
     ornaments: design.ornaments,
@@ -66,6 +68,8 @@ function applyPreset(design: StudioDesign, preset: ThemePreset): StudioDesign {
     ...design,
     palette: { ...preset.palette },
     ...(preset.semanticColors ? { semanticColors: clone(preset.semanticColors) } : {}),
+    ...(preset.backgrounds ? { backgrounds: clone(preset.backgrounds) } : {}),
+    ...(preset.decorations ? { decorations: clone(preset.decorations) } : {}),
     font: preset.font,
     canvas: preset.canvas,
     ornaments: preset.ornaments,
@@ -160,7 +164,7 @@ export function ThemeWardrobe({ design, setDesign }: { design: StudioDesign; set
       </aside>
     </section>
     <section className="studio-theme-save-row">
-      <div><span className="studio-room-overline">MAKE IT YOURS</span><h4>Save the current look</h4><p>Stores your current palette, typography, page palettes and motion settings as a reusable theme.</p></div>
+      <div><span className="studio-room-overline">MAKE IT YOURS</span><h4>Save the current look</h4><p>Stores your palette, semantic surfaces, page backgrounds, decorations, typography and motion as a reusable theme.</p></div>
       <div className="studio-theme-save-controls"><input className="studio-input" value={name} onChange={(event) => setName(event.target.value)} placeholder="Name this atmosphere" aria-label="Theme name"/><button className="studio-save-button" type="button" disabled={!name.trim()} onClick={saveCurrent}>Save to wardrobe</button></div>
     </section>
     {notice && <p className="studio-theme-notice" role="status">{notice}</p>}
