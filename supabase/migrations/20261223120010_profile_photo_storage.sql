@@ -7,22 +7,7 @@ create policy "owners upload profile portraits" on storage.objects
     bucket_id = 'little-things-profile-media'
     and (storage.foldername(name))[1] = (select auth.uid())::text
   );
-create policy "owners and connected viewers read permitted portraits" on storage.objects
-  for select to authenticated using (
-    bucket_id = 'little-things-profile-media'
-    and (
-      (storage.foldername(name))[1] = (select auth.uid())::text
-      or exists (
-        select 1 from public.little_things_profiles p
-        join public.little_things_connections c
-          on c.status = 'accepted'
-         and ((c.inviter_id = (select auth.uid()) and c.invitee_id = p.user_id)
-           or (c.invitee_id = (select auth.uid()) and c.inviter_id = p.user_id))
-        where p.user_id::text = (storage.foldername(name))[1]
-          and p.visibility = 'connected'
-      )
-    )
-  );
+-- The stricter field-aware read policy is created in 20261223120004_relationship_hub_policy_hardening.sql.
 create policy "owners remove profile portraits" on storage.objects
   for delete to authenticated using (
     bucket_id = 'little-things-profile-media'
