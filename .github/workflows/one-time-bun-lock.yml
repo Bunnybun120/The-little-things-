@@ -48,3 +48,5 @@ jobs:
             git commit -m "fix(deps): synchronize Bun lockfile for Railway"
             git push origin HEAD:everything-expansion-restart
           fi
+
+# [fix-bun-lock] one-time Railway compatibility check
