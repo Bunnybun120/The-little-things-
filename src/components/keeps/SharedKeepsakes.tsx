@@ -10,7 +10,7 @@ type StageRequest = { id:string; connection_id:string; requester_id:string; targ
 type GardenEntry = { id:string; connection_id:string; author_id:string; entry_type:string; title:string; note:string; created_at:string };
 const stages = [{id:"strangers",label:"Strangers",note:"The first hello"},{id:"acquaintances",label:"Acquaintances",note:"Finding common ground"},{id:"friends",label:"Friends",note:"Trust, stories & inside jokes"},{id:"something_more",label:"Something More?",note:"Only if you both want it"},{id:"our_world",label:"Our Own Little World",note:"A connection you choose to nurture"}] as const;
 type Answer = { id:string; user_id:string; question_id:string; answer:string; updated_at:string; question:string };
-type Letter = { id:string; sender_id:string; recipient_id:string; title:string; open_when:string; body:string|null; reveal_at:string|null; title:string|null; opened_at:string|null };
+type Letter = { id:string; sender_id:string; recipient_id:string; title:string|null; open_when:string; body:string|null; reveal_at:string|null; opened_at:string|null };
 type Reaction = { id:string; reactor_id:string; answer_owner_id:string; answer_id:string; reaction:string };
 const choices = ["♡","🥹","😂","✨","Tell me more","This is so you"];
 const compatibilityArea = (question:string) => {
