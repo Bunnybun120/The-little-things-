@@ -34,6 +34,19 @@ export function RelationshipHub({userId}:{userId:string}) {
  const [gameType,setGameType]=useState("This or That"); const [gamePrompt,setGamePrompt]=useState(""); const [gameLevel,setGameLevel]=useState("gentle"); const [gameCategory,setGameCategory]=useState("anything"); const [gameResponse,setGameResponse]=useState<Record<string,string>>({});
  const conn=useQuery({queryKey:["lt-hub-connection",userId],queryFn:async()=>{const {data,error}=await (supabase as any).from("little_things_connections").select("id,inviter_id,invitee_id,status").or("inviter_id.eq."+userId+",invitee_id.eq."+userId).eq("status","accepted").limit(1).maybeSingle();if(error)throw error;return data as Connection|null;}});
  const connection=conn.data; const cid=connection?.id??""; const partnerId=connection?(connection.inviter_id===userId?connection.invitee_id:connection.inviter_id):null;
+ useEffect(()=>{
+  if(!cid)return;
+  const channel=supabase.channel("lt-hub-live-"+cid)
+   .on("postgres_changes",{event:"*",schema:"public",table:"little_things_secrets",filter:"connection_id=eq."+cid},()=>{void qc.invalidateQueries({queryKey:["little-things-secrets",cid]});})
+   .on("postgres_changes",{event:"*",schema:"public",table:"little_things_scheduled_surprises",filter:"connection_id=eq."+cid},()=>{void qc.invalidateQueries({queryKey:["lt-hub-surprises",cid]});})
+   .on("postgres_changes",{event:"*",schema:"public",table:"little_things_scrapbook_entries",filter:"connection_id=eq."+cid},()=>{void qc.invalidateQueries({queryKey:["lt-hub-scrapbook",cid]});})
+   .on("postgres_changes",{event:"*",schema:"public",table:"little_things_calendar_events",filter:"connection_id=eq."+cid},()=>{void qc.invalidateQueries({queryKey:["lt-hub-calendar",cid]});})
+   .on("postgres_changes",{event:"*",schema:"public",table:"little_things_daily_answers"},()=>{void qc.invalidateQueries({queryKey:["lt-hub-daily-answers"]});})
+   .on("postgres_changes",{event:"*",schema:"public",table:"little_things_game_rounds",filter:"connection_id=eq."+cid},()=>{void qc.invalidateQueries({queryKey:["lt-hub-games",cid]});})
+   .on("postgres_changes",{event:"*",schema:"public",table:"little_things_game_responses"},()=>{void qc.invalidateQueries({queryKey:["lt-hub-game-responses",cid]});})
+   .subscribe();
+  return()=>{void supabase.removeChannel(channel);};
+ },[cid,qc]);
  const own=useQuery({queryKey:["lt-hub-profile",userId],queryFn:async()=>{const {data,error}=await (supabase as any).from("little_things_profiles").select("profile,visibility").eq("user_id",userId).maybeSingle();if(error)throw error;return data;}});
  useEffect(()=>{if(own.data){setProfile(own.data.profile??{});setVisibility(own.data.visibility??"private");}},[own.data]);
  const portraitAnswers=useQuery({queryKey:["lt-hub-portrait-answers",userId],queryFn:async()=>{const {data,error}=await (supabase as any).from("answers").select("id,question_id,answer,updated_at").eq("user_id",userId).eq("status","answered").order("updated_at",{ascending:false}).limit(3);if(error)throw error;const ids=(data??[]).map((x:Row)=>x.question_id);if(!ids.length)return [];const {data:questions,error:qError}=await (supabase as any).from("questions").select("id,text").in("id",ids);if(qError)throw qError;const labels=new Map((questions??[]).map((q:Row)=>[q.id,q.text]));return (data??[]).map((x:Row)=>({...x,question:labels.get(x.question_id)??"A little question"}));}});
