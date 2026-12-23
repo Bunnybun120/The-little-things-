@@ -5,6 +5,7 @@ create table if not exists public.little_things_inbox_events (
   connection_id uuid not null references public.little_things_connections(id) on delete cascade,
   user_id uuid not null references auth.users(id) on delete cascade,
   event_type text not null check (event_type in ('letter','secret','surprise','letter_read','secret_read','surprise_read')),
+  event_subtype text,
   message_id uuid not null,
   reveal_at timestamptz,
   reveal_date date,
@@ -101,15 +102,15 @@ begin
     return old;
   end if;
   if tg_op = 'INSERT' then
-    insert into public.little_things_inbox_events(connection_id,user_id,event_type,message_id,reveal_at,created_at)
-    values(new.connection_id,new.recipient_id,'surprise',new.id,new.deliver_at,new.created_at)
-    on conflict(event_type,message_id) do update set reveal_at=excluded.reveal_at;
+    insert into public.little_things_inbox_events(connection_id,user_id,event_type,event_subtype,message_id,reveal_at,created_at)
+    values(new.connection_id,new.recipient_id,'surprise',new.surprise_type,new.id,new.deliver_at,new.created_at)
+    on conflict(event_type,message_id) do update set reveal_at=excluded.reveal_at,event_subtype=excluded.event_subtype;
   else
     update public.little_things_inbox_events set opened_at=new.opened_at
       where user_id=new.recipient_id and event_type='surprise' and message_id=new.id;
     if new.opened_at is not null and old.opened_at is null then
-      insert into public.little_things_inbox_events(connection_id,user_id,event_type,message_id,created_at)
-      values(new.connection_id,new.sender_id,'surprise_read',new.id,now())
+      insert into public.little_things_inbox_events(connection_id,user_id,event_type,event_subtype,message_id,created_at)
+      values(new.connection_id,new.sender_id,'surprise_read',new.surprise_type,new.id,now())
       on conflict(event_type,message_id) do nothing;
     end if;
   end if;
