@@ -11,29 +11,21 @@ export const THEMES = [
 export type ThemeSlug = (typeof THEMES)[number]["slug"];
 
 const THEME_CACHE_KEY = "ltbu:theme-snapshot:v1";
-const THEME_STYLE_PROPERTIES = [
-  "--background", "--foreground", "--primary", "--primary-foreground", "--rose", "--berry", "--gold",
-  "--card", "--card-foreground", "--popover", "--popover-foreground", "--secondary", "--secondary-foreground",
-  "--muted", "--muted-foreground", "--accent", "--accent-foreground", "--border", "--input", "--ring",
-  "--sidebar", "--sidebar-foreground", "--sidebar-primary", "--sidebar-primary-foreground", "--sidebar-accent",
-  "--sidebar-accent-foreground", "--sidebar-border", "--sidebar-ring", "--blush", "--rosewater", "--petal",
-  "--lavender", "--mauve", "--peach", "--champagne", "--champagne-ink", "--sage", "--sage-ink", "--lace",
-  "--dot", "--shadow-soft", "--site-max-width", "--site-width-desktop", "--site-width-tablet", "--site-width-mobile", "--site-padding-desktop", "--site-padding-tablet", "--site-padding-mobile", "--site-type-scale-desktop", "--site-type-scale-tablet", "--site-type-scale-mobile", "--studio-heading-font", "--studio-body-font",
-  "--studio-heading-scale", "--studio-body-scale", "--studio-letter-spacing", "--studio-line-height",
-  "--studio-motion-intensity", "--studio-motion-speed", "--studio-card-radius",
-];
+
 
 function persistThemeSnapshot(root: HTMLElement = document.documentElement) {
   try {
     const styles: Record<string, string> = {};
-    for (const name of THEME_STYLE_PROPERTIES) {
+    for (let index = 0; index < root.style.length; index += 1) {
+      const name = root.style.item(index);
+      if (!name.startsWith("--")) continue;
       const value = root.style.getPropertyValue(name);
       if (value) styles[name] = value;
     }
     const data: Record<string, string> = {};
     for (const name of [
       "ornaments", "motion", "studioFont", "studioAnimations", "studioHover", "studioReveal",
-      "studioCardShadow", "studioCardBorder", "hideOrnamentsDesktop", "hideOrnamentsTablet", "hideOrnamentsMobile",
+      "studioCardShadow", "studioCardBorder", "studioPage", "hideOrnamentsDesktop", "hideOrnamentsTablet", "hideOrnamentsMobile",
     ]) {
       const value = root.dataset[name];
       if (value) data[name] = value;
