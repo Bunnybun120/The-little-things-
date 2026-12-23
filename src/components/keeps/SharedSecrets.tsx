@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { LockKeyhole, Send, Sparkles, Unlock } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -137,4 +138,17 @@ export function SharedSecrets({ userId, partnerId, connectionId }: {
       ) : <div className="rounded-2xl border border-dashed p-5 text-center text-sm text-muted-foreground"><Sparkles className="mx-auto mb-2" size={20}/>No secrets yet. Sometimes the sweetest thing is a message saved for later. ♡</div>}
     </section>
   );
+}
+
+export function SharedSecretsRoom({userId}:{userId:string}) {
+  const connection=useQuery({queryKey:["little-things-secrets-connection",userId],queryFn:async()=>{
+    const {data,error}=await (supabase as any).from("little_things_connections").select("id,inviter_id,invitee_id,status").or("inviter_id.eq."+userId+",invitee_id.eq."+userId).eq("status","accepted").limit(1).maybeSingle();
+    if(error)throw error;return data as {id:string;inviter_id:string;invitee_id:string|null;status:string}|null;
+  }});
+  if(connection.isLoading)return <p className="rounded-2xl border p-5 text-sm text-muted-foreground">Opening your little secret drawer…</p>;
+  if(connection.error)return <p role="alert" className="rounded-2xl border p-5 text-sm text-destructive">{connection.error.message}</p>;
+  if(!connection.data)return <section className="rounded-2xl border border-dashed p-6 text-center"><h2 className="text-2xl">Little Secrets ♡</h2><p className="mt-2 text-sm text-muted-foreground">Connect another account in the Together room first. Your secret notes are private to the two connected accounts.</p></section>;
+  const partnerId=connection.data.inviter_id===userId?connection.data.invitee_id:connection.data.inviter_id;
+  if(!partnerId)return null;
+  return <SharedSecrets userId={userId} partnerId={partnerId} connectionId={connection.data.id}/>;
 }
