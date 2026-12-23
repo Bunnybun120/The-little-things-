@@ -38,7 +38,7 @@ export function SharedKeepsakes({ userId }: { userId:string }) {
     if(!partnerId)return;
     const channel=supabase.channel("little-things-live-"+userId)
       .on("postgres_changes",{event:"*",schema:"public",table:"answers",filter:"user_id=eq."+partnerId},()=>{void qc.invalidateQueries({queryKey:["little-things-shared-answers",userId,partnerId]});})
-      .on("postgres_changes",{event:"*",schema:"public",table:"little_things_delivered_letters"},()=>{void qc.invalidateQueries({queryKey:["little-things-delivered-letters",userId]});})
+      .on("postgres_changes",{event:"*",schema:"public",table:"little_things_inbox_events",filter:"connection_id=eq."+connection!.id},()=>{void qc.invalidateQueries({queryKey:["little-things-delivered-letters",userId]});})
       .on("postgres_changes",{event:"*",schema:"public",table:"little_things_answer_reactions"},()=>{void qc.invalidateQueries({queryKey:["little-things-shared-reactions",userId]});})
       .subscribe();
     return()=>{void supabase.removeChannel(channel);};
