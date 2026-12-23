@@ -41,7 +41,7 @@ export function SharedKeepsakes({ userId }: { userId:string }) {
     if(error) throw error;
   },onSuccess:()=>{setNotice("A little invitation has been sent. The next stage only happens if you both choose it. ♡");void qc.invalidateQueries({queryKey:["little-things-stage-requests",connection?.id]});}});
   const respondStage=useMutation({mutationFn:async({id,status}:{id:string;status:"accepted"|"declined"})=>{
-    const {error}=await (supabase as any).from("little_things_stage_requests").update({status,responded_at:new Date().toISOString()}).eq("id",id).eq("status","pending");
+    const {error}=await (supabase as any).from("little_things_stage_requests").update({status}).eq("id",id).eq("status","pending");
     if(error) throw error;
   },onSuccess:(_data,vars)=>{setNotice(vars.status==="accepted"?"You chose this next chapter together. ♡":"No pressure. Your current chapter stays just as it is.");void qc.invalidateQueries({queryKey:["little-things-connections",userId]});void qc.invalidateQueries({queryKey:["little-things-stage-requests",connection?.id]});}});
   const addGardenEntry=useMutation({mutationFn:async()=>{
