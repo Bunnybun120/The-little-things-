@@ -11,7 +11,7 @@ import { BookHeart, Flower2, Gamepad2, Heart, House, Mail, Sparkles, WandSparkle
 import { toast } from "sonner";
 
 const correspondence = [
-  { to: "/preview", label: "Preview the expansion", note: "Explore without signing in", icon: Sparkles },
+  { to: "/features", label: "Explore all features", note: "The full feature collection", icon: Sparkles },
   { to: "/", label: "The Front Porch", note: "Start here", icon: House },
   { to: "/romantic", label: "The Maybe-More File", note: "A little romance", icon: Heart },
   { to: "/friendship", label: "The Friend-Shaped File", note: "A new friendship", icon: Flower2 },
