@@ -33,17 +33,18 @@ export function SharedKeepsakes({ userId }: { userId:string }) {
     if(error) throw error; return (data??[]) as Connection[];
   }});
   const connection=connections.data?.find(c=>c.status==="accepted");
+  const connectionId=connection?.id;
   const partnerId=connection?(connection.inviter_id===userId?connection.invitee_id:connection.inviter_id):null;
   useEffect(()=>{
     if(!partnerId)return;
     const channel=supabase.channel("little-things-live-"+userId)
       .on("postgres_changes",{event:"*",schema:"public",table:"answers",filter:"user_id=eq."+partnerId},()=>{void qc.invalidateQueries({queryKey:["little-things-shared-answers",userId,partnerId]});})
-      .on("postgres_changes",{event:"*",schema:"public",table:"little_things_inbox_events",filter:"connection_id=eq."+connection!.id},()=>{void qc.invalidateQueries({queryKey:["little-things-delivered-letters",userId]});})
+      .on("postgres_changes",{event:"*",schema:"public",table:"little_things_inbox_events",filter:"connection_id=eq."+connectionId},()=>{void qc.invalidateQueries({queryKey:["little-things-delivered-letters",userId]});})
       .on("postgres_changes",{event:"*",schema:"public",table:"little_things_answer_reactions"},()=>{void qc.invalidateQueries({queryKey:["little-things-shared-reactions",userId]});})
       .subscribe();
     const refresh=window.setInterval(()=>{void qc.invalidateQueries({queryKey:["little-things-delivered-letters",userId]});},60000);
     return()=>{window.clearInterval(refresh);void supabase.removeChannel(channel);};
-  },[partnerId,userId,qc,connection?.id]);
+  },[partnerId,userId,qc,connectionId]);
   const stageRequests=useQuery({queryKey:["little-things-stage-requests",connection?.id],enabled:Boolean(connection?.id),queryFn:async()=>{
     const {data,error}=await (supabase as any).from("little_things_stage_requests").select("*").eq("connection_id",connection!.id).order("created_at",{ascending:false});
     if(error) throw error; return (data??[]) as StageRequest[];
@@ -120,7 +121,7 @@ export function SharedKeepsakes({ userId }: { userId:string }) {
   const comparisons=useMemo(()=>{
     const mine=new Map(visibleMineAnswers.map(a=>[a.question_id,a]));
     return visiblePartnerAnswers.map(p=>({partner:p,mine:mine.get(p.question_id)})).filter(x=>x.mine);
-  },[answers.data,currentStage]);
+  },[visibleMineAnswers,visiblePartnerAnswers]);
   const received=(letters.data??[]).filter(l=>l.recipient_id===userId); const sent=(letters.data??[]).filter(l=>l.sender_id===userId); const unreadLetters=received.filter(l=>!l.opened_at&&(!l.reveal_at||new Date(l.reveal_at+"T23:59:59").getTime()<=Date.now())).length;
 
   return <section className="space-y-8">
