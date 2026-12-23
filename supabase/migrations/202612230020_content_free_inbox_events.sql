@@ -26,8 +26,14 @@ create policy "users read their content-free inbox events" on public.little_thin
     )
   );
 create policy "users mark their inbox events read" on public.little_things_inbox_events
-  for update to authenticated using (user_id = (select auth.uid()))
-  with check (user_id = (select auth.uid()));
+  for update to authenticated using (user_id = (select auth.uid()) and exists (
+    select 1 from public.little_things_connections c where c.id=connection_id and c.status='accepted'
+      and (c.inviter_id=(select auth.uid()) or c.invitee_id=(select auth.uid()))
+  ))
+  with check (user_id = (select auth.uid()) and exists (
+    select 1 from public.little_things_connections c where c.id=connection_id and c.status='accepted'
+      and (c.inviter_id=(select auth.uid()) or c.invitee_id=(select auth.uid()))
+  ));
 
 create or replace function public.sync_little_things_letter_event()
 returns trigger language plpgsql security definer set search_path = public, pg_temp as $$
@@ -47,6 +53,9 @@ begin
       on conflict(event_type,message_id) do update set reveal_date=excluded.reveal_date;
     end if;
   else
+    select c.id into v_connection_id from public.little_things_connections c
+    where c.status='accepted' and ((c.inviter_id=new.sender_id and c.invitee_id=new.recipient_id)
+      or (c.invitee_id=new.sender_id and c.inviter_id=new.recipient_id)) limit 1;
     update public.little_things_inbox_events set opened_at=new.opened_at
       where user_id=new.recipient_id and event_type='letter' and message_id=new.id;
     if new.opened_at is not null and old.opened_at is null then
