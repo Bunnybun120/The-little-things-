@@ -65,7 +65,7 @@ const features: Feature[] = [
   { name: "Random thinking-of-you messages", group: "Surprises", description: "Send a little message just because.", href: "/keeps", access: "account", ready: true },
   { name: "Surprise messages that unlock later", group: "Surprises", description: "Set a reveal date for a message or keepsake.", href: "/keeps", access: "account", ready: true },
   { name: "New letter and secret notifications", group: "Surprises", description: "Receive an in-app notice when something arrives.", href: "/keeps", access: "account", ready: true },
-  { name: "Optional daily reminders", group: "Surprises", description: "Choose which gentle in-app reminders appear in your notification centre; background push and email are not enabled.", href: "/keeps", access: "account", ready: false },
+  { name: "Optional daily reminders", group: "Surprises", description: "Choose which gentle in-app reminders appear in your notification centre; background push and email are not enabled.", href: "/keeps", access: "account", ready: true },
   { name: "Send something nice", group: "Surprises", description: "Share a compliment or small note with your person.", href: "/keeps", access: "account", ready: true },
   { name: "Shared calendar", group: "Surprises", description: "Keep dates and little plans in one shared place.", href: "/keeps", access: "account", ready: true },
   // Creative Studio
