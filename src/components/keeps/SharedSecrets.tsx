@@ -126,7 +126,7 @@ export function SharedSecrets({ userId, partnerId, connectionId }: {
                 {locked ? (
                   <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground"><LockKeyhole size={15}/> This note opens on {new Date(secret.reveal_at!).toLocaleString()}.</p>
                 ) : (
-                  <details className="mt-2" onToggle={e => { if (e.currentTarget.open && mine && !opened) markOpened.mutate(secret.id); }}>
+                  <details className="mt-2" onToggle={e => { if (e.currentTarget.open && !mine && !opened) markOpened.mutate(secret.id); }}>
                     <summary className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-berry"><Unlock size={15}/> {mine ? "Open your secret" : "View the note"}</summary>
                     <p className="mt-3 whitespace-pre-wrap rounded-xl bg-violet-50/70 p-4 font-serif leading-relaxed">{secret.body}</p>
                   </details>
