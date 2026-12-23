@@ -1,8 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useState } from "react";
 import { Heart, Users, Gamepad2, Palette, CalendarDays, LockKeyhole, Mail, Sparkles, BookHeart, UserRound, MessageCircleHeart, WandSparkles } from "lucide-react";
 
 export const Route = createFileRoute("/preview")({
+  beforeLoad: () => { throw redirect({ to: "/features" }); },
   head: () => ({ meta: [{ title: "No-login preview · The Little Things Between Us" }, { name: "robots", content: "noindex" }] }),
   component: Preview,
 });
