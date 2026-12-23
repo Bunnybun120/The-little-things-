@@ -26,15 +26,37 @@ create policy "recipients mark surprises opened" on public.little_things_schedul
   )
   with check (recipient_id = (select auth.uid()));
 
+create or replace function public.little_things_can_view_game_response(p_round_id uuid, p_user_id uuid)
+returns boolean
+language sql
+security definer
+set search_path = public, pg_temp
+set row_security = off
+stable
+as $$
+  select exists (
+    select 1
+    from public.little_things_game_rounds r
+    join public.little_things_connections c on c.id = r.connection_id
+    where r.id = p_round_id
+      and c.status = 'accepted'
+      and (c.inviter_id = p_user_id or c.invitee_id = p_user_id)
+      and exists (
+        select 1 from public.little_things_game_responses mine
+        where mine.round_id = r.id and mine.user_id = p_user_id
+      )
+      and exists (
+        select 1 from public.little_things_game_responses partner
+        where partner.round_id = r.id and partner.user_id <> p_user_id
+      )
+  );
+$$;
+revoke all on function public.little_things_can_view_game_response(uuid,uuid) from public, anon;
+grant execute on function public.little_things_can_view_game_response(uuid,uuid) to authenticated;
+
 drop policy if exists "players see own or completed round responses" on public.little_things_game_responses;
 create policy "players see own or completed round responses" on public.little_things_game_responses
   for select to authenticated using (
-    user_id = (select auth.uid()) or exists (
-      select 1 from public.little_things_game_rounds r
-      join public.little_things_connections c on c.id = r.connection_id
-      join public.little_things_game_responses other on other.round_id = r.id
-        and other.user_id <> (select auth.uid())
-      where r.id = round_id and c.status = 'accepted'
-        and (c.inviter_id = (select auth.uid()) or c.invitee_id = (select auth.uid()))
-    )
+    user_id = (select auth.uid())
+    or public.little_things_can_view_game_response(round_id, (select auth.uid()))
   );
