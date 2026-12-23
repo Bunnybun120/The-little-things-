@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, feature/bonus-game-archive]
+    branches: [main, feature/bonus-game-archive, everything-expansion-restart]
 
 permissions:
   contents: read
