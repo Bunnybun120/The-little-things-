@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Copy, Heart, Link2, Mail, MessageCircleHeart, Send, Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -10,7 +10,7 @@ type StageRequest = { id:string; connection_id:string; requester_id:string; targ
 type GardenEntry = { id:string; connection_id:string; author_id:string; entry_type:string; title:string; note:string; created_at:string };
 const stages = [{id:"strangers",label:"Strangers",note:"The first hello"},{id:"acquaintances",label:"Acquaintances",note:"Finding common ground"},{id:"friends",label:"Friends",note:"Trust, stories & inside jokes"},{id:"something_more",label:"Something More?",note:"Only if you both want it"},{id:"our_world",label:"Our Own Little World",note:"A connection you choose to nurture"}] as const;
 type Answer = { id:string; user_id:string; question_id:string; answer:string; updated_at:string; question:string };
-type Letter = { id:string; sender_id:string; recipient_id:string; title:string; open_when:string; body:string; reveal_at:string|null; opened_at:string|null };
+type Letter = { id:string; sender_id:string; recipient_id:string; title:string|null; open_when:string; body:string|null; reveal_at:string|null; opened_at:string|null };
 type Reaction = { id:string; reactor_id:string; answer_owner_id:string; answer_id:string; reaction:string };
 const choices = ["♡","🥹","😂","✨","Tell me more","This is so you"];
 const compatibilityArea = (question:string) => {
@@ -27,13 +27,24 @@ const compatibilityArea = (question:string) => {
 export function SharedKeepsakes({ userId }: { userId:string }) {
   const qc=useQueryClient();
   const [code,setCode]=useState(""); const [acceptCode,setAcceptCode]=useState("");
-  const [title,setTitle]=useState(""); const [body,setBody]=useState(""); const [openWhen,setOpenWhen]=useState("Just because"); const [revealAt,setRevealAt]=useState(""); const [notice,setNotice]=useState("");
+  const [title,setTitle]=useState(""); const [body,setBody]=useState(""); const [openWhen,setOpenWhen]=useState("Just because"); const [revealAt,setRevealAt]=useState(""); const [notice,setNotice]=useState(""); const [customReactions,setCustomReactions]=useState<Record<string,string>>({});
   const connections=useQuery({queryKey:["little-things-connections",userId],queryFn:async()=>{
     const {data,error}=await (supabase as any).from("little_things_connections").select("id,inviter_id,invitee_id,status,relationship_stage").or(`inviter_id.eq.${userId},invitee_id.eq.${userId}`);
     if(error) throw error; return (data??[]) as Connection[];
   }});
   const connection=connections.data?.find(c=>c.status==="accepted");
+  const connectionId=connection?.id;
   const partnerId=connection?(connection.inviter_id===userId?connection.invitee_id:connection.inviter_id):null;
+  useEffect(()=>{
+    if(!partnerId)return;
+    const channel=supabase.channel("little-things-live-"+userId)
+      .on("postgres_changes",{event:"*",schema:"public",table:"answers",filter:"user_id=eq."+partnerId},()=>{void qc.invalidateQueries({queryKey:["little-things-shared-answers",userId,partnerId]});})
+      .on("postgres_changes",{event:"*",schema:"public",table:"little_things_inbox_events",filter:"connection_id=eq."+connectionId},()=>{void qc.invalidateQueries({queryKey:["little-things-delivered-letters",userId]});})
+      .on("postgres_changes",{event:"*",schema:"public",table:"little_things_answer_reactions"},()=>{void qc.invalidateQueries({queryKey:["little-things-shared-reactions",userId]});})
+      .subscribe();
+    const refresh=window.setInterval(()=>{void qc.invalidateQueries({queryKey:["little-things-delivered-letters",userId]});},60000);
+    return()=>{window.clearInterval(refresh);void supabase.removeChannel(channel);};
+  },[partnerId,userId,qc,connectionId]);
   const stageRequests=useQuery({queryKey:["little-things-stage-requests",connection?.id],enabled:Boolean(connection?.id),queryFn:async()=>{
     const {data,error}=await (supabase as any).from("little_things_stage_requests").select("*").eq("connection_id",connection!.id).order("created_at",{ascending:false});
     if(error) throw error; return (data??[]) as StageRequest[];
@@ -75,7 +86,7 @@ export function SharedKeepsakes({ userId }: { userId:string }) {
     return {partner:map(p.data??[]),mine:map(m.data??[])};
   }});
   const letters=useQuery({queryKey:["little-things-delivered-letters",userId],queryFn:async()=>{
-    const {data,error}=await (supabase as any).from("little_things_delivered_letters").select("*").or(`sender_id.eq.${userId},recipient_id.eq.${userId}`).order("created_at",{ascending:false});
+    const {data,error}=await (supabase as any).rpc("list_little_things_delivered_letters");
     if(error) throw error; return (data??[]) as Letter[];
   }});
   const reactions=useQuery({queryKey:["little-things-shared-reactions",userId],enabled:Boolean(partnerId),queryFn:async()=>{
@@ -94,7 +105,7 @@ export function SharedKeepsakes({ userId }: { userId:string }) {
     const existing=reactions.data?.find(r=>r.answer_id===answer.id&&r.reactor_id===userId);
     if(existing){const {error}=await (supabase as any).from("little_things_answer_reactions").delete().eq("id",existing.id);if(error)throw error;}
     if(existing?.reaction!==reaction){const {error}=await (supabase as any).from("little_things_answer_reactions").insert({reactor_id:userId,answer_owner_id:answer.user_id,answer_id:answer.id,reaction});if(error)throw error;}
-  },onSuccess:()=>void qc.invalidateQueries({queryKey:["little-things-shared-reactions",userId]})});
+  },onSuccess:(_data,variables)=>{setCustomReactions(p=>({...p,[variables.answer.id]:""}));void qc.invalidateQueries({queryKey:["little-things-shared-reactions",userId]});}});
   const markOpened=async(id:string)=>{const {error}=await (supabase as any).from("little_things_delivered_letters").update({opened_at:new Date().toISOString()}).eq("id",id);if(error)setNotice(error.message);else void qc.invalidateQueries({queryKey:["little-things-delivered-letters",userId]});};
   const stageIndex=stages.findIndex(s=>s.id===currentStage);
   const letterOccasions=stageIndex<2?["Just because","A little introduction","Something I wanted to share","A little encouragement","A question for you"]:stageIndex<3?["Just because","When you need a little encouragement","Something I noticed","A memory I wanted to keep","A question I have been meaning to ask"]:["Just because","When you miss me","When you need a reminder","When you are having a difficult day","When something wonderful happens","On a special date"];
@@ -105,13 +116,13 @@ export function SharedKeepsakes({ userId }: { userId:string }) {
     if(stageIndex<3) return area!=="Affection & connection";
     return true;
   };
-  const visiblePartnerAnswers=(answers.data?.partner??[]).filter(a=>answerAreaUnlocked(a.question));
-  const visibleMineAnswers=(answers.data?.mine??[]).filter(a=>answerAreaUnlocked(a.question));
+  const visiblePartnerAnswers=useMemo(()=>(answers.data?.partner??[]).filter(a=>answerAreaUnlocked(a.question)),[answers.data?.partner,currentStage]);
+  const visibleMineAnswers=useMemo(()=>(answers.data?.mine??[]).filter(a=>answerAreaUnlocked(a.question)),[answers.data?.mine,currentStage]);
   const comparisons=useMemo(()=>{
     const mine=new Map(visibleMineAnswers.map(a=>[a.question_id,a]));
     return visiblePartnerAnswers.map(p=>({partner:p,mine:mine.get(p.question_id)})).filter(x=>x.mine);
-  },[answers.data,currentStage]);
-  const received=(letters.data??[]).filter(l=>l.recipient_id===userId); const sent=(letters.data??[]).filter(l=>l.sender_id===userId);
+  },[visibleMineAnswers,visiblePartnerAnswers]);
+  const received=(letters.data??[]).filter(l=>l.recipient_id===userId); const sent=(letters.data??[]).filter(l=>l.sender_id===userId); const unreadLetters=received.filter(l=>!l.opened_at&&(!l.reveal_at||new Date(l.reveal_at+"T23:59:59").getTime()<=Date.now())).length;
 
   return <section className="space-y-8">
     <header><div className="eyebrow">A shared little world</div><h2 className="mt-2 text-3xl">Together ♡</h2><p className="mt-2 text-muted-foreground">Connect two accounts by invitation. Nothing is visible to strangers, and each person controls whether an answer is private.</p></header>
@@ -144,16 +155,16 @@ export function SharedKeepsakes({ userId }: { userId:string }) {
       </section>
       <JourneyActivities userId={userId} connectionId={connection!.id} stage={currentStage}/>
       <div className="space-y-4"><div className="flex items-center gap-2"><MessageCircleHeart size={19}/><h3 className="text-xl font-semibold">Compatibility from your real answers</h3></div><p className="text-sm text-muted-foreground">Matching shared answers are retrieved automatically, but the topics shown depend on your mutually chosen chapter. Strangers start with light introductions; deeper lifestyle and values conversations appear as friendship grows; affection-focused comparisons wait until you both choose Something More. Private answers are always excluded, and there is no score.</p>
-        {comparisons.length?comparisons.map(({partner,mine})=><article key={partner.id} className="rounded-2xl border p-4"><div className="flex flex-wrap items-center justify-between gap-2"><h4 className="font-semibold">{partner.question}</h4><span className="rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-800">{compatibilityArea(partner.question)}</span></div><div className="mt-3 grid gap-3 md:grid-cols-2"><div className="rounded-xl bg-rose-50/70 p-3"><span className="text-xs font-semibold uppercase text-mauve">Your answer</span><p className="mt-2 whitespace-pre-wrap text-sm">{mine?.answer}</p></div><div className="rounded-xl bg-indigo-50/70 p-3"><span className="text-xs font-semibold uppercase text-indigo-700">Their shared answer</span><p className="mt-2 whitespace-pre-wrap text-sm">{partner.answer}</p></div></div></article>):<p className="rounded-xl bg-muted/40 p-4 text-sm text-muted-foreground">When you've both answered the same questions and chosen to share them, they'll appear here.</p>}
+        {comparisons.length?comparisons.map(({partner,mine})=><article key={partner.id} className="rounded-2xl border p-4"><div className="flex flex-wrap items-center justify-between gap-2"><h4 className="font-semibold">{partner.question}</h4><span className="rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-800">{compatibilityArea(partner.question)}</span></div><div className="mt-3 grid gap-3 md:grid-cols-2"><div className="rounded-xl bg-rose-50/70 p-3"><span className="text-xs font-semibold uppercase text-mauve">Your answer</span><p className="mt-2 whitespace-pre-wrap text-sm">{mine?.answer}</p></div><div className="rounded-xl bg-indigo-50/70 p-3"><span className="text-xs font-semibold uppercase text-indigo-700">Their shared answer</span><p className="mt-2 whitespace-pre-wrap text-sm">{partner.answer}</p></div></div><div className="mt-3 rounded-xl border border-dashed p-3"><span className="text-xs font-semibold uppercase text-mauve">A gentle follow-up</span><p className="mt-1 text-sm">“What part of this matters most to you?” · “Has your answer changed over time?” · “What would help you feel supported here?”</p></div></article>):<p className="rounded-xl bg-muted/40 p-4 text-sm text-muted-foreground">When you've both answered the same questions and chosen to share them, they'll appear here.</p>}
       </div>
       <div className="space-y-4"><div className="flex items-center gap-2"><Heart size={19}/><h3 className="text-xl font-semibold">Reactions you can both see</h3></div><p className="text-sm text-muted-foreground">React to their shared answers. Your reaction appears on their account, too.</p>
-        {visiblePartnerAnswers.map(a=>{const mine=reactions.data?.find(r=>r.answer_id===a.id&&r.reactor_id===userId);return <article key={a.id} className="rounded-2xl border p-4"><h4 className="font-semibold">{a.question}</h4><p className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground">{a.answer}</p><div className="mt-3 flex flex-wrap gap-2">{choices.map(choice=><button key={choice} onClick={()=>react.mutate({answer:a,reaction:choice})} aria-pressed={mine?.reaction===choice} className={`rounded-full border px-3 py-1.5 text-sm ${mine?.reaction===choice?"border-primary bg-rose-100 text-berry":"bg-background"}`}>{choice}</button>)}</div></article>;})}
+        {visiblePartnerAnswers.map(a=>{const mine=reactions.data?.find(r=>r.answer_id===a.id&&r.reactor_id===userId);return <article key={a.id} className="rounded-2xl border p-4"><h4 className="font-semibold">{a.question}</h4><p className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground">{a.answer}</p><div className="mt-3 flex flex-wrap gap-2">{choices.map(choice=><button key={choice} onClick={()=>react.mutate({answer:a,reaction:choice})} aria-pressed={mine?.reaction===choice} className={`rounded-full border px-3 py-1.5 text-sm ${mine?.reaction===choice?"border-primary bg-rose-100 text-berry":"bg-background"}`}>{choice}</button>)}</div><div className="mt-3 flex flex-col gap-2 sm:flex-row"><input className="min-w-0 flex-1 rounded-xl border bg-background p-2.5 text-sm" placeholder="Or leave a little message…" maxLength={200} value={customReactions[a.id]??""} onChange={e=>setCustomReactions(p=>({...p,[a.id]:e.target.value}))}/><button disabled={!customReactions[a.id]?.trim()} onClick={()=>react.mutate({answer:a,reaction:customReactions[a.id]?.trim()??""})} className="rounded-xl bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50">Send note ♡</button></div></article>;})}
         {!(answers.data?.partner??[]).length&&<p className="text-sm text-muted-foreground">Their shared answers will appear here when they answer questions.</p>}
         <div className="pt-2"><h4 className="font-semibold">Reactions on your answers</h4>{visibleMineAnswers.map(a=>{const received=reactions.data?.filter(r=>r.answer_id===a.id&&r.answer_owner_id===userId)??[];return received.length?<article key={a.id} className="mt-2 rounded-xl bg-rose-50/60 p-3"><p className="text-sm font-medium">{a.question}</p><p className="mt-1 text-sm text-berry">{received.map(r=>r.reaction).join(" · ")}</p></article>:null;})}{!(reactions.data??[]).some(r=>r.answer_owner_id===userId)&&<p className="mt-1 text-sm text-muted-foreground">When they react to one of your shared answers, you'll see it here.</p>}</div>
       </div>
-      <div className="space-y-4"><div className="flex items-center gap-2"><Mail size={19}/><h3 className="text-xl font-semibold">Letters that actually arrive</h3></div><p className="text-sm text-muted-foreground">Send a letter directly to their account. It appears in their Together inbox, optionally sealed until a date.</p>
+      <div className="space-y-4"><div className="flex items-center gap-2"><Mail size={19}/><h3 className="text-xl font-semibold">Letters that actually arrive {unreadLetters>0&&<span className="rounded-full bg-rose-100 px-2 py-1 text-xs font-semibold text-rose-800">{unreadLetters} new</span>}</h3></div><p className="text-sm text-muted-foreground">Send a letter directly to their account. It appears in their Together inbox, optionally sealed until a date.</p>
         <div className="space-y-3 rounded-2xl bg-rose-50/50 p-4"><input className="w-full rounded-xl border bg-background p-3" placeholder="Letter title…" value={title} onChange={e=>setTitle(e.target.value)}/><select className="w-full rounded-xl border bg-background p-3" value={openWhen} onChange={e=>setOpenWhen(e.target.value)}>{letterOccasions.map(x=><option key={x}>{x}</option>)}</select><textarea className="min-h-28 w-full rounded-xl border bg-background p-3" placeholder="Write something they can open…" value={body} onChange={e=>setBody(e.target.value)}/><label className="block text-sm font-semibold">Deliver sealed until (optional)<input className="mt-1 block w-full rounded-xl border bg-background p-3 font-normal" type="date" value={revealAt} onChange={e=>setRevealAt(e.target.value)}/></label><button onClick={()=>sendLetter.mutate()} disabled={!title.trim()||!body.trim()||sendLetter.isPending} className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 font-bold text-primary-foreground disabled:opacity-50"><Send size={15}/> Send letter ♡</button></div>
-        <div className="grid gap-3 md:grid-cols-2"><div><h4 className="font-semibold">Your inbox · {received.length}</h4>{received.map(l=>{const locked=Boolean(l.reveal_at)&&new Date(l.reveal_at+"T23:59:59").getTime()>Date.now();return <article key={l.id} className="mt-3 rounded-2xl border p-4"><div className="text-xs text-mauve">{l.open_when} · {locked?"Still sealed":"Ready to open"}</div><h5 className="mt-2 text-lg font-semibold">{l.title}</h5>{locked?<p className="mt-2 text-sm text-muted-foreground">This letter is sealed until {l.reveal_at}. ♡</p>:<details className="mt-2" onToggle={e=>{if((e.currentTarget as HTMLDetailsElement).open&&!l.opened_at)void markOpened(l.id);}}><summary className="cursor-pointer text-sm font-semibold text-berry">Open letter ✉</summary><p className="mt-3 whitespace-pre-wrap font-serif leading-relaxed">{l.body}</p></details>}</article>;})}{!received.length&&<p className="mt-2 text-sm text-muted-foreground">No delivered letters yet.</p>}</div><div><h4 className="font-semibold">Sent · {sent.length}</h4>{sent.map(l=><article key={l.id} className="mt-3 rounded-2xl border p-4"><h5 className="font-semibold">{l.title}</h5><p className="mt-2 text-xs text-muted-foreground">{l.opened_at?"Opened ♡":l.reveal_at?`Sealed until ${l.reveal_at}`:"Delivered"}</p></article>)}{!sent.length&&<p className="mt-2 text-sm text-muted-foreground">Your sent letters will appear here.</p>}</div></div>
+        <div className="grid gap-3 md:grid-cols-2"><div><h4 className="font-semibold">Your inbox · {received.length}</h4>{received.map(l=>{const locked=Boolean(l.reveal_at)&&new Date(l.reveal_at+"T23:59:59").getTime()>Date.now();return <article key={l.id} className="mt-3 rounded-2xl border p-4"><div className="text-xs text-mauve">{l.open_when} · {locked?"Still sealed":"Ready to open"}</div><h5 className="mt-2 text-lg font-semibold">{locked?"A letter for later…":l.title??"A little letter"}</h5>{locked?<p className="mt-2 text-sm text-muted-foreground">This letter is sealed until {l.reveal_at}. ♡</p>:<details className="mt-2" onToggle={e=>{if((e.currentTarget as HTMLDetailsElement).open&&!l.opened_at)void markOpened(l.id);}}><summary className="cursor-pointer text-sm font-semibold text-berry">Open letter ✉</summary><p className="mt-3 whitespace-pre-wrap font-serif leading-relaxed">{l.body}</p></details>}</article>;})}{!received.length&&<p className="mt-2 text-sm text-muted-foreground">No delivered letters yet.</p>}</div><div><h4 className="font-semibold">Sent · {sent.length}</h4>{sent.map(l=><article key={l.id} className="mt-3 rounded-2xl border p-4"><h5 className="font-semibold">{l.title}</h5><p className="mt-2 text-xs text-muted-foreground">{l.opened_at?"Opened ♡":l.reveal_at?`Sealed until ${l.reveal_at}`:"Delivered"}</p></article>)}{!sent.length&&<p className="mt-2 text-sm text-muted-foreground">Your sent letters will appear here.</p>}</div></div>
       </div>
     </>}
     <p className="text-xs text-muted-foreground">This is account-to-account sharing, not a public internet feed. Both people must accept the connection. Only non-private answers are shared.</p>

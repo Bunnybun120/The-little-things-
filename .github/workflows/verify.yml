@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, feature/bonus-game-archive]
+    branches: [main, feature/bonus-game-archive, everything-expansion-restart]
 
 permissions:
   contents: read
@@ -22,6 +22,12 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      - name: Report dependency advisories
+        run: |
+          npm audit --json > npm-audit.json || true
+          node -e 'const audit = require("./npm-audit.json"); for (const [name, item] of Object.entries(audit.vulnerabilities ?? {})) console.log(JSON.stringify({ name, severity: item.severity, direct: item.isDirect, range: item.range, fixAvailable: item.fixAvailable, via: item.via.map((entry) => typeof entry === "string" ? entry : entry.title) }))'
+      - name: Require a clean dependency audit
+        run: npm audit
       - name: Run tests
         run: npm test
       - name: Typecheck
@@ -30,3 +36,33 @@ jobs:
         run: npm run lint:ci
       - name: Build with recovered archive validation
         run: npm run build
+
+  railway-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up the Railway Node version
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26
+      - name: Set up the Railway Bun version
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - name: Install from the frozen Railway lockfile
+        run: bun install --frozen-lockfile
+      - name: Build with Railway's exact toolchain
+        run: bun run build
+      - name: Smoke-test the no-login preview route
+        run: |
+          PORT=3000 VITE_SUPABASE_URL=https://example.supabase.co VITE_SUPABASE_PUBLISHABLE_KEY=demo-public-key bun run start > /tmp/tlttbu-server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --silent --show-error --fail http://127.0.0.1:3000/preview -o /tmp/tlttbu-preview.html; then
+              break
+            fi
+            sleep 1
+          done
+          grep -q "NO-LOGIN PREVIEW" /tmp/tlttbu-preview.html

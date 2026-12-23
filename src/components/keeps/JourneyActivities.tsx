@@ -16,6 +16,7 @@ const activities = [
   {id:"confession",label:"Things We Haven't Told Each Other",emoji:"🤍",min:2,description:"Share a thought, question, or confession when you're ready."},
   {id:"inside_joke",label:"The Things That Make Us, Us",emoji:"😂",min:2,description:"Keep inside jokes, nicknames, favourite phrases, and shared references."},
   {id:"time_capsule",label:"Our Relationship Time Capsule",emoji:"⏳",min:1,description:"Seal words, memories, or voice notes until a future date."},
+  {id:"then_now",label:"Then vs Now",emoji:"↻",min:1,description:"Answer an old question again and compare how your perspective has changed."},
 ] as const;
 const prompts = [
   "What's a tiny thing that instantly improves your day?","What's a completely harmless hill you'll happily die on?",

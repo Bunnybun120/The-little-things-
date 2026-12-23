@@ -11,6 +11,7 @@ import { BookHeart, Flower2, Gamepad2, Heart, House, Mail, Sparkles, WandSparkle
 import { toast } from "sonner";
 
 const correspondence = [
+  { to: "/preview", label: "Preview the expansion", note: "Explore without signing in", icon: Sparkles },
   { to: "/", label: "The Front Porch", note: "Start here", icon: House },
   { to: "/romantic", label: "The Maybe-More File", note: "A little romance", icon: Heart },
   { to: "/friendship", label: "The Friend-Shaped File", note: "A new friendship", icon: Flower2 },
@@ -129,12 +130,12 @@ export function Shell({ children }: { children: ReactNode }) {
           {correspondence.map((item) => {
             const Icon = item.icon;
             const active = item.to === "/" ? pathname === "/" : pathname.startsWith(item.to);
-            const customLabel = item.to === "/" ? labels?.home : item.to === "/romantic" ? labels?.romantic : labels?.friendship;
+            const customLabel = item.to === "/" ? labels?.home : item.to === "/romantic" ? labels?.romantic : item.to === "/friendship" ? labels?.friendship : undefined;
             const content = <><span className="nav-icon"><Icon size={17} strokeWidth={1.65} /></span><span className="nav-copy"><span>{customLabel ?? item.label}</span><small>{item.note}</small></span><span className="nav-flourish" aria-hidden="true">›</span></>;
             return item.to === "/" ? (
               <Link key={item.to} to="/" activeOptions={{ exact: true }} className={`house-nav-link ${active ? "is-current" : ""}`}>{content}</Link>
             ) : (
-              <Link key={item.to} to={item.to} search={{ ch: 0, q: 0 }} className={`house-nav-link ${active ? "is-current" : ""}`}>{content}</Link>
+              <Link key={item.to} to={item.to} {...(item.to === "/romantic" || item.to === "/friendship" ? { search: { ch: 0, q: 0 } } : {})} className={`house-nav-link ${active ? "is-current" : ""}`}>{content}</Link>
             );
           })}
         </nav>
@@ -196,15 +197,15 @@ export function Shell({ children }: { children: ReactNode }) {
           {correspondence.map((item) => {
             const Icon = item.icon;
             const className = pathname === item.to || (item.to !== "/" && pathname.startsWith(item.to)) ? "is-current" : "";
-            const label = item.to === "/" ? labels?.home ?? item.label : item.to === "/romantic" ? labels?.romantic ?? item.label : labels?.friendship ?? item.label;
-            return item.to === "/" ? <Link key={item.to} to="/" className={className}><Icon size={15} />{label.replace(/^The /, "")}</Link> : <Link key={item.to} to={item.to} search={{ ch: 0, q: 0 }} className={className}><Icon size={15} />{label.replace(/^The /, "")}</Link>;
+            const label = item.to === "/" ? labels?.home ?? item.label : item.to === "/romantic" ? labels?.romantic ?? item.label : item.to === "/friendship" ? labels?.friendship ?? item.label : item.label;
+            return item.to === "/" ? <Link key={item.to} to="/" className={className}><Icon size={15} />{label.replace(/^The /, "")}</Link> : <Link key={item.to} to={item.to} {...(item.to === "/romantic" || item.to === "/friendship" ? { search: { ch: 0, q: 0 } } : {})} className={className}><Icon size={15} />{label.replace(/^The /, "")}</Link>;
           })}
           <Link to="/jar" className={pathname.startsWith("/jar") ? "is-current" : ""}><Sparkles size={15} /> {labels?.jar ?? "Question Jar"}</Link>
           <Link to="/bonus-game" className={pathname.startsWith("/bonus-game") ? "is-current" : ""}><Gamepad2 size={15} /> {labels?.bonus ?? "Bonus Game"}</Link>
           <Link to="/keeps" className={pathname.startsWith("/keeps") ? "is-current" : ""}><BookHeart size={15} /> Little Things</Link>
         </nav>
         <main className="house-content">
-          {siteSettings.isError && (
+          {siteSettings.isError && pathname !== "/preview" && (
             <p role="alert" className="mb-5 rounded-xl border border-destructive/30 bg-card p-3 text-sm text-destructive">
               Some saved site content could not be loaded from Supabase. Please try again later.
             </p>
