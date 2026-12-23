@@ -25,12 +25,16 @@ const pageOptions: Array<{ id: PageKey; label: string; note: string }> = [
 const allPageBackgrounds = (background: StudioBackground): NonNullable<StudioDesign["backgrounds"]> => ({
   home: { ...background }, romantic: { ...background }, friendship: { ...background }, jar: { ...background }, bonus: { ...background },
 });
+const themeDecorationPages = [
+  ...pageOptions.map((page) => ({ id: page.id, label: ({ home: "Front Porch", romantic: "Romantic application", friendship: "Friendship application", jar: "Question Jar", bonus: "Bonus Game" } as const)[page.id] })),
+  { id: "keeps", label: "Little Things" }, { id: "login", label: "Sign-in" },
+];
 const themeDecorations = (prefix: string, glyphs: [string, string, string]): NonNullable<StudioDesign["decorations"]> =>
-  pageOptions.flatMap((page) => glyphs.map((glyph, index) => ({
+  themeDecorationPages.flatMap((page) => glyphs.map((glyph, index) => ({
     id: `${prefix}-${page.id}-${index}`, glyph, label: glyph,
     x: [8, 91, 82][index]!, y: [18, 38, 82][index]!, size: [28, 24, 34][index]!,
     rotate: [-12, 9, 18][index]!, opacity: [58, 48, 42][index]!,
-    page: ({ home: "Front Porch", romantic: "Romantic application", friendship: "Friendship application", jar: "Question Jar", bonus: "Bonus Game" } as const)[page.id], visible: true, animation: index === 1 ? "float" as const : "none" as const,
+    page: page.label, visible: true, animation: index === 1 ? "float" as const : "none" as const,
   })));
 const background = (mode: StudioBackground["mode"], color: string, gradientStart: string, gradientEnd: string, texture: StudioBackground["texture"]): StudioBackground => ({
   mode, color, gradientStart, gradientEnd, angle: 135, texture, overlay: 12, overlayColor: color,
