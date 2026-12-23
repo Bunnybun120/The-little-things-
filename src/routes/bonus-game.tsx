@@ -6,10 +6,11 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { TypedReply } from "@/components/app/TypedReply";
+import { VoiceMessageComposer } from "@/components/keeps/VoiceMessageComposer";
 import { bonusRounds, type BonusRound } from "@/data/bonus-game.generated";
 
 type BonusSettings = { title?: string; description?: string; rounds?: Record<number, Partial<BonusRound>> };
-type SavedBonusAnswer = { round_number: number; selected_option: string | null; answer: string; updated_at: string };
+type SavedBonusAnswer = { round_number: number; selected_option: string | null; answer: string; updated_at: string; voice_path?: string | null; voice_duration_ms?: number | null };
 
 const localAnswersKey = (userId: string) => `little-things-bonus-game-v1:${userId}`;
 function readLocalAnswers(userId: string): SavedBonusAnswer[] {
@@ -42,6 +43,9 @@ function BonusGame() {
   const [index, setIndex] = useState(0);
   const [choice, setChoice] = useState("");
   const [response, setResponse] = useState("");
+  const [voicePath, setVoicePath] = useState("");
+  const [voiceDuration, setVoiceDuration] = useState(0);
+  const voiceUrl = useQuery({ queryKey: ["bonus-game-voice-url", userId, saved?.voice_path], enabled: Boolean(userId && saved?.voice_path), queryFn: async () => { const { data, error } = await supabase.storage.from("little-things-personal-voice").createSignedUrl(saved!.voice_path!, 3600); if (error) throw error; return data.signedUrl; } });
   const overrides = useQuery({
     queryKey: ["bonus-game-settings"],
     queryFn: async () => {
@@ -84,19 +88,21 @@ function BonusGame() {
   useEffect(() => {
     setChoice(saved?.selected_option ?? "");
     setResponse(saved?.answer ?? "");
+    setVoicePath(saved?.voice_path ?? "");
+    setVoiceDuration(saved?.voice_duration_ms ?? 0);
   }, [round.number, round.title, saved?.selected_option, saved?.answer]);
 
   const save = useMutation({
     mutationFn: async () => {
       if (!userId) throw new Error("Please sign in to save your answers.");
-      if (!choice && !response.trim()) throw new Error("Choose an option or write a little response first.");
+      if (!choice && !response.trim() && !voicePath) throw new Error("Choose an option, write a response, or record a little voice answer first.");
       const record: SavedBonusAnswer = {
         round_number: round.number,
         selected_option: choice || null,
         answer: response.trim(),
         updated_at: new Date().toISOString(),
       };
-      const { error } = await supabase.from("bonus_game_answers").upsert({
+      const { error } = await (supabase as any).from("bonus_game_answers").upsert({
         ...record,
         user_id: userId,
       }, { onConflict: "user_id,round_number" });
