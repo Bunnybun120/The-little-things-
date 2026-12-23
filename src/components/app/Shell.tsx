@@ -181,7 +181,7 @@ export function Shell({ children }: { children: ReactNode }) {
 
       <div className="house-main-column">
         <div className="site-decoration-layer" aria-hidden="true">
-          {(siteSettings.data?.studio_design?.decorations ?? []).filter((d) => d.visible && d.page === (pathname === "/" ? "Front Porch" : pathname.startsWith("/romantic") ? "Romantic application" : pathname.startsWith("/friendship") ? "Friendship application" : pathname.startsWith("/jar") ? "Question Jar" : pathname.startsWith("/bonus-game") ? "Bonus Game" : "")).map((d) => {
+          {(siteSettings.data?.studio_design?.decorations ?? []).filter((d) => d.visible && d.page === (pathname === "/" ? "Front Porch" : pathname.startsWith("/romantic") ? "Romantic application" : pathname.startsWith("/friendship") ? "Friendship application" : pathname.startsWith("/jar") ? "Question Jar" : pathname.startsWith("/bonus-game") ? "Bonus Game" : pathname.startsWith("/keeps") ? "Little Things" : pathname === "/login" ? "Sign-in" : "")).map((d) => {
             const desktop = d.positions?.["desktop"] ?? d; const tablet = d.positions?.["tablet"] ?? desktop; const mobile = d.positions?.["mobile"] ?? tablet;
             const style = { "--deco-left-desktop": `${desktop.x}%`, "--deco-top-desktop": `${desktop.y}%`, "--deco-size-desktop": `${desktop.size}px`, "--deco-left-tablet": `${tablet.x}%`, "--deco-top-tablet": `${tablet.y}%`, "--deco-size-tablet": `${tablet.size}px`, "--deco-left-mobile": `${mobile.x}%`, "--deco-top-mobile": `${mobile.y}%`, "--deco-size-mobile": `${mobile.size}px`, opacity: d.opacity / 100, transform: `rotate(${d.rotate}deg)` } as CSSProperties;
             const asset = d.assetId ? siteSettings.data?.studio_design?.assets?.find((a) => a.id === d.assetId) : undefined;
