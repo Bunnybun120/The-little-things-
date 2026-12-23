@@ -73,6 +73,7 @@ function applyPreset(design: StudioDesign, preset: ThemePreset): StudioDesign {
     ...(preset.typography ? { typography: clone(preset.typography) } : {}),
     ...(preset.animationSettings ? { animationSettings: clone(preset.animationSettings), motion: preset.animationSettings.enabled } : {}),
   };
+  if (!preset.semanticColors) delete next.semanticColors;
   if (!preset.pagePalettes) delete next.pagePalettes;
   if (!preset.typography) delete next.typography;
   return next;
