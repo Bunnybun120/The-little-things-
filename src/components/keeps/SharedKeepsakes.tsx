@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Copy, Heart, Link2, Mail, MessageCircleHeart, Send, Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -34,6 +34,15 @@ export function SharedKeepsakes({ userId }: { userId:string }) {
     if(error) throw error; return (data??[]) as Connection[];
   }});
   const connection=connections.data?.find(c=>c.status==="accepted");
+  useEffect(()=>{
+    if(!partnerId)return;
+    const channel=supabase.channel("little-things-live-"+userId)
+      .on("postgres_changes",{event:"*",schema:"public",table:"answers",filter:"user_id=eq."+partnerId},()=>{void qc.invalidateQueries({queryKey:["little-things-shared-answers",userId,partnerId]});})
+      .on("postgres_changes",{event:"*",schema:"public",table:"little_things_delivered_letters"},()=>{void qc.invalidateQueries({queryKey:["little-things-delivered-letters",userId]});})
+      .on("postgres_changes",{event:"*",schema:"public",table:"little_things_answer_reactions"},()=>{void qc.invalidateQueries({queryKey:["little-things-shared-reactions",userId]});})
+      .subscribe();
+    return()=>{void supabase.removeChannel(channel);};
+  },[partnerId,userId,qc]);
   const partnerId=connection?(connection.inviter_id===userId?connection.invitee_id:connection.inviter_id):null;
   const stageRequests=useQuery({queryKey:["little-things-stage-requests",connection?.id],enabled:Boolean(connection?.id),queryFn:async()=>{
     const {data,error}=await (supabase as any).from("little_things_stage_requests").select("*").eq("connection_id",connection!.id).order("created_at",{ascending:false});
