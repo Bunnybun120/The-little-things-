@@ -36,8 +36,9 @@ export function VoiceMessageComposer({connectionId,userId,onUploaded,personal=fa
     setBusy(true);setError("");
     try{
       const ext=blob.type.includes("mp4")?"m4a":blob.type.includes("ogg")?"ogg":blob.type.includes("mpeg")?"mp3":"webm";
-      const filePath=`${connectionId}/${userId}/${crypto.randomUUID()}.${ext}`;
-      const {error:uploadError}=await supabase.storage.from("little-things-voice").upload(filePath,blob,{contentType:blob.type||"audio/webm",upsert:false});
+      const bucket=personal?"little-things-personal-voice":"little-things-voice";
+      const filePath=personal?`${userId}/${crypto.randomUUID()}.${ext}`:`${connectionId}/${userId}/${crypto.randomUUID()}.${ext}`;
+      const {error:uploadError}=await supabase.storage.from(bucket).upload(filePath,blob,{contentType:(blob.type||"audio/webm").split(";")[0],upsert:false});
       if(uploadError)throw uploadError;
       setPath(filePath);onUploaded(filePath,duration);setBlob(null);setPreview(null);
     }catch(e){setError(e instanceof Error?e.message:"Voice message upload failed.");}
