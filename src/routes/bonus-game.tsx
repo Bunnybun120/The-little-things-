@@ -57,12 +57,12 @@ function BonusGame() {
   const round = rounds[index]!;
   const gameTitle = overrides.data?.title || "The Bonus Game";
   const gameDescription = overrides.data?.description || "322 rounds of hypotheticals, tiny confessions, questionable decisions, and a few very heartfelt detours. Pick an answer, add your own thoughts, and see what I said.";
-  const answers = useQuery({
+  const answers = useQuery<{ rows: SavedBonusAnswer[]; synced: boolean }>({
     queryKey: ["bonus-game-answers", userId],
     enabled: Boolean(userId),
     queryFn: async () => {
       const local = readLocalAnswers(userId!);
-      const { data, error } = await supabase.from("bonus_game_answers").select("*").eq("user_id", userId!);
+      const { data, error } = await (supabase as any).from("bonus_game_answers").select("*").eq("user_id", userId!);
       if (error) return { rows: local, synced: false };
       const remoteByRound = new Map(data.map((item) => [item.round_number, item]));
       const pending = local.filter((item) => {
@@ -70,12 +70,12 @@ function BonusGame() {
         return !remote || new Date(item.updated_at).getTime() > new Date(remote.updated_at).getTime();
       });
       if (pending.length) {
-        const { error: syncError } = await supabase.from("bonus_game_answers").upsert(
+        const { error: syncError } = await (supabase as any).from("bonus_game_answers").upsert(
           pending.map((item) => ({ ...item, user_id: userId! })),
           { onConflict: "user_id,round_number" },
         );
         if (syncError) return { rows: [...data.filter((item) => !pending.some((localItem) => localItem.round_number === item.round_number)), ...pending], synced: false };
-        const { data: refreshed, error: refreshError } = await supabase.from("bonus_game_answers").select("*").eq("user_id", userId!);
+        const { data: refreshed, error: refreshError } = await (supabase as any).from("bonus_game_answers").select("*").eq("user_id", userId!);
         if (!refreshError) return { rows: refreshed, synced: true };
       }
       return { rows: data, synced: true };
