@@ -54,7 +54,7 @@ export function JourneyActivities({userId,connectionId,stage}:{userId:string;con
     const {error}=await (supabase as any).from("little_things_journey_replies").insert({item_id:replyingTo,author_id:userId,body:replyBody.trim(),voice_path:replyVoicePath||null,voice_duration_ms:replyVoicePath?replyVoiceDuration:null});
     if(error)throw error;
   },onSuccess:()=>{setReplyBody("");setReplyVoicePath("");setReplyVoiceDuration(0);setReplyingTo(null);void qc.invalidateQueries({queryKey:["little-things-journey-replies",connectionId]});}});
-  const pickPrompt=()=>{const next=prompts[Math.floor(Math.random()*prompts.length)];setPrompt(next);setKind("interrogation");setTitle("A question for us");setBody(next);};
+  const pickPrompt=()=>{const next=prompts[Math.floor(Math.random()*prompts.length)];if(!next)return;setPrompt(next);setKind("interrogation");setTitle("A question for us");setBody(next);};
   const now=Date.now();
   return <section className="space-y-5 rounded-3xl border border-violet-200/70 bg-gradient-to-br from-violet-50/70 via-background to-rose-50/70 p-5 md:p-6">
     <div><div className="eyebrow">Little activities for every chapter</div><h3 className="mt-2 text-2xl">Things to discover together ✨</h3><p className="mt-2 text-sm text-muted-foreground">The activities open gradually as your connection grows. Nothing is a test of affection, and you can skip anything that doesn't feel right. Speak your answers instead of typing them whenever you like.</p></div>
