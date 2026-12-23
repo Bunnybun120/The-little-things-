@@ -45,7 +45,6 @@ function BonusGame() {
   const [response, setResponse] = useState("");
   const [voicePath, setVoicePath] = useState("");
   const [voiceDuration, setVoiceDuration] = useState(0);
-  const voiceUrl = useQuery({ queryKey: ["bonus-game-voice-url", userId, saved?.voice_path], enabled: Boolean(userId && saved?.voice_path), queryFn: async () => { const { data, error } = await supabase.storage.from("little-things-personal-voice").createSignedUrl(saved!.voice_path!, 3600); if (error) throw error; return data.signedUrl; } });
   const overrides = useQuery({
     queryKey: ["bonus-game-settings"],
     queryFn: async () => {
@@ -83,14 +82,16 @@ function BonusGame() {
     },
   });
   const saved = useMemo(() => answers.data?.rows.find((item) => item.round_number === round.number), [answers.data, round.number]);
-  const completed = answers.data?.rows.filter((item) => item.answer.trim() || item.selected_option).length ?? 0;
+  const completed = answers.data?.rows.filter((item) => item.answer.trim() || item.selected_option || item.voice_path).length ?? 0;
+  const voiceUrl = useQuery({ queryKey: ["bonus-game-voice-url", userId, saved?.voice_path], enabled: Boolean(userId && saved?.voice_path), queryFn: async () => { const { data, error } = await supabase.storage.from("little-things-personal-voice").createSignedUrl(saved!.voice_path!, 3600); if (error) throw error; return data.signedUrl; } });
+
 
   useEffect(() => {
     setChoice(saved?.selected_option ?? "");
     setResponse(saved?.answer ?? "");
     setVoicePath(saved?.voice_path ?? "");
     setVoiceDuration(saved?.voice_duration_ms ?? 0);
-  }, [round.number, round.title, saved?.selected_option, saved?.answer]);
+  }, [round.number, round.title, saved?.selected_option, saved?.answer, saved?.voice_path, saved?.voice_duration_ms]);
 
   const save = useMutation({
     mutationFn: async () => {
@@ -100,6 +101,8 @@ function BonusGame() {
         round_number: round.number,
         selected_option: choice || null,
         answer: response.trim(),
+        voice_path: voicePath || null,
+        voice_duration_ms: voicePath ? voiceDuration : null,
         updated_at: new Date().toISOString(),
       };
       const { error } = await (supabase as any).from("bonus_game_answers").upsert({
@@ -181,7 +184,9 @@ function BonusGame() {
 
         <div className="answer-editor mt-5">
           <label htmlFor="bonus-response" className="ml-2 font-hand text-mauve">{round.options.length ? "Anything you'd like to add? (optional)" : "Your answer…"} </label>
-          <textarea id="bonus-response" value={response} onChange={(event) => setResponse(event.target.value)} rows={5} placeholder="No perfect answers here. Ramble if you feel like it." />
+          <textarea id="bonus-response" value={response} onChange={(event) => setResponse(event.target.value)} rows={5} placeholder="No perfect answers here. Ramble if you feel like it — or record your answer below." />
+          <VoiceMessageComposer connectionId="personal" userId={userId} personal onUploaded={(path, duration) => { setVoicePath(path); setVoiceDuration(duration); }} />
+          {voiceUrl.data && <div className="mt-3 rounded-xl bg-violet-50 p-3"><span className="mb-1 block text-xs font-semibold">🎙️ Your saved voice answer</span><audio controls preload="none" src={voiceUrl.data} className="w-full" /></div>}
           <div className="question-actions">
             <button className="question-send" onClick={() => save.mutate()} disabled={save.isPending}>{save.isPending ? "Saving…" : "Save my answer ♡"}</button>
           </div>
