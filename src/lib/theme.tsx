@@ -178,7 +178,7 @@ export function applyPageStudioPalette(
 ) {
   if (!design) return;
   const palette = design.pagePalettes?.[page] ?? design.palette;
-  applyPaletteTokens(palette, root, page === "home" ? design.semanticColors : undefined);
+  applyPaletteTokens(palette, root, design.semanticColors);
   root.dataset["studioPage"] = page;
   persistThemeSnapshot(root);
 }
