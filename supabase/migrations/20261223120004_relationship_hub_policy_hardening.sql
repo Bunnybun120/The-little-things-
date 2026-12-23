@@ -56,7 +56,7 @@ as $$
       else
         (p.profile
           - coalesce(array(
-              select jsonb_array_elements_text(coalesce(p.profile->'privateFields', '[]'::jsonb))
+              select jsonb_array_elements_text(case when jsonb_typeof(p.profile->'privateFields') = 'array' then p.profile->'privateFields' else '[]'::jsonb end)
             ), array[]::text[])
           - 'privateFields'
           - case
