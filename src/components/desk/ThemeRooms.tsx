@@ -22,11 +22,25 @@ const pageOptions: Array<{ id: PageKey; label: string; note: string }> = [
   { id: "bonus", label: "Bonus Game", note: "Rounds, choices and scenarios" },
 ];
 
+const allPageBackgrounds = (background: StudioBackground): NonNullable<StudioDesign["backgrounds"]> => ({
+  home: { ...background }, romantic: { ...background }, friendship: { ...background }, jar: { ...background }, bonus: { ...background },
+});
+const themeDecorations = (prefix: string, glyphs: [string, string, string]): NonNullable<StudioDesign["decorations"]> =>
+  pageOptions.flatMap((page) => glyphs.map((glyph, index) => ({
+    id: `${prefix}-${page.id}-${index}`, glyph, label: glyph,
+    x: [8, 91, 82][index]!, y: [18, 38, 82][index]!, size: [28, 24, 34][index]!,
+    rotate: [-12, 9, 18][index]!, opacity: [58, 48, 42][index]!,
+    page: page.label, visible: true, animation: index === 1 ? "float" as const : "none" as const,
+  })));
+const background = (mode: StudioBackground["mode"], color: string, gradientStart: string, gradientEnd: string, texture: StudioBackground["texture"]): StudioBackground => ({
+  mode, color, gradientStart, gradientEnd, angle: 135, texture, overlay: 12, overlayColor: color,
+});
+
 const builtInThemes: ThemePreset[] = [
-  { id: "rosewater", name: "Rosewater Blush", palette: { paper: "#fff8ef", ink: "#573e48", rose: "#eabcc9", berry: "#874d68", gold: "#c6a46a" }, font: "serif", canvas: "comfortable", ornaments: "layered" },
-  { id: "library", name: "Antique Library", palette: { paper: "#f2e6cf", ink: "#49372d", rose: "#bd9472", berry: "#684735", gold: "#b28b45" }, font: "classic", canvas: "comfortable", ornaments: "maximal" },
-  { id: "lavender", name: "Lavender Correspondence", palette: { paper: "#f8f1f8", ink: "#51445a", rose: "#c8b3d5", berry: "#715b80", gold: "#b99b72" }, font: "classic", canvas: "comfortable", ornaments: "layered" },
-  { id: "peach", name: "Peach & Sage", palette: { paper: "#fff5e9", ink: "#4f5144", rose: "#edc1a9", berry: "#8b685f", gold: "#b69b69" }, font: "handwritten", canvas: "wide", ornaments: "maximal" },
+  { id: "rosewater", name: "Rosewater Blush", palette: { paper: "#fff8ef", ink: "#573e48", rose: "#eabcc9", berry: "#874d68", gold: "#c6a46a" }, backgrounds: allPageBackgrounds(background("gradient", "#fff8ef", "#fff8ef", "#f6e5ed", "paper")), decorations: themeDecorations("rosewater", ["♡", "✿", "✧"]), font: "serif", canvas: "comfortable", ornaments: "layered" },
+  { id: "library", name: "Antique Library", palette: { paper: "#f2e6cf", ink: "#49372d", rose: "#bd9472", berry: "#684735", gold: "#b28b45" }, backgrounds: allPageBackgrounds(background("solid", "#f2e6cf", "#f2e6cf", "#e8d6b9", "grain")), decorations: themeDecorations("library", ["❦", "✒", "✧"]), font: "classic", canvas: "comfortable", ornaments: "maximal" },
+  { id: "lavender", name: "Lavender Correspondence", palette: { paper: "#f8f1f8", ink: "#51445a", rose: "#c8b3d5", berry: "#715b80", gold: "#b99b72" }, backgrounds: allPageBackgrounds(background("gradient", "#f8f1f8", "#f8f1f8", "#ebe4f4", "linen")), decorations: themeDecorations("lavender", ["☾", "✦", "❀"]), font: "classic", canvas: "comfortable", ornaments: "layered" },
+  { id: "peach", name: "Peach & Sage", palette: { paper: "#fff5e9", ink: "#4f5144", rose: "#edc1a9", berry: "#8b685f", gold: "#b69b69" }, backgrounds: allPageBackgrounds(background("gradient", "#fff5e9", "#fff5e9", "#e7eee3", "dots")), decorations: themeDecorations("peach", ["❀", "☘", "✽"]), font: "handwritten", canvas: "wide", ornaments: "maximal" },
 ];
 
 const semanticColorFields: Array<{ key: keyof NonNullable<StudioDesign["semanticColors"]>; label: string; hint: string }> = [
