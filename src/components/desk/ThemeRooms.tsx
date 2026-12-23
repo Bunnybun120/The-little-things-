@@ -65,7 +65,7 @@ function applyPreset(design: StudioDesign, preset: ThemePreset): StudioDesign {
   const next: StudioDesign = {
     ...design,
     palette: { ...preset.palette },
-    semanticColors: preset.semanticColors ? clone(preset.semanticColors) : undefined,
+    ...(preset.semanticColors ? { semanticColors: clone(preset.semanticColors) } : {}),
     font: preset.font,
     canvas: preset.canvas,
     ornaments: preset.ornaments,
