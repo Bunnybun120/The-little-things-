@@ -45,3 +45,5 @@ jobs:
             git commit -m "fix(deps): remove vulnerable development packages"
             git push origin HEAD:everything-expansion-restart
           fi
+
+# [fix-audit] one-time run marker
