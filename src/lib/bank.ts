@@ -149,6 +149,7 @@ export async function fetchBank(app: AppKind): Promise<ChapterWithQs[]> {
       .from("questions")
       .select("*")
       .in("chapter_id", ids.length ? ids : ["00000000-0000-0000-0000-000000000000"])
+      .is("archived_at", null)
       .order("position")
       .range(from, from + 999);
     if (e2) throw e2;
