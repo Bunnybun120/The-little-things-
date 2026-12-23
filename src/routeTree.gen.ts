@@ -19,6 +19,7 @@ import { Route as KeepsRouteImport } from './routes/keeps'
 import { Route as RomanticRouteImport } from './routes/romantic'
 import { Route as StudioRouteImport } from './routes/studio'
 import { Route as PreviewRouteImport } from './routes/preview'
+import { Route as FeaturesRouteImport } from './routes/features'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -70,8 +71,14 @@ const PreviewRoute = PreviewRouteImport.update({
   path: '/preview',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FeaturesRoute = FeaturesRouteImport.update({
+  id: '/features',
+  path: '/features',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
+  '/features': typeof FeaturesRoute
   '/': typeof IndexRoute
   '/desk': typeof DeskRoute
   '/bonus-game': typeof BonusGameRoute
@@ -84,6 +91,7 @@ export interface FileRoutesByFullPath {
   '/preview': typeof PreviewRoute
 }
 export interface FileRoutesByTo {
+  '/features': typeof FeaturesRoute
   '/bonus-game': typeof BonusGameRoute
   '/': typeof IndexRoute
   '/desk': typeof DeskRoute
@@ -96,6 +104,7 @@ export interface FileRoutesByTo {
   '/preview': typeof PreviewRoute
 }
 export interface FileRoutesById {
+  '/features': typeof FeaturesRoute
   '/bonus-game': typeof BonusGameRoute
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
@@ -142,6 +151,7 @@ export interface RootRouteChildren {
   RomanticRoute: typeof RomanticRoute
   StudioRoute: typeof StudioRoute
   PreviewRoute: typeof PreviewRoute
+  FeaturesRoute: typeof FeaturesRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -216,6 +226,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PreviewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/features': {
+      id: '/features'
+      path: '/features'
+      fullPath: '/features'
+      preLoaderRoute: typeof FeaturesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -230,6 +247,7 @@ const rootRouteChildren: RootRouteChildren = {
   RomanticRoute: RomanticRoute,
   StudioRoute: StudioRoute,
   PreviewRoute: PreviewRoute,
+  FeaturesRoute: FeaturesRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
