@@ -53,6 +53,7 @@ function persistThemeSnapshot(root: HTMLElement = document.documentElement) {
 function applyPaletteTokens(
   palette: StudioDesign["palette"],
   root: HTMLElement,
+  semantic?: StudioDesign["semanticColors"],
 ) {
   const { paper, ink, rose, berry, gold } = palette;
   const set = (name: string, value: string) => root.style.setProperty(name, value);
@@ -97,6 +98,21 @@ function applyPaletteTokens(
   set("--lace", `color-mix(in srgb, ${paper} 90%, ${gold})`);
   set("--dot", `color-mix(in srgb, ${paper} 82%, ${rose})`);
   set("--shadow-soft", `0 14px 36px -12px color-mix(in srgb, ${berry} 22%, transparent), 0 2px 0 color-mix(in srgb, ${gold} 12%, transparent)`);
+  if (semantic) {
+    const overrides: Array<[keyof NonNullable<StudioDesign["semanticColors"]>, string]> = [
+      ["surface", "--card"], ["surfaceText", "--card-foreground"],
+      ["secondary", "--secondary"], ["secondaryText", "--secondary-foreground"],
+      ["muted", "--muted"], ["mutedText", "--muted-foreground"],
+      ["accent", "--accent"], ["accentText", "--accent-foreground"],
+      ["border", "--border"], ["input", "--input"], ["focusRing", "--ring"],
+    ];
+    for (const [key, token] of overrides) {
+      const value = semantic[key];
+      if (value) set(token, value);
+    }
+    if (semantic.surface) set("--popover", semantic.surface);
+    if (semantic.surfaceText) set("--popover-foreground", semantic.surfaceText);
+  }
 }
 
 /** Applies the slug as data-theme on <html>; rosewater (default) removes the attribute. */
