@@ -1,0 +1,50 @@
+name: One-time Railway Bun lock verification
+
+on:
+  push:
+    branches: [everything-expansion-restart]
+
+permissions:
+  contents: write
+
+jobs:
+  verify-bun-lock:
+    if: contains(github.event.head_commit.message, '[fix-bun-lock]')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out expansion branch
+        uses: actions/checkout@v4
+        with:
+          ref: everything-expansion-restart
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Set up the Railway Bun version
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - name: Regenerate and verify Bun lockfile
+        run: |
+          bun install
+          bun install --frozen-lockfile
+          bun run build
+      - name: Verify Node CI after the Bun build
+        run: |
+          npm ci
+          npm audit
+          npm test
+          npm run typecheck
+          npm run lint:ci
+          npm run build
+      - name: Commit verified Bun lockfile
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bun.lock
+          if git diff --cached --quiet; then
+            echo "Bun lockfile was already synchronized."
+          else
+            git commit -m "fix(deps): synchronize Bun lockfile for Railway"
+            git push origin HEAD:everything-expansion-restart
+          fi
