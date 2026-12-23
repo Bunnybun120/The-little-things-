@@ -22,7 +22,7 @@ const features: Feature[] = [
   { name: "Jar of little things", group: "Together", description: "Keep small details and favourite things worth remembering.", href: "/keeps", access: "account", ready: true },
   { name: "Scheduled letters and surprises", group: "Together", description: "Prepare a note or surprise for a future moment.", href: "/keeps", access: "account", ready: true },
   { name: "Read receipts and delivery status", group: "Together", description: "See delivery and reading status where the recipient has enabled it.", href: "/keeps", access: "account", ready: true },
-  { name: "Voice and video messages", group: "Together", description: "Voice messages are supported in shared activities; video messaging still needs a complete implementation.", href: "/keeps", access: "account", ready: false },
+  { name: "Voice and video messages", group: "Together", description: "Share recorded voice notes and video messages in your private shared scrapbook.", href: "/keeps", access: "account", ready: true },
   { name: "Collaborative memory collections", group: "Together", description: "Build a collection of moments and details together.", href: "/keeps", access: "account", ready: true },
   { name: "Searchable keepsake archive", group: "Together", description: "Find the details and memories you have saved.", href: "/keeps", access: "account", ready: true },
   { name: "Personality portraits", group: "Together", description: "Bring your answers together into a gentle portrait of each person.", href: "/keeps", access: "account", ready: true },
@@ -65,7 +65,7 @@ const features: Feature[] = [
   { name: "Random thinking-of-you messages", group: "Surprises", description: "Send a little message just because.", href: "/keeps", access: "account", ready: true },
   { name: "Surprise messages that unlock later", group: "Surprises", description: "Set a reveal date for a message or keepsake.", href: "/keeps", access: "account", ready: true },
   { name: "New letter and secret notifications", group: "Surprises", description: "Receive an in-app notice when something arrives.", href: "/keeps", access: "account", ready: true },
-  { name: "Optional daily reminders", group: "Surprises", description: "Choose whether and when you want gentle reminders.", href: "/keeps", access: "account", ready: false },
+  { name: "Optional daily reminders", group: "Surprises", description: "Choose which gentle in-app reminders appear in your notification centre; background push and email are not enabled.", href: "/keeps", access: "account", ready: false },
   { name: "Send something nice", group: "Surprises", description: "Share a compliment or small note with your person.", href: "/keeps", access: "account", ready: true },
   { name: "Shared calendar", group: "Surprises", description: "Keep dates and little plans in one shared place.", href: "/keeps", access: "account", ready: true },
   // Creative Studio
