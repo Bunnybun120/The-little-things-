@@ -1222,3 +1222,23 @@ button:not(.studio-quiet-action):not(.studio-history-buttons button):not(.studio
 .studio-token-control small { overflow: hidden; color: var(--theme-muted-ink); font-size: .66rem; text-overflow: ellipsis; }
 .studio-token-control .studio-hex-input { width: 82px; min-width: 0; padding: 5px; font-size: .72rem; }
 @media (max-width: 700px) { .studio-token-grid { grid-template-columns: 1fr; } }
+
+/* Primary actions and controls consume their matching semantic theme tokens. */
+.house-shell button[class*="bg-primary"], .house-shell [role="button"][class*="bg-primary"] {
+  background-color: var(--theme-button);
+  color: var(--theme-button-ink);
+}
+.house-shell button[class*="bg-accent"], .house-shell [data-state="active"] {
+  background-color: var(--theme-accent);
+  color: var(--theme-accent-ink);
+}
+.house-shell input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+.house-shell textarea, .house-shell select {
+  background-color: var(--theme-input);
+  color: var(--theme-input-ink);
+}
+.house-shell .bubble-me { background: var(--theme-romantic-bubble); }
+.house-shell .bubble-you { background: var(--theme-friendship-bubble); }
+.house-shell .bubble-reply { background: var(--theme-reply-bubble); }
+.house-shell .site-decoration { color: var(--theme-decorative); }
+.house-shell .paper, .house-shell [data-studio-surface] { box-shadow: 0 14px 36px -12px color-mix(in srgb, var(--theme-shadow) 22%, transparent); }
