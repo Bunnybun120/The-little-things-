@@ -107,6 +107,61 @@ function applyPaletteTokens(
   }
 }
 
+function applyPageStudioBackground(
+  design: StudioDesign,
+  page: "home" | "romantic" | "friendship" | "jar" | "bonus",
+  root: HTMLElement,
+) {
+  const background = design.backgrounds?.[page];
+  const properties = [
+    "--site-background-color", "--site-background-image", "--site-background-size", "--site-background-repeat",
+    "--site-background-texture", "--site-background-texture-size", "--site-background-texture-repeat",
+    "--site-background-dot", "--site-background-dot-size", "--site-background-dot-repeat",
+  ];
+  if (!background) {
+    for (const property of properties) root.style.removeProperty(property);
+    return;
+  }
+
+  const textureColor = design.palette.ink;
+  const textures: Record<StudioBackground["texture"], string> = {
+    none: "none",
+    paper: `repeating-linear-gradient(0deg, color-mix(in srgb, ${textureColor} 2%, transparent) 0 1px, transparent 1px 5px)`,
+    grain: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .35 0 0 0 0 .3 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`,
+    dots: "none",
+    linen: `repeating-linear-gradient(0deg, transparent 0 3px, color-mix(in srgb, ${textureColor} 4%, transparent) 3px 4px), repeating-linear-gradient(90deg, transparent 0 3px, color-mix(in srgb, ${textureColor} 3%, transparent) 3px 4px)`,
+  };
+  const dot = background.texture === "dots"
+    ? `radial-gradient(color-mix(in srgb, ${design.palette.rose} 28%, transparent) 1px, transparent 1px)`
+    : "none";
+  root.style.setProperty("--site-background-color", background.color);
+  root.style.setProperty("--site-background-texture", textures[background.texture]);
+  root.style.setProperty("--site-background-texture-size", background.texture === "grain" ? "160px 160px" : background.texture === "linen" ? "8px 8px" : "100% 100%");
+  root.style.setProperty("--site-background-texture-repeat", background.texture === "grain" || background.texture === "paper" || background.texture === "linen" ? "repeat" : "no-repeat");
+  root.style.setProperty("--site-background-dot", dot);
+  root.style.setProperty("--site-background-dot-size", background.texture === "dots" ? "22px 22px" : "0 0");
+  root.style.setProperty("--site-background-dot-repeat", "repeat");
+
+  if (background.mode === "gradient") {
+    root.style.setProperty("--site-background-image", `linear-gradient(${background.angle}deg, ${background.gradientStart}, ${background.gradientEnd})`);
+    root.style.setProperty("--site-background-size", "cover");
+    root.style.setProperty("--site-background-repeat", "no-repeat");
+  } else if (background.mode === "image") {
+    const asset = background.assetId ? design.assets?.find((item) => item.id === background.assetId) : undefined;
+    const url = asset?.data;
+    if (url && (/^https:\/\//i.test(url) || /^data:image\//i.test(url))) {
+      const overlay = Math.min(100, Math.max(0, background.overlay));
+      root.style.setProperty("--site-background-image", `linear-gradient(color-mix(in srgb, ${background.overlayColor} ${overlay}%, transparent), color-mix(in srgb, ${background.overlayColor} ${overlay}%, transparent)), url(${JSON.stringify(url)})`);
+      root.style.setProperty("--site-background-size", "cover");
+      root.style.setProperty("--site-background-repeat", "no-repeat");
+    } else {
+      root.style.setProperty("--site-background-image", "none");
+    }
+  } else {
+    root.style.setProperty("--site-background-image", "none");
+  }
+}
+
 /** Applies the slug as data-theme on <html>; rosewater (default) removes the attribute. */
 export function applyTheme(slug: string) {
   const root = document.documentElement;
@@ -122,6 +177,7 @@ export function applyStudioDesign(
 ) {
   if (!design) return;
   applyPaletteTokens(design.palette, root, design.semanticColors);
+  applyPageStudioBackground(design, "home", root);
   root.style.setProperty("--site-max-width", design.canvas === "narrow" ? "1080px" : design.canvas === "wide" ? "1580px" : "1320px");
   root.dataset["ornaments"] = design.ornaments;
   root.dataset["motion"] = design.motion ? "on" : "off";
@@ -187,6 +243,7 @@ export function applyPageStudioPalette(
   if (!design) return;
   const palette = design.pagePalettes?.[page] ?? design.palette;
   applyPaletteTokens(palette, root, design.semanticColors);
+  applyPageStudioBackground(design, page, root);
   root.dataset["studioPage"] = page;
   persistThemeSnapshot(root);
 }
