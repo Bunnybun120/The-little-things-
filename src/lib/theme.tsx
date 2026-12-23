@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { settingsQuery } from "@/lib/bank";
+import { settingsQuery, type StudioDesign } from "@/lib/bank";
 
 export const THEMES = [
   { slug: "rosewater", label: "Rosewater Blush" },
@@ -10,9 +10,48 @@ export const THEMES = [
 ] as const;
 export type ThemeSlug = (typeof THEMES)[number]["slug"];
 
+const THEME_CACHE_KEY = "ltbu:theme-snapshot:v1";
+const THEME_STYLE_PROPERTIES = [
+  "--background", "--foreground", "--primary", "--primary-foreground", "--rose", "--berry", "--gold",
+  "--card", "--card-foreground", "--popover", "--popover-foreground", "--secondary", "--secondary-foreground",
+  "--muted", "--muted-foreground", "--accent", "--accent-foreground", "--border", "--input", "--ring",
+  "--sidebar", "--sidebar-foreground", "--sidebar-primary", "--sidebar-primary-foreground", "--sidebar-accent",
+  "--sidebar-accent-foreground", "--sidebar-border", "--sidebar-ring", "--blush", "--rosewater", "--petal",
+  "--lavender", "--mauve", "--peach", "--champagne", "--champagne-ink", "--sage", "--sage-ink", "--lace",
+  "--dot", "--shadow-soft", "--site-max-width", "--studio-heading-font", "--studio-body-font",
+  "--studio-heading-scale", "--studio-body-scale", "--studio-letter-spacing", "--studio-line-height",
+  "--studio-motion-intensity", "--studio-motion-speed", "--studio-card-radius",
+];
+
+function persistThemeSnapshot(root: HTMLElement = document.documentElement) {
+  try {
+    const styles: Record<string, string> = {};
+    for (const name of THEME_STYLE_PROPERTIES) {
+      const value = root.style.getPropertyValue(name);
+      if (value) styles[name] = value;
+    }
+    const data: Record<string, string> = {};
+    for (const name of [
+      "ornaments", "motion", "studioFont", "studioAnimations", "studioHover", "studioReveal",
+      "studioCardShadow", "studioCardBorder", "hideOrnamentsDesktop", "hideOrnamentsTablet", "hideOrnamentsMobile",
+    ]) {
+      const value = root.dataset[name];
+      if (value) data[name] = value;
+    }
+    localStorage.setItem(THEME_CACHE_KEY, JSON.stringify({
+      version: 1,
+      theme: root.getAttribute("data-theme") ?? "rosewater",
+      styles,
+      data,
+    }));
+  } catch {
+    // Storage can be unavailable in private browsing; the live theme still applies.
+  }
+}
+
 /** Keep every semantic surface token in step with the active palette. */
 function applyPaletteTokens(
-  palette: import("@/lib/bank").StudioDesign["palette"],
+  palette: StudioDesign["palette"],
   root: HTMLElement,
 ) {
   const { paper, ink, rose, berry, gold } = palette;
@@ -65,11 +104,12 @@ export function applyTheme(slug: string) {
   const root = document.documentElement;
   if (slug === "rosewater" || !THEMES.some((t) => t.slug === slug)) root.removeAttribute("data-theme");
   else root.setAttribute("data-theme", slug);
+  persistThemeSnapshot(root);
 }
 
-/** Reads the owner's saved theme from site settings and applies it site-wide. */
+/** Applies the owner's complete saved design as shared site-wide design tokens. */
 export function applyStudioDesign(
-  design: import("@/lib/bank").StudioDesign | undefined,
+  design: StudioDesign | undefined,
   root: HTMLElement = document.documentElement,
 ) {
   if (!design) return;
@@ -110,6 +150,7 @@ export function applyStudioDesign(
     root.dataset["studioCardShadow"] = card.shadow ? "on" : "off";
     root.dataset["studioCardBorder"] = card.border ? "on" : "off";
   }
+  persistThemeSnapshot(root);
 }
 
 export function useSiteTheme(pathname = "/") {
@@ -130,13 +171,14 @@ export function useSiteTheme(pathname = "/") {
   }, [settings.data, pathname]);
 }
 
-
 export function applyPageStudioPalette(
-  design: import("@/lib/bank").StudioDesign | undefined,
+  design: StudioDesign | undefined,
   page: "home" | "romantic" | "friendship" | "jar" | "bonus",
   root: HTMLElement = document.documentElement,
 ) {
   if (!design) return;
   const palette = design.pagePalettes?.[page] ?? design.palette;
   applyPaletteTokens(palette, root);
+  root.dataset["studioPage"] = page;
+  persistThemeSnapshot(root);
 }
