@@ -47,7 +47,7 @@ export function RelationshipHub({userId}:{userId:string}) {
    .on("postgres_changes",{event:"*",schema:"public",table:"little_things_game_responses"},()=>{void qc.invalidateQueries({queryKey:["lt-hub-game-responses",cid]});})
    .subscribe();
   return()=>{void supabase.removeChannel(channel);};
- },[cid,qc]);
+ },[cid,qc,userId]);
  const own=useQuery({queryKey:["lt-hub-profile",userId],queryFn:async()=>{const {data,error}=await (supabase as any).from("little_things_profiles").select("profile,visibility").eq("user_id",userId).maybeSingle();if(error)throw error;return data;}});
  useEffect(()=>{if(own.data){setProfile(own.data.profile??{});setVisibility(own.data.visibility??"private");}},[own.data]);
  const portraitAnswers=useQuery({queryKey:["lt-hub-portrait-answers",userId],queryFn:async()=>{const {data,error}=await (supabase as any).from("answers").select("id,question_id,answer,updated_at").eq("user_id",userId).eq("status","answered").order("updated_at",{ascending:false}).limit(3);if(error)throw error;const ids=(data??[]).map((x:Row)=>x.question_id);if(!ids.length)return [];const {data:questions,error:qError}=await (supabase as any).from("questions").select("id,text").in("id",ids);if(qError)throw qError;const labels=new Map((questions??[]).map((q:Row)=>[q.id,q.text]));return (data??[]).map((x:Row)=>({...x,question:labels.get(x.question_id)??"A little question"}));}});
