@@ -31,10 +31,7 @@ export function SharedSecrets({ userId, partnerId, connectionId }: {
     queryKey: ["little-things-secrets", connectionId, userId],
     queryFn: async () => {
       const { data, error } = await (supabase as any)
-        .from("little_things_secrets")
-        .select("*")
-        .eq("connection_id", connectionId)
-        .order("created_at", { ascending: false });
+        .rpc("list_little_things_secrets", { p_connection_id: connectionId });
       if (error) throw error;
       return (data ?? []) as Secret[];
     },
@@ -122,13 +119,13 @@ export function SharedSecrets({ userId, partnerId, connectionId }: {
                   <span>{mine ? (secret.anonymous ? "A mysterious little note" : "A note from you") : "A note from your person"}</span>
                   <span>{mine ? (opened ? "Opened" : "Delivered") : (opened ? "You opened this" : "Waiting to be opened")}</span>
                 </div>
-                <h4 className="mt-2 text-lg font-semibold">{locked ? "A secret, for later…" : secret.title}</h4>
+                <h4 className="mt-2 text-lg font-semibold">{locked ? "A secret, for later…" : secret.title ?? "A little secret"}</h4>
                 {locked ? (
                   <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground"><LockKeyhole size={15}/> This note opens on {new Date(secret.reveal_at!).toLocaleString()}.</p>
                 ) : (
                   <details className="mt-2" onToggle={e => { if (e.currentTarget.open && !mine && !opened) markOpened.mutate(secret.id); }}>
                     <summary className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-berry"><Unlock size={15}/> {mine ? "Open your secret" : "View the note"}</summary>
-                    <p className="mt-3 whitespace-pre-wrap rounded-xl bg-violet-50/70 p-4 font-serif leading-relaxed">{secret.body}</p>
+                    <p className="mt-3 whitespace-pre-wrap rounded-xl bg-violet-50/70 p-4 font-serif leading-relaxed">{secret.body ?? "This note is still sealed until its reveal date."}</p>
                   </details>
                 )}
                 {mine && <button onClick={() => remove.mutate(secret.id)} disabled={remove.isPending} className="mt-3 text-xs text-muted-foreground hover:text-destructive">Remove this note</button>}
