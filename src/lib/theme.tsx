@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { settingsQuery, type StudioDesign } from "@/lib/bank";
+import { settingsQuery, type StudioBackground, type StudioDesign } from "@/lib/bank";
 
 export const THEMES = [
   { slug: "rosewater", label: "Rosewater Blush" },
