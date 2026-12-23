@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, feature/bonus-game-archive, everything-expansion-restart]
+    branches: [main, feature/bonus-game-archive, everything-expansion-restart, cloudflare-hosting-test]
 
 permissions:
   contents: read
@@ -66,3 +66,23 @@ jobs:
             sleep 1
           done
           grep -q "NO-LOGIN PREVIEW" /tmp/tlttbu-preview.html
+
+  cloudflare-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Cloudflare-compatible Bun toolchain
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - name: Install from the frozen lockfile
+        run: bun install --frozen-lockfile
+      - name: Build for Cloudflare Workers
+        run: bun run build
+        env:
+          CLOUDFLARE_WORKERS: "1"
+      - name: Confirm a Worker bundle was emitted
+        run: |
+          test -d .output/server
+          find .output/server -maxdepth 2 -type f -print
