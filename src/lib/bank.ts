@@ -17,6 +17,7 @@ export type StudioAsset = { id: string; name: string; data: string; kind: "image
 export type ReplyBubbleStyle = { imageUrl?: string; storagePath?: string; backgroundColor?: string; borderColor?: string; overlay?: number; overlayColor?: string; fit?: "cover" | "contain"; position?: string; textColor?: string; radius?: number };
 export type StudioSemanticColors = Partial<Record<"surface" | "surfaceText" | "secondary" | "secondaryText" | "muted" | "mutedText" | "accent" | "accentText" | "border" | "input" | "focusRing", string>>;
 export type StudioDesign = {
+  semanticColors?: StudioSemanticColors;
   replyBubbles?: Partial<Record<"romantic" | "friendship", ReplyBubbleStyle>>;
   pagePalettes?: Partial<Record<"home" | "romantic" | "friendship" | "jar" | "bonus", { paper: string; ink: string; rose: string; berry: string; gold: string }>>;
   themePresets?: Array<{ id: string; name: string; semanticColors?: StudioSemanticColors; palette: { paper: string; ink: string; rose: string; berry: string; gold: string }; font: "serif" | "classic" | "handwritten"; canvas: "narrow" | "comfortable" | "wide"; ornaments: "light" | "layered" | "maximal"; pagePalettes?: Partial<Record<"home" | "romantic" | "friendship" | "jar" | "bonus", { paper: string; ink: string; rose: string; berry: string; gold: string }>>; typography?: { headingFamily: string; bodyFamily: string; headingScale: number; bodyScale: number; letterSpacing: number; lineHeight: number }; animationSettings?: { enabled: boolean; intensity: number; speed: number; hover: boolean; reveal: boolean } }>;
