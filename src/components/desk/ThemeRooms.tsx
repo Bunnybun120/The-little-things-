@@ -30,7 +30,7 @@ const themeDecorations = (prefix: string, glyphs: [string, string, string]): Non
     id: `${prefix}-${page.id}-${index}`, glyph, label: glyph,
     x: [8, 91, 82][index]!, y: [18, 38, 82][index]!, size: [28, 24, 34][index]!,
     rotate: [-12, 9, 18][index]!, opacity: [58, 48, 42][index]!,
-    page: page.label, visible: true, animation: index === 1 ? "float" as const : "none" as const,
+    page: ({ home: "Front Porch", romantic: "Romantic application", friendship: "Friendship application", jar: "Question Jar", bonus: "Bonus Game" } as const)[page.id], visible: true, animation: index === 1 ? "float" as const : "none" as const,
   })));
 const background = (mode: StudioBackground["mode"], color: string, gradientStart: string, gradientEnd: string, texture: StudioBackground["texture"]): StudioBackground => ({
   mode, color, gradientStart, gradientEnd, angle: 135, texture, overlay: 12, overlayColor: color,
