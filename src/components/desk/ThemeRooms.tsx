@@ -120,6 +120,7 @@ export function ThemeWardrobe({ design, setDesign }: { design: StudioDesign; set
   const [scope, setScope] = useState<"all" | "built-in" | "custom">("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [name, setName] = useState("");
+  const [renameName, setRenameName] = useState("");
   const [notice, setNotice] = useState("");
   const [sort, setSort] = useState<"featured" | "name">("featured");
   const selected = presets.find((preset) => preset.id === selectedId) ?? null;
@@ -153,6 +154,37 @@ export function ThemeWardrobe({ design, setDesign }: { design: StudioDesign; set
     save(next);
     setSelectedId(next[next.length - 1]?.id ?? null);
     setNotice(`Created “${copyName}”. You can now customize it in Theme Atelier.`);
+  };
+  const rename = (preset: ThemePreset) => {
+    const trimmed = renameName.trim();
+    if (!preset.id.startsWith("custom-") || !trimmed) return;
+    save(presets.map((item) => item.id === preset.id ? { ...item, name: trimmed } : item));
+    setRenameName("");
+    setNotice("Renamed your theme to “" + trimmed + "”.");
+  };
+  const exportTheme = (preset: ThemePreset) => {
+    const blob = new Blob([JSON.stringify(preset, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = preset.name.toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".json";
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+  const importTheme = async (file?: File) => {
+    if (!file) return;
+    try {
+      const parsed: unknown = JSON.parse(await file.text());
+      if (!parsed || typeof parsed !== "object") throw new Error("That file is not a theme.");
+      const value = parsed as Partial<ThemePreset>;
+      if (!value.name || !value.palette || !value.font || !value.canvas || !value.ornaments) throw new Error("This file is missing required theme details.");
+      const imported = { ...clone(value as ThemePreset), id: "custom-" + Date.now() };
+      save([...presets, imported]);
+      setSelectedId(imported.id);
+      setNotice("Imported “" + imported.name + "” into your wardrobe.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Couldn't import that theme file.");
+    }
   };
   const remove = (preset: ThemePreset) => {
     if (!preset.id.startsWith("custom-")) return;
@@ -191,8 +223,20 @@ export function ThemeWardrobe({ design, setDesign }: { design: StudioDesign; set
       </div>
       <aside className="studio-wardrobe-inspector">
         <span className="studio-room-overline">THE SELECTED LOOK</span>
-        {selected ? <><div className="studio-wardrobe-inspector-swatch" style={{ background: selected.palette.paper, color: selected.palette.ink }}><span style={{ color: selected.palette.gold }}>✧</span><b style={{ color: selected.palette.berry }}>{selected.name}</b><small>A little preview of the atmosphere</small><button style={{ background: selected.palette.rose, color: selected.palette.ink }}>A button, in its Sunday best</button></div><h4>{selected.name}</h4><p>{selected.font} typography · {selected.canvas} canvas · {selected.ornaments} ornaments</p><button className="studio-save-button" type="button" onClick={() => apply(selected)}>Apply this theme</button></> : <div className="studio-wardrobe-empty compact"><Sparkles size={22}/><b>Choose a swatch to inspect it</b><span>Its colors, type mood and paper treatment will appear here.</span></div>}
+        {selected ? <><div className="studio-wardrobe-inspector-swatch" style={{ background: selected.palette.paper, color: selected.palette.ink }}><span style={{ color: selected.palette.gold }}>✧</span><b style={{ color: selected.palette.berry }}>{selected.name}</b><small>A little preview of the atmosphere</small><button style={{ background: selected.palette.rose, color: selected.palette.ink }}>A button, in its Sunday best</button></div><h4>{selected.name}</h4><p>{selected.font} typography · {selected.canvas} canvas · {selected.ornaments} ornaments</p><button className="studio-save-button" type="button" onClick={() => apply(selected)}>Apply this theme</button>
+          {selected.id.startsWith("custom-") && <div className="studio-theme-save-controls">
+            <input className="studio-input" value={renameName} onChange={(event) => setRenameName(event.target.value)} placeholder="Rename this theme" aria-label="Rename this theme"/>
+            <button className="studio-save-button" type="button" disabled={!renameName.trim()} onClick={() => rename(selected)}>Rename</button>
+          </div>}
+          <div className="studio-wardrobe-actions">
+            <button type="button" onClick={() => exportTheme(selected)}>Export JSON</button>
+            <button type="button" onClick={() => { void navigator.clipboard.writeText(JSON.stringify(selected, null, 2)); setNotice("Theme JSON copied. Share it with someone you trust."); }}>Copy to share</button>
+          </div></> : <div className="studio-wardrobe-empty compact"><Sparkles size={22}/><b>Choose a swatch to inspect it</b><span>Its colors, type mood and paper treatment will appear here.</span></div>}
       </aside>
+    </section>
+    <section className="studio-theme-save-row">
+      <div><span className="studio-room-overline">BRING IN A LITTLE ATMOSPHERE</span><h4>Import a shared theme</h4><p>Load a theme JSON file from another device or a friend. It is added to your saved wardrobe, not published automatically.</p></div>
+      <label className="studio-save-button">Import theme JSON<input type="file" accept="application/json,.json" hidden onChange={(event) => { void importTheme(event.target.files?.[0]); event.currentTarget.value = ""; }}/></label>
     </section>
     <section className="studio-theme-save-row">
       <div><span className="studio-room-overline">MAKE IT YOURS</span><h4>Save the current look</h4><p>Stores your palette, semantic surfaces, page backgrounds, decorations, typography and motion as a reusable theme.</p></div>
