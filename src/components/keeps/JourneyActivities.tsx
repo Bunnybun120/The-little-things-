@@ -8,7 +8,7 @@ type JourneyItem = { id:string; connection_id:string; author_id:string; item_typ
 type JourneyReply = { id:string; item_id:string; author_id:string; body:string; voice_path:string|null; voice_duration_ms:number|null; created_at:string; voice_url?:string|null };
 const activities = [
   {id:"interrogation",label:"The Interrogation Room",emoji:"🕵️",min:0,description:"Nosy questions, answered at your own pace."},
-  {id:"challenge",label:"How Well Do You Know Me?",emoji:"🎯",min:0,description:"Make a guess, then compare what you thought with what they meant."},
+  {id:"challenge",label:"How Well Do You Know Me?",emoji:"🎯",min:1,description:"Make a guess, then compare what you thought with what they meant."},
   {id:"case_file",label:"The Case Files",emoji:"🔎",min:0,description:"Collect little clues and theories about each other."},
   {id:"noticed",label:"The Little Things I Noticed",emoji:"🍃",min:1,description:"Save a small detail you noticed about them."},
   {id:"postcard",label:"Little Postcards",emoji:"💌",min:1,description:"Send a short note or voice postcard."},
