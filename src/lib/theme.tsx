@@ -123,7 +123,8 @@ function applyPageStudioBackground(
     return;
   }
 
-  const textureColor = design.palette.ink;
+  const pagePalette = design.pagePalettes?.[page] ?? design.palette;
+  const textureColor = pagePalette.ink;
   const textures: Record<StudioBackground["texture"], string> = {
     none: "none",
     paper: `repeating-linear-gradient(0deg, color-mix(in srgb, ${textureColor} 2%, transparent) 0 1px, transparent 1px 5px)`,
@@ -132,7 +133,7 @@ function applyPageStudioBackground(
     linen: `repeating-linear-gradient(0deg, transparent 0 3px, color-mix(in srgb, ${textureColor} 4%, transparent) 3px 4px), repeating-linear-gradient(90deg, transparent 0 3px, color-mix(in srgb, ${textureColor} 3%, transparent) 3px 4px)`,
   };
   const dot = background.texture === "dots"
-    ? `radial-gradient(color-mix(in srgb, ${design.palette.rose} 28%, transparent) 1px, transparent 1px)`
+    ? `radial-gradient(color-mix(in srgb, ${pagePalette.rose} 28%, transparent) 1px, transparent 1px)`
     : "none";
   root.style.setProperty("--site-background-color", background.color);
   root.style.setProperty("--site-background-texture", textures[background.texture]);
