@@ -184,9 +184,9 @@ function Keeps() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [discoveries.map((d) => d.unlocked).join("|")]);
 
-  if (!ready || spaceQuery.isLoading) return <div className="paper mx-auto max-w-3xl p-8 text-center"><p className="font-hand text-xl text-mauve">Unlocking your little keepsake box…</p></div>;
+  if (!ready || (spaceQuery.isLoading && tab !== "our-world")) return <div className="paper mx-auto max-w-3xl p-8 text-center"><p className="font-hand text-xl text-mauve">Unlocking your little keepsake box…</p></div>;
   if (!userId) return <div className="paper mx-auto max-w-xl p-8 text-center"><LockKeyhole className="mx-auto" size={30}/><h1 className="mt-3 text-3xl">A private little place</h1><p className="mt-3 text-muted-foreground">Sign in to keep letters, details, and memories safely attached to your account.</p><Link to="/login" className="mt-5 inline-flex rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground">Sign in to open it ♡</Link></div>;
-  if (spaceQuery.error) return <p role="alert" className="text-destructive">Your keepsake box couldn't be opened: {spaceQuery.error.message}</p>;
+  if (spaceQuery.error && tab !== "our-world") return <p role="alert" className="text-destructive">Your keepsake box couldn't be opened: {spaceQuery.error.message}</p>;
 
   return <div className="mx-auto max-w-5xl">
     <div className="mb-6 rounded-[2rem] border border-rose-200/50 bg-gradient-to-br from-rose-50/90 via-background to-amber-50/80 p-6 shadow-sm md:p-9">
