@@ -324,6 +324,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MessagesPreviewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/showcase': {
+      id: '/showcase'
+      path: '/showcase'
+      fullPath: '/showcase'
+      preLoaderRoute: typeof ShowcaseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/messages-preview': {
+      id: '/messages-preview'
+      path: '/messages-preview'
+      fullPath: '/messages-preview'
+      preLoaderRoute: typeof MessagesPreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
