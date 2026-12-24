@@ -56,15 +56,23 @@ jobs:
         run: bun run build
       - name: Smoke-test the integrated feature directory
         run: |
-          PORT=3000 SUPABASE_URL=https://example.supabase.co SUPABASE_PUBLISHABLE_KEY=demo-public-key VITE_SUPABASE_URL=https://example.supabase.co VITE_SUPABASE_PUBLISHABLE_KEY=demo-public-key bun run start > /tmp/tlttbu-server.log 2>&1 &
+          PORT=3000 HOST=127.0.0.1 SUPABASE_URL=https://example.supabase.co SUPABASE_PUBLISHABLE_KEY=demo-public-key VITE_SUPABASE_URL=https://example.supabase.co VITE_SUPABASE_PUBLISHABLE_KEY=demo-public-key bun .output/server/index.mjs > /tmp/tlttbu-server.log 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          ready=0
           for attempt in $(seq 1 30); do
-            if curl --silent --show-error --fail http://127.0.0.1:3000/features -o /tmp/tlttbu-features.html; then
+            if curl --silent --fail http://127.0.0.1:3000/features -o /tmp/tlttbu-features.html; then
+              ready=1
               break
             fi
             sleep 1
           done
-          if ! grep -q "Your little world" /tmp/tlttbu-features.html; then cat /tmp/tlttbu-server.log; exit 1; fi
-          curl --location --silent --show-error --fail http://127.0.0.1:3000/preview -o /tmp/tlttbu-legacy-preview.html
-          grep -q "Your little world" /tmp/tlttbu-legacy-preview.html
+          if [ "$ready" -ne 1 ] || ! grep -q "Your little world" /tmp/tlttbu-features.html; then cat /tmp/tlttbu-server.log; exit 1; fi
+          curl --location --silent --show-error --fail http://127.0.0.1:3000/preview -o /tmp/tlttbu-visitor-preview.html
+          grep -q "NO-LOGIN PREVIEW" /tmp/tlttbu-visitor-preview.html
+          curl --location --silent --show-error --fail http://127.0.0.1:3000/showcase -o /tmp/tlttbu-showcase.html
+          grep -q "Explore the app" /tmp/tlttbu-showcase.html
+          curl --location --silent --show-error --fail http://127.0.0.1:3000/messages-preview -o /tmp/tlttbu-messages.html
+          grep -q "Messages" /tmp/tlttbu-messages.html
+          curl --location --silent --show-error --fail "http://127.0.0.1:3000/studio?preview=true" -o /tmp/tlttbu-studio.html
+          grep -q "Creative Studio" /tmp/tlttbu-studio.html
