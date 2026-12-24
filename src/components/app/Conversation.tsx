@@ -108,6 +108,7 @@ function Inner({ app, ch, q, userId, onNavigate }: { app: Kind; ch: number; q: n
 
   return (
     <div className="conversation-page">
+      <nav className="conversation-switcher" aria-label="Choose a conversation"><Link to="/romantic" search={{ch:0,q:0}} aria-current={app==="romantic"?"page":undefined} className={app==="romantic"?"is-active":""}>♡ Maybe-more</Link><Link to="/friendship" search={{ch:0,q:0}} aria-current={app==="friendship"?"page":undefined} className={app==="friendship"?"is-active":""}>✿ Friends first</Link></nav>
       <div className="eyebrow">{app === "romantic" ? "♡ A conversation about maybe-more" : "✿ A conversation about friendship"}</div>
       <section className="paper mb-5 flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between" aria-label="Conversation mode">
         <div><span className="eyebrow">{nosyEnabled ? "FULL CONVERSATION · NOSY MODE" : "GENTLE INTRODUCTION · STANDARD MODE"}</span><p className="mt-1 text-sm text-muted-foreground">{modeDescriptions[app]?.[nosyEnabled ? "nosy" : "standard"] ?? DEFAULT_MODE_DESCRIPTIONS[app][nosyEnabled ? "nosy" : "standard"]}</p></div>
