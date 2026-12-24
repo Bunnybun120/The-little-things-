@@ -11,8 +11,9 @@ import { BookHeart, Compass, Gamepad2, Heart, House, LogOut, Mail, Search, UserR
 import { toast } from "sonner";
 
 export function Shell({ children }: { children: ReactNode }) {
-  const { email, isOwner } = useAuth();
+  const { email, isOwner, userId } = useAuth();
   const siteSettings = useQuery(settingsQuery);
+  const userProfile = useQuery({ queryKey: ["lt-hub-profile", userId], enabled: Boolean(userId), staleTime: 60_000, queryFn: async () => { const { data, error } = await (supabase as any).rpc("get_little_things_profile", { p_user_id: userId }); if (error) throw error; return data?.[0] ?? null; } });
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const routeSearch = useRouterState({ select: (s) => s.location.search as Record<string, string | undefined> });
   const isAuthRoute = pathname === "/login";
@@ -27,6 +28,39 @@ export function Shell({ children }: { children: ReactNode }) {
       toast.error(cause instanceof Error ? cause.message : "You couldn't be signed out. Please try again.");
     }
   };
+  useEffect(() => {
+    const root = document.documentElement;
+    const profile = userProfile.data?.profile ?? {};
+    const accent = typeof profile.appAccentColor === "string" && /^#[0-9a-f]{6}$/i.test(profile.appAccentColor) ? profile.appAccentColor : "";
+    if (accent) {
+      const hex = accent.slice(1);
+      const r = parseInt(hex.slice(0,2),16) / 255, g = parseInt(hex.slice(2,4),16) / 255, b = parseInt(hex.slice(4,6),16) / 255;
+      const linear = [r,g,b].map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
+      const luminance = .2126 * linear[0]! + .7152 * linear[1]! + .0722 * linear[2]!;
+      root.style.setProperty("--primary", accent);
+      root.style.setProperty("--berry", accent);
+      root.style.setProperty("--ring", accent);
+      root.style.setProperty("--primary-foreground", luminance > .42 ? "#30232a" : "#fffaf7");
+    } else {
+      root.style.removeProperty("--primary");
+      root.style.removeProperty("--berry");
+      root.style.removeProperty("--ring");
+      root.style.removeProperty("--primary-foreground");
+    }
+    const width = profile.appContentWidth === "comfortable" ? "1180px" : profile.appContentWidth === "wide" ? "1600px" : "100%";
+    root.style.setProperty("--app-content-max", width);
+    root.dataset.userDensity = ["compact","cozy","spacious"].includes(profile.appDensity) ? profile.appDensity : "cozy";
+    root.dataset.userMotion = profile.appMotion === "reduced" ? "reduced" : "system";
+    return () => {
+      root.style.removeProperty("--primary");
+      root.style.removeProperty("--berry");
+      root.style.removeProperty("--ring");
+      root.style.removeProperty("--primary-foreground");
+      root.style.removeProperty("--app-content-max");
+      delete root.dataset.userDensity;
+      delete root.dataset.userMotion;
+    };
+  }, [userProfile.data?.profile]);
   useEffect(() => {
     const design = siteSettings.data?.studio_design;
     const page = pathname.startsWith("/romantic") ? "romantic" : pathname.startsWith("/friendship") ? "friendship" : pathname.startsWith("/jar") ? "jar" : pathname.startsWith("/bonus-game") ? "bonus" : "home";
@@ -99,7 +133,9 @@ export function Shell({ children }: { children: ReactNode }) {
     { to: "/bonus-game", label: "Play", icon: Gamepad2 },
     { to: "/features", label: "Discover", icon: Compass },
     { to: "/keeps", label: "Profile", icon: UserRound, hub: "profile" },
-  ] as const;
+  ];
+  const savedNavOrder = Array.isArray(userProfile.data?.profile?.appNavOrder) ? userProfile.data.profile.appNavOrder as string[] : [];
+  const orderedPrimary = [...primary].sort((a,b) => { const ai=savedNavOrder.indexOf(a.label), bi=savedNavOrder.indexOf(b.label); return (ai < 0 ? 99 : ai) - (bi < 0 ? 99 : bi); });
   return (
     <div className={`app-frame${isAuthRoute ? " auth-shell" : ""}`}>
       <div className="app-atmosphere" aria-hidden="true"><span>✧</span><span>✿</span><span>♡</span></div>
@@ -107,7 +143,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <Link to="/" className="app-wordmark"><span className="app-mark">♡</span><span><b>The Little Things</b><small>BETWEEN US</small></span></Link>
         <div className="app-sidebar-label">YOUR LITTLE WORLD</div>
         <nav className="app-nav" aria-label="Main navigation">
-          {primary.map((item) => {
+          {orderedPrimary.map((item) => {
             const Icon=item.icon;
             const active=item.exact ? pathname === item.to : item.to === "/keeps" ? pathname.startsWith("/keeps") && routeSearch["hub"] === item.hub : pathname.startsWith(item.to);
             return <Link key={item.label} to={item.to} {...(item.to === "/romantic" ? {search:{ch:0,q:0}} : item.hub ? {search:{tab:"our-world",hub:item.hub}} : {})} className={`app-nav-link${active ? " is-active" : ""}`}><Icon size={19}/><span>{item.label}</span>{active && <i/>}</Link>;
@@ -123,7 +159,7 @@ export function Shell({ children }: { children: ReactNode }) {
       </aside>
       <div className="app-main-column">
         <header className="app-topbar">
-          <div className="app-breadcrumb"><span>THE LITTLE THINGS</span><b>/</b><strong>{primary.find((item)=>item.hub ? pathname.startsWith("/keeps") && activeHub===item.hub : item.exact ? pathname===item.to : pathname.startsWith(item.to))?.label ?? (pathname.startsWith("/people") ? "Discover people" : "Your space")}</strong></div>
+          <div className="app-breadcrumb"><span>THE LITTLE THINGS</span><b>/</b><strong>{orderedPrimary.find((item)=>item.hub ? pathname.startsWith("/keeps") && activeHub===item.hub : item.exact ? pathname===item.to : pathname.startsWith(item.to))?.label ?? (pathname.startsWith("/people") ? "Discover people" : "Your space")}</strong></div>
           <div className="app-top-actions"><Link to="/features" aria-label="Discover" title="Discover"><Search size={18}/></Link><Link to="/keeps" aria-label="Your profile" title="Your profile"><UserRound size={18}/></Link></div>
         </header>
         <main className="app-content" data-environment={environment}>{children}</main>
