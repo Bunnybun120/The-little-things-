@@ -1,6 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from "@tanstack/react-query";
@@ -82,7 +82,13 @@ export function Shell({ children }: { children: ReactNode }) {
       });
     });
     observer.observe(document.body, { childList: true, subtree: true });
-    const primary = [
+    return () => {
+      observer.disconnect();
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [pathname, siteSettings.data?.studio_design]);
+
+  const primary = [
     { to: "/", label: "Home", icon: House, exact: true },
     { to: "/romantic", label: "Messages", icon: Heart },
     { to: "/keeps", label: "Together", icon: BookHeart },
