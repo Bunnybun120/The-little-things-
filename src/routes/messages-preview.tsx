@@ -10,7 +10,7 @@ const seed:Thread[]=[
 {id:"rowan",name:"Rowan",handle:"@rowan.jpg",avatar:"R",status:"Last seen today",preview:"Photo · the little bookshop!",time:"Yesterday",unread:0,messages:[{id:1,from:"them",kind:"image",time:"Yesterday"},{id:2,from:"them",text:"The little bookshop I told you about! Look at the window display.",time:"Yesterday"},{id:3,from:"me",text:"Oh I would spend HOURS in there.",time:"Yesterday"}]},
 {id:"sam",name:"Sam",handle:"@sam.stardust",avatar:"S",status:"Offline",preview:"We should plan a game night soon.",time:"Tue",unread:1,messages:[{id:1,from:"them",text:"We should plan a game night soon.",time:"Tue"}]}
 ];
-export const Route=createFileRoute("/messages-preview")({head:()=>({meta:[{title:"Messages & DMs preview · The Little Things Between Us"},{name:"robots",content:"noindex"}]}),component:MessagesPreview});
+export const Route=createFileRoute("/messages-preview" as never)({head:()=>({meta:[{title:"Messages & DMs preview · The Little Things Between Us"},{name:"robots",content:"noindex"}]}),component:MessagesPreview});
 function MessagesPreview(){
  const [threads,setThreads]=useState(seed),[active,setActive]=useState("mira"),[query,setQuery]=useState(""),[tab,setTab]=useState("All"),[draft,setDraft]=useState(""),[playing,setPlaying]=useState<number|null>(null),[showDetails,setShowDetails]=useState(true),[emojiOpen,setEmojiOpen]=useState(false),[notice,setNotice]=useState("");
  const current=threads.find(t=>t.id===active)??threads[0];
@@ -18,7 +18,7 @@ function MessagesPreview(){
  const send=()=>{if(!draft.trim())return;const msg:Message={id:Date.now(),from:"me",text:draft.trim(),time:"Now"};setThreads(ts=>ts.map(t=>t.id===active?{...t,messages:[...t.messages,msg],preview:msg.text??"",time:"Now"}:t));setDraft("");setNotice("Sample message added to this local preview.");};
  const addThread=()=>{const id="new-"+threads.length;const t:Thread={id,name:"New conversation",handle:"@new-person",avatar:"♡",status:"Demo contact",preview:"Start a little conversation…",time:"Now",unread:0,messages:[]};setThreads(ts=>[t,...ts]);setActive(id);setNotice("A sample conversation was created.");};
  return <main className="dm-preview">
-  <header className="dm-topbar"><Link to="/showcase" className="dm-back"><ArrowLeft size={17}/> Back to directory</Link><div className="dm-brand">♡ Little Things <span>MESSAGES</span></div><div className="dm-top-actions"><span className="dm-demo-pill"><Sparkles size={13}/> INTERACTIVE DEMO</span><Link to="/login" className="dm-signin">Sign in</Link></div></header>
+  <header className="dm-topbar"><Link to={"/showcase" as never} className="dm-back"><ArrowLeft size={17}/> Back to directory</Link><div className="dm-brand">♡ Little Things <span>MESSAGES</span></div><div className="dm-top-actions"><span className="dm-demo-pill"><Sparkles size={13}/> INTERACTIVE DEMO</span><Link to="/login" className="dm-signin">Sign in</Link></div></header>
   <div className="dm-shell">
    <aside className="dm-inbox"><div className="dm-inbox-heading"><div><span>YOUR LITTLE CORNER</span><h1>Messages</h1></div><button onClick={addThread} title="New message"><CirclePlus/></button></div>
     <label className="dm-search"><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search conversations…"/><kbd>⌘ K</kbd></label>
