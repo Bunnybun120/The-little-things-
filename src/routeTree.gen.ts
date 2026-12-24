@@ -91,6 +91,8 @@ const UUsernameRoute = UUsernameRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/features': typeof FeaturesRoute
+  '/people': typeof PeopleRoute
+  '/u/$username': typeof UUsernameRoute
   '/': typeof IndexRoute
   '/desk': typeof DeskRoute
   '/bonus-game': typeof BonusGameRoute
@@ -104,6 +106,8 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/features': typeof FeaturesRoute
+  '/people': typeof PeopleRoute
+  '/u/$username': typeof UUsernameRoute
   '/bonus-game': typeof BonusGameRoute
   '/': typeof IndexRoute
   '/desk': typeof DeskRoute
@@ -117,6 +121,8 @@ export interface FileRoutesByTo {
 }
 export interface FileRoutesById {
   '/features': typeof FeaturesRoute
+  '/people': typeof PeopleRoute
+  '/u/$username': typeof UUsernameRoute
   '/bonus-game': typeof BonusGameRoute
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
@@ -137,7 +143,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     '/bonus-game' |
-    '/' | '/desk' | '/friendship' | '/jar' | '/keeps' | '/login' | '/romantic' | '/studio' | '/preview' | '/features'
+    '/' | '/desk' | '/friendship' | '/jar' | '/keeps' | '/login' | '/romantic' | '/studio' | '/preview' | '/features' | '/people' | '/u/$username'
   id:
     | '__root__'
     | '/bonus-game'
