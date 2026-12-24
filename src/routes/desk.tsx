@@ -47,10 +47,13 @@ function Desk() {
       </div>
     );
   return (
-    <div>
-      <div className="eyebrow">Behind the little curtain</div>
-      <h1 className="my-2 text-4xl">My reply desk</h1>
-      <nav className="my-4 flex flex-wrap gap-1" aria-label="Desk sections">
+    <div className="reply-desk">
+      <header className="reply-desk-header">
+        <div className="eyebrow">Behind the little curtain</div>
+        <h1>My reply desk</h1>
+        <p>Your archive, answers, and site settings in one organized workspace.</p>
+      </header>
+      <nav className="reply-desk-nav" aria-label="Desk sections">
         {TABS.map(([k, l]) => (
           <Link key={k} to="/desk" search={{ tab: k }} className={`rounded-xl px-3 py-2 text-sm ${tab === k ? "bg-rosewater font-bold text-berry" : "bg-card text-muted-foreground"}`}>{l}</Link>
         ))}
