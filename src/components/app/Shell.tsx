@@ -143,11 +143,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const context = (() : { title: string; links: ContextLink[] } | null => {
     if (pathname === "/" || pathname === "/login") return null;
     if (pathname.startsWith("/studio")) return { title: "CREATIVE STUDIO", links: [
-      {to:"/studio",label:"Studio overview",icon:WandSparkles},
-      {to:"/studio",label:"Page Architect",icon:LayoutGrid},
-      {to:"/studio",label:"Theme Atelier",icon:Sparkles},
-      {to:"/studio",label:"Content Editor",icon:BookOpen},
-      {to:"/studio",label:"Decoration Archive",icon:Images},
+      {to:"/studio",label:"Studio workrooms",icon:WandSparkles},
     ]};
     if (pathname.startsWith("/desk")) return { title:"REPLY DESK", links:[
       {to:"/desk",label:"Overview",icon:LayoutGrid,search:{tab:"overview"}},
@@ -191,7 +187,7 @@ export function Shell({ children }: { children: ReactNode }) {
       {to:"/keeps",label:"Shared space",icon:BookHeart,search:{tab:"our-world",hub:"scrapbook"}},
     ]};
   })();
-  const isContextActive = (item: ContextLink) => item.to === pathname;
+  const isContextActive = (item: ContextLink) => item.to === pathname && (!item.search || Object.entries(item.search).every(([key,value]) => String(routeSearch[key] ?? "") === value));
   const savedNavOrder = Array.isArray(userProfile.data?.profile?.appNavOrder) ? userProfile.data.profile.appNavOrder as string[] : [];
   const orderedPrimary = [...primary].sort((a,b) => { const ai=savedNavOrder.indexOf(a.label), bi=savedNavOrder.indexOf(b.label); return (ai < 0 ? 99 : ai) - (bi < 0 ? 99 : bi); });
   const isNavActive = (item: NavItem) => {
