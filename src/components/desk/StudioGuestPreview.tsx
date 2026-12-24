@@ -52,7 +52,7 @@ export function StudioGuestPreview({room="overview"}:{room?:string}){
  const roomIcon=kind==="design"?Palette:kind==="table"?Grid2X2:kind==="messages"?MessageCircle:kind==="assets"?Image:kind==="motion"?Activity:LayoutDashboard;
  const Icon=roomIcon;
  return <main className="studio-pro">
-  <header className="studio-pro-top"><Link to="/showcase" className="studio-pro-brand">♡ The Little Things Between Us <span>/ Creative Studio</span></Link><span className="studio-pro-readonly"><Eye size={14}/> FULL WORKROOM PREVIEW · SAMPLE DATA</span><Link to="/login" className="studio-pro-signin">Sign in</Link></header>
+  <header className="studio-pro-top"><Link to="/showcase" className="studio-pro-brand">♡ The Little Things Between Us <span>/ Creative Studio</span></Link><span className="studio-pro-readonly"><Eye size={14}/> FULL WORKROOM PREVIEW · SAMPLE DATA</span><nav className="studio-pro-preview-links" aria-label="Other previews"><Link to="/preview">Feature tour</Link><Link to="/messages-preview">Messages</Link></nav><Link to="/login" className="studio-pro-signin">Sign in</Link></header>
   <div className={`studio-pro-layout ${collapsed?"collapsed":""}`}>
    <aside className="studio-pro-rail"><div className="studio-pro-railhead">{!collapsed&&<div><b>Workrooms</b><small>35 dedicated spaces</small></div>}<button onClick={()=>setCollapsed(v=>!v)} title={collapsed?"Expand directory":"Collapse directory"}>{collapsed?<ChevronRight/>:<ChevronLeft/>}</button></div>
     {!collapsed&&<label className="studio-pro-search"><Search size={15}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Find a workroom…"/></label>}
