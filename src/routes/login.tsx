@@ -34,10 +34,11 @@ function Login() {
 
   useEffect(() => {
     if (!userId || recovery) return;
-    if (next === "romantic") navigate({ to: "/romantic", search: { ch: 0, q: 0 } });
-    else if (next === "friendship") navigate({ to: "/friendship", search: { ch: 0, q: 0 } });
-    else navigate({ to: "/" });
-  }, [userId, recovery, next, navigate]);
+    // Every new or returning account lands in its own profile first.
+    // The profile is private by default and the rest of the app is available
+    // from the integrated tabs once this first step is complete.
+    navigate({ to: "/keeps", search: { tab: "our-world", hub: "profile" } });
+  }, [userId, recovery, navigate]);
 
   if (recovery && !authReady) {
     return <AuthFrame><p className="font-hand text-mauve">Checking the password-reset link…</p></AuthFrame>;
