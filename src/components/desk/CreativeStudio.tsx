@@ -248,7 +248,7 @@ export function CreativeStudio({ room }: { room: string }) {
       "--studio-ui-gold": design.palette.gold,
     } as CSSProperties}>
       <header className="studio-topbar">
-        <div className="studio-topbar-title"><Link to="/" aria-label="Back to the site"><ArrowLeft size={17} /></Link><span className="studio-topbar-seal">✧</span><div><span className="studio-kicker">THE PRIVATE BACK ROOM</span><h1>The Creative Studio</h1></div></div>
+        <div className="studio-topbar-title"><Link to="/" aria-label="Go to Home" className="studio-home-link"><ArrowLeft size={17} /><span>Home</span></Link><span className="studio-topbar-seal">✧</span><div><span className="studio-kicker">THE PRIVATE BACK ROOM</span><h1>The Creative Studio</h1></div></div>
         <div className="studio-topbar-actions">
           <div className="studio-save-feedback">
             <SaveFeedback status={draftStatus} lastSavedAt={draftSavedAt} error={saveDraft.error?.message} />
