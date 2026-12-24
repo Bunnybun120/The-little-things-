@@ -16,6 +16,8 @@ export function Shell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const routeSearch = useRouterState({ select: (s) => s.location.search as Record<string, string | undefined> });
   const isAuthRoute = pathname === "/login";
+  const environment = pathname.startsWith("/romantic") || pathname.startsWith("/friendship") ? "messages" : pathname.startsWith("/keeps") ? "together" : pathname.startsWith("/bonus-game") ? "play" : "default";
+  const activeHub = routeSearch["hub"] ?? "profile";
   const signOut = async () => {
     try {
       const { error } = await supabase.auth.signOut();
@@ -121,16 +123,16 @@ export function Shell({ children }: { children: ReactNode }) {
       </aside>
       <div className="app-main-column">
         <header className="app-topbar">
-          <div className="app-breadcrumb"><span>THE LITTLE THINGS</span><b>/</b><strong>{primary.find((item)=>item.exact ? pathname===item.to : pathname.startsWith(item.to))?.label ?? "Your space"}</strong></div>
+          <div className="app-breadcrumb"><span>THE LITTLE THINGS</span><b>/</b><strong>{primary.find((item)=>item.hub ? pathname.startsWith("/keeps") && activeHub===item.hub : item.exact ? pathname===item.to : pathname.startsWith(item.to))?.label ?? (pathname.startsWith("/people") ? "Discover people" : "Your space")}</strong></div>
           <div className="app-top-actions"><Link to="/features" aria-label="Discover" title="Discover"><Search size={18}/></Link><Link to="/keeps" aria-label="Your profile" title="Your profile"><UserRound size={18}/></Link></div>
         </header>
-        <main className="app-content">{children}</main>
+        <main className="app-content" data-environment={environment}>{children}</main>
         <footer className="app-footer">made of small things &amp; a lot of heart <span>♡</span></footer>
       </div>
       <nav className="app-bottom-nav" aria-label="Main navigation">
         {primary.map((item) => {
           const Icon=item.icon;
-          const active=item.exact ? pathname===item.to : item.to==="/keeps" ? pathname.startsWith("/keeps") && routeSearch.hub === item.hub : pathname.startsWith(item.to);
+          const active=item.exact ? pathname===item.to : item.to==="/keeps" ? pathname.startsWith("/keeps") && activeHub === item.hub : pathname.startsWith(item.to);
           return <Link key={item.label} to={item.to} {...(item.to==="/romantic"?{search:{ch:0,q:0}}:item.hub?{search:{tab:"our-world",hub:item.hub}}:{})} className={active?"is-active":""}><Icon size={19}/><span>{item.label}</span></Link>;
         })}
       </nav>
