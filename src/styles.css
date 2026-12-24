@@ -1951,3 +1951,8 @@ html,body,#root{width:100%;min-width:320px;max-width:100%;margin:0}body{overflow
  .creative-studio .studio-device-switch button{flex:1 1 0}
  .pv-hero h1{font-size:clamp(34px,10vw,44px)}
 }
+
+/* The porch hero's artwork is absolutely positioned; keep its copy on a full-width block. */
+.front-porch .porch-hero{display:block}
+.front-porch .porch-hero-copy{width:min(100%,760px);max-width:760px}
+@media(max-width:720px){.front-porch .porch-hero-copy{width:100%;max-width:100%}}
