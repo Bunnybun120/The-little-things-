@@ -20,6 +20,8 @@ import { Route as RomanticRouteImport } from './routes/romantic'
 import { Route as StudioRouteImport } from './routes/studio'
 import { Route as PreviewRouteImport } from './routes/preview'
 import { Route as FeaturesRouteImport } from './routes/features'
+import { Route as PeopleRouteImport } from './routes/people'
+import { Route as UUsernameRouteImport } from './routes/u.$username'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -74,6 +76,16 @@ const PreviewRoute = PreviewRouteImport.update({
 const FeaturesRoute = FeaturesRouteImport.update({
   id: '/features',
   path: '/features',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PeopleRoute = PeopleRouteImport.update({
+  id: '/people',
+  path: '/people',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UUsernameRoute = UUsernameRouteImport.update({
+  id: '/u/$username',
+  path: '/u/$username',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -139,6 +151,8 @@ export interface FileRouteTypes {
     | '/studio'
     | '/preview'
     | '/features'
+    | '/people'
+    | '/u/$username'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -153,6 +167,8 @@ export interface RootRouteChildren {
   StudioRoute: typeof StudioRoute
   PreviewRoute: typeof PreviewRoute
   FeaturesRoute: typeof FeaturesRoute
+  PeopleRoute: typeof PeopleRoute
+  UUsernameRoute: typeof UUsernameRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -234,6 +250,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FeaturesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/people': {
+      id: '/people'
+      path: '/people'
+      fullPath: '/people'
+      preLoaderRoute: typeof PeopleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/u/$username': {
+      id: '/u/$username'
+      path: '/u/$username'
+      fullPath: '/u/$username'
+      preLoaderRoute: typeof UUsernameRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -249,6 +279,8 @@ const rootRouteChildren: RootRouteChildren = {
   StudioRoute: StudioRoute,
   PreviewRoute: PreviewRoute,
   FeaturesRoute: FeaturesRoute,
+  PeopleRoute: PeopleRoute,
+  UUsernameRoute: UUsernameRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
