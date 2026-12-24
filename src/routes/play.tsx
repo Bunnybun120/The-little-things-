@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { BookHeart, Dice5, Heart, MessageCircle, Sparkles, Users, ArrowUpRight, Brain } from "lucide-react";
