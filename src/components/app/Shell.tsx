@@ -199,9 +199,9 @@ export function Shell({ children }: { children: ReactNode }) {
     return pathname.startsWith(item.to);
   };
   return (
-    <div className={`app-frame${isAuthRoute ? " auth-shell" : ""}${context ? " contextual-shell" : ""}`}>
+    <div className={`app-frame${isAuthRoute ? " auth-shell" : ""}${context ? " contextual-shell" : ""}${isStudioRoute ? " studio-context-shell" : ""}`}>
       <div className="app-atmosphere" aria-hidden="true"><span>✧</span><span>✿</span><span>♡</span></div>
-      {!context && <aside className="app-sidebar">
+      {!context && !isStudioRoute && <aside className="app-sidebar">
         <Link to="/" className="app-wordmark"><span className="app-mark">♡</span><span><b>The Little Things</b><small>BETWEEN US</small></span></Link>
         <div className="app-sidebar-label">YOUR LITTLE WORLD</div>
         <nav className="app-nav" aria-label="Main navigation">
@@ -219,7 +219,7 @@ export function Shell({ children }: { children: ReactNode }) {
           {email && <button aria-label="Sign out" title="Sign out" onClick={() => void signOut()}><LogOut size={16}/></button>}
         </div>
       </aside>}
-      {context && <aside className="app-context-sidebar" aria-label={context.title}>
+      {context && !isStudioRoute && <aside className="app-context-sidebar" aria-label={context.title}>
         <Link to="/" className="app-wordmark"><span className="app-mark">♡</span><span><b>The Little Things</b><small>BETWEEN US</small></span></Link>
         <div className="app-sidebar-label">{context.title}</div>
         <nav className="app-nav" aria-label={context.title}>
@@ -240,7 +240,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <main className={`app-content${pathname === "/" ? " app-content--home" : " app-content--extended"}`} data-environment={environment} data-route={pathname}>{pathname === "/" ? children : <div className="extended-page-frame">{children}</div>}</main>
         <footer className="app-footer">made of small things &amp; a lot of heart <span>♡</span></footer>
       </div>
-      {!context && <nav className="app-bottom-nav" aria-label="Main navigation">
+      {!context && !isStudioRoute && <nav className="app-bottom-nav" aria-label="Main navigation">
         {primary.map((item) => {
           const Icon=item.icon;
           const active=isNavActive(item);
