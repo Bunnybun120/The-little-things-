@@ -1719,3 +1719,16 @@ button,input,select,textarea{font:inherit}
   .app-content--extended :where(input,select,textarea){font-size:16px}
   .app-content--extended :where(button,a[role=button]){min-height:42px}
 }
+
+/* Legacy Reply Desk: keep every editing area inside a predictable responsive frame. */
+.reply-desk{width:100%;max-width:1680px;min-width:0;margin-inline:auto;padding:clamp(12px,2vw,28px);border:1px solid var(--border);border-radius:22px;background:color-mix(in srgb,var(--card) 88%,var(--background));box-shadow:var(--shadow-soft)}
+.reply-desk-header{display:flex;flex-direction:column;gap:7px;padding:4px 2px 18px;border-bottom:1px solid var(--border)}
+.reply-desk-header h1{margin:0;color:var(--berry);font:clamp(28px,3vw,40px)/1.1 var(--ff-serif)}
+.reply-desk-header p{max-width:70ch;margin:0;color:var(--muted-foreground);font-size:14px;line-height:1.65}
+.reply-desk-nav{display:flex;gap:7px;max-width:100%;margin:16px 0 22px;padding:0 0 8px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
+.reply-desk-nav a{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;min-height:42px;padding:9px 13px;border:1px solid var(--border);border-radius:12px;background:var(--background);color:var(--muted-foreground);font-size:12px;text-decoration:none;white-space:nowrap}
+.reply-desk-nav a[aria-current=page],.reply-desk-nav a.bg-rosewater{border-color:color-mix(in srgb,var(--primary) 30%,var(--border));background:color-mix(in srgb,var(--primary) 12%,var(--card));color:var(--berry)}
+.reply-desk > :last-child{min-width:0;max-width:100%}
+.reply-desk :where(input,select,textarea){max-width:100%;min-width:0}
+.reply-desk :where(.grid){grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+@media(max-width:640px){.reply-desk{padding:14px 10px;border-radius:15px}.reply-desk-nav{margin:12px 0 16px}.reply-desk-nav a{min-height:44px;padding-inline:12px}.reply-desk-header p{font-size:13px}}
