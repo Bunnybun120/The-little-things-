@@ -223,8 +223,12 @@ export function Shell({ children }: { children: ReactNode }) {
         <Link to="/" className="app-wordmark"><span className="app-mark">♡</span><span><b>The Little Things</b><small>BETWEEN US</small></span></Link>
         <div className="app-sidebar-label">{context.title}</div>
         <nav className="app-nav" aria-label={context.title}>
-          {context.links.map((item,index) => { const Icon=item.icon; const active=isContextActive(item) && (item.search ? Object.entries(item.search).every(([key,value]) => String(routeSearch[key] ?? "") === value) : true); return <Link key={item.label} to={item.to} {...(item.search ? {search:item.search as any} : {})} className={`app-nav-link${active ? " is-active" : ""}`}><Icon size={19}/><span>{item.label}</span>{active && <i/>}</Link>; })}
+          {context.links.map((item) => { const Icon=item.icon; const active=isContextActive(item); return <Link key={item.label} to={item.to} {...(item.search ? {search:item.search as any} : {})} className={`app-nav-link${active ? " is-active" : ""}`}><Icon size={19}/><span>{item.label}</span>{active && <i/>}</Link>; })}
         </nav>
+        {pathname === "/showcase" && <div className="app-context-shortcuts">
+          <div className="app-sidebar-label">SHOWCASE SECTIONS</div>
+          {[["home","Home",House],["profiles","Profiles",UserRound],["messages","Messages",MessageCircle],["together","Shared Space",BookHeart],["play","Games",Gamepad2],["insights","Conversation Guides",Heart],["themes","Themes",Sparkles],["studio","Creative Studio",WandSparkles],["archive","Archives",LayoutGrid],["safety","Privacy & Safety",Users],["graphics","Graphics",Images]].map(([id,label,Icon]) => <a key={String(id)} href={`#${id}`}><Icon size={16}/><span>{String(label)}</span></a>)}
+        </div>}
         <div className="app-sidebar-spacer"/>
         <div className="app-context-account">{email ? <><b>{email}</b><small>Signed in</small></> : <><b>Just looking around?</b><small>Explore public areas freely.</small><Link to="/login">Sign in or create an account</Link></>}</div>
       </aside>}
