@@ -2029,3 +2029,20 @@ html,body,#root{width:100%;min-width:320px;max-width:100%;margin:0}body{overflow
  .app-frame.studio-context-shell .creative-studio .studio-rail{display:none!important}
  .app-frame.studio-context-shell .creative-studio .studio-mobile-rooms{display:block}
 }
+
+/* Always-visible, clearly labelled home escape hatch in the real Studio. */
+.creative-studio .studio-home-link{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:7px 11px;border:1px solid var(--border);border-radius:999px;color:var(--foreground);background:var(--card);text-decoration:none;font-size:12px;font-weight:650;white-space:nowrap}
+.creative-studio .studio-home-link:hover{border-color:var(--studio-ui-rose);background:color-mix(in srgb,var(--studio-ui-rose) 10%,var(--card))}
+.studio-pro-brand{min-width:0}
+.studio-pro-layout{min-width:0}
+.studio-pro-workspace{min-width:0}
+.studio-pro-canvas:has(.room-messages-view) .room-messages-view{width:min(100%,1120px);margin-inline:auto;grid-template-columns:minmax(0,1fr) 210px;align-items:start;justify-items:stretch;gap:clamp(14px,2vw,24px)}
+.studio-pro-canvas:has(.room-messages-view) .room-view-head{width:min(100%,1120px);margin-inline:auto}
+.studio-pro-canvas:has(.room-messages-view) .room-message-demo{width:100%;max-width:820px;justify-self:center}
+.studio-pro-canvas:has(.room-messages-view) .room-message-stream{width:100%;max-width:none}
+.studio-pro-canvas:has(.room-messages-view) .room-message-properties{width:100%;max-width:210px;justify-self:start}
+@media(max-width:760px){
+ .studio-pro-canvas:has(.room-messages-view) .room-messages-view{grid-template-columns:minmax(0,1fr);width:100%}
+ .studio-pro-canvas:has(.room-messages-view) .room-message-demo{max-width:100%}
+ .studio-pro-canvas:has(.room-messages-view) .room-message-properties{max-width:none}
+}
