@@ -14,6 +14,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const { email, isOwner } = useAuth();
   const siteSettings = useQuery(settingsQuery);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const routeSearch = useRouterState({ select: (s) => s.location.search as Record<string, string | undefined> });
   const isAuthRoute = pathname === "/login";
   const signOut = async () => {
     try {
@@ -91,10 +92,10 @@ export function Shell({ children }: { children: ReactNode }) {
   const primary = [
     { to: "/", label: "Home", icon: House, exact: true },
     { to: "/romantic", label: "Messages", icon: Heart },
-    { to: "/keeps", label: "Together", icon: BookHeart },
+    { to: "/keeps", label: "Together", icon: BookHeart, hub: "scrapbook" },
     { to: "/bonus-game", label: "Play", icon: Gamepad2 },
     { to: "/features", label: "Discover", icon: Compass },
-    { to: "/keeps", label: "Profile", icon: UserRound },
+    { to: "/keeps", label: "Profile", icon: UserRound, hub: "profile" },
   ] as const;
   return (
     <div className={`app-frame${isAuthRoute ? " auth-shell" : ""}`}>
@@ -105,8 +106,8 @@ export function Shell({ children }: { children: ReactNode }) {
         <nav className="app-nav" aria-label="Main navigation">
           {primary.map((item) => {
             const Icon=item.icon;
-            const active=item.exact ? pathname === item.to : item.to === "/keeps" ? pathname.startsWith("/keeps") : pathname.startsWith(item.to);
-            return <Link key={item.label} to={item.to} {...(item.to === "/romantic" ? {search:{ch:0,q:0}} : {})} className={`app-nav-link${active ? " is-active" : ""}`}><Icon size={19}/><span>{item.label}</span>{active && <i/>}</Link>;
+            const active=item.exact ? pathname === item.to : item.to === "/keeps" ? pathname.startsWith("/keeps") && routeSearch.hub === item.hub : pathname.startsWith(item.to);
+            return <Link key={item.label} to={item.to} {...(item.to === "/romantic" ? {search:{ch:0,q:0}} : item.hub ? {search:{tab:"our-world",hub:item.hub}} : {})} className={`app-nav-link${active ? " is-active" : ""}`}><Icon size={19}/><span>{item.label}</span>{active && <i/>}</Link>;
           })}
         </nav>
         <div className="app-sidebar-spacer"/>
@@ -128,8 +129,8 @@ export function Shell({ children }: { children: ReactNode }) {
       <nav className="app-bottom-nav" aria-label="Main navigation">
         {primary.map((item) => {
           const Icon=item.icon;
-          const active=item.exact ? pathname===item.to : item.to==="/keeps" ? pathname.startsWith("/keeps") : pathname.startsWith(item.to);
-          return <Link key={item.label} to={item.to} {...(item.to==="/romantic"?{search:{ch:0,q:0}}:{})} className={active?"is-active":""}><Icon size={19}/><span>{item.label}</span></Link>;
+          const active=item.exact ? pathname===item.to : item.to==="/keeps" ? pathname.startsWith("/keeps") && routeSearch.hub === item.hub : pathname.startsWith(item.to);
+          return <Link key={item.label} to={item.to} {...(item.to==="/romantic"?{search:{ch:0,q:0}}:item.hub?{search:{tab:"our-world",hub:item.hub}}:{})} className={active?"is-active":""}><Icon size={19}/><span>{item.label}</span></Link>;
         })}
       </nav>
     </div>
