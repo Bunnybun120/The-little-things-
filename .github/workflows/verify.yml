@@ -72,4 +72,23 @@ jobs:
           curl --location --silent --show-error --fail http://127.0.0.1:3000/showcase -o /tmp/tlttbu-showcase.html
           curl --location --silent --show-error --fail http://127.0.0.1:3000/messages-preview -o /tmp/tlttbu-messages.html
           curl --location --silent --show-error --fail "http://127.0.0.1:3000/studio?preview=true" -o /tmp/tlttbu-studio.html
+          mkdir -p /tmp/tlttbu-responsive
+          npx --yes playwright install --with-deps chromium
+          # Capture the actual rendered public pages at representative CSS viewport sizes.
+          # These screenshots are retained as a CI artifact for visual inspection.
+          for viewport in "360,800" "390,844" "430,932" "768,1024" "820,1180" "1366,768" "1920,1080"; do
+            width=${viewport%,*}
+            height=${viewport#*,}
+            for route in preview showcase messages-preview "studio?preview=true"; do
+              route_name=${route%%\?*}
+              npx --yes playwright screenshot --browser chromium --viewport-size="$viewport" --wait-for-timeout=2500 --full-page "http://127.0.0.1:3000/$route" "/tmp/tlttbu-responsive/${route_name}-${width}x${height}.png"
+            done
+          done
+      - name: Upload responsive comparison screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: responsive-layout-reference
+          path: /tmp/tlttbu-responsive/*.png
+          if-no-files-found: error
+          retention-days: 14
 
