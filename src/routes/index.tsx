@@ -127,7 +127,7 @@ function HomeDashboard({ userId }: { userId: string }) {
   const shortcuts = [
     { title: "Messages", note: "Pick up a conversation", href: "/romantic", icon: MessageCircle, tone: "rose" },
     { title: "Together", note: "Open your shared world", href: "/keeps?tab=our-world&hub=scrapbook", icon: BookHeart, tone: "gold" },
-    { title: "Play", note: "Start a little side quest", href: "/bonus-game", icon: Gamepad2, tone: "violet" },
+    { title: "Play", note: "Start a little side quest", href: "/play", icon: Gamepad2, tone: "violet" },
     { title: "Discover", note: "Explore features and people", href: "/features", icon: Compass, tone: "sage" },
   ];
   return <main className="mx-auto max-w-7xl space-y-6 px-3 py-4 md:px-7 md:py-7">
