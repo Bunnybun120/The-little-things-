@@ -1549,3 +1549,7 @@ html[data-studio-hover="off"] .lift:hover, html[data-studio-hover="off"] :is(a,b
  .studio-pro-actions { flex-wrap:wrap; }
  .studio-pro-device { max-width:100%; }
 }
+
+.studio-pro-inspector[hidden]{display:none!important}.studio-pro-editor.inspector-closed{grid-template-columns:190px minmax(0,1fr)}
+@media(max-width:1050px){.studio-pro-editor.inspector-closed{grid-template-columns:148px minmax(0,1fr)}}
+@media(max-width:760px){.studio-pro-editor.inspector-closed{grid-template-columns:minmax(0,1fr)}}
