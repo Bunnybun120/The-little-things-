@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Search, Users, ArrowUpRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
-type PublicPerson = { username: string; profile: { username?: string; displayName?: string; bio?: string; pronouns?: string; photoURL?: string; profileTheme?: string; interests?: string[] | string } };
+type PublicPerson = { username: string; profile: { username?: string; displayName?: string; bio?: string; pronouns?: string; photoURL?: string; profileTheme?: string; bannerURL?: string; interests?: string[] | string } };
 
 export const Route = createFileRoute("/people")({
   head: () => ({ meta: [
