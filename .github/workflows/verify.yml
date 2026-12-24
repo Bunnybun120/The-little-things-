@@ -56,7 +56,7 @@ jobs:
         run: bun run build
       - name: Smoke-test the integrated feature directory
         run: |
-          PORT=3000 VITE_SUPABASE_URL=https://example.supabase.co VITE_SUPABASE_PUBLISHABLE_KEY=demo-public-key bun run start > /tmp/tlttbu-server.log 2>&1 &
+          PORT=3000 SUPABASE_URL=https://example.supabase.co SUPABASE_PUBLISHABLE_KEY=demo-public-key VITE_SUPABASE_URL=https://example.supabase.co VITE_SUPABASE_PUBLISHABLE_KEY=demo-public-key bun run start > /tmp/tlttbu-server.log 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
           for attempt in $(seq 1 30); do
@@ -65,6 +65,6 @@ jobs:
             fi
             sleep 1
           done
-          grep -q "Your little world" /tmp/tlttbu-features.html
+          if ! grep -q "Your little world" /tmp/tlttbu-features.html; then cat /tmp/tlttbu-server.log; exit 1; fi
           curl --location --silent --show-error --fail http://127.0.0.1:3000/preview -o /tmp/tlttbu-legacy-preview.html
           grep -q "Your little world" /tmp/tlttbu-legacy-preview.html
