@@ -146,7 +146,7 @@ export function Shell({ children }: { children: ReactNode }) {
     return pathname.startsWith(item.to);
   };
   return (
-    <div className={`app-frame${isAuthRoute ? " auth-shell" : ""}`}>
+    <div className={`app-frame${isAuthRoute ? " auth-shell" : ""}${pathname.startsWith("/studio") ? " editor-shell" : ""}`}>
       <div className="app-atmosphere" aria-hidden="true"><span>✧</span><span>✿</span><span>♡</span></div>
       <aside className="app-sidebar">
         <Link to="/" className="app-wordmark"><span className="app-mark">♡</span><span><b>The Little Things</b><small>BETWEEN US</small></span></Link>
