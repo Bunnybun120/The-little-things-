@@ -21,18 +21,12 @@ const rooms=["Studio overview","Page Architect","Theme Atelier","Theme Wardrobe"
 const palettes=[{name:"Rosewater",paper:"#fff3f5",ink:"#62414f",accent:"#bd6d8c",reply:"#f5dce6"},{name:"Lavender",paper:"#f4f0fb",ink:"#4c4263",accent:"#927bb8",reply:"#e8def5"},{name:"Antique",paper:"#f2e8d8",ink:"#554131",accent:"#9a754a",reply:"#e7d6b9"},{name:"Peach & Sage",paper:"#fff2e8",ink:"#515346",accent:"#92916d",reply:"#f2ded0"}];
 export const Route=createFileRoute("/showcase")({head:()=>({meta:[{title:"The complete redesign preview · The Little Things Between Us"},{name:"description",content:"A complete no-login visual tour of every planned feature, add-on, editor room and graphic update."},{name:"robots",content:"noindex"}]}),component:Showcase});
 function Showcase(){
- const [collapsed,setCollapsed]=useState(false),[query,setQuery]=useState(""),[activePalette,setActivePalette]=useState(0),[device,setDevice]=useState("iPad"),[activeSection,setActiveSection]=useState("home"),[sampleTab,setSampleTab]=useState("For you");
+ const [query,setQuery]=useState(""),[activePalette,setActivePalette]=useState(0),[device,setDevice]=useState("iPad"),[activeSection,setActiveSection]=useState("home"),[sampleTab,setSampleTab]=useState("For you");
  const visible=useMemo(()=>collections.filter(c=>!query||[c.title,c.eyebrow,c.description,...c.features].join(" ").toLowerCase().includes(query.toLowerCase())),[query]);
  const palette=palettes[activePalette]!;
  return <main className="all-preview" style={{"--pv-paper":palette.paper,"--pv-ink":palette.ink,"--pv-accent":palette.accent,"--pv-reply":palette.reply} as CSSProperties}>
   <header className="pv-topbar"><Link to="/" className="pv-brand"><span>♡</span><span>The Little Things <i>Between Us</i></span></Link><div className="pv-top-center"><span className="pv-live-dot"/> COMPLETE REDESIGN PREVIEW</div><div className="pv-top-actions"><span>NO SIGN-IN REQUIRED</span><Link to="/login">Account sign in ↗</Link></div></header>
-  <div className={`pv-layout ${collapsed?"directory-collapsed":""}`}>
-   <aside className={`pv-sidebar ${collapsed?"is-collapsed":""}`}>
-    <div className="pv-side-head"><div><b>Explore the little world</b><small>Every feature, one place</small></div><button onClick={()=>setCollapsed(v=>!v)} aria-label="Toggle directory">{collapsed?<ChevronRight/>:<ChevronLeft/>}</button></div>
-    {!collapsed&&<label className="pv-search"><Search/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search every feature…"/></label>}
-    <nav>{visible.map(c=><a key={c.id} href={`#${c.id}`} onClick={()=>setActiveSection(c.id)} title={c.title}><c.icon/>{!collapsed&&<span>{c.title}</span>}</a>)}</nav>
-    {!collapsed&&<div className="pv-sidebar-foot"><span>✧</span> Preview content is fictional. Nothing here changes live data.</div>}
-   </aside>
+  <div className="pv-layout pv-layout--unified">
    <div className="pv-main">
     <section className="pv-hero">
      <div className="pv-hero-copy"><span className="pv-kicker">A WHOLE LITTLE WORLD, REIMAGINED</span><h1>Come see <em>everything.</em></h1><p>This is the full design tour: the app experience, social spaces, games, profiles, messaging, creative tools, archives, privacy, and the graphics that tie it all together.</p><div className="pv-hero-actions"><a href="#home">Start exploring <ChevronRight/></a><a href="/studio?preview=true">Open Creative Studio <WandSparkles/></a></div><div className="pv-proof"><span><Check/> Every feature category</span><span><Check/> 35 editor workrooms</span><span><Check/> Phone · iPad · desktop</span></div></div>
