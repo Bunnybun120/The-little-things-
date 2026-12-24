@@ -44,11 +44,11 @@ const groupFor=(id:string)=>id==="overview"?"THE STUDIO":["page","palette","them
 const palettes=[["Rosewater","#f8e8ed","#81566a","#b77b94"],["Lavender","#eeeafa","#51476f","#9586c4"],["Antique paper","#f0e5d2","#5d4636","#a37a4e"],["Peach & sage","#f8eee5","#535b4d","#9b9b78"]];
 const samples=[["The little things matter","A question can be a beginning."],["A note before we begin","Nothing here needs a perfect answer."],["A tiny interruption","Well, that was unexpectedly adorable."]];
 export function StudioGuestPreview({room="overview"}:{room?:string}){
- const [active,setActive]=useState(room),[search,setSearch]=useState(""),[collapsed,setCollapsed]=useState(false),[device,setDevice]=useState("desktop"),[panel,setPanel]=useState("Design"),[saved,setSaved]=useState(false),[selected,setSelected]=useState(0),[playing,setPlaying]=useState(false),[draft,setDraft]=useState("A little place to get to know one another."),[filter,setFilter]=useState("All"),[expanded,setExpanded]=useState(false);
+ const [active,setActive]=useState(room),[search,setSearch]=useState(""),[collapsed,setCollapsed]=useState(false),[expandedGroup,setExpandedGroup]=useState(groupFor(room)),[device,setDevice]=useState("desktop"),[panel,setPanel]=useState("Design"),[saved,setSaved]=useState(false),[selected,setSelected]=useState(0),[playing,setPlaying]=useState(false),[draft,setDraft]=useState("A little place to get to know one another."),[filter,setFilter]=useState("All"),[expanded,setExpanded]=useState(false);
  useEffect(()=>setActive(room),[room]);
  const visible=useMemo(()=>rooms.filter(r=>!search||r[1].toLowerCase().includes(search.toLowerCase())||r[2].toLowerCase().includes(search.toLowerCase())),[search]);
  const current=rooms.find(r=>r[0]===active)??rooms[0],kind=current[3];
- const choose=(id:string)=>{setActive(id);setPanel("Design");setSaved(false);setSelected(0);};
+ const choose=(id:string)=>{setActive(id);setExpandedGroup(groupFor(id));setPanel("Design");setSaved(false);setSelected(0);};
  const roomIcon=kind==="design"?Palette:kind==="table"?Grid2X2:kind==="messages"?MessageCircle:kind==="assets"?Image:kind==="motion"?Activity:LayoutDashboard;
  const Icon=roomIcon;
  return <main className="studio-pro">
@@ -56,7 +56,7 @@ export function StudioGuestPreview({room="overview"}:{room?:string}){
   <div className={`studio-pro-layout ${collapsed?"collapsed":""}`}>
    <aside className="studio-pro-rail"><div className="studio-pro-railhead">{!collapsed&&<div><b>Workrooms</b><small>35 dedicated spaces</small></div>}<button onClick={()=>setCollapsed(v=>!v)} title={collapsed?"Expand directory":"Collapse directory"}>{collapsed?<ChevronRight/>:<ChevronLeft/>}</button></div>
     {!collapsed&&<label className="studio-pro-search"><Search size={15}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Find a workroom…"/></label>}
-    {groups.map(g=>{const items=visible.filter(r=>groupFor(r[0])===g);return items.length?<section className="studio-pro-group" key={g}>{!collapsed&&<h3>{g}</h3>}{items.map(r=><button key={r[0]} title={r[1]} onClick={()=>choose(r[0])} className={active===r[0]?"active":""}><span>✧</span>{!collapsed&&<span>{r[1]}</span>}</button>)}</section>:null})}
+    {groups.map(g=>{const items=visible.filter(r=>groupFor(r[0])===g);return items.length?<section className="studio-pro-group" key={g}>{!collapsed&&<button className="studio-pro-group-head" onClick={()=>setExpandedGroup(expandedGroup===g?"":g)}><h3>{g}</h3>{expandedGroup===g||search?<ChevronDown/>:<ChevronRight/>}</button>}{(search||expandedGroup===g)&&items.map(r=><button key={r[0]} title={r[1]} onClick={()=>choose(r[0])} className={active===r[0]?"active":""}><span>✧</span>{!collapsed&&<span>{r[1]}</span>}</button>)}</section>:null})}
     {!collapsed&&<div className="studio-pro-railfoot"><LockKeyhole size={13}/> Preview uses fictional content only</div>}
    </aside>
    <section className="studio-pro-workspace">
