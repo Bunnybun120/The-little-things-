@@ -22,16 +22,16 @@ as $$
     p.profile->>'username',
     jsonb_strip_nulls(jsonb_build_object(
       'username', p.profile->>'username',
-      'displayName', coalesce(p.profile->>'displayName', p.profile->>'name', p.profile->>'preferredName'),
-      'bio', p.profile->>'bio',
-      'pronouns', p.profile->>'pronouns',
-      'photoURL', p.profile->>'photoURL',
-      'bannerURL', p.profile->>'bannerURL',
+      'displayName', case when not (coalesce(p.profile->'privateFields','[]'::jsonb) ?| array['displayName','name','preferredName']) then coalesce(p.profile->>'displayName', p.profile->>'name', p.profile->>'preferredName') end,
+      'bio', case when not (coalesce(p.profile->'privateFields','[]'::jsonb) ? 'bio') then p.profile->>'bio' end,
+      'pronouns', case when not (coalesce(p.profile->'privateFields','[]'::jsonb) ? 'pronouns') then p.profile->>'pronouns' end,
+      'photoURL', case when not (coalesce(p.profile->'privateFields','[]'::jsonb) ? 'photoURL') then p.profile->>'photoURL' end,
+      'bannerURL', case when not (coalesce(p.profile->'privateFields','[]'::jsonb) ? 'bannerURL') then p.profile->>'bannerURL' end,
       'profileTheme', p.profile->>'profileTheme',
       'profileLayout', p.profile->>'profileLayout',
-      'interests', p.profile->'interests',
-      'highlights', p.profile->'highlights',
-      'socialLinks', p.profile->'publicSocialLinks'
+      'interests', case when not (coalesce(p.profile->'privateFields','[]'::jsonb) ? 'interests') then p.profile->'interests' end,
+      'highlights', case when not (coalesce(p.profile->'privateFields','[]'::jsonb) ? 'highlights') then p.profile->'highlights' end,
+      'socialLinks', case when not (coalesce(p.profile->'privateFields','[]'::jsonb) ? 'publicSocialLinks') then p.profile->'publicSocialLinks' end
     ))
   from public.little_things_profiles p
   where p.visibility = 'public'
@@ -57,16 +57,16 @@ as $$
     p.profile->>'username',
     jsonb_strip_nulls(jsonb_build_object(
       'username', p.profile->>'username',
-      'displayName', coalesce(p.profile->>'displayName', p.profile->>'name', p.profile->>'preferredName'),
-      'bio', p.profile->>'bio',
-      'pronouns', p.profile->>'pronouns',
-      'photoURL', p.profile->>'photoURL',
-      'bannerURL', p.profile->>'bannerURL',
+      'displayName', case when not (coalesce(p.profile->'privateFields','[]'::jsonb) ?| array['displayName','name','preferredName']) then coalesce(p.profile->>'displayName', p.profile->>'name', p.profile->>'preferredName') end,
+      'bio', case when not (coalesce(p.profile->'privateFields','[]'::jsonb) ? 'bio') then p.profile->>'bio' end,
+      'pronouns', case when not (coalesce(p.profile->'privateFields','[]'::jsonb) ? 'pronouns') then p.profile->>'pronouns' end,
+      'photoURL', case when not (coalesce(p.profile->'privateFields','[]'::jsonb) ? 'photoURL') then p.profile->>'photoURL' end,
+      'bannerURL', case when not (coalesce(p.profile->'privateFields','[]'::jsonb) ? 'bannerURL') then p.profile->>'bannerURL' end,
       'profileTheme', p.profile->>'profileTheme',
       'profileLayout', p.profile->>'profileLayout',
-      'interests', p.profile->'interests',
-      'highlights', p.profile->'highlights',
-      'socialLinks', p.profile->'publicSocialLinks'
+      'interests', case when not (coalesce(p.profile->'privateFields','[]'::jsonb) ? 'interests') then p.profile->'interests' end,
+      'highlights', case when not (coalesce(p.profile->'privateFields','[]'::jsonb) ? 'highlights') then p.profile->'highlights' end,
+      'socialLinks', case when not (coalesce(p.profile->'privateFields','[]'::jsonb) ? 'publicSocialLinks') then p.profile->'publicSocialLinks' end
     ))
   from public.little_things_profiles p
   where p.visibility = 'public'
