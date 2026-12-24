@@ -227,7 +227,7 @@ export function Shell({ children }: { children: ReactNode }) {
         </nav>
         {pathname === "/showcase" && <div className="app-context-shortcuts">
           <div className="app-sidebar-label">SHOWCASE SECTIONS</div>
-          {[["home","Home",House],["profiles","Profiles",UserRound],["messages","Messages",MessageCircle],["together","Shared Space",BookHeart],["play","Games",Gamepad2],["insights","Conversation Guides",Heart],["themes","Themes",Sparkles],["studio","Creative Studio",WandSparkles],["archive","Archives",LayoutGrid],["safety","Privacy & Safety",Users],["graphics","Graphics",Images]].map(([id,label,Icon]) => <a key={String(id)} href={`#${id}`}><Icon size={16}/><span>{String(label)}</span></a>)}
+          {[{id:"home",label:"Home",icon:House},{id:"profiles",label:"Profiles",icon:UserRound},{id:"messages",label:"Messages",icon:MessageCircle},{id:"together",label:"Shared Space",icon:BookHeart},{id:"play",label:"Games",icon:Gamepad2},{id:"insights",label:"Conversation Guides",icon:Heart},{id:"themes",label:"Themes",icon:Sparkles},{id:"studio",label:"Creative Studio",icon:WandSparkles},{id:"archive",label:"Archives",icon:LayoutGrid},{id:"safety",label:"Privacy & Safety",icon:Users},{id:"graphics",label:"Graphics",icon:Images}].map((item) => { const Icon=item.icon; return <a key={item.id} href={"#"+item.id}><Icon size={16}/><span>{item.label}</span></a>; })}
         </div>}
         <div className="app-sidebar-spacer"/>
         <div className="app-context-account">{email ? <><b>{email}</b><small>Signed in</small></> : <><b>Just looking around?</b><small>Explore public areas freely.</small><Link to="/login">Sign in or create an account</Link></>}</div>
