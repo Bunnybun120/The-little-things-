@@ -10,24 +10,9 @@ import { applyStudioElementOverrides, registerStudioElements } from "@/lib/studi
 import { BookHeart, Compass, Gamepad2, Heart, House, LogOut, Mail, Search, UserRound, WandSparkles } from "lucide-react";
 import { toast } from "sonner";
 
-const correspondence = [
-  { to: "/features", label: "Your little world", note: "Your tabs, tools & keepsakes", icon: Sparkles },
-  { to: "/", label: "The Front Porch", note: "Start here", icon: House },
-  { to: "/romantic", label: "The Maybe-More File", note: "A little romance", icon: Heart },
-  { to: "/friendship", label: "The Friend-Shaped File", note: "A new friendship", icon: Flower2 },
-] as const;
-
-const curiosities = [
-  { to: "/jar", label: "The Little Question Jar", note: "Pick something unexpected", icon: Sparkles },
-  { to: "/bonus-game", label: "The Bonus Game", note: "322 little side quests", icon: Gamepad2 },
-  { to: "/keeps", label: "The Little Things", note: "Your private keepsake world", icon: BookHeart },
-] as const;
-
 export function Shell({ children }: { children: ReactNode }) {
   const { email, isOwner } = useAuth();
   const siteSettings = useQuery(settingsQuery);
-  const labels = siteSettings.data?.studio_design?.navigation;
-  const footer = siteSettings.data?.studio_design?.footer;
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isAuthRoute = pathname === "/login";
   const signOut = async () => {
