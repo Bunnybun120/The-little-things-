@@ -22,7 +22,7 @@ export const Route = createFileRoute("/login")({
 });
 
 function Login() {
-  const { next, recovery = false } = Route.useSearch();
+  const { recovery = false } = Route.useSearch();
   const { userId, ready: authReady, error: authError } = useAuth();
   const navigate = useNavigate();
   const [mode, setMode] = useState<"in" | "up" | "recover">("in");
@@ -87,7 +87,7 @@ function Login() {
 
       const result = mode === "in"
         ? await supabase.auth.signInWithPassword({ email, password })
-        : await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin } });
+        : await supabase.auth.signUp({ email, password, options: { emailRedirectTo: `${window.location.origin}/login` } });
       if (result.error) throw result.error;
       if (mode === "up" && !result.data.session) setCheckEmail(true);
     } catch (cause) {
