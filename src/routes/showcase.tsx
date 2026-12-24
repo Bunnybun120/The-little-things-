@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState, type CSSProperties } from "react";
 import type { LucideIcon } from "lucide-react";
-import { Archive, AudioLines, Check, ChevronLeft, ChevronRight, Gamepad2, Heart, LayoutDashboard, LockKeyhole, Mail, Palette, Search, ShieldCheck, Smartphone, Sparkles, Tablet, UserRound, WandSparkles } from "lucide-react";
+import { Archive, AudioLines, BookHeart, Check, ChevronLeft, ChevronRight, Gamepad2, Heart, LayoutDashboard, LockKeyhole, Mail, Palette, Search, ShieldCheck, Smartphone, Sparkles, Tablet, UserRound, WandSparkles } from "lucide-react";
 
 type Collection={id:string;eyebrow:string;title:string;description:string;features:string[];icon:LucideIcon;route:string;tag:string};
 const collections:Collection[]=[
