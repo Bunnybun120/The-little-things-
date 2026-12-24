@@ -138,7 +138,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const savedNavOrder = Array.isArray(userProfile.data?.profile?.appNavOrder) ? userProfile.data.profile.appNavOrder as string[] : [];
   const orderedPrimary = [...primary].sort((a,b) => { const ai=savedNavOrder.indexOf(a.label), bi=savedNavOrder.indexOf(b.label); return (ai < 0 ? 99 : ai) - (bi < 0 ? 99 : bi); });
   const isNavActive = (item: NavItem) => {
-    if (item.hub) return pathname.startsWith("/keeps") && activeHub === item.hub;
+    if (item.hub) return pathname.startsWith("/keeps") && (item.hub === "scrapbook" ? activeHub !== "profile" : activeHub === item.hub);
     if (item.exact) return pathname === item.to;
     if (item.label === "Messages") return pathname.startsWith("/romantic") || pathname.startsWith("/friendship");
     if (item.label === "Play") return pathname.startsWith("/play") || pathname.startsWith("/bonus-game");
