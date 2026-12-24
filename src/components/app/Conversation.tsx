@@ -17,11 +17,11 @@ import type { Tables } from "@/integrations/supabase/types";
 type Answer = Tables<"answers">;
 type Kind = "romantic" | "friendship";
 
-export function Conversation({ app, ch, q }: { app: Kind; ch: number; q: number }) {
+export function Conversation({ app, ch, q, onNavigate }: { app: Kind; ch: number; q: number; onNavigate?: ((chapter: number, question: number) => void) | undefined }) {
   const { ready, userId, error } = useAuth();
   if (!ready) return <p className="font-hand text-mauve">Opening the little file…</p>;
   if (!userId) return <SignInFirst app={app} error={error} />;
-  return <Inner app={app} ch={ch} q={q} userId={userId} />;
+  return <Inner app={app} ch={ch} q={q} userId={userId} onNavigate={onNavigate} />;
 }
 
 function SignInFirst({ app, error }: { app: Kind; error: string | null }) {
@@ -36,7 +36,7 @@ function SignInFirst({ app, error }: { app: Kind; error: string | null }) {
   );
 }
 
-function Inner({ app, ch, q, userId }: { app: Kind; ch: number; q: number; userId: string }) {
+function Inner({ app, ch, q, userId, onNavigate }: { app: Kind; ch: number; q: number; userId: string; onNavigate?: ((chapter: number, question: number) => void) | undefined }) {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const bank = useQuery(bankQuery(app, userId));
@@ -80,7 +80,7 @@ function Inner({ app, ch, q, userId }: { app: Kind; ch: number; q: number; userI
   if (!meta) return <p role="alert" className="text-destructive">The application details aren't available right now. Please try again later.</p>;
   const total = chapters.reduce((n, c) => n + c.questions.length, 0);
   const done = chapters.reduce((n, c) => n + c.questions.filter((x) => answers.data.has(x.id)).length, 0);
-  const go = (c: number, qq: number) => navigate({ to: app === "romantic" ? "/romantic" : "/friendship", search: { ch: c, q: qq } });
+  const go = (c: number, qq: number) => onNavigate ? onNavigate(c, qq) : navigate({ to: app === "romantic" ? "/romantic" : "/friendship", search: { ch: c, q: qq } });
   const next = () => (qi < chapter.questions.length - 1 ? go(ci, qi + 1) : ci < chapters.length - 1 ? go(ci + 1, 0) : toast("That's the very last question ♡ You can revisit any chapter whenever you like."));
   const prev = () => (qi > 0 ? go(ci, qi - 1) : ci > 0 ? go(ci - 1, (chapters[ci - 1]?.questions.length ?? 1) - 1) : undefined);
   const skipped = [...answers.data.values()].filter((item) => item.status === "skipped").length;
@@ -111,7 +111,7 @@ function Inner({ app, ch, q, userId }: { app: Kind; ch: number; q: number; userI
       <div className="eyebrow">{app === "romantic" ? "♡ A conversation about maybe-more" : "✿ A conversation about friendship"}</div>
       <section className="paper mb-5 flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between" aria-label="Conversation mode">
         <div><span className="eyebrow">{nosyEnabled ? "FULL CONVERSATION · NOSY MODE" : "GENTLE INTRODUCTION · STANDARD MODE"}</span><p className="mt-1 text-sm text-muted-foreground">{modeDescriptions[app]?.[nosyEnabled ? "nosy" : "standard"] ?? DEFAULT_MODE_DESCRIPTIONS[app][nosyEnabled ? "nosy" : "standard"]}</p></div>
-        <button type="button" className="question-nav-secondary shrink-0" onClick={() => { const next = !nosyEnabled; setNosyOverride(next); localStorage.setItem(`ltbu-mode-${app}`, next ? "nosy" : "standard"); navigate({ to: app === "romantic" ? "/romantic" : "/friendship", search: { ch: 0, q: 0 } }); }} aria-pressed={nosyEnabled}>{nosyEnabled ? "Switch to Standard Mode" : "Enable Nosy Mode"} ♡</button>
+        <button type="button" className="question-nav-secondary shrink-0" onClick={() => { const next = !nosyEnabled; setNosyOverride(next); localStorage.setItem(`ltbu-mode-${app}`, next ? "nosy" : "standard"); if (onNavigate) onNavigate(0, 0); else navigate({ to: app === "romantic" ? "/romantic" : "/friendship", search: { ch: 0, q: 0 } }); }} aria-pressed={nosyEnabled}>{nosyEnabled ? "Switch to Standard Mode" : "Enable Nosy Mode"} ♡</button>
       </section>
       <header className="conversation-heading">
         <div>
