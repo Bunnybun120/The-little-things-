@@ -1973,3 +1973,10 @@ html,body,#root{width:100%;min-width:320px;max-width:100%;margin:0}body{overflow
  .app-frame.editor-shell{padding-bottom:0}
  .app-frame.editor-shell>.app-main-column{min-height:100dvh}
 }
+
+/* In the Creative Studio, its own workroom rail replaces global navigation. */
+.app-frame.editor-shell{grid-template-columns:minmax(0,1fr)}
+.app-frame.editor-shell>.app-main-column{grid-column:1;min-width:0;width:100%}
+.app-frame.editor-shell>.app-main-column>.app-content{width:100%;max-width:none}
+.app-frame.editor-shell .app-bottom-nav{display:none}
+@media(max-width:900px){.app-frame.editor-shell{grid-template-columns:minmax(0,1fr)}}
