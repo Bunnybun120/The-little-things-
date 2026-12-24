@@ -1203,3 +1203,18 @@ html[data-studio-hover="off"] .lift:hover, html[data-studio-hover="off"] :is(a,b
 .app-bottom-nav{display:none}
 @media(max-width:820px){.app-frame{display:block;padding-bottom:76px}.app-sidebar{display:none}.app-topbar{height:56px;padding:0 17px}.app-content{padding:14px 12px 24px}.app-bottom-nav{position:fixed;right:0;bottom:0;left:0;z-index:50;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:8px max(8px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--border);background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(22px)}.app-bottom-nav a{display:flex;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:5px 1px;border-radius:11px;color:var(--muted-foreground);font-size:9px;text-decoration:none}.app-bottom-nav a.is-active{background:var(--secondary);color:var(--primary);font-weight:700}.app-footer{padding:12px}}
 @media(max-width:390px){.app-bottom-nav a{font-size:8px}.app-bottom-nav a svg{width:17px;height:17px}}
+
+
+/* Immersive environments: the same design system, with a distinct mood per core space. */
+.app-content[data-environment="messages"]{--space-accent:var(--petal);background:radial-gradient(ellipse at 8% 0%,color-mix(in srgb,var(--petal) 25%,transparent),transparent 42%),radial-gradient(ellipse at 92% 88%,color-mix(in srgb,var(--lavender) 24%,transparent),transparent 38%)}
+.app-content[data-environment="messages"] .conversation-page{width:min(100%,1080px);margin-inline:auto}
+.app-content[data-environment="messages"] .conversation-heading{padding:clamp(18px,3vw,30px);border:1px solid color-mix(in srgb,var(--petal) 48%,var(--border));border-radius:24px;background:color-mix(in srgb,var(--card) 91%,transparent);box-shadow:var(--shadow-soft)}
+.app-content[data-environment="messages"] .conversation-progress{border-radius:16px;background:color-mix(in srgb,var(--secondary) 65%,transparent);padding:12px}
+.app-content[data-environment="together"]{background:radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--champagne) 30%,transparent),transparent 42%),radial-gradient(ellipse at 0% 100%,color-mix(in srgb,var(--sage) 24%,transparent),transparent 40%)}
+.app-content[data-environment="together"]>section{width:min(100%,1320px);margin-inline:auto}
+.app-content[data-environment="together"]>section>header,.app-content[data-environment="together"]>section>div{min-width:0}
+.app-content[data-environment="play"]{background:radial-gradient(ellipse at 0% 0%,color-mix(in srgb,var(--lavender) 30%,transparent),transparent 42%),radial-gradient(ellipse at 100% 100%,color-mix(in srgb,var(--peach) 26%,transparent),transparent 40%)}
+.app-content[data-environment="play"] .bonus-game-page{width:min(100%,1120px);margin-inline:auto}
+.app-content[data-environment="play"] .bonus-game-page .conversation-heading{border:1px solid color-mix(in srgb,var(--lavender) 55%,var(--border));border-radius:26px;background:color-mix(in srgb,var(--card) 92%,transparent);box-shadow:var(--shadow-soft)}
+@media(max-width:820px){.app-content[data-environment="messages"],.app-content[data-environment="together"],.app-content[data-environment="play"]{padding-inline:10px}.app-content[data-environment="messages"] .conversation-heading{border-radius:18px}}
+@media(prefers-reduced-motion:reduce){.app-content[data-environment] *{scroll-behavior:auto}}
