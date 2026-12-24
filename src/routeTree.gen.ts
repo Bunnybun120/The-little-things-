@@ -22,6 +22,7 @@ import { Route as PreviewRouteImport } from './routes/preview'
 import { Route as FeaturesRouteImport } from './routes/features'
 import { Route as PeopleRouteImport } from './routes/people'
 import { Route as UUsernameRouteImport } from './routes/u.$username'
+import { Route as PlayRouteImport } from './routes/play'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -88,11 +89,17 @@ const UUsernameRoute = UUsernameRouteImport.update({
   path: '/u/$username',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PlayRoute = PlayRouteImport.update({
+  id: '/play',
+  path: '/play',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/features': typeof FeaturesRoute
   '/people': typeof PeopleRoute
   '/u/$username': typeof UUsernameRoute
+  '/play': typeof PlayRoute
   '/': typeof IndexRoute
   '/desk': typeof DeskRoute
   '/bonus-game': typeof BonusGameRoute
@@ -108,6 +115,7 @@ export interface FileRoutesByTo {
   '/features': typeof FeaturesRoute
   '/people': typeof PeopleRoute
   '/u/$username': typeof UUsernameRoute
+  '/play': typeof PlayRoute
   '/bonus-game': typeof BonusGameRoute
   '/': typeof IndexRoute
   '/desk': typeof DeskRoute
@@ -123,6 +131,7 @@ export interface FileRoutesById {
   '/features': typeof FeaturesRoute
   '/people': typeof PeopleRoute
   '/u/$username': typeof UUsernameRoute
+  '/play': typeof PlayRoute
   '/bonus-game': typeof BonusGameRoute
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
@@ -139,11 +148,11 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     '/bonus-game' |
-    '/' | '/desk' | '/friendship' | '/jar' | '/keeps' | '/login' | '/romantic' | '/studio' | '/preview' | '/features' | '/people' | '/u/$username'
+    '/' | '/desk' | '/friendship' | '/jar' | '/keeps' | '/login' | '/romantic' | '/studio' | '/preview' | '/features' | '/people' | '/u/$username' | '/play'
   fileRoutesByTo: FileRoutesByTo
   to:
     '/bonus-game' |
-    '/' | '/desk' | '/friendship' | '/jar' | '/keeps' | '/login' | '/romantic' | '/studio' | '/preview' | '/features' | '/people' | '/u/$username'
+    '/' | '/desk' | '/friendship' | '/jar' | '/keeps' | '/login' | '/romantic' | '/studio' | '/preview' | '/features' | '/people' | '/u/$username' | '/play'
   id:
     | '__root__'
     | '/bonus-game'
@@ -159,6 +168,7 @@ export interface FileRouteTypes {
     | '/features'
     | '/people'
     | '/u/$username'
+    | '/play'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -175,6 +185,7 @@ export interface RootRouteChildren {
   FeaturesRoute: typeof FeaturesRoute
   PeopleRoute: typeof PeopleRoute
   UUsernameRoute: typeof UUsernameRoute
+  PlayRoute: typeof PlayRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -270,6 +281,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UUsernameRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/play': {
+      id: '/play'
+      path: '/play'
+      fullPath: '/play'
+      preLoaderRoute: typeof PlayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -287,6 +305,7 @@ const rootRouteChildren: RootRouteChildren = {
   FeaturesRoute: FeaturesRoute,
   PeopleRoute: PeopleRoute,
   UUsernameRoute: UUsernameRoute,
+  PlayRoute: PlayRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
