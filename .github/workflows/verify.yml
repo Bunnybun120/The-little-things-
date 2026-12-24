@@ -66,5 +66,5 @@ jobs:
             sleep 1
           done
           grep -q "Your little world" /tmp/tlttbu-features.html
-          curl --silent --show-error --fail http://127.0.0.1:3000/preview -o /tmp/tlttbu-legacy-preview.html
+          curl --location --silent --show-error --fail http://127.0.0.1:3000/preview -o /tmp/tlttbu-legacy-preview.html
           grep -q "Your little world" /tmp/tlttbu-legacy-preview.html
