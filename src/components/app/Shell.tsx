@@ -8,7 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 import { settingsQuery } from "@/lib/bank";
 import { applyPageStudioPalette } from "@/lib/theme";
 import { applyStudioElementOverrides, registerStudioElements } from "@/lib/studio-elements";
-import { BookHeart, Compass, Gamepad2, Heart, House, LogOut, Mail, Search, UserRound, WandSparkles } from "lucide-react";
+import { BookHeart, Compass, Gamepad2, Heart, House, LogOut, Mail, Search, UserRound, WandSparkles, MessageCircle, Users, Images, Sparkles, BookOpen, LayoutGrid } from "lucide-react";
 import { toast } from "sonner";
 
 export function Shell({ children }: { children: ReactNode }) {
@@ -136,6 +136,62 @@ export function Shell({ children }: { children: ReactNode }) {
     { to: "/features", label: "Discover", icon: Compass },
     { to: "/keeps", label: "Profile", icon: UserRound, hub: "profile" },
   ];
+
+  // Every non-home environment owns the primary navigation rail. This is
+  // intentionally independent of authentication so visitors get the same IA.
+  type ContextLink = { to: string; label: string; icon: typeof House; search?: Record<string, string> };
+  const context = (() : { title: string; links: ContextLink[] } | null => {
+    if (pathname === "/" || pathname === "/login") return null;
+    if (pathname.startsWith("/studio")) return { title: "CREATIVE STUDIO", links: [
+      {to:"/studio",label:"Studio overview",icon:WandSparkles},
+      {to:"/studio",label:"Page Architect",icon:LayoutGrid},
+      {to:"/studio",label:"Theme Atelier",icon:Sparkles},
+      {to:"/studio",label:"Content Editor",icon:BookOpen},
+      {to:"/studio",label:"Decoration Archive",icon:Images},
+    ]};
+    if (pathname.startsWith("/desk")) return { title:"REPLY DESK", links:[
+      {to:"/desk",label:"Overview",icon:LayoutGrid,search:{tab:"overview"}},
+      {to:"/desk",label:"Romantic replies",icon:Heart,search:{tab:"romantic"}},
+      {to:"/desk",label:"Friendship replies",icon:Users,search:{tab:"friendship"}},
+    ]};
+    if (pathname.startsWith("/romantic") || pathname.startsWith("/friendship") || pathname.startsWith("/messages-preview"))
+      return {title:"MESSAGES",links:[
+        {to:"/romantic",label:"Romantic",icon:Heart,search:{ch:"0",q:"0"}},
+        {to:"/friendship",label:"Friendship",icon:Users},
+        {to:"/messages-preview",label:"Message preview",icon:MessageCircle},
+      ]};
+    if (pathname.startsWith("/keeps") || pathname.startsWith("/jar"))
+      return {title:"OUR SHARED SPACE",links:[
+        {to:"/keeps",label:"Our shared space",icon:BookHeart,search:{tab:"our-world",hub:"scrapbook"}},
+        {to:"/keeps",label:"Profiles",icon:UserRound,search:{tab:"our-world",hub:"profile"}},
+        {to:"/jar",label:"Prompt jar",icon:Sparkles},
+      ]};
+    if (pathname.startsWith("/play") || pathname.startsWith("/bonus-game"))
+      return {title:"PLAY TOGETHER",links:[
+        {to:"/play",label:"Game directory",icon:Gamepad2},
+        {to:"/bonus-game",label:"Bonus game",icon:Sparkles},
+      ]};
+    if (pathname.startsWith("/features") || pathname.startsWith("/people") || pathname.startsWith("/showcase") || pathname.startsWith("/preview"))
+      return {title:"DISCOVER",links:[
+        {to:"/features",label:"Explore features",icon:Compass},
+        {to:"/people",label:"People",icon:Users},
+        {to:"/showcase",label:"Showcase",icon:Images},
+        {to:"/preview",label:"Guest preview",icon:Sparkles},
+      ]};
+    if (pathname.startsWith("/u/"))
+      return {title:"PROFILE",links:[
+        {to:pathname,label:"Profile",icon:UserRound},
+        {to:"/keeps",label:"Shared space",icon:BookHeart,search:{tab:"our-world",hub:"scrapbook"}},
+        {to:"/romantic",label:"Messages",icon:MessageCircle,search:{ch:"0",q:"0"}},
+      ]};
+    return {title:"YOUR SPACE",links:[
+      {to:"/features",label:"Discover",icon:Compass},
+      {to:"/people",label:"People",icon:Users},
+      {to:"/play",label:"Play",icon:Gamepad2},
+      {to:"/keeps",label:"Shared space",icon:BookHeart,search:{tab:"our-world",hub:"scrapbook"}},
+    ]};
+  })();
+  const isContextActive = (item: ContextLink) => item.to === pathname;
   const savedNavOrder = Array.isArray(userProfile.data?.profile?.appNavOrder) ? userProfile.data.profile.appNavOrder as string[] : [];
   const orderedPrimary = [...primary].sort((a,b) => { const ai=savedNavOrder.indexOf(a.label), bi=savedNavOrder.indexOf(b.label); return (ai < 0 ? 99 : ai) - (bi < 0 ? 99 : bi); });
   const isNavActive = (item: NavItem) => {
@@ -147,9 +203,9 @@ export function Shell({ children }: { children: ReactNode }) {
     return pathname.startsWith(item.to);
   };
   return (
-    <div className={`app-frame${isAuthRoute ? " auth-shell" : ""}${pathname.startsWith("/studio") ? " editor-shell" : ""}`}>
+    <div className={`app-frame${isAuthRoute ? " auth-shell" : ""}${context ? " contextual-shell" : ""}`}>
       <div className="app-atmosphere" aria-hidden="true"><span>✧</span><span>✿</span><span>♡</span></div>
-      {!isStudioRoute && <aside className="app-sidebar">
+      {!context && <aside className="app-sidebar">
         <Link to="/" className="app-wordmark"><span className="app-mark">♡</span><span><b>The Little Things</b><small>BETWEEN US</small></span></Link>
         <div className="app-sidebar-label">YOUR LITTLE WORLD</div>
         <nav className="app-nav" aria-label="Main navigation">
@@ -167,6 +223,15 @@ export function Shell({ children }: { children: ReactNode }) {
           {email && <button aria-label="Sign out" title="Sign out" onClick={() => void signOut()}><LogOut size={16}/></button>}
         </div>
       </aside>}
+      {context && <aside className="app-context-sidebar" aria-label={context.title}>
+        <Link to="/" className="app-wordmark"><span className="app-mark">♡</span><span><b>The Little Things</b><small>BETWEEN US</small></span></Link>
+        <div className="app-sidebar-label">{context.title}</div>
+        <nav className="app-nav" aria-label={context.title}>
+          {context.links.map((item,index) => { const Icon=item.icon; const active=isContextActive(item) && (item.search ? Object.entries(item.search).every(([key,value]) => String(routeSearch[key] ?? "") === value) : true); return <Link key={item.label} to={item.to} {...(item.search ? {search:item.search as any} : {})} className={`app-nav-link${active ? " is-active" : ""}`}><Icon size={19}/><span>{item.label}</span>{active && <i/>}</Link>; })}
+        </nav>
+        <div className="app-sidebar-spacer"/>
+        <div className="app-context-account">{email ? <><b>{email}</b><small>Signed in</small></> : <><b>Just looking around?</b><small>Explore public areas freely.</small><Link to="/login">Sign in or create an account</Link></>}</div>
+      </aside>}
       <div className="app-main-column">
         <header className="app-topbar">
           <div className="app-breadcrumb"><span>THE LITTLE THINGS</span><b>/</b><strong>{orderedPrimary.find(isNavActive)?.label ?? (pathname.startsWith("/people") ? "Discover people" : "Your space")}</strong></div>
@@ -175,7 +240,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <main className={`app-content${pathname === "/" ? " app-content--home" : " app-content--extended"}`} data-environment={environment} data-route={pathname}>{pathname === "/" ? children : <div className="extended-page-frame">{children}</div>}</main>
         <footer className="app-footer">made of small things &amp; a lot of heart <span>♡</span></footer>
       </div>
-      {!isStudioRoute && <nav className="app-bottom-nav" aria-label="Main navigation">
+      {!context && <nav className="app-bottom-nav" aria-label="Main navigation">
         {primary.map((item) => {
           const Icon=item.icon;
           const active=isNavActive(item);
