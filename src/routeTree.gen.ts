@@ -23,6 +23,8 @@ import { Route as FeaturesRouteImport } from './routes/features'
 import { Route as PeopleRouteImport } from './routes/people'
 import { Route as UUsernameRouteImport } from './routes/u.$username'
 import { Route as PlayRouteImport } from './routes/play'
+import { Route as ShowcaseRouteImport } from './routes/showcase'
+import { Route as MessagesPreviewRouteImport } from './routes/messages-preview'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -94,6 +96,16 @@ const PlayRoute = PlayRouteImport.update({
   path: '/play',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ShowcaseRoute = ShowcaseRouteImport.update({
+  id: '/showcase',
+  path: '/showcase',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MessagesPreviewRoute = MessagesPreviewRouteImport.update({
+  id: '/messages-preview',
+  path: '/messages-preview',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/features': typeof FeaturesRoute
@@ -110,6 +122,8 @@ export interface FileRoutesByFullPath {
   '/romantic': typeof RomanticRoute
   '/studio': typeof StudioRoute
   '/preview': typeof PreviewRoute
+  '/showcase': typeof ShowcaseRoute
+  '/messages-preview': typeof MessagesPreviewRoute
 }
 export interface FileRoutesByTo {
   '/features': typeof FeaturesRoute
@@ -126,6 +140,8 @@ export interface FileRoutesByTo {
   '/romantic': typeof RomanticRoute
   '/studio': typeof StudioRoute
   '/preview': typeof PreviewRoute
+  '/showcase': typeof ShowcaseRoute
+  '/messages-preview': typeof MessagesPreviewRoute
 }
 export interface FileRoutesById {
   '/features': typeof FeaturesRoute
@@ -143,6 +159,8 @@ export interface FileRoutesById {
   '/romantic': typeof RomanticRoute
   '/studio': typeof StudioRoute
   '/preview': typeof PreviewRoute
+  '/showcase': typeof ShowcaseRoute
+  '/messages-preview': typeof MessagesPreviewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -169,6 +187,8 @@ export interface FileRouteTypes {
     | '/people'
     | '/u/$username'
     | '/play'
+    | '/showcase'
+    | '/messages-preview'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -186,6 +206,8 @@ export interface RootRouteChildren {
   PeopleRoute: typeof PeopleRoute
   UUsernameRoute: typeof UUsernameRoute
   PlayRoute: typeof PlayRoute
+  ShowcaseRoute: typeof ShowcaseRoute
+  MessagesPreviewRoute: typeof MessagesPreviewRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -288,6 +310,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlayRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/showcase': {
+      id: '/showcase'
+      path: '/showcase'
+      fullPath: '/showcase'
+      preLoaderRoute: typeof ShowcaseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/messages-preview': {
+      id: '/messages-preview'
+      path: '/messages-preview'
+      fullPath: '/messages-preview'
+      preLoaderRoute: typeof MessagesPreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -306,6 +342,8 @@ const rootRouteChildren: RootRouteChildren = {
   PeopleRoute: PeopleRoute,
   UUsernameRoute: UUsernameRoute,
   PlayRoute: PlayRoute,
+  ShowcaseRoute: ShowcaseRoute,
+  MessagesPreviewRoute: MessagesPreviewRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
