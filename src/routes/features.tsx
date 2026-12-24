@@ -63,7 +63,7 @@ function FeatureDirectory() {
       {userId && <div className="mt-5 flex flex-wrap gap-2"><span className="rounded-full bg-white/80 px-3 py-2 text-sm">Your profile is the starting point</span><span className="rounded-full bg-white/80 px-3 py-2 text-sm">Private by default</span><span className="rounded-full bg-white/80 px-3 py-2 text-sm">Phone · iPad · desktop</span></div>}
     </header>
     <section className="rounded-2xl border bg-card p-4 md:p-5">
-      <label className="flex items-center gap-3 rounded-xl border bg-background px-3"><Search size={18} className="text-muted-foreground"/><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Find something…" className="min-h-12 w-full bg-transparent outline-none"/></label>
+      {group !== "Conversations" && <label className="flex items-center gap-3 rounded-xl border bg-background px-3"><Search size={18} className="text-muted-foreground"/><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Find something…" className="min-h-12 w-full bg-transparent outline-none"/></label>}
       <div className="mt-4 flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Your feature sections">
         {groups.map((item) => { const Icon = item.icon; return <button key={item.name} role="tab" aria-selected={group === item.name} onClick={() => setGroup(item.name)} className={`flex shrink-0 items-center gap-2 rounded-full border px-4 py-2.5 text-sm transition ${group === item.name ? "border-rose-400 bg-rose-100 text-rose-950" : "bg-background hover:bg-rose-50"}`}><Icon size={15}/>{item.name}</button>; })}
       </div>
