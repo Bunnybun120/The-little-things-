@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Activity, ArrowRight, AudioLines, Check, ChevronLeft, ChevronRight, Eye, Filter, Grid2X2, Image, LayoutDashboard, Layers, LockKeyhole, MessageCircle, Monitor, MoreHorizontal, Palette, Play, Plus, Search, Settings2, ShieldCheck, Smartphone, Sparkles, Tablet, Undo2, Upload, X } from "lucide-react";
+import { Activity, ArrowRight, AudioLines, Check, ChevronLeft, ChevronRight, ChevronDown, Eye, Filter, Grid2X2, Image, LayoutDashboard, Layers, LockKeyhole, MessageCircle, Monitor, MoreHorizontal, Palette, Play, Plus, Search, Settings2, ShieldCheck, Smartphone, Sparkles, Tablet, Undo2, Upload, X } from "lucide-react";
 
 const rooms = [
 ["overview","Studio overview","Your creative control centre, recent work, drafts and release readiness.","dashboard"],
