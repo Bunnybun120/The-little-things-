@@ -1241,3 +1241,13 @@ html[data-studio-hover="off"] .lift:hover, html[data-studio-hover="off"] :is(a,b
 .conversation-switcher a{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:8px 16px;border-radius:999px;color:var(--muted-foreground);font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap}
 .conversation-switcher a.is-active{background:var(--primary);color:var(--primary-foreground);box-shadow:0 4px 12px color-mix(in srgb,var(--primary) 18%,transparent)}
 @media(max-width:820px){.together-space-nav{top:62px;margin-inline:-2px;border-radius:14px}.together-space-nav button{padding:8px 12px;font-size:11px}.conversation-switcher{width:100%}.conversation-switcher a{flex:1;padding-inline:9px}}
+
+
+.play-hub{position:relative;isolation:isolate}
+.play-hub-hero{position:relative;box-shadow:var(--shadow-soft)}
+.play-hub-doodle{display:grid;width:84px;height:84px;place-items:center;border:1px solid color-mix(in srgb,var(--gold) 55%,var(--border));border-radius:50%;background:color-mix(in srgb,var(--lavender) 50%,var(--card));color:var(--primary);font:54px var(--ff-serif);transform:rotate(9deg)}
+.play-activity-card:nth-child(1){border-color:color-mix(in srgb,var(--petal) 50%,var(--border));background:linear-gradient(145deg,color-mix(in srgb,var(--petal) 16%,var(--card)),var(--card) 58%)}
+.play-activity-card:nth-child(2){border-color:color-mix(in srgb,var(--gold) 42%,var(--border));background:linear-gradient(145deg,color-mix(in srgb,var(--champagne) 22%,var(--card)),var(--card) 58%)}
+.play-activity-card:nth-child(3){border-color:color-mix(in srgb,var(--lavender) 58%,var(--border));background:linear-gradient(145deg,color-mix(in srgb,var(--lavender) 28%,var(--card)),var(--card) 58%)}
+.play-activity-card:nth-child(4){border-color:color-mix(in srgb,var(--sage) 55%,var(--border));background:linear-gradient(145deg,color-mix(in srgb,var(--sage) 22%,var(--card)),var(--card) 58%)}
+@media(max-width:640px){.play-hub-doodle{width:55px;height:55px;font-size:36px}.play-activity-card{min-height:205px}}
