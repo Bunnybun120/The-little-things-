@@ -60,6 +60,7 @@ export function CreativeStudio({ room }: { room: string }) {
   const [loaded, setLoaded] = useState(false);
   const [viewport, setViewport] = useState<"desktop" | "tablet" | "mobile">("desktop");
   const [revisionName, setRevisionName] = useState("");
+  const [roomSearch, setRoomSearch] = useState("");
   const [draftStatus, setDraftStatus] = useState<"idle" | "unsaved" | "saving" | "saved" | "error">("idle");
   const [draftSavedAt, setDraftSavedAt] = useState<string | null>(null);
   const [publishedAt, setPublishedAt] = useState<string | null>(null);
@@ -70,6 +71,8 @@ export function CreativeStudio({ room }: { room: string }) {
   designRef.current = design;
   const draftQueue = useRef<Promise<void>>(Promise.resolve());
   const activeRoom = ROOMS.some((r) => r.id === room) ? room : "overview";
+  const normalizedRoomSearch = roomSearch.trim().toLocaleLowerCase();
+  const visibleRooms = ROOMS.filter((item) => !normalizedRoomSearch || [item.label, item.note, item.group, item.id].join(" ").toLocaleLowerCase().includes(normalizedRoomSearch));
   useUnsavedChangesWarning(draftStatus === "unsaved" || draftStatus === "saving" || draftStatus === "error");
 
   const designQuery = useQuery({
@@ -260,7 +263,7 @@ export function CreativeStudio({ room }: { room: string }) {
         <details className="studio-mobile-rooms">
           <summary><span>Open a studio room</span><b>{active.label}</b></summary>
           <div>
-            {ROOMS.map((item) => {
+            {visibleRooms.map((item) => {
               const Icon = item.icon;
               return <Link key={item.id} to="/studio" search={{ room: item.id }} onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")}><Icon size={16} /><span>{item.label}</span></Link>;
             })}
@@ -268,8 +271,10 @@ export function CreativeStudio({ room }: { room: string }) {
         </details>
         <aside className="studio-rail">
           <div className="studio-rail-intro"><span>✿</span><b>Your rooms</b><small>A place for every little detail</small></div>
-          {(["THE STUDIO", "DESIGN ROOMS", "CONTENT & REPLIES", "SITE CARE"] as const).map((group) => (
-            <div className="studio-room-group" key={group}><div className="studio-room-heading">{group}</div>{ROOMS.filter((r) => r.group === group).map((r) => {
+          <label className="studio-room-search"><Search size={16}/><input value={roomSearch} onChange={(event)=>setRoomSearch(event.target.value)} placeholder="Find an editor…" aria-label="Search Creative Studio editors"/>{roomSearch && <button type="button" onClick={()=>setRoomSearch("")} aria-label="Clear editor search">×</button>}</label>
+          <div className="studio-room-search-count">{visibleRooms.length} of {ROOMS.length} workrooms</div>
+          {(["THE STUDIO", "DESIGN ROOMS", "CONTENT & REPLIES", "SITE CARE"] as const).filter((group) => visibleRooms.some((r) => r.group === group)).map((group) => (
+            <div className="studio-room-group" key={group}><div className="studio-room-heading">{group}</div>{visibleRooms.filter((r) => r.group === group).map((r) => {
               const Icon = r.icon;
               return <Link key={r.id} to="/studio" search={{ room: r.id }} className={`studio-room-link ${activeRoom === r.id ? "active" : ""}`}><Icon size={16} /><span><b>{r.label}</b><small>{r.note}</small></span>{activeRoom === r.id && <ChevronRight size={15} />}</Link>;
             })}</div>
