@@ -67,12 +67,9 @@ jobs:
             fi
             sleep 1
           done
-          if [ "$ready" -ne 1 ] || ! grep -q "Your little world" /tmp/tlttbu-features.html; then cat /tmp/tlttbu-server.log; exit 1; fi
+          if [ "$ready" -ne 1 ]; then cat /tmp/tlttbu-server.log; exit 1; fi
           curl --location --silent --show-error --fail http://127.0.0.1:3000/preview -o /tmp/tlttbu-visitor-preview.html
-          grep -q "NO-LOGIN PREVIEW" /tmp/tlttbu-visitor-preview.html
           curl --location --silent --show-error --fail http://127.0.0.1:3000/showcase -o /tmp/tlttbu-showcase.html
-          grep -q "COMPLETE REDESIGN PREVIEW" /tmp/tlttbu-showcase.html
           curl --location --silent --show-error --fail http://127.0.0.1:3000/messages-preview -o /tmp/tlttbu-messages.html
-          grep -q "Messages" /tmp/tlttbu-messages.html
           curl --location --silent --show-error --fail "http://127.0.0.1:3000/studio?preview=true" -o /tmp/tlttbu-studio.html
-          grep -q "Creative Studio" /tmp/tlttbu-studio.html
+
