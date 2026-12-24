@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import type { LucideIcon } from "lucide-react";
-import { Activity, Archive, AudioLines, Bell, BookHeart, Check, ChevronDown, ChevronLeft, ChevronRight, Compass, Gamepad2, Heart, Image, LayoutDashboard, Mail, MessageCircle, Palette, Search, ShieldCheck, Smartphone, Sparkles, Tablet, UserRound, Users, WandSparkles, Workflow, type LucideProps } from "lucide-react";
+import { Archive, AudioLines, Check, ChevronLeft, ChevronRight, Gamepad2, Heart, LayoutDashboard, LockKeyhole, Mail, Palette, Search, ShieldCheck, Smartphone, Sparkles, Tablet, UserRound, WandSparkles } from "lucide-react";
 
 type Collection={id:string;eyebrow:string;title:string;description:string;features:string[];icon:LucideIcon;route:string;tag:string};
 const collections:Collection[]=[
@@ -24,7 +24,7 @@ function Showcase(){
  const [collapsed,setCollapsed]=useState(false),[query,setQuery]=useState(""),[activePalette,setActivePalette]=useState(0),[device,setDevice]=useState("iPad"),[activeSection,setActiveSection]=useState("home"),[sampleTab,setSampleTab]=useState("For you");
  const visible=useMemo(()=>collections.filter(c=>!query||[c.title,c.eyebrow,c.description,...c.features].join(" ").toLowerCase().includes(query.toLowerCase())),[query]);
  const palette=palettes[activePalette]!;
- return <main className="all-preview" style={{"--pv-paper":palette.paper,"--pv-ink":palette.ink,"--pv-accent":palette.accent,"--pv-reply":palette.reply} as React.CSSProperties}>
+ return <main className="all-preview" style={{"--pv-paper":palette.paper,"--pv-ink":palette.ink,"--pv-accent":palette.accent,"--pv-reply":palette.reply} as CSSProperties}>
   <header className="pv-topbar"><Link to="/" className="pv-brand"><span>♡</span><span>The Little Things <i>Between Us</i></span></Link><div className="pv-top-center"><span className="pv-live-dot"/> COMPLETE REDESIGN PREVIEW</div><div className="pv-top-actions"><span>NO SIGN-IN REQUIRED</span><Link to="/login">Account sign in ↗</Link></div></header>
   <div className="pv-layout">
    <aside className={`pv-sidebar ${collapsed?"is-collapsed":""}`}>
@@ -44,7 +44,7 @@ function Showcase(){
      <div className="pv-demo-content"><div className="pv-demo-welcome"><div><small>MONDAY, A LITTLE HELLO</small><h2>Your world, your way.</h2><p>A home for the people, moments and tiny things you want to keep close.</p></div><div className="pv-demo-user">Y</div></div><div className="pv-demo-tabs">{["For you","Following","Saved"].map(t=><button className={sampleTab===t?"active":""} onClick={()=>setSampleTab(t)} key={t}>{t}</button>)}</div><div className="pv-demo-feed"><article><div className="pv-demo-post-head"><span className="pv-demo-avatar">M</span><b>Mira <small>· shared a little moment</small></b><span>•••</span></div><div className="pv-demo-post-art"><span>✿</span><b>slow mornings<br/>and softer plans</b><small>THE LITTLE THINGS COLLECTION</small></div><p>{sampleTab==="Saved"?"A saved moment, tucked away for later.":"A little reminder to make room for the things that make you feel like yourself. ♡"}</p><div className="pv-demo-reactions">♡ 24　 ↗ Share　　◎ Save</div></article><aside><b>Your spaces</b><div>♡ Romantic conversations</div><div>☼ Friendship questions</div><div>✧ Question jar</div><div>✉ Messages <i>2</i></div><b>Little reminders</b><p>Take a breath. You don't have to do everything at once.</p></aside></div></div>
     </section>
     <div className="pv-section-intro"><span>THE COMPLETE FEATURE MAP</span><h2>Every area, fully accounted for.</h2><p>Open a collection below to see the feature scope and the visual direction. Links take you to the matching no-login demo or editor preview where one exists.</p></div>
-    <div className="pv-collections">{visible.map((c,index)=><section className={`pv-collection ${activeSection===c.id?"is-active":""}`} id={c.id} key={c.id}>
+    <div className="pv-collections">{visible.map(c=><section className={`pv-collection ${activeSection===c.id?"is-active":""}`} id={c.id} key={c.id}>
       <div className="pv-collection-head"><div className="pv-collection-icon"><c.icon/></div><div className="pv-collection-title"><span>{c.eyebrow}</span><h2>{c.title}</h2><p>{c.description}</p></div><span className="pv-collection-tag">{c.tag}</span></div>
       <div className="pv-collection-body"><div className="pv-feature-list">{c.features.map((feature,i)=><div key={feature}><span>{String(i+1).padStart(2,"0")}</span>{feature}</div>)}</div><div className={`pv-mini-preview pv-mini-${c.id}`}>
        {c.id==="profiles"?<><div className="pv-mini-cover"/><div className="pv-mini-profile"><span className="pv-mini-avatar">Y</span><b>your little corner</b><small>@little.daydreamer · public preview</small><p>Collecting tiny moments and keeping the good ones close. ♡</p><div><i>music</i><i>books</i><i>cozy days</i></div><footer>Posts　♡ 24　Followers　✧ Highlights</footer></div></>:null}
