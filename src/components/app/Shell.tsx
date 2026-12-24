@@ -17,7 +17,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const routeSearch = useRouterState({ select: (s) => s.location.search as Record<string, string | undefined> });
   const isAuthRoute = pathname === "/login";
-  const environment = pathname.startsWith("/romantic") || pathname.startsWith("/friendship") ? "messages" : pathname.startsWith("/keeps") ? "together" : pathname.startsWith("/bonus-game") ? "play" : "default";
+  const environment = pathname.startsWith("/romantic") || pathname.startsWith("/friendship") ? "messages" : pathname.startsWith("/keeps") ? "together" : pathname.startsWith("/bonus-game") || pathname.startsWith("/play") ? "play" : "default";
   const activeHub = routeSearch["hub"] ?? "profile";
   const signOut = async () => {
     try {
@@ -63,7 +63,7 @@ export function Shell({ children }: { children: ReactNode }) {
   }, [userProfile.data?.profile]);
   useEffect(() => {
     const design = siteSettings.data?.studio_design;
-    const page = pathname.startsWith("/romantic") ? "romantic" : pathname.startsWith("/friendship") ? "friendship" : pathname.startsWith("/jar") ? "jar" : pathname.startsWith("/bonus-game") ? "bonus" : "home";
+    const page = pathname.startsWith("/romantic") ? "romantic" : pathname.startsWith("/friendship") ? "friendship" : pathname.startsWith("/jar") ? "jar" : pathname.startsWith("/bonus-game") || pathname.startsWith("/play") ? "bonus" : "home";
     applyPageStudioPalette(design, page);
   }, [pathname, siteSettings.data?.studio_design]);
   useEffect(() => {
@@ -130,7 +130,7 @@ export function Shell({ children }: { children: ReactNode }) {
     { to: "/", label: "Home", icon: House, exact: true },
     { to: "/romantic", label: "Messages", icon: Heart },
     { to: "/keeps", label: "Together", icon: BookHeart, hub: "scrapbook" },
-    { to: "/bonus-game", label: "Play", icon: Gamepad2 },
+    { to: "/play", label: "Play", icon: Gamepad2 },
     { to: "/features", label: "Discover", icon: Compass },
     { to: "/keeps", label: "Profile", icon: UserRound, hub: "profile" },
   ];
