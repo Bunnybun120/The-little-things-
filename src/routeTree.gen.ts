@@ -170,7 +170,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     '/bonus-game' |
-    '/' | '/desk' | '/friendship' | '/jar' | '/keeps' | '/login' | '/romantic' | '/studio' | '/preview' | '/features' | '/people' | '/u/$username' | '/play'
+    '/' | '/desk' | '/friendship' | '/jar' | '/keeps' | '/login' | '/romantic' | '/studio' | '/preview' | '/features' | '/people' | '/u/$username' | '/play' | '/showcase' | '/messages-preview'
   id:
     | '__root__'
     | '/bonus-game'
