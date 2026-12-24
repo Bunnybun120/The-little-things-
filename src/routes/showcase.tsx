@@ -10,7 +10,7 @@ const areas = [
  {group:"CREATIVE STUDIO",items:[["studio","Studio overview","A preview of the owner creative workspace.",WandSparkles,"/studio?preview=true"],["rooms","All editor rooms","Explore every planned editor workroom.",LayoutDashboard,"/studio?preview=true"]]}
 ] as const;
 
-export const Route = createFileRoute("/showcase")({head:()=>({meta:[{title:"Explore the redesign · The Little Things Between Us"},{name:"description",content:"Explore the complete visitor experience and Creative Studio previews without signing in."},{name:"robots",content:"noindex"}]}),component:Showcase});
+export const Route = createFileRoute("/showcase" as never)({head:()=>({meta:[{title:"Explore the redesign · The Little Things Between Us"},{name:"description",content:"Explore the complete visitor experience and Creative Studio previews without signing in."},{name:"robots",content:"noindex"}]}),component:Showcase});
 function Showcase(){
  const [collapsed,setCollapsed]=useState(false); const [query,setQuery]=useState("");
  const visible=useMemo(()=>areas.map(g=>({...g,items:g.items.filter(x=>!query||x[1].toLowerCase().includes(query.toLowerCase())||x[2].toLowerCase().includes(query.toLowerCase()))})).filter(g=>g.items.length),[query]);
