@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Heart, Users, Gamepad2, Palette, CalendarDays, LockKeyhole, Mail, Sparkles, BookHeart, UserRound, MessageCircleHeart, WandSparkles } from "lucide-react";
 
@@ -79,6 +79,11 @@ function Preview() {
       <h1 className="mt-2 font-serif text-4xl leading-tight text-rose-950 md:text-6xl">The Little Things<br/><em>Between Us</em> ♡</h1>
       <p className="mt-4 max-w-2xl leading-7 text-slate-700">Explore the expanded rooms, try sample interactions, and see how the pieces fit together. No account needed, and nothing here touches real saved information.</p>
       <div className="mt-6 flex flex-wrap gap-2"><span className="rounded-full bg-white px-3 py-2 text-sm">{total} feature ideas</span><span className="rounded-full bg-white px-3 py-2 text-sm">6 collections</span><span className="rounded-full bg-white px-3 py-2 text-sm">Phone · iPad · desktop</span></div>
+      <div className="preview-deep-links" aria-label="Explore full previews">
+        <Link to="/studio" search={{room:"overview",preview:true}}>Explore all 35 Studio workrooms <WandSparkles size={15}/></Link>
+        <Link to="/messages-preview">Explore the full messages experience <Mail size={15}/></Link>
+        <Link to="/showcase">Explore the redesigned app directory <Sparkles size={15}/></Link>
+      </div>
     </header>
 
     <nav className="flex gap-2 overflow-x-auto pb-2" aria-label="Preview rooms">{tabs.map(([id,label])=><button key={id} onClick={()=>setTab(id)} className={`shrink-0 rounded-full border px-4 py-2 text-sm transition ${tab===id?"border-rose-500 bg-rose-100 text-rose-950":"bg-card hover:bg-rose-50"}`}>{label}</button>)}</nav>
