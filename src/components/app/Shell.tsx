@@ -89,7 +89,8 @@ export function Shell({ children }: { children: ReactNode }) {
     };
   }, [pathname, siteSettings.data?.studio_design]);
 
-  const primary = [
+  type NavItem = { to: string; label: string; icon: typeof House; exact?: boolean; hub?: string };
+  const primary: NavItem[] = [
     { to: "/", label: "Home", icon: House, exact: true },
     { to: "/romantic", label: "Messages", icon: Heart },
     { to: "/keeps", label: "Together", icon: BookHeart, hub: "scrapbook" },
@@ -106,7 +107,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <nav className="app-nav" aria-label="Main navigation">
           {primary.map((item) => {
             const Icon=item.icon;
-            const active=item.exact ? pathname === item.to : item.to === "/keeps" ? pathname.startsWith("/keeps") && routeSearch.hub === item.hub : pathname.startsWith(item.to);
+            const active=item.exact ? pathname === item.to : item.to === "/keeps" ? pathname.startsWith("/keeps") && routeSearch["hub"] === item.hub : pathname.startsWith(item.to);
             return <Link key={item.label} to={item.to} {...(item.to === "/romantic" ? {search:{ch:0,q:0}} : item.hub ? {search:{tab:"our-world",hub:item.hub}} : {})} className={`app-nav-link${active ? " is-active" : ""}`}><Icon size={19}/><span>{item.label}</span>{active && <i/>}</Link>;
           })}
         </nav>
