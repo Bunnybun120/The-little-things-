@@ -26,7 +26,7 @@ function Showcase(){
  const palette=palettes[activePalette]!;
  return <main className="all-preview" style={{"--pv-paper":palette.paper,"--pv-ink":palette.ink,"--pv-accent":palette.accent,"--pv-reply":palette.reply} as CSSProperties}>
   <header className="pv-topbar"><Link to="/" className="pv-brand"><span>♡</span><span>The Little Things <i>Between Us</i></span></Link><div className="pv-top-center"><span className="pv-live-dot"/> COMPLETE REDESIGN PREVIEW</div><div className="pv-top-actions"><span>NO SIGN-IN REQUIRED</span><Link to="/login">Account sign in ↗</Link></div></header>
-  <div className="pv-layout">
+  <div className={`pv-layout ${collapsed?"directory-collapsed":""}`}>
    <aside className={`pv-sidebar ${collapsed?"is-collapsed":""}`}>
     <div className="pv-side-head"><div><b>Explore the little world</b><small>Every feature, one place</small></div><button onClick={()=>setCollapsed(v=>!v)} aria-label="Toggle directory">{collapsed?<ChevronRight/>:<ChevronLeft/>}</button></div>
     {!collapsed&&<label className="pv-search"><Search/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search every feature…"/></label>}
