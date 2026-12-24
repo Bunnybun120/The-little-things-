@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { Search, Heart, Users, Gamepad2, UserRound, CalendarDays, BookHeart, Sparkles, ArrowUpRight, LockKeyhole } from "lucide-react";
 import { useAuth } from "@/lib/auth";
+import { Conversation } from "@/components/app/Conversation";
 
 type Feature = { name: string; group: string; description: string; label: string; tab: string; hub?: string; publicTo?: "/romantic" | "/friendship" | "/jar" | "/bonus-game" };
 
@@ -9,9 +10,6 @@ const features: Feature[] = [
   { name: "Your profile", group: "My profile", description: "Add your name, photo, favourites, personality, preferences and the little details that make you you.", label: "Open profile", tab: "our-world", hub: "profile" },
   { name: "Your preferences & boundaries", group: "My profile", description: "Choose what matters to you, what feels comfortable, and what stays private.", label: "Edit preferences", tab: "our-world", hub: "profile" },
   { name: "Your personal portrait", group: "My profile", description: "Bring the answers you choose to share together into a small portrait of you.", label: "View portrait", tab: "our-world", hub: "profile" },
-  { name: "Romantic conversations", group: "Conversations", description: "Explore attraction, affection, values, the future and the details that make people click.", label: "Start talking", tab: "", publicTo: "/romantic" },
-  { name: "Friendship conversations", group: "Conversations", description: "Get to know someone through personality, everyday life, friendship and shared interests.", label: "Start as friends", tab: "", publicTo: "/friendship" },
-  { name: "Follow-up questions", group: "Conversations", description: "Keep a good conversation moving with thoughtful prompts and written replies.", label: "Open conversations", tab: "", publicTo: "/romantic" },
   { name: "Daily question", group: "Together", description: "Answer a shared prompt and choose whether your answer is private or shared.", label: "Today's question", tab: "our-world", hub: "daily" },
   { name: "Compatibility insights", group: "Together", description: "Compare the details both people choose to share. Differences are conversation starters, not scores.", label: "Explore insights", tab: "our-world", hub: "insights" },
   { name: "Shared calendar", group: "Together", description: "Remember birthdays, anniversaries, milestones and little plans.", label: "Open calendar", tab: "our-world", hub: "calendar" },
@@ -50,6 +48,8 @@ function FeatureDirectory() {
   const { userId } = useAuth();
   const [query, setQuery] = useState("");
   const [group, setGroup] = useState<(typeof groups)[number]["name"]>("My profile");
+  const [conversationApp, setConversationApp] = useState<"romantic" | "friendship">("romantic");
+  const [conversationPosition, setConversationPosition] = useState({ chapter: 0, question: 0 });
   const visible = useMemo(() => features.filter((feature) =>
     feature.group === group && (feature.name + " " + feature.description).toLowerCase().includes(query.trim().toLowerCase())
   ), [group, query]);
@@ -70,7 +70,14 @@ function FeatureDirectory() {
     </section>
     <section className="space-y-3">
       <div><p className="font-hand text-rose-700">{groups.find(item => item.name === group)?.note}</p><h2 className="font-serif text-2xl">{group}</h2></div>
-      <div className="grid gap-3 md:grid-cols-2">
+      {group === "Conversations" ? <div className="space-y-4 rounded-2xl border bg-card p-4 md:p-6">
+        <div><p className="text-sm text-muted-foreground">Choose how you'd like to get to know someone. Both conversations stay inside this tab, and your place is remembered as you move through the questions.</p></div>
+        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Conversation type">
+          <button role="tab" aria-selected={conversationApp === "romantic"} onClick={() => { setConversationApp("romantic"); setConversationPosition({ chapter: 0, question: 0 }); }} className={`rounded-full border px-4 py-2 text-sm ${conversationApp === "romantic" ? "border-rose-400 bg-rose-100 text-rose-950" : "bg-background"}`}>♡ Maybe-more</button>
+          <button role="tab" aria-selected={conversationApp === "friendship"} onClick={() => { setConversationApp("friendship"); setConversationPosition({ chapter: 0, question: 0 }); }} className={`rounded-full border px-4 py-2 text-sm ${conversationApp === "friendship" ? "border-rose-400 bg-rose-100 text-rose-950" : "bg-background"}`}>✿ Friends first</button>
+        </div>
+        <Conversation key={conversationApp} app={conversationApp} ch={conversationPosition.chapter} q={conversationPosition.question} onNavigate={(chapter, question) => setConversationPosition({ chapter, question })}/>
+      </div> : <div className="grid gap-3 md:grid-cols-2">
         {visible.map((feature) => <article key={feature.name} className="rounded-2xl border bg-card p-4 transition hover:-translate-y-0.5 hover:shadow-sm">
           <h3 className="font-semibold">{feature.name}</h3>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">{feature.description}</p>
@@ -80,8 +87,8 @@ function FeatureDirectory() {
               : <Link to="/login" className="inline-flex items-center gap-1 text-sm font-semibold text-rose-800 hover:underline"><LockKeyhole size={13}/> Sign in to use this <ArrowUpRight size={14}/></Link>}
           </div>
         </article>)}
-      </div>
-      {!visible.length && <p className="rounded-2xl border bg-card p-8 text-center text-muted-foreground">Nothing matches that search yet. Try another little phrase. ♡</p>}
+      </div>}
+      {group !== "Conversations" && !visible.length && <p className="rounded-2xl border bg-card p-8 text-center text-muted-foreground">Nothing matches that search yet. Try another little phrase. ♡</p>}
     </section>
     {userId && <div className="rounded-2xl border border-rose-200/70 bg-rose-50/60 p-4 text-sm leading-6 text-rose-950">A shared space becomes available after another person accepts your connection. Until then, your profile, private answers and personal keepsakes are still yours to use.</div>}
   </main>;
