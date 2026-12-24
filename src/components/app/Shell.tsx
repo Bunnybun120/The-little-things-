@@ -171,7 +171,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <div className="app-breadcrumb"><span>THE LITTLE THINGS</span><b>/</b><strong>{orderedPrimary.find(isNavActive)?.label ?? (pathname.startsWith("/people") ? "Discover people" : "Your space")}</strong></div>
           <div className="app-top-actions"><Link to="/features" aria-label="Discover" title="Discover"><Search size={18}/></Link><Link to="/keeps" aria-label="Your profile" title="Your profile"><UserRound size={18}/></Link></div>
         </header>
-        <main className={`app-content${pathname === "/" ? " app-content--home" : " app-content--extended"}`} data-environment={environment} data-route={pathname}>{children}</main>
+        <main className={`app-content${pathname === "/" ? " app-content--home" : " app-content--extended"}`} data-environment={environment} data-route={pathname}>{pathname === "/" ? children : <div className="extended-page-frame">{children}</div>}</main>
         <footer className="app-footer">made of small things &amp; a lot of heart <span>♡</span></footer>
       </div>
       <nav className="app-bottom-nav" aria-label="Main navigation">
