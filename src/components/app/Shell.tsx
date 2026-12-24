@@ -7,7 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { settingsQuery } from "@/lib/bank";
 import { applyPageStudioPalette } from "@/lib/theme";
 import { applyStudioElementOverrides, registerStudioElements } from "@/lib/studio-elements";
-import { BookHeart, Flower2, Gamepad2, Heart, House, Mail, Sparkles, WandSparkles } from "lucide-react";
+import { BookHeart, Compass, Gamepad2, Heart, House, LogOut, Mail, Search, UserRound, WandSparkles } from "lucide-react";
 import { toast } from "sonner";
 
 const correspondence = [
@@ -97,123 +97,50 @@ export function Shell({ children }: { children: ReactNode }) {
       });
     });
     observer.observe(document.body, { childList: true, subtree: true });
-    return () => {
-      observer.disconnect();
-      if (frame) window.cancelAnimationFrame(frame);
-    };
-  }, [pathname, siteSettings.data?.studio_design]);
-
+    const primary = [
+    { to: "/", label: "Home", icon: House, exact: true },
+    { to: "/romantic", label: "Messages", icon: Heart },
+    { to: "/keeps", label: "Together", icon: BookHeart },
+    { to: "/bonus-game", label: "Play", icon: Gamepad2 },
+    { to: "/features", label: "Discover", icon: Compass },
+    { to: "/keeps", label: "Profile", icon: UserRound },
+  ] as const;
   return (
-    <div className={`house-shell${isAuthRoute ? " auth-shell" : ""}`}>
-      <div className="house-atmosphere" aria-hidden="true">
-        <span className="atmosphere-sparkle sparkle-one">✧</span>
-        <span className="atmosphere-sparkle sparkle-two">✦</span>
-        <span className="atmosphere-flower flower-one">❀</span>
-        <span className="atmosphere-flower flower-two">✿</span>
-      </div>
-
-      <aside className="house-sidebar">
-        <Link to="/" className="house-brand" aria-label="The Little Things Between Us — home">
-          <span className="brand-seal">♡</span>
-          <span className="brand-name">The Little Things<br />Between Us</span>
-          <span className="brand-caption">a collection of little conversations</span>
-        </Link>
-
-        <div className="sidebar-note">
-          <span className="note-pin">✦</span>
-          <p>Come in, get comfortable.<br />There's no such thing as<br />an answer that's too long.</p>
-          <span className="note-signature">— with love, always</span>
-        </div>
-
-        <div className="nav-heading"><span>01</span> The correspondence</div>
-        <nav className="house-nav" aria-label="The correspondence">
-          {correspondence.map((item) => {
-            const Icon = item.icon;
-            const active = item.to === "/" ? pathname === "/" : pathname.startsWith(item.to);
-            const customLabel = item.to === "/" ? labels?.home : item.to === "/romantic" ? labels?.romantic : item.to === "/friendship" ? labels?.friendship : undefined;
-            const content = <><span className="nav-icon"><Icon size={17} strokeWidth={1.65} /></span><span className="nav-copy"><span>{customLabel ?? item.label}</span><small>{item.note}</small></span><span className="nav-flourish" aria-hidden="true">›</span></>;
-            return item.to === "/" ? (
-              <Link key={item.to} to="/" activeOptions={{ exact: true }} className={`house-nav-link ${active ? "is-current" : ""}`}>{content}</Link>
-            ) : (
-              <Link key={item.to} to={item.to} {...(item.to === "/romantic" || item.to === "/friendship" ? { search: { ch: 0, q: 0 } } : {})} className={`house-nav-link ${active ? "is-current" : ""}`}>{content}</Link>
-            );
+    <div className={`app-frame${isAuthRoute ? " auth-shell" : ""}`}>
+      <div className="app-atmosphere" aria-hidden="true"><span>✧</span><span>✿</span><span>♡</span></div>
+      <aside className="app-sidebar">
+        <Link to="/" className="app-wordmark"><span className="app-mark">♡</span><span><b>The Little Things</b><small>BETWEEN US</small></span></Link>
+        <div className="app-sidebar-label">YOUR LITTLE WORLD</div>
+        <nav className="app-nav" aria-label="Main navigation">
+          {primary.map((item) => {
+            const Icon=item.icon;
+            const active=item.exact ? pathname === item.to : item.to === "/keeps" ? pathname.startsWith("/keeps") : pathname.startsWith(item.to);
+            return <Link key={item.label} to={item.to} {...(item.to === "/romantic" ? {search:{ch:0,q:0}} : {})} className={`app-nav-link${active ? " is-active" : ""}`}><Icon size={19}/><span>{item.label}</span>{active && <i/>}</Link>;
           })}
         </nav>
-
-        <div className="nav-heading nav-heading-spaced"><span>02</span> A little curiosity</div>
-        <nav className="house-nav" aria-label="More to explore">
-          {curiosities.map((item) => {
-            const Icon = item.icon;
-            const active = pathname.startsWith(item.to);
-            return (
-              <Link key={item.to} to={item.to} className={`house-nav-link ${active ? "is-current" : ""}`}>
-                <span className="nav-icon"><Icon size={17} strokeWidth={1.65} /></span>
-                <span className="nav-copy"><span>{item.to === "/jar" ? labels?.jar ?? item.label : item.to === "/bonus-game" ? labels?.bonus ?? item.label : item.label}</span><small>{item.note}</small></span>
-                <span className="nav-flourish" aria-hidden="true">›</span>
-              </Link>
-            );
-          })}
-        </nav>
-
-        {isOwner && (
-          <div className="private-drawer">
-            <div className="nav-heading"><span>✉</span> Behind the scenes</div>
-            <Link to="/studio" className={`studio-entry ${pathname.startsWith("/studio") || pathname.startsWith("/desk") ? "is-current" : ""}`}>
-              <span className="studio-entry-icon"><WandSparkles size={19} /></span>
-              <span><b>{labels?.studio ?? "The Creative Studio"}</b><small>Your private editing rooms</small></span>
-              <span className="studio-entry-arrow">↗</span>
-            </Link>
-            <Link to="/desk" search={{ tab: "overview" }} className="quiet-desk-link"><Mail size={13} /> Classic Reply Desk</Link>
-          </div>
-        )}
-
-        <div className="sidebar-bottom">
-          <div className="sidebar-account">
-            <span className="account-flower">✿</span>
-            {email ? (
-              <div className="account-copy"><span className="account-label">A little note from</span><b className="break-all">{email}</b><button onClick={() => void signOut()}>Put the key away · sign out</button></div>
-            ) : (
-              <div className="account-copy"><span className="account-label">Keep your place</span><Link to="/login">Sign in to save your answers ♡</Link></div>
-            )}
-          </div>
-          <p className="sidebar-footer">made of small things &amp; a lot of heart</p>
+        <div className="app-sidebar-spacer"/>
+        {isOwner && <div className="app-owner-tools"><span>YOUR WORKSHOP</span><Link to="/studio"><WandSparkles size={17}/> Creative Studio <span>↗</span></Link><Link to="/desk" search={{tab:"overview"}}><Mail size={17}/> Reply Desk</Link></div>}
+        <div className="app-account">
+          <span className="app-account-avatar">{email?.slice(0,1).toUpperCase() ?? "♡"}</span>
+          <span className="app-account-copy">{email ? <><b>{email}</b><small>Signed in</small></> : <><b>Your account</b><small><Link to="/login">Sign in to save your place</Link></small></>}</span>
+          {email && <button aria-label="Sign out" title="Sign out" onClick={() => void signOut()}><LogOut size={16}/></button>}
         </div>
       </aside>
-
-      <div className="house-main-column">
-        <div className="site-decoration-layer" aria-hidden="true">
-          {(siteSettings.data?.studio_design?.decorations ?? []).filter((d) => d.visible && d.page === (pathname === "/" ? "Front Porch" : pathname.startsWith("/romantic") ? "Romantic application" : pathname.startsWith("/friendship") ? "Friendship application" : pathname.startsWith("/jar") ? "Question Jar" : pathname.startsWith("/bonus-game") ? "Bonus Game" : pathname.startsWith("/keeps") ? "Little Things" : pathname === "/login" ? "Sign-in" : "")).map((d) => {
-            const desktop = d.positions?.["desktop"] ?? d; const tablet = d.positions?.["tablet"] ?? desktop; const mobile = d.positions?.["mobile"] ?? tablet;
-            const style = { "--deco-left-desktop": `${desktop.x}%`, "--deco-top-desktop": `${desktop.y}%`, "--deco-size-desktop": `${desktop.size}px`, "--deco-left-tablet": `${tablet.x}%`, "--deco-top-tablet": `${tablet.y}%`, "--deco-size-tablet": `${tablet.size}px`, "--deco-left-mobile": `${mobile.x}%`, "--deco-top-mobile": `${mobile.y}%`, "--deco-size-mobile": `${mobile.size}px`, opacity: d.opacity / 100, transform: `rotate(${d.rotate}deg)` } as CSSProperties;
-            const asset = d.assetId ? siteSettings.data?.studio_design?.assets?.find((a) => a.id === d.assetId) : undefined;
-            return <span key={d.id} className={`site-decoration ${d.animation && d.animation !== "none" ? `site-decoration-${d.animation}` : ""}`} style={style}>{asset ? <img src={asset.data} alt="" /> : d.glyph}</span>;
-          })}
-        </div>
-        <header className="mobile-house-header">
-          <Link to="/" className="mobile-brand"><span>♡</span> The Little Things Between Us</Link>
-          {isOwner && <Link to="/studio" className="mobile-studio-link"><WandSparkles size={16} /> Studio</Link>}
+      <div className="app-main-column">
+        <header className="app-topbar">
+          <div className="app-breadcrumb"><span>THE LITTLE THINGS</span><b>/</b><strong>{primary.find((item)=>item.exact ? pathname===item.to : pathname.startsWith(item.to))?.label ?? "Your space"}</strong></div>
+          <div className="app-top-actions"><Link to="/features" aria-label="Discover" title="Discover"><Search size={18}/></Link><Link to="/keeps" aria-label="Your profile" title="Your profile"><UserRound size={18}/></Link></div>
         </header>
-        <nav className="mobile-house-nav" aria-label="Main navigation">
-          {correspondence.map((item) => {
-            const Icon = item.icon;
-            const className = pathname === item.to || (item.to !== "/" && pathname.startsWith(item.to)) ? "is-current" : "";
-            const label = item.to === "/" ? labels?.home ?? item.label : item.to === "/romantic" ? labels?.romantic ?? item.label : item.to === "/friendship" ? labels?.friendship ?? item.label : item.label;
-            return item.to === "/" ? <Link key={item.to} to="/" className={className}><Icon size={15} />{label.replace(/^The /, "")}</Link> : <Link key={item.to} to={item.to} {...(item.to === "/romantic" || item.to === "/friendship" ? { search: { ch: 0, q: 0 } } : {})} className={className}><Icon size={15} />{label.replace(/^The /, "")}</Link>;
-          })}
-          <Link to="/jar" className={pathname.startsWith("/jar") ? "is-current" : ""}><Sparkles size={15} /> {labels?.jar ?? "Question Jar"}</Link>
-          <Link to="/bonus-game" className={pathname.startsWith("/bonus-game") ? "is-current" : ""}><Gamepad2 size={15} /> {labels?.bonus ?? "Bonus Game"}</Link>
-          <Link to="/keeps" className={pathname.startsWith("/keeps") ? "is-current" : ""}><BookHeart size={15} /> Little Things</Link>
-        </nav>
-        <main className="house-content">
-          {siteSettings.isError && pathname !== "/preview" && (
-            <p role="alert" className="mb-5 rounded-xl border border-destructive/30 bg-card p-3 text-sm text-destructive">
-              Some saved site content could not be loaded from Supabase. Please try again later.
-            </p>
-          )}
-          {children}
-          <footer className="house-footer"><span>❧</span> {footer ?? "made for the lovely little moments between hello and tell me more ♡"} <span>❧</span></footer>
-        </main>
+        <main className="app-content">{children}</main>
+        <footer className="app-footer">made of small things &amp; a lot of heart <span>♡</span></footer>
       </div>
+      <nav className="app-bottom-nav" aria-label="Main navigation">
+        {primary.map((item) => {
+          const Icon=item.icon;
+          const active=item.exact ? pathname===item.to : item.to==="/keeps" ? pathname.startsWith("/keeps") : pathname.startsWith(item.to);
+          return <Link key={item.label} to={item.to} {...(item.to==="/romantic"?{search:{ch:0,q:0}}:{})} className={active?"is-active":""}><Icon size={19}/><span>{item.label}</span></Link>;
+        })}
+      </nav>
     </div>
   );
 }
