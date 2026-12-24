@@ -18,6 +18,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const routeSearch = useRouterState({ select: (s) => s.location.search as Record<string, string | undefined> });
   const isAuthRoute = pathname === "/login";
+  const isStudioRoute = pathname === "/studio";
   const environment = pathname.startsWith("/romantic") || pathname.startsWith("/friendship") ? "messages" : pathname.startsWith("/keeps") ? "together" : pathname.startsWith("/bonus-game") || pathname.startsWith("/play") ? "play" : "default";
   const activeHub = routeSearch["hub"] ?? "profile";
   const signOut = async () => {
@@ -148,7 +149,7 @@ export function Shell({ children }: { children: ReactNode }) {
   return (
     <div className={`app-frame${isAuthRoute ? " auth-shell" : ""}${pathname.startsWith("/studio") ? " editor-shell" : ""}`}>
       <div className="app-atmosphere" aria-hidden="true"><span>✧</span><span>✿</span><span>♡</span></div>
-      <aside className="app-sidebar">
+      {!isStudioRoute && <aside className="app-sidebar">
         <Link to="/" className="app-wordmark"><span className="app-mark">♡</span><span><b>The Little Things</b><small>BETWEEN US</small></span></Link>
         <div className="app-sidebar-label">YOUR LITTLE WORLD</div>
         <nav className="app-nav" aria-label="Main navigation">
@@ -165,7 +166,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <span className="app-account-copy">{email ? <><b>{email}</b><small>Signed in</small></> : <><b>Your account</b><small><Link to="/login">Sign in to save your place</Link></small></>}</span>
           {email && <button aria-label="Sign out" title="Sign out" onClick={() => void signOut()}><LogOut size={16}/></button>}
         </div>
-      </aside>
+      </aside>}
       <div className="app-main-column">
         <header className="app-topbar">
           <div className="app-breadcrumb"><span>THE LITTLE THINGS</span><b>/</b><strong>{orderedPrimary.find(isNavActive)?.label ?? (pathname.startsWith("/people") ? "Discover people" : "Your space")}</strong></div>
@@ -174,13 +175,13 @@ export function Shell({ children }: { children: ReactNode }) {
         <main className={`app-content${pathname === "/" ? " app-content--home" : " app-content--extended"}`} data-environment={environment} data-route={pathname}>{pathname === "/" ? children : <div className="extended-page-frame">{children}</div>}</main>
         <footer className="app-footer">made of small things &amp; a lot of heart <span>♡</span></footer>
       </div>
-      <nav className="app-bottom-nav" aria-label="Main navigation">
+      {!isStudioRoute && <nav className="app-bottom-nav" aria-label="Main navigation">
         {primary.map((item) => {
           const Icon=item.icon;
           const active=isNavActive(item);
           return <Link key={item.label} to={item.to} {...(item.to==="/romantic"?{search:{ch:0,q:0}}:item.hub?{search:{tab:"our-world",hub:item.hub}}:{})} className={active?"is-active":""}><Icon size={19}/><span>{item.label}</span></Link>;
         })}
-      </nav>
+      </nav>}
     </div>
   );
 }
