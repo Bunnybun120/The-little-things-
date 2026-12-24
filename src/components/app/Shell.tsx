@@ -137,6 +137,14 @@ export function Shell({ children }: { children: ReactNode }) {
   ];
   const savedNavOrder = Array.isArray(userProfile.data?.profile?.appNavOrder) ? userProfile.data.profile.appNavOrder as string[] : [];
   const orderedPrimary = [...primary].sort((a,b) => { const ai=savedNavOrder.indexOf(a.label), bi=savedNavOrder.indexOf(b.label); return (ai < 0 ? 99 : ai) - (bi < 0 ? 99 : bi); });
+  const isNavActive = (item: NavItem) => {
+    if (item.hub) return pathname.startsWith("/keeps") && activeHub === item.hub;
+    if (item.exact) return pathname === item.to;
+    if (item.label === "Messages") return pathname.startsWith("/romantic") || pathname.startsWith("/friendship");
+    if (item.label === "Play") return pathname.startsWith("/play") || pathname.startsWith("/bonus-game");
+    if (item.label === "Discover") return pathname.startsWith("/features") || pathname.startsWith("/people");
+    return pathname.startsWith(item.to);
+  };
   return (
     <div className={`app-frame${isAuthRoute ? " auth-shell" : ""}`}>
       <div className="app-atmosphere" aria-hidden="true"><span>✧</span><span>✿</span><span>♡</span></div>
@@ -160,7 +168,7 @@ export function Shell({ children }: { children: ReactNode }) {
       </aside>
       <div className="app-main-column">
         <header className="app-topbar">
-          <div className="app-breadcrumb"><span>THE LITTLE THINGS</span><b>/</b><strong>{orderedPrimary.find((item)=>item.hub ? pathname.startsWith("/keeps") && activeHub===item.hub : item.exact ? pathname===item.to : pathname.startsWith(item.to))?.label ?? (pathname.startsWith("/people") ? "Discover people" : "Your space")}</strong></div>
+          <div className="app-breadcrumb"><span>THE LITTLE THINGS</span><b>/</b><strong>{orderedPrimary.find(isNavActive)?.label ?? (pathname.startsWith("/people") ? "Discover people" : "Your space")}</strong></div>
           <div className="app-top-actions"><Link to="/features" aria-label="Discover" title="Discover"><Search size={18}/></Link><Link to="/keeps" aria-label="Your profile" title="Your profile"><UserRound size={18}/></Link></div>
         </header>
         <main className="app-content" data-environment={environment}>{children}</main>
@@ -169,7 +177,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <nav className="app-bottom-nav" aria-label="Main navigation">
         {primary.map((item) => {
           const Icon=item.icon;
-          const active=item.exact ? pathname===item.to : item.to==="/keeps" ? pathname.startsWith("/keeps") && activeHub === item.hub : item.label === "Discover" ? pathname.startsWith("/features") || pathname.startsWith("/people") : pathname.startsWith(item.to);
+          const active=isNavActive(item);
           return <Link key={item.label} to={item.to} {...(item.to==="/romantic"?{search:{ch:0,q:0}}:item.hub?{search:{tab:"our-world",hub:item.hub}}:{})} className={active?"is-active":""}><Icon size={19}/><span>{item.label}</span></Link>;
         })}
       </nav>
