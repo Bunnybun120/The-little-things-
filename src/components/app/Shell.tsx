@@ -49,16 +49,16 @@ export function Shell({ children }: { children: ReactNode }) {
     }
     const width = profile.appContentWidth === "comfortable" ? "1180px" : profile.appContentWidth === "wide" ? "1600px" : "100%";
     root.style.setProperty("--app-content-max", width);
-    root.dataset.userDensity = ["compact","cozy","spacious"].includes(profile.appDensity) ? profile.appDensity : "cozy";
-    root.dataset.userMotion = profile.appMotion === "reduced" ? "reduced" : "system";
+    root.dataset["userDensity"] = ["compact","cozy","spacious"].includes(profile.appDensity) ? profile.appDensity : "cozy";
+    root.dataset["userMotion"] = profile.appMotion === "reduced" ? "reduced" : "system";
     return () => {
       root.style.removeProperty("--primary");
       root.style.removeProperty("--berry");
       root.style.removeProperty("--ring");
       root.style.removeProperty("--primary-foreground");
       root.style.removeProperty("--app-content-max");
-      delete root.dataset.userDensity;
-      delete root.dataset.userMotion;
+      delete root.dataset["userDensity"];
+      delete root.dataset["userMotion"];
     };
   }, [userProfile.data?.profile]);
   useEffect(() => {
