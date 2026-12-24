@@ -169,7 +169,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <nav className="app-bottom-nav" aria-label="Main navigation">
         {primary.map((item) => {
           const Icon=item.icon;
-          const active=item.exact ? pathname===item.to : item.to==="/keeps" ? pathname.startsWith("/keeps") && activeHub === item.hub : pathname.startsWith(item.to);
+          const active=item.exact ? pathname===item.to : item.to==="/keeps" ? pathname.startsWith("/keeps") && activeHub === item.hub : item.label === "Discover" ? pathname.startsWith("/features") || pathname.startsWith("/people") : pathname.startsWith(item.to);
           return <Link key={item.label} to={item.to} {...(item.to==="/romantic"?{search:{ch:0,q:0}}:item.hub?{search:{tab:"our-world",hub:item.hub}}:{})} className={active?"is-active":""}><Icon size={19}/><span>{item.label}</span></Link>;
         })}
       </nav>
