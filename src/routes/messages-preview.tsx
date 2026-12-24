@@ -13,7 +13,7 @@ const seed:Thread[]=[
 export const Route=createFileRoute("/messages-preview" as never)({head:()=>({meta:[{title:"Messages & DMs preview · The Little Things Between Us"},{name:"robots",content:"noindex"}]}),component:MessagesPreview});
 function MessagesPreview(){
  const [threads,setThreads]=useState(seed),[active,setActive]=useState("mira"),[query,setQuery]=useState(""),[tab,setTab]=useState("All"),[draft,setDraft]=useState(""),[playing,setPlaying]=useState<number|null>(null),[showDetails,setShowDetails]=useState(true),[emojiOpen,setEmojiOpen]=useState(false),[notice,setNotice]=useState("");
- const current=threads.find(t=>t.id===active)??threads[0];
+ const current=threads.find(t=>t.id===active)??seed[0]!;
  const visible=useMemo(()=>threads.filter(t=>(tab==="Unread"?t.unread>0:true)&&(!query||t.name.toLowerCase().includes(query.toLowerCase())||t.preview.toLowerCase().includes(query.toLowerCase()))),[threads,tab,query]);
  const send=()=>{if(!draft.trim())return;const msg:Message={id:Date.now(),from:"me",text:draft.trim(),time:"Now"};setThreads(ts=>ts.map(t=>t.id===active?{...t,messages:[...t.messages,msg],preview:msg.text??"",time:"Now"}:t));setDraft("");setNotice("Sample message added to this local preview.");};
  const addThread=()=>{const id="new-"+threads.length;const t:Thread={id,name:"New conversation",handle:"@new-person",avatar:"♡",status:"Demo contact",preview:"Start a little conversation…",time:"Now",unread:0,messages:[]};setThreads(ts=>[t,...ts]);setActive(id);setNotice("A sample conversation was created.");};
