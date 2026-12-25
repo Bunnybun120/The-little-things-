@@ -123,7 +123,7 @@ export function ThemeWardrobe({ design, setDesign }: { design: StudioDesign; set
   const [renameName, setRenameName] = useState("");
   const [notice, setNotice] = useState("");
   const [sort, setSort] = useState<"featured" | "name">("featured");
-  const selected = presets.find((preset) => preset.id === selectedId) ?? null;
+  const selected = presets.find((preset) => preset.id === selectedId) ?? presets[0] ?? null;
   const visible = useMemo(() => presets
     .filter((preset) => scope === "all" || (scope === "custom" ? preset.id.startsWith("custom-") : !preset.id.startsWith("custom-")))
     .filter((preset) => preset.name.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()))
