@@ -8,7 +8,8 @@ import { useAuth } from "@/lib/auth";
 import { useUnsavedChangesWarning } from "@/components/app/save-state";
 
 type JarSlip = { id: string; chapter: string; text: string };
-type JarMemory = { favorites: string[]; answers: Record<string, string>; remaining: string[]; updatedAt?: string | undefined };
+type CustomJarQuestion = { id: string; text: string; createdAt: string };
+type JarMemory = { favorites: string[]; answers: Record<string, string>; remaining: string[]; customQuestions: CustomJarQuestion[]; updatedAt?: string | undefined };
 const STORAGE_KEY = "little-things-question-jar-v1";
 
 function parseJarMemory(value: unknown): JarMemory {
@@ -17,6 +18,7 @@ function parseJarMemory(value: unknown): JarMemory {
     favorites: Array.isArray(source.favorites) ? source.favorites.filter((id): id is string => typeof id === "string") : [],
     answers: source.answers && typeof source.answers === "object" && !Array.isArray(source.answers) ? source.answers as Record<string, string> : {},
     remaining: Array.isArray(source.remaining) ? source.remaining.filter((id): id is string => typeof id === "string") : [],
+    customQuestions: Array.isArray(source.customQuestions) ? source.customQuestions.filter((item): item is CustomJarQuestion => Boolean(item && typeof item.id === "string" && typeof item.text === "string" && typeof item.createdAt === "string")) : [],
     updatedAt: typeof source.updatedAt === "string" ? source.updatedAt : undefined,
   };
 }
@@ -89,6 +91,9 @@ function Jar() {
   const [loaded, setLoaded] = useState(false);
   const [loadedForKey, setLoadedForKey] = useState<string | null>(null);
   const [showFavorites, setShowFavorites] = useState(false);
+  const [showCustomForm, setShowCustomForm] = useState(false);
+  const [customDraft, setCustomDraft] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
   const [answerDraft, setAnswerDraft] = useState("");
   const [answerDraftDirty, setAnswerDraftDirty] = useState(false);
   useUnsavedChangesWarning(answerDraftDirty);
@@ -105,20 +110,21 @@ function Jar() {
     setAnswerDraftDirty(false);
     try {
       const raw = window.localStorage.getItem(storageKey) ?? (!userId ? window.localStorage.getItem(STORAGE_KEY) : null);
-      setMemory(raw ? parseJarMemory(JSON.parse(raw)) : { favorites: [], answers: {}, remaining: [] });
-    } catch { setMemory({ favorites: [], answers: {}, remaining: [] }); }
+      setMemory(raw ? parseJarMemory(JSON.parse(raw)) : { favorites: [], answers: {}, remaining: [], customQuestions: [] });
+    } catch { setMemory({ favorites: [], answers: {}, remaining: [], customQuestions: [] }); }
     setLoaded(true);
     setLoadedForKey(storageKey);
   }, [authReady, storageKey, userId]);
 
   useEffect(() => {
     if (!loaded || loadedForKey !== storageKey || !userId || !jarMemoryQuery.isSuccess || cloudLoadedFor === userId) return;
-    const cloud = jarMemoryQuery.data ?? { favorites: [], answers: {}, remaining: [] };
+    const cloud = jarMemoryQuery.data ?? { favorites: [], answers: {}, remaining: [], customQuestions: [] };
     const localIsNewer = Date.parse(memory.updatedAt ?? "") > Date.parse(cloud.updatedAt ?? "");
     const merged: JarMemory = {
       favorites: [...new Set([...memory.favorites, ...cloud.favorites])],
       answers: localIsNewer ? { ...cloud.answers, ...memory.answers } : { ...memory.answers, ...cloud.answers },
       remaining: localIsNewer && memory.remaining.length ? memory.remaining : cloud.remaining.length ? cloud.remaining : memory.remaining,
+      customQuestions: memory.customQuestions,
       updatedAt: localIsNewer ? memory.updatedAt : cloud.updatedAt ?? memory.updatedAt,
     };
     setMemory(merged);
@@ -134,7 +140,10 @@ function Jar() {
     }
   }, [loaded, loadedForKey, memory, storageKey, userId, cloudLoadedFor, jarMemoryQuery.isSuccess, syncJarMemory]);
 
-  const current = all.find((slip) => slip.id === currentId) ?? null; 
+  const customSlips = memory.customQuestions.map((item) => ({ id: item.id, chapter: "Your own little questions", text: item.text }));
+  const allSlips = [...all, ...customSlips];
+  const visibleSlips = allSlips.filter((slip) => !searchTerm.trim() || (slip.chapter + " " + slip.text).toLowerCase().includes(searchTerm.trim().toLowerCase()));
+  const current = allSlips.find((slip) => slip.id === currentId) ?? null; 
   const today = new Date();
   const dayNumber = Math.floor(new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime() / 86400000);
   const dailySlip = all.length ? all[((dayNumber % all.length) + all.length) % all.length] : null;
@@ -143,8 +152,9 @@ function Jar() {
     for (const slip of all) grouped.set(slip.chapter, [...(grouped.get(slip.chapter) ?? []), slip]);
     return [...grouped.entries()].map(([chapter, slips]) => ({ chapter, slips }));
   }, [all]);
-  const favoriteSlips = all.filter((slip) => memory.favorites.includes(slip.id));
+  const favoriteSlips = allSlips.filter((slip) => memory.favorites.includes(slip.id));
   const answerCount = Object.values(memory.answers).filter((answer) => answer.trim()).length;
+  function addCustomQuestion() { const text = customDraft.trim(); if (!text) return; const item = { id: "custom-" + crypto.randomUUID(), text, createdAt: new Date().toISOString() }; setMemory((previous) => ({ ...previous, customQuestions: [...previous.customQuestions, item], updatedAt: new Date().toISOString() })); setCustomDraft(""); setShowCustomForm(false); setCurrentId(item.id); setShowFavorites(false); }
   const jarReady = loaded && (!userId || cloudLoadedFor === userId || jarMemoryQuery.isError);
 
   useEffect(() => {
@@ -191,7 +201,7 @@ function Jar() {
       <div className="eyebrow">A tiny interruption</div>
       <h1 className="my-2 text-4xl">Pick a little question.</h1>
       <p className="max-w-2xl text-muted-foreground">
-        No chapters, no order. Just a random thing to ask each other when the conversation needs a little spark. ({all.length} slips in the jar)
+        No chapters, no order. Just a random thing to ask each other when the conversation needs a little spark. ({allSlips.length} slips in the jar)
       </p>
       <div className="paper question-jar-card mt-5 p-6 md:p-10">
         {showFavorites ? (
@@ -236,6 +246,7 @@ function Jar() {
         ) : <p className="font-hand text-lg text-mauve">The jar is full of folded little slips. Go on, pull one out ♡</p>}
 
         <div className="mt-6 flex flex-wrap gap-2">
+          <button type="button" onClick={() => setShowCustomForm((value) => !value)} className="rounded-xl border px-4 py-2 text-sm font-semibold">＋ Write your own question</button>
           <button disabled={!all.length || !jarReady} onClick={pullNext} className="question-jar-action inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 font-bold text-primary-foreground">
             <Shuffle size={16} /> {current ? "Pull another question" : "Pull a question"} ✧
           </button>
@@ -243,6 +254,17 @@ function Jar() {
             <BookmarkCheck size={16} /> Favorites ({favoriteSlips.length})
           </button>
           <span className="ml-auto self-center text-xs text-muted-foreground">{answerCount} answer{answerCount === 1 ? "" : "s"} saved · no repeats until the jar cycles</span>
+        </div>
+      </div>
+        {showCustomForm && <form className="mt-4 rounded-2xl border border-border/70 bg-background/60 p-4" onSubmit={(event) => { event.preventDefault(); addCustomQuestion(); }}>
+          <label htmlFor="custom-jar-question" className="block text-sm font-semibold">Your question</label>
+          <textarea id="custom-jar-question" value={customDraft} onChange={(event) => setCustomDraft(event.target.value)} maxLength={500} rows={3} placeholder="What little thing would you like to ask?" className="mt-2 w-full rounded-xl border bg-background p-3" />
+          <div className="mt-2 flex items-center justify-between gap-3"><span className="text-xs text-muted-foreground">{customDraft.length}/500 · saved on this device</span><button type="submit" disabled={!customDraft.trim()} className="rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">Add to my jar</button></div>
+        </form>}
+        <div className="mt-7">
+          <label htmlFor="jar-search" className="block text-sm font-semibold">Find a question in the jar</label>
+          <input id="jar-search" type="search" value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="Search questions or chapters…" className="mt-2 w-full rounded-xl border bg-background px-3 py-2" />
+          {searchTerm.trim() && <div className="mt-2 grid gap-2 sm:grid-cols-2">{visibleSlips.slice(0,12).map((slip) => <button type="button" key={slip.id} onClick={() => openSlip(slip)} className="rounded-xl border p-3 text-left"><span className="bubble-label">{slip.chapter}</span><span className="mt-1 block text-sm">{slip.text}</span></button>)}</div>}
         </div>
       </div>
       <section className="mt-7 grid gap-4 lg:grid-cols-[0.9fr_1.1fr]" aria-label="Daily question and question trails">
