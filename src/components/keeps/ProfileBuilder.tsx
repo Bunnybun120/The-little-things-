@@ -100,9 +100,9 @@ export function ProfileBuilder({ userId }: Props) {
       const next = { ...profile, username, interests: splitTags(profile.interests).split(",").map((x: string) => x.trim()).filter(Boolean), highlights: splitTags(profile.highlights).split(",").map((x: string) => x.trim()).filter(Boolean) };
       const { data, error } = await (supabase as any).from("little_things_profiles")
         .upsert({ user_id: userId, profile: next, visibility, updated_at: new Date().toISOString() }, { onConflict: "user_id" })
-        .select("user_id,visibility,updated_at").single();
+        .select("user_id").single();
       if (error) throw error;
-      if (!data || data.user_id !== userId || data.visibility !== visibility) throw new Error("The profile save could not be confirmed by the database.");
+      if (!data || data.user_id !== userId) throw new Error("The profile save could not be confirmed by the database.");
       return next;
     },
     onSuccess: async next => {
