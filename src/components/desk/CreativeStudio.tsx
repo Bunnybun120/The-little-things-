@@ -411,14 +411,16 @@ function QuestionIntegrityAuditor() {
     },
   });
   const audit = useMemo(() => {
-    if (!bank.data) return { sameApp: [], jarOverlaps: [], intentionalPairs: [], questionCount: 0 };
+    if (!bank.data) return { sameApp: [], jarOverlaps: [], intentionalPairs: [], retainedCopies: [], questionCount: 0 };
     const groups = new Map<string, Array<{ app: string; chapter: string; number: number; text: string }>>();
+    const retainedCopies: Array<{ app: string; chapter: string; number: number; text: string }> = [];
     let questionCount = 0;
     for (const app of ["romantic", "friendship", "jar"] as const) {
       for (const chapter of bank.data[app] ?? []) {
         for (const question of chapter.questions ?? []) {
           questionCount++;
           const text = String(question.text ?? "").trim();
+          if (AUDITED_ARCHIVED_QUESTIONS.includes(text)) retainedCopies.push({ app, chapter: chapter.title, number: Number(question.source_number ?? question.position ?? 0), text });
           const normalized = text.normalize("NFKC").toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
           if (!normalized) continue;
           const locations = groups.get(normalized) ?? [];
@@ -431,7 +433,7 @@ function QuestionIntegrityAuditor() {
     const sameApp = repeated.filter(locations => locations.some((location,index) => locations.slice(index+1).some(other => other.app === location.app)));
     const jarOverlaps = repeated.filter(locations => !sameApp.includes(locations) && locations.some(location => location.app === "jar") && locations.some(location => location.app !== "jar"));
     const intentionalPairs = repeated.filter(locations => !sameApp.includes(locations) && !jarOverlaps.includes(locations) && locations.some(location => location.app === "romantic") && locations.some(location => location.app === "friendship"));
-    return { sameApp, jarOverlaps, intentionalPairs, questionCount };
+    return { sameApp, jarOverlaps, intentionalPairs, retainedCopies, questionCount };
   }, [bank.data]);
   const loading = bank.isLoading || archived.isLoading;
   const error = bank.error ?? archived.error;
@@ -453,6 +455,7 @@ function QuestionIntegrityAuditor() {
       <section className="rounded-2xl border bg-card p-4"><h4 className="font-semibold">Question Jar overlaps</h4>{audit.jarOverlaps.length ? audit.jarOverlaps.map((group,index)=><article key={index} className="mt-3 border-t pt-3"><p className="font-medium">{group[0].text}</p><ul className="mt-1 space-y-1 text-xs text-muted-foreground">{group.map((location,i)=><li key={i}>{locationLabel(location)}</li>)}</ul></article>) : <p className="mt-2 text-sm text-emerald-800">No active Question Jar copies duplicate another application's question.</p>}</section>
       <section className="rounded-2xl border bg-card p-4"><h4 className="font-semibold">Intentional Romantic/Friendship pairs</h4>{audit.intentionalPairs.length ? <p className="mt-2 text-sm text-muted-foreground">{audit.intentionalPairs.length} matching question groups remain across the two separate applications. They are retained as requested because each belongs to its own audience and context.</p> : <p className="mt-2 text-sm text-muted-foreground">No cross-application pairs detected.</p>}</section>
     </>}
+    <section className="rounded-2xl border bg-card p-4"><h4 className="font-semibold">First copies retained</h4>{audit.retainedCopies.length ? <ul className="mt-3 space-y-2">{audit.retainedCopies.map((item,index)=><li key={index} className="rounded-xl bg-muted p-3"><p className="text-sm font-medium">{item.text}</p><p className="mt-1 text-xs text-muted-foreground">{locationLabel(item)}</p></li>)}</ul> : <p className="mt-2 text-sm text-muted-foreground">The original audited questions could not be found in the active bank.</p>}</section>
     <section className="rounded-2xl border bg-card p-4"><div className="flex flex-wrap items-center justify-between gap-3"><h4 className="font-semibold">Archived redundant copies</h4><span className="text-xs text-muted-foreground">{archived.data?.length ?? 0} audited copies</span></div>{archived.error ? <p role="alert" className="mt-2 text-sm text-destructive">{archived.error.message}</p> : archived.data?.length ? <ul className="mt-3 space-y-2">{archived.data.map((item:any)=><li key={item.id} className="rounded-xl bg-muted p-3"><p className="text-sm font-medium">{item.text}</p><p className="mt-1 text-xs text-muted-foreground">{item.chapter?.app} · {item.chapter?.title} · #{item.source_number ?? item.position}</p></li>)}</ul> : <p className="mt-2 text-sm text-muted-foreground">The audited archive copies have not been found or are not yet loaded.</p>}</section>
     <p className="text-xs text-muted-foreground">This audit is read-only. Archiving never deletes answers or chapters; the first intended copy remains in its original application.</p>
   </div>;
