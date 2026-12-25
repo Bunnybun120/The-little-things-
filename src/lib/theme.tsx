@@ -191,6 +191,7 @@ export function applyStudioDesign(
       root.style.setProperty(`--site-width-${device}`, `${item.width}px`);
       root.style.setProperty(`--site-padding-${device}`, `${item.padding}px`);
       root.style.setProperty(`--site-type-scale-${device}`, `${item.typeScale / 100}`);
+      root.style.setProperty(`--site-font-size-${device}`, `${item.typeScale}%`);
       root.dataset[`hideOrnaments${device.charAt(0).toUpperCase()}${device.slice(1)}`] = item.hideOrnaments ? "true" : "false";
     }
   }
