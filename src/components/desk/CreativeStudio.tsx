@@ -353,6 +353,23 @@ export function CreativeStudio({ room, userId }: { room: string; userId: string 
                 <h3>Voice message appearance</h3>
                 <p>These controls style the actual voice messages attached to answers and conversations. Changes save as a Studio draft and take effect when the design is published.</p>
               </div>
+              <section className="studio-voice-preview-card" style={{ maxWidth: `min(100%, ${voice.maxWidth + 100}px)` }} aria-label="Live voice message appearance preview">
+                <div className="studio-voice-preview-head">
+                  <span className="studio-voice-avatar">♡</span>
+                  <div><b>A little voice note</b><small>Sample conversation · appearance preview</small></div>
+                </div>
+                <div className="studio-voice-preview-player" style={{ background: voice.bubbleColor, color: voice.accentColor }}>
+                  <span aria-hidden="true">▶</span>
+                  {voice.playerStyle === "minimal"
+                    ? <div className="studio-voice-minimal-track"><i /></div>
+                    : <div className={`studio-voice-wave ${voice.playerStyle === "bars" ? "bars" : ""}`} aria-hidden="true">
+                        {Array.from({ length: 34 }, (_, index) => <i key={index} style={{ height: `${8 + ((index * 17 + 11) % 29)}px` }} />)}
+                      </div>}
+                  <span>0:18</span>
+                </div>
+                <p className="studio-voice-transcript">“I just wanted to leave you a little something to listen to whenever you have a quiet moment.”</p>
+                <div className="studio-voice-preview-caption">LIVE APPEARANCE PREVIEW · SAMPLE CONTENT</div>
+              </section>
               <section className="studio-panel studio-voice-controls" style={{ width: "min(100%, 680px)", marginInline: "auto" }}>
                 <label>Message bubble color<input type="color" value={voice.bubbleColor} onChange={e=>patchVoice({bubbleColor:e.target.value})}/></label>
                 <label>Player accent<input type="color" value={voice.accentColor} onChange={e=>patchVoice({accentColor:e.target.value})}/></label>
