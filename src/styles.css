@@ -1234,7 +1234,7 @@ html[data-studio-hover="off"] .lift:hover, html[data-studio-hover="off"] :is(a,b
 /* Immersive sub-navigation for the shared world and message spaces. */
 .together-space-shell>header{position:relative;overflow:hidden;box-shadow:var(--shadow-soft)}
 .together-space-shell>header::after{content:"✧";position:absolute;right:5%;bottom:-34px;color:color-mix(in srgb,var(--primary) 15%,transparent);font:clamp(80px,13vw,160px) var(--ff-serif);pointer-events:none}
-.together-space-nav{position:sticky;top:72px;z-index:12;display:flex;gap:7px;overflow-x:auto;padding:9px;border:1px solid var(--border);border-radius:18px;background:color-mix(in srgb,var(--card) 93%,transparent);backdrop-filter:blur(18px);scrollbar-width:thin}
+.together-space-nav{position:sticky;top:72px;z-index:12;display:flex;flex-wrap:wrap;gap:7px;overflow-x:visible;padding:9px;border:1px solid var(--border);border-radius:18px;background:color-mix(in srgb,var(--card) 93%,transparent);backdrop-filter:blur(18px);scrollbar-width:thin}
 .together-space-nav button{flex:0 0 auto;padding:9px 14px;border:1px solid transparent;border-radius:999px;background:transparent;color:var(--muted-foreground);font-size:12px;font-weight:650;text-transform:capitalize;white-space:nowrap;transition:background .18s,color .18s,border-color .18s}
 .together-space-nav button:hover{background:var(--secondary);color:var(--foreground)}
 .together-space-nav button.is-active{border-color:color-mix(in srgb,var(--primary) 24%,transparent);background:color-mix(in srgb,var(--primary) 12%,var(--card));color:var(--primary)}
@@ -1638,12 +1638,12 @@ html,body,#root{width:100%;min-width:320px;max-width:100%;margin:0}body{overflow
 .app-content--extended :where(input,select,textarea,button){max-width:100%}
 
 /* Actual owner Studio: room directory and canvas share a stable two-column shell. */
-.creative-studio{width:100%;max-width:none;min-width:0;min-height:calc(100dvh - 72px);margin:0;overflow:visible}
+.creative-studio{--studio-directory-width:clamp(250px,20vw,310px);width:100%;max-width:none;min-width:0;min-height:calc(100dvh - 72px);margin:0;overflow:visible}
 .creative-studio .studio-topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:16px;min-width:0}
 .creative-studio .studio-topbar-title,.creative-studio .studio-topbar-actions{min-width:0}
-.creative-studio .studio-workbench{display:grid!important;grid-template-columns:var(--studio-directory-width) minmax(0,1fr)!important;align-items:stretch;width:100%;max-width:none;min-width:0;min-height:calc(100dvh - 150px);gap:0}
+.creative-studio .studio-workbench{display:grid!important;grid-template-columns:minmax(236px,var(--studio-directory-width,clamp(250px,20vw,310px))) minmax(0,1fr)!important;align-items:stretch;width:100%;max-width:none;min-width:0;min-height:calc(100dvh - 150px);gap:0}
 .creative-studio .studio-rail{display:flex!important;position:sticky;top:78px;align-self:start;width:auto;min-width:0;height:calc(100dvh - 94px);max-height:calc(100dvh - 94px);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
-.creative-studio .studio-canvas{display:block;width:100%;max-width:none;min-width:0;margin:0;padding:clamp(16px,2vw,32px);overflow:visible}
+.creative-studio .studio-canvas{display:block;box-sizing:border-box;width:100%;max-width:none;min-width:0;margin:0;padding:clamp(16px,2vw,32px);overflow:visible}
 .creative-studio .studio-mobile-rooms{display:none}
 .creative-studio .studio-room-link{display:grid;grid-template-columns:18px minmax(0,1fr) 16px;align-items:center;gap:9px;width:100%;min-width:0}
 .creative-studio .studio-room-link>span,.creative-studio .studio-room-group{min-width:0}
@@ -1810,7 +1810,7 @@ html,body,#root{width:100%;min-width:320px;max-width:100%;margin:0}body{overflow
 .app-frame.studio-context-shell .app-content{display:block;width:100%;max-width:none;min-width:0;margin:0;padding:0;overflow:visible}
 .app-frame.studio-context-shell .extended-page-frame{display:block;width:100%;max-width:none;min-width:0;margin:0;padding:0}
 .app-frame.studio-context-shell .creative-studio{display:block;width:100%;max-width:none;min-width:0;margin:0}
-.app-frame.studio-context-shell .creative-studio .studio-workbench{display:grid!important;grid-template-columns:var(--studio-directory-width,260px) minmax(0,1fr)!important;width:100%;max-width:none;min-width:0}
+.app-frame.studio-context-shell .creative-studio .studio-workbench{display:grid!important;grid-template-columns:minmax(236px,var(--studio-directory-width,clamp(250px,20vw,310px))) minmax(0,1fr)!important;width:100%;max-width:none;min-width:0}
 .app-frame.studio-context-shell .creative-studio .studio-rail{display:flex!important;min-width:0;max-width:100%;overflow-y:auto}
 .app-frame.studio-context-shell .creative-studio .studio-canvas{min-width:0;width:100%;max-width:none}
 .app-frame.studio-context-shell>.app-bottom-nav{display:none!important}
@@ -2067,6 +2067,17 @@ html,body,#root{width:100%;min-width:320px;max-width:100%;margin:0}body{overflow
 }
 
 /* Profile builder: social identity first, account preferences elsewhere. */
+.profile-builder{width:100%;max-width:none;min-width:0}
+.profile-builder>*{min-width:0}
+.profile-builder .profile-editor-layout{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(320px,.88fr);align-items:start;width:100%}
+.profile-builder .profile-editor-layout>section,.profile-builder .profile-editor-layout>aside{min-width:0;width:100%}
+.profile-builder .profile-identity-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+.profile-builder label{min-width:0}
+.profile-builder label>input,.profile-builder label>textarea,.profile-builder label>select{box-sizing:border-box;width:100%;min-width:0;max-width:100%}
+.profile-builder input::placeholder,.profile-builder textarea::placeholder{overflow:visible;text-overflow:clip}
+@media(max-width:1120px){.profile-builder .profile-editor-layout{grid-template-columns:minmax(0,1fr)}.profile-builder .profile-editor-layout>aside{position:static!important;max-width:760px;margin-inline:auto}}
+@media(max-width:620px){.profile-builder .profile-identity-fields{grid-template-columns:minmax(0,1fr)}}
+
 .profile-builder { min-width: 0; }
 
 
@@ -2225,3 +2236,5 @@ html,body,#root{width:100%;min-width:320px;max-width:100%;margin:0}body{overflow
     font-size: 16px;
   }
 }
+
+@media(max-width:820px){.together-space-nav{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scroll-padding-inline:10px;padding:9px 12px;overscroll-behavior-inline:contain}.together-space-nav button{scroll-snap-align:start}.together-space-nav::after{content:"Swipe for more sections";position:sticky;right:0;flex:0 0 auto;align-self:center;padding:0 8px;color:var(--muted-foreground);font-size:10px;font-weight:650;white-space:nowrap;background:linear-gradient(90deg,transparent,var(--card) 18%)}}
