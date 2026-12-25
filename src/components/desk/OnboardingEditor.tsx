@@ -81,6 +81,6 @@ export function OnboardingEditor() {
         ] as const).map(([key,label])=><label key={key} className="block space-y-1 text-sm font-medium">{label}{["storyBody","intro","confirmationMessage","resetSentMessage","privacyDisclosure"].includes(key)?<textarea rows={key==="privacyDisclosure"?5:3} value={content.accountFlow[key]} onChange={e=>updateAccountFlow({[key]:e.target.value})}/>:<input value={content.accountFlow[key]} onChange={e=>updateAccountFlow({[key]:e.target.value})} maxLength={key==="storyHeading"?140:120}/>}</label>)}
       </div>
     </section>
-    <button type="button" onClick={()=>save.mutate()} disabled={!dirty||save.isPending} className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground disabled:opacity-50"><Save size={15}/>{save.isPending?"Saving…":"Save welcome guide"}</button>
+    <button type="button" onClick={()=>save.mutate()} disabled={!dirty||save.isPending} className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground disabled:opacity-50"><Save size={15}/>{save.isPending?"Saving…":"Save onboarding & account flow"}</button>
   </div>;
 }
