@@ -157,7 +157,7 @@ export function ProfileBuilder({ userId }: Props) {
         <div className="profile-builder-footer"><button type="button" className="profile-save-button" onClick={()=>save.mutate()} disabled={save.isPending}><Save size={16}/>{save.isPending?"Saving your profile…":"Save profile ♡"}</button><span>Changes stay in your account and can be edited whenever you return.</span></div>
         {(notice||errorText||save.error)&&<p role={errorText||save.error?"alert":"status"} className={errorText||save.error?"profile-builder-error":"profile-builder-success"}>{errorText || (save.error instanceof Error ? save.error.message : "") || notice}</p>}
       </main>
-      <aside className="profile-builder-preview-rail"><div className="profile-preview-rail-heading"><span>LIVE PREVIEW</span><b>As people will see you</b></div><ProfilePreview profile={profile} photo={photoSrc} banner={bannerSrc} accent={profile.profileAccentColor ?? accent} tags={tags}/><p><Eye size={14}/> Only the fields you choose to share are shown to other people.</p></aside>
+      <aside className="profile-builder-preview-rail"><div className="profile-preview-rail-heading"><span>LIVE PREVIEW</span><b>As people will see you</b></div><ProfilePreview profile={profile} photo={photoSrc} banner={bannerSrc} accent={profile.profileAccentColor ?? accent} tags={tags} visibility={visibility}/><p><Eye size={14}/> Only the fields you choose to share are shown to other people.</p></aside>
     </div>
   </div>;
 }
