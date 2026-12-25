@@ -1,3 +1,56 @@
+
+/* Creative Studio: the directory is its own state; an opened workroom owns the canvas. */
+.creative-studio .studio-workbench {
+  display: block !important;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-width: none;
+  overflow: visible;
+}
+.creative-studio .studio-rail,
+.creative-studio .studio-mobile-rooms { display: none !important; }
+.creative-studio .studio-canvas {
+  width: 100%;
+  min-width: 0;
+  min-height: calc(100dvh - 130px);
+  padding: clamp(16px, 2.2vw, 34px);
+}
+.creative-studio .studio-room-heading-block { max-width: 1500px; margin-inline: auto; }
+.creative-studio .studio-overview { width: min(100%, 1500px); margin-inline: auto; }
+.studio-directory-tools { display: grid; gap: 12px; margin: 20px 0 24px; }
+.studio-directory-tools > p { margin: -7px 0 0; color: #66515d; font-size: 14px; line-height: 1.6; }
+.studio-directory-search { display: flex; min-width: 0; align-items: center; gap: 10px; padding: 0 14px; border: 1px solid #dfc6d0; border-radius: 15px; background: #fff; color: #70465e; }
+.studio-directory-search input { width: 100%; min-width: 0; min-height: 48px; border: 0; outline: 0; background: transparent; color: #382a32; }
+.studio-directory-search button { border: 0; border-radius: 999px; padding: 6px 10px; background: #f8eaf0; color: #75465e; font-size: 12px; }
+.studio-directory-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.studio-directory-filters button { min-height: 38px; border: 1px solid #e5d2d9; border-radius: 999px; padding: 7px 14px; background: #fff; color: #684957; font-size: 12px; font-weight: 650; }
+.studio-directory-filters button[aria-pressed="true"] { border-color: #a65d7a; background: #f8e5ed; color: #642c49; box-shadow: 0 0 0 2px #a65d7a20; }
+.studio-directory-count { color: #705b66; font-size: 12px; font-weight: 650; }
+.studio-directory-group { margin: 22px 0 28px; }
+.studio-directory-group > h4 { margin: 0 0 10px; color: #69475b; font-size: 12px; font-weight: 800; letter-spacing: .12em; }
+.creative-studio .studio-quick-rooms { grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)); gap: 12px; }
+.creative-studio .studio-quick-rooms a { min-height: 116px; grid-template-columns: 28px minmax(0,1fr); gap: 5px 11px; border: 1px solid #e3cbd5; border-radius: 17px; padding: 16px; color: #6b4659; }
+.creative-studio .studio-quick-rooms a svg { grid-row: span 3; margin-top: 2px; color: #a45f7b; }
+.creative-studio .studio-quick-rooms b { font-size: 16px; line-height: 1.35; color: #553449; }
+.creative-studio .studio-quick-rooms small { font-size: 12px; line-height: 1.45; color: #66545e; }
+.creative-studio .studio-quick-rooms a > span { margin-top: 4px; font-size: 11px; color: #8b4e6b; font-weight: 700; }
+.studio-open-room-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; width: min(100%,1500px); margin: 0 auto 20px; padding: 12px 14px; border: 1px solid #e4ccd6; border-radius: 15px; background: #fffafc; }
+.studio-back-directory { color: #80415e; font-size: 13px; font-weight: 750; text-decoration: none; }
+.studio-open-room-toolbar label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: #66515d; font-size: 12px; font-weight: 650; }
+.studio-open-room-toolbar select { max-width: min(70vw,380px); min-height: 40px; border: 1px solid #dfc6d0; border-radius: 10px; padding: 7px 10px; background: #fff; color: #3e2d36; }
+.creative-studio .studio-canvas > :not(.studio-room-bottom) { max-width: 1500px; margin-inline: auto; }
+.creative-studio .studio-canvas > .studio-room-heading-block,
+.creative-studio .studio-canvas > .studio-open-room-toolbar,
+.creative-studio .studio-canvas > .studio-breadcrumb { max-width: 1500px; }
+@media (max-width: 680px) {
+  .creative-studio .studio-canvas { padding: 12px; }
+  .creative-studio .studio-quick-rooms { grid-template-columns: minmax(0,1fr); }
+  .studio-open-room-toolbar { align-items: stretch; }
+  .studio-open-room-toolbar label { width: 100%; }
+  .studio-open-room-toolbar select { width: 100%; max-width: none; }
+}
+
 /*
  * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
  * - Keep every @import in this top block, above @theme and the rest of the file. Install an
