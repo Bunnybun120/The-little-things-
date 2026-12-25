@@ -58,9 +58,9 @@ function Jar() {
     enabled: authReady && Boolean(userId),
     queryFn: async () => {
       if (!userId) return null;
-      const { data, error } = await supabase.from("question_jar_memories").select("favorites,answers,remaining,updated_at").eq("user_id", userId).maybeSingle();
+      const { data, error } = await supabase.from("question_jar_memories").select("favorites,answers,remaining,custom_questions,updated_at").eq("user_id", userId).maybeSingle();
       if (error) throw error;
-      return data ? parseJarMemory({ ...data, updatedAt: data.updated_at }) : null;
+      return data ? parseJarMemory({ ...data, customQuestions: data.custom_questions, updatedAt: data.updated_at }) : null;
     },
   });
   const [cloudLoadedFor, setCloudLoadedFor] = useState<string | null>(null);
@@ -72,6 +72,7 @@ function Jar() {
         favorites: next.favorites,
         answers: next.answers,
         remaining: next.remaining,
+        custom_questions: next.customQuestions,
         updated_at: new Date().toISOString(),
       });
       if (error) throw error;
@@ -87,7 +88,7 @@ function Jar() {
     [bank.data],
   );
   const [currentId, setCurrentId] = useState<string | null>(null);
-  const [memory, setMemory] = useState<JarMemory>({ favorites: [], answers: {}, remaining: [] });
+  const [memory, setMemory] = useState<JarMemory>({ favorites: [], answers: {}, remaining: [], customQuestions: [] });
   const [loaded, setLoaded] = useState(false);
   const [loadedForKey, setLoadedForKey] = useState<string | null>(null);
   const [showFavorites, setShowFavorites] = useState(false);
@@ -124,7 +125,7 @@ function Jar() {
       favorites: [...new Set([...memory.favorites, ...cloud.favorites])],
       answers: localIsNewer ? { ...cloud.answers, ...memory.answers } : { ...memory.answers, ...cloud.answers },
       remaining: localIsNewer && memory.remaining.length ? memory.remaining : cloud.remaining.length ? cloud.remaining : memory.remaining,
-      customQuestions: memory.customQuestions,
+      customQuestions: [...new Map([...cloud.customQuestions, ...memory.customQuestions].map((item) => [item.id, item])).values()],
       updatedAt: localIsNewer ? memory.updatedAt : cloud.updatedAt ?? memory.updatedAt,
     };
     setMemory(merged);
@@ -247,7 +248,7 @@ function Jar() {
 
         <div className="mt-6 flex flex-wrap gap-2">
           <button type="button" onClick={() => setShowCustomForm((value) => !value)} className="rounded-xl border px-4 py-2 text-sm font-semibold">＋ Write your own question</button>
-          <button disabled={!all.length || !jarReady} onClick={pullNext} className="question-jar-action inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 font-bold text-primary-foreground">
+          <button disabled={!allSlips.length || !jarReady} onClick={pullNext} className="question-jar-action inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 font-bold text-primary-foreground">
             <Shuffle size={16} /> {current ? "Pull another question" : "Pull a question"} ✧
           </button>
           <button disabled={!jarReady} onClick={() => setShowFavorites(true)} className="inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm">
@@ -255,7 +256,6 @@ function Jar() {
           </button>
           <span className="ml-auto self-center text-xs text-muted-foreground">{answerCount} answer{answerCount === 1 ? "" : "s"} saved · no repeats until the jar cycles</span>
         </div>
-      </div>
         {showCustomForm && <form className="mt-4 rounded-2xl border border-border/70 bg-background/60 p-4" onSubmit={(event) => { event.preventDefault(); addCustomQuestion(); }}>
           <label htmlFor="custom-jar-question" className="block text-sm font-semibold">Your question</label>
           <textarea id="custom-jar-question" value={customDraft} onChange={(event) => setCustomDraft(event.target.value)} maxLength={500} rows={3} placeholder="What little thing would you like to ask?" className="mt-2 w-full rounded-xl border bg-background p-3" />
