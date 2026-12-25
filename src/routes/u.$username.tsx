@@ -39,12 +39,13 @@ function PublicProfilePage() {
   const highlights = Array.isArray(p.highlights) ? p.highlights : typeof p.highlights === "string" ? p.highlights.split("\n").map(x=>x.trim()).filter(Boolean) : [];
   const links = typeof p.socialLinks === "string" ? p.socialLinks.split("\n").map(line=>line.trim()).filter(Boolean).map(line=>({label:line,url:line})) : Object.entries(p.socialLinks ?? {}).map(([label,url])=>({label,url}));
   const safeLinks = links.filter(item => /^https:\/\//i.test(item.url));
-  const theme = ({
+  const themes = {
     rosewater: { accent: "#a94d70", surface: "#fff8f7", page: "#fff4f5" },
     lavender: { accent: "#7964ae", surface: "#fbf9ff", page: "#f5f1ff" },
     antique: { accent: "#806443", surface: "#fffaf0", page: "#f4ecdd" },
     peach: { accent: "#7b8b6b", surface: "#fffaf5", page: "#f7eee6" },
-  } as const)[(p.profileTheme as "rosewater"|"lavender"|"antique"|"peach") ?? "rosewater"];
+  } as const;
+  const theme = themes[p.profileTheme as keyof typeof themes] ?? themes.rosewater;
   const layoutClass = p.profileLayout === "minimal" ? "rounded-xl" : p.profileLayout === "scrapbook" ? "rounded-[1.25rem] rotate-[0.15deg]" : "rounded-[2rem]";
   return <main className="mx-auto max-w-4xl space-y-5 px-3 py-6 md:px-8" style={{backgroundColor:theme.page}}>
     <Link to="/people" className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground"><ArrowLeft size={16}/> Discover people</Link>
