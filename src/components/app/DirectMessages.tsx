@@ -215,7 +215,9 @@ export function DirectMessages({ userId }: { userId: string }) {
             const mine = message.sender_id === userId;
             return <article key={message.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
               <div className={`max-w-[min(88%,620px)] rounded-2xl px-4 py-3 shadow-sm ${mine ? "rounded-br-md bg-primary text-primary-foreground" : "rounded-bl-md border bg-background"}`}>
-                <p className="whitespace-pre-wrap break-words text-sm leading-6">{message.body}</p>
+                {message.body && <p className="whitespace-pre-wrap break-words text-sm leading-6">{message.body}</p>}
+                {message.voice_path && (message.voice_url ? <div className="mt-2 min-w-[220px]"><audio controls src={message.voice_url} className="h-9 max-w-full"/><p className="mt-1 text-[10px] opacity-75">Voice note · {Math.max(1,Math.round((message.voice_duration_ms??0)/1000))}s</p></div> : <p className="mt-2 text-xs opacity-75">Voice note unavailable.</p>)}
+                {message.attachment_path && message.attachment_url && (message.attachment_mime?.startsWith("image/") ? <a href={message.attachment_url} target="_blank" rel="noreferrer" className="mt-2 block"><img src={message.attachment_url} alt={message.attachment_name??"Shared image"} className="max-h-64 max-w-full rounded-xl object-contain"/></a> : message.attachment_mime?.startsWith("video/") ? <video controls src={message.attachment_url} className="mt-2 max-h-64 max-w-full rounded-xl"/> : message.attachment_mime?.startsWith("audio/") ? <audio controls src={message.attachment_url} className="mt-2 h-9 max-w-full"/> : <a href={message.attachment_url} target="_blank" rel="noreferrer" className="mt-2 block break-all text-xs underline">{message.attachment_name??"Open attachment"}</a>)}
                 <div className={`mt-2 flex items-center justify-end gap-2 text-[10px] ${mine ? "text-primary-foreground/75" : "text-muted-foreground"}`}>
                   <time dateTime={message.created_at}>{new Date(message.created_at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</time>
                   {mine && <span>{message.read_at ? "Seen" : "Sent"}</span>}
@@ -229,11 +231,16 @@ export function DirectMessages({ userId }: { userId: string }) {
       </div>
       <form onSubmit={submit} className="border-t bg-background/80 p-3 md:p-4">
         <label htmlFor="direct-message-draft" className="sr-only">Write a private message</label>
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          <VoiceMessageComposer key={voiceComposerKey} connectionId={connection.data.id} userId={userId} onUploaded={(path,duration)=>{setVoicePath(path);setVoiceDurationMs(duration);setNotice("Voice note attached. Add a note or send it when ready.");}} />
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border px-3 py-2 text-sm font-semibold"><Paperclip size={15}/>{uploadingAttachment?"Uploading…":"Attach file"}<input type="file" className="sr-only" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,audio/webm,audio/mp4,audio/ogg" disabled={uploadingAttachment} onChange={event=>{void uploadAttachment(event.target.files?.[0]);event.target.value="";}}/></label>
+        </div>
+        {(voicePath||attachment)&&<div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-dashed p-2 text-xs">{voicePath&&<span className="inline-flex items-center gap-2 rounded-full bg-rose-50 px-3 py-1.5 text-rose-900">♡ Voice note · {Math.round((voiceDurationMs??0)/1000)}s<button type="button" aria-label="Remove voice note" onClick={()=>void removeVoice()}><X size={13}/></button></span>}{attachment&&<span className="inline-flex max-w-full items-center gap-2 rounded-full bg-violet-50 px-3 py-1.5 text-violet-900"><span className="max-w-[220px] truncate">{attachment.name}</span><button type="button" aria-label="Remove attachment" onClick={()=>void removeAttachment()}><X size={13}/></button></span>}</div>}
         <div className="flex items-end gap-2">
           <textarea id="direct-message-draft" value={draft} onChange={event=>setDraft(event.target.value)} maxLength={8000} rows={2} placeholder="Write something to your person…" className="max-h-40 min-h-12 flex-1 resize-y rounded-2xl border bg-card px-4 py-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary" />
-          <button type="submit" disabled={!draft.trim()||send.isPending} className="inline-flex h-12 shrink-0 items-center gap-2 rounded-2xl bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"><Send size={16}/><span className="hidden sm:inline">{send.isPending?"Sending…":"Send"}</span></button>
+          <button type="submit" disabled={(!draft.trim()&&!voicePath&&!attachment)||send.isPending||uploadingAttachment} className="inline-flex h-12 shrink-0 items-center gap-2 rounded-2xl bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"><Send size={16}/><span className="hidden sm:inline">{send.isPending?"Sending…":"Send"}</span></button>
         </div>
-        <div className="mt-2 flex items-center justify-between gap-3"><p className="text-[11px] text-muted-foreground">Up to 8,000 characters · private to your connection</p><p className="text-[11px] tabular-nums text-muted-foreground">{draft.length}/8,000</p></div>
+        <div className="mt-2 flex items-center justify-between gap-3"><p className="text-[11px] text-muted-foreground">Text, voice notes and files · private to your connection</p><p className="text-[11px] tabular-nums text-muted-foreground">{draft.length}/8,000</p></div>
         {notice && <p role="status" className="mt-2 text-xs text-muted-foreground">{notice}</p>}
       </form>
     </section>
