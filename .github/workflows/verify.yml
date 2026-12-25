@@ -37,27 +37,24 @@ jobs:
       - name: Build with recovered archive validation
         run: npm run build
 
-  vercel-build-and-smoke:
+  render-build-and-responsive-smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-      - name: Set up the Vercel-compatible Node version
+      - name: Set up Render Node runtime
         uses: actions/setup-node@v4
         with:
-          node-version: 26
-      - name: Set up Bun
-        uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: 1.4.5
-      - name: Install dependencies from bun.lock
-        run: bun install --frozen-lockfile
-      - name: Build with the Vercel-compatible toolchain
-        run: bun run build
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Build with the Render production toolchain
+        run: npm run build
       - name: Smoke-test real application routes
         run: |
-          PORT=3000 HOST=127.0.0.1 SUPABASE_URL=https://example.supabase.co SUPABASE_PUBLISHABLE_KEY=demo-public-key VITE_SUPABASE_URL=https://example.supabase.co VITE_SUPABASE_PUBLISHABLE_KEY=demo-public-key bun .output/server/index.mjs > /tmp/tlttbu-server.log 2>&1 &
+          PORT=3000 HOST=127.0.0.1 SUPABASE_URL=https://example.supabase.co SUPABASE_PUBLISHABLE_KEY=demo-public-key VITE_SUPABASE_URL=https://example.supabase.co VITE_SUPABASE_PUBLISHABLE_KEY=demo-public-key npm start > /tmp/tlttbu-server.log 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
           ready=0
@@ -71,8 +68,8 @@ jobs:
           if [ "$ready" -ne 1 ]; then cat /tmp/tlttbu-server.log; exit 1; fi
           check_route() {
             route="$1"
-            echo "Checking route: $route"
             expected="$2"
+            echo "Checking route: $route"
             output="/tmp/tlttbu-$(echo "$route" | tr '/?=' '---').html"
             curl --location --silent --show-error --fail --max-time 30 "http://127.0.0.1:3000$route" -o "$output"
             grep -Fq "$expected" "$output" || { echo "Expected '$expected' on $route"; exit 1; }
@@ -90,7 +87,6 @@ jobs:
           check_route /studio "The Creative Studio"
           mkdir -p /tmp/tlttbu-responsive
           timeout 180s npx --yes playwright install --with-deps chromium
-          # Capture real application pages at phone, tablet, and desktop sizes.
           for viewport in "390,844" "768,1024" "1366,768"; do
             width=${viewport%,*}
             height=${viewport#*,}
@@ -105,4 +101,3 @@ jobs:
           path: /tmp/tlttbu-responsive/*.png
           if-no-files-found: error
           retention-days: 14
-
