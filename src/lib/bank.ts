@@ -35,6 +35,7 @@ export type StudioDesign = {
   elementStyles?: Record<string, { color?: string; backgroundColor?: string; fontSize?: string; borderRadius?: string; padding?: string; textAlign?: string; borderColor?: string }>;
   elementText?: Record<string, string>;
   pageSectionOrder?: Partial<Record<"home" | "romantic" | "friendship" | "jar" | "bonus", string[]>>;
+  studioRoomLabels?: Record<string, string>;
 
   palette: { paper: string; ink: string; rose: string; berry: string; gold: string };
   font: "serif" | "classic" | "handwritten";
