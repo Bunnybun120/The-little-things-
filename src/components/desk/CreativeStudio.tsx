@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, BookOpen, ChevronRight, CircleHelp, Eye, Flower2, LayoutDashboard, Mail, Monitor, Palette, PanelsTopLeft, Save, Smartphone, Sparkles, Type, WandSparkles, History, Search, AudioLines } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { ownerBankQuery, btn, input, APP_LABEL } from "./shared";
@@ -73,6 +73,7 @@ const ROOMS = [
 
 export function CreativeStudio({ room, userId }: { room: string; userId: string }) {
   const qc = useQueryClient();
+  const navigate = useNavigate();
   const bank = useQuery(ownerBankQuery);
   const replies = useQuery(repliesQuery);
   const [design, setDesign] = useState<StudioDesign>(DEFAULT_DESIGN);
@@ -286,7 +287,7 @@ export function CreativeStudio({ room, userId }: { room: string; userId: string 
           {draftQuery.error && <p role="alert" className="studio-save-warning">The saved draft could not be read, so automatic draft writes are paused to protect it. {draftQuery.error.message}</p>}
           <div className="studio-breadcrumb"><span>THE CREATIVE STUDIO</span><span>／</span><b>{active.label.toUpperCase()}</b></div>
           <div className="studio-room-heading-block"><div><span className="studio-room-overline">A LITTLE WORKROOM</span><h2>{active.label}</h2><p>{active.note}. This is where the details get their say.</p></div><span className="studio-room-flower">❀</span></div>
-          {activeRoom !== "overview" && <div className="studio-open-room-toolbar"><Link to="/studio" search={{ room: "overview" }} className="studio-back-directory">← All workrooms</Link><label>Switch workroom<select value={activeRoom} onChange={(event) => window.location.assign("/studio?room=" + encodeURIComponent(event.target.value))}>{labelledRooms.filter((item) => item.id !== "overview").map((item) => <option key={item.id} value={item.id}>{item.group} · {item.label}</option>)}</select></label></div>}
+          {activeRoom !== "overview" && <div className="studio-open-room-toolbar"><Link to="/studio" search={{ room: "overview" }} className="studio-back-directory">← All workrooms</Link><label>Switch workroom<select value={activeRoom} onChange={(event) => { void navigate({ to: "/studio", search: { room: event.target.value } }); }}>{labelledRooms.filter((item) => item.id !== "overview").map((item) => <option key={item.id} value={item.id}>{item.group} · {item.label}</option>)}</select></label></div>}
           {activeRoom === "overview" && <div className="studio-overview">
             <div className="studio-welcome-note"><span className="note-pin">✦</span><div><span className="studio-room-overline">A NOTE FROM THE KEEPER</span><h3>Every little thing belongs somewhere.</h3><p>This is the private workshop for shaping the experience: its pages, atmosphere, words, questions, and all the little flourishes in between. Changes in the design rooms preview immediately; save when you're happy with them.</p></div><span className="welcome-scribble">♡</span></div>
             <div className="studio-stat-grid">{totals?.map((t) => <div className="studio-stat-card" key={t.app}><span>{APP_LABEL[t.app]}</span><b>{t.questions.toLocaleString()}</b><small>questions · {t.chapters} chapters</small></div>) ?? <div className="studio-stat-card">Counting the archive…</div>}<div className="studio-stat-card"><span>Published replies</span><b>{replies.data?.size ?? "—"}</b><small>your words, ready to reveal</small></div></div>
