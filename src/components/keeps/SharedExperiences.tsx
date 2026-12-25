@@ -145,7 +145,7 @@ export function SharedExperiences({ userId, connectionId, kind }: { userId: stri
   const currentQuiz = useMemo(() => creations.data?.find(item => item.id === quizPlayId) ?? null, [creations.data, quizPlayId]);
   const currentQuizQuestion = currentQuiz?.content.questions?.[quizIndex];
 
-  if (!connectionId) return <div className="rounded-2xl border border-dashed p-5 text-sm text-muted-foreground">Connect another account to create something together. Your personal content remains private until you choose to share it.</div>;
+  if (!connectionId) return <div className="rounded-2xl border border-dashed p-5 text-sm text-muted-foreground">Connect another account to create something together. Your personal content remains private until you choose to share it. <a href="/keeps?tab=together" className="ml-1 font-semibold text-primary underline">Set up your connection ♡</a></div>;
 
   return <section className="space-y-5">
     <header className="rounded-2xl border border-rose-200/70 bg-gradient-to-br from-rose-50 via-background to-violet-50 p-4 md:p-5">
