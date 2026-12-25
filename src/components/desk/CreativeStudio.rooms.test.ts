@@ -21,3 +21,47 @@ describe("Creative Studio workroom inventory", () => {
     expect(rendererIds).toContain("overview");
   });
 });
+
+
+describe("Creative Studio responsive workspace structure", () => {
+  const styles = readFileSync(resolve(process.cwd(), "src/styles.css"), "utf8");
+  const workbenchSource = readFileSync(resolve(process.cwd(), "src/components/desk/StudioWorkbench.tsx"), "utf8");
+
+  it("uses one full-width workspace track beneath the Studio app shell", () => {
+    const selector = ".app-frame.studio-context-shell .creative-studio .studio-workbench";
+    const index = styles.lastIndexOf(selector);
+    expect(index).toBeGreaterThan(-1);
+    const rule = styles.slice(index, styles.indexOf("}", index));
+    expect(rule).toContain("display:block!important");
+  });
+
+  it("keeps the visitor preview's selected mobile width instead of overriding it", () => {
+    const selector = ".studio-visitor-frame.preview-mobile";
+    const index = styles.lastIndexOf(selector);
+    expect(index).toBeGreaterThan(-1);
+    const rule = styles.slice(index, styles.indexOf("}", index));
+    expect(rule).toContain("width: 100%");
+    expect(rule).not.toContain("!important");
+    expect(workbenchSource).toContain('mobile: { width: 390');
+    expect(workbenchSource).toContain("maxWidth:currentResponsive.width");
+  });
+});
+
+describe("Shared-space privacy field grouping", () => {
+  const source = readFileSync(resolve(process.cwd(), "src/components/keeps/RelationshipHub.tsx"), "utf8");
+  const fieldsStart = source.indexOf("const fields:Array<[string,string]>=[");
+  const fieldsEnd = source.indexOf("];", fieldsStart);
+  const groupStart = source.indexOf("const privacyGroups:Array<{title:string;description:string;keys:string[]}>=");
+  const groupEnd = source.indexOf("];", groupStart);
+  const fields = [...source.slice(fieldsStart, fieldsEnd).matchAll(/\["([^"]+)"/g)].map(match => match[1]);
+  const groupsSource = source.slice(groupStart, groupEnd);
+  const groups = [...groupsSource.matchAll(/keys:\[([^\]]+)\]/g)];
+  const groupedFields = groups.flatMap(group => [...(group[1] ?? "").matchAll(/"([^"]+)"/g)].map(match => match[1]));
+
+  it("places every privacy control in exactly one of the five groups", () => {
+    expect(groups).toHaveLength(5);
+    expect(groupedFields).toHaveLength(fields.length);
+    expect(new Set(groupedFields).size).toBe(groupedFields.length);
+    expect([...groupedFields].sort()).toEqual([...fields].sort());
+  });
+});

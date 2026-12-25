@@ -894,7 +894,7 @@ html[style*="--studio-body-font"] body,html[style*="--studio-body-font"] p,html[
 .studio-visitor-frame { width:100%; height:min(72vh,760px); min-height:480px; margin:0 auto; overflow:hidden; border:1px solid #decac4; border-radius:16px; background:var(--card); box-shadow:0 8px 24px #6d4c5b13; }
 .studio-visitor-frame iframe { width:100%; height:100%; border:0; background:var(--background); }
 .studio-visitor-frame.preview-tablet { width:100%; }
-.studio-visitor-frame.preview-mobile { width:100%; max-width:430px!important; }
+.studio-visitor-frame.preview-mobile { width:100%; }
 
 /* Theme wardrobe and recoverable revision library */
 .studio-theme-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:16px}
@@ -1810,7 +1810,7 @@ html,body,#root{width:100%;min-width:320px;max-width:100%;margin:0}body{overflow
 .app-frame.studio-context-shell .app-content{display:block;width:100%;max-width:none;min-width:0;margin:0;padding:0;overflow:visible}
 .app-frame.studio-context-shell .extended-page-frame{display:block;width:100%;max-width:none;min-width:0;margin:0;padding:0}
 .app-frame.studio-context-shell .creative-studio{display:block;width:100%;max-width:none;min-width:0;margin:0}
-.app-frame.studio-context-shell .creative-studio .studio-workbench{display:grid!important;grid-template-columns:minmax(236px,var(--studio-directory-width,clamp(250px,20vw,310px))) minmax(0,1fr)!important;width:100%;max-width:none;min-width:0}
+.app-frame.studio-context-shell .creative-studio .studio-workbench{display:block!important;grid-template-columns:minmax(0,1fr)!important;width:100%;max-width:none;min-width:0}
 .app-frame.studio-context-shell .creative-studio .studio-rail{display:flex!important;min-width:0;max-width:100%;overflow-y:auto}
 .app-frame.studio-context-shell .creative-studio .studio-canvas{min-width:0;width:100%;max-width:none}
 .app-frame.studio-context-shell>.app-bottom-nav{display:none!important}
@@ -2238,3 +2238,21 @@ html,body,#root{width:100%;min-width:320px;max-width:100%;margin:0}body{overflow
 }
 
 @media(max-width:820px){.together-space-nav{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scroll-padding-inline:10px;padding:9px 12px;overscroll-behavior-inline:contain}.together-space-nav button{scroll-snap-align:start}.together-space-nav::after{content:"Swipe for more sections";position:sticky;right:0;flex:0 0 auto;align-self:center;padding:0 8px;color:var(--muted-foreground);font-size:10px;font-weight:650;white-space:nowrap;background:linear-gradient(90deg,transparent,var(--card) 18%)}}
+
+
+/* Shared-space finishing: grouped privacy, readable upload actions and balanced insight cards. */
+.together-space-shell .privacy-groups{display:grid;gap:14px}
+.together-space-shell .privacy-group{min-width:0;padding:16px;border:1px solid var(--border);border-radius:16px;background:color-mix(in srgb,var(--card) 82%,transparent)}
+.together-space-shell .privacy-field-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:9px}
+.together-space-shell .privacy-field-toggle{display:flex;min-width:0;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--background);font-size:13px;line-height:1.4}
+.together-space-shell .privacy-field-toggle>span{min-width:0;overflow-wrap:anywhere}
+.together-space-shell .privacy-field-checkbox{flex:0 0 20px;width:20px;height:20px;accent-color:var(--primary)}
+.together-space-shell .compatibility-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:stretch}
+.together-space-shell .compatibility-grid>:last-child:nth-child(odd){grid-column:1/-1}
+.together-space-shell .scrapbook-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));align-items:stretch;gap:10px}
+.together-space-shell .scrapbook-actions>label,.together-space-shell .scrapbook-actions>button{display:flex;min-width:0;min-height:44px;align-items:center;justify-content:center;gap:7px;padding:10px 12px;text-align:center}
+.together-space-shell .scrapbook-composer>input,.together-space-shell .scrapbook-composer>textarea{box-sizing:border-box;width:100%;min-width:0}
+@media(max-width:600px){
+ .together-space-shell .privacy-group{padding:12px}
+ .together-space-shell .privacy-field-grid{grid-template-columns:minmax(0,1fr)}
+}

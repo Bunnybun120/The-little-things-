@@ -100,7 +100,7 @@ function HomeDashboard({ userId }: { userId: string }) {
   const profile = useQuery({
     queryKey: ["lt-hub-profile", userId],
     queryFn: async () => { const { data, error } = await (supabase as any).rpc("get_little_things_profile", { p_user_id: userId }); if (error) throw error; return data?.[0] ?? null; },
-    staleTime: 60_000,
+    staleTime: 0,
   });
   const activity = useQuery({
     queryKey: ["home-recent-answers", userId],
@@ -117,7 +117,7 @@ function HomeDashboard({ userId }: { userId: string }) {
   const counts = useQuery({
     queryKey: ["home-answer-counts", userId],
     queryFn: async () => { const { data, error } = await supabase.from("answers").select("id,status").eq("user_id", userId); if (error) throw error; return { answered: (data ?? []).filter(x => x.status === "answered").length, skipped: (data ?? []).filter(x => x.status === "skipped").length }; },
-    staleTime: 60_000,
+    staleTime: 0,
   });
   const person = profile.data?.profile ?? {};
   const displayName = person.displayName || person.preferredName || person.name || "there";
@@ -140,7 +140,7 @@ function HomeDashboard({ userId }: { userId: string }) {
         <div><p className="font-hand text-lg text-rose-700">{greeting}, {displayName} ♡</p><h1 className="mt-2 font-serif text-4xl text-rose-950 md:text-5xl">Your little world.</h1><p className="mt-3 max-w-2xl text-sm leading-7 text-slate-700 md:text-base">A home for the conversations you're having, the things you're saving, and the little moments that make this place yours.</p></div>
         <Link to="/keeps" search={{tab:"our-world",hub:"profile"}} className="inline-flex items-center gap-2 rounded-full border border-rose-200 bg-white/80 px-4 py-2.5 text-sm font-semibold text-rose-950"><UserRound size={16}/> Your profile <ArrowUpRight size={14}/></Link>
       </div>
-      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3"><div className="rounded-2xl border border-rose-100 bg-white/75 p-4"><b className="block text-2xl text-rose-900">{total}</b><span className="text-xs text-slate-600">Answers saved</span></div><div className="rounded-2xl border border-rose-100 bg-white/75 p-4"><b className="block text-2xl text-rose-900">{counts.data?.skipped ?? 0}</b><span className="text-xs text-slate-600">Questions to revisit</span></div><div className="col-span-2 rounded-2xl border border-rose-100 bg-white/75 p-4 sm:col-span-1"><div className="flex items-center justify-between"><b className="text-2xl text-rose-900">{completion}/5</b><span className="text-xs text-slate-600">Profile details</span></div><div className="mt-2 h-1.5 overflow-hidden rounded-full bg-rose-100"><div className="h-full rounded-full bg-rose-500" style={{width:(completion/5*100)+"%"}}/></div></div></div>
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3"><div className="rounded-2xl border border-rose-100 bg-white/75 p-4"><b className="block text-2xl text-rose-900">{counts.isSuccess ? total : "—"}</b><span className="text-xs text-slate-600">Answers saved</span></div><div className="rounded-2xl border border-rose-100 bg-white/75 p-4"><b className="block text-2xl text-rose-900">{counts.isSuccess ? counts.data.skipped : "—"}</b><span className="text-xs text-slate-600">Questions to revisit</span></div><div className="col-span-2 rounded-2xl border border-rose-100 bg-white/75 p-4 sm:col-span-1"><div className="flex items-center justify-between"><b className="text-2xl text-rose-900">{profile.isSuccess ? `${completion}/5` : "—/5"}</b><span className="text-xs text-slate-600">Profile details</span></div><div className="mt-2 h-1.5 overflow-hidden rounded-full bg-rose-100"><div className="h-full rounded-full bg-rose-500" style={{width:(profile.isSuccess ? completion/5*100 : 0)+"%"}}/></div></div></div>
     </section>
     <section className="space-y-3"><div className="flex items-end justify-between"><div><p className="eyebrow">YOUR LITTLE SPACES</p><h2 className="mt-1 text-2xl">Jump back in</h2></div><Link to="/features" className="text-sm font-semibold text-rose-800">All features ↗</Link></div><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{shortcuts.map(item=>{const Icon=item.icon;return <a key={item.title} href={item.href} className="group flex min-h-32 items-start justify-between rounded-2xl border bg-card/90 p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md"><div><span className="mb-3 grid h-10 w-10 place-items-center rounded-xl bg-secondary text-primary"><Icon size={19}/></span><b className="block text-base">{item.title}</b><span className="mt-1 block text-xs text-muted-foreground">{item.note}</span></div><ArrowUpRight size={17} className="text-muted-foreground transition group-hover:-translate-y-1 group-hover:translate-x-1"/></a>;})}</div></section>
     <section className="grid gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(260px,.65fr)]">
