@@ -149,6 +149,7 @@ export interface FileRoutesByTo {
   '/preview': typeof PreviewRoute
   '/showcase': typeof ShowcaseRoute
   '/messages-preview': typeof MessagesPreviewRoute
+  '/messages': typeof MessagesRoute
 }
 export interface FileRoutesById {
   '/features': typeof FeaturesRoute
@@ -168,16 +169,17 @@ export interface FileRoutesById {
   '/preview': typeof PreviewRoute
   '/showcase': typeof ShowcaseRoute
   '/messages-preview': typeof MessagesPreviewRoute
+  '/messages': typeof MessagesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     '/bonus-game' |
-    '/' | '/desk' | '/friendship' | '/jar' | '/keeps' | '/login' | '/romantic' | '/studio' | '/preview' | '/features' | '/people' | '/u/$username' | '/play' | '/showcase' | '/messages-preview'
+    '/' | '/desk' | '/friendship' | '/jar' | '/keeps' | '/login' | '/romantic' | '/studio' | '/preview' | '/features' | '/people' | '/u/$username' | '/play' | '/showcase' | '/messages-preview' | '/messages'
   fileRoutesByTo: FileRoutesByTo
   to:
     '/bonus-game' |
-    '/' | '/desk' | '/friendship' | '/jar' | '/keeps' | '/login' | '/romantic' | '/studio' | '/preview' | '/features' | '/people' | '/u/$username' | '/play' | '/showcase' | '/messages-preview'
+    '/' | '/desk' | '/friendship' | '/jar' | '/keeps' | '/login' | '/romantic' | '/studio' | '/preview' | '/features' | '/people' | '/u/$username' | '/play' | '/showcase' | '/messages-preview' | '/messages'
   id:
     | '__root__'
     | '/bonus-game'
