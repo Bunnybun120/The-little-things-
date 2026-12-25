@@ -80,6 +80,7 @@ export function CreativeStudio({ room, userId }: { room: string; userId: string 
   const [viewport, setViewport] = useState<"desktop" | "tablet" | "mobile">("desktop");
   const [revisionName, setRevisionName] = useState("");
   const [roomSearch, setRoomSearch] = useState("");
+  const [roomCategory, setRoomCategory] = useState("ALL");
   const [draftStatus, setDraftStatus] = useState<"idle" | "unsaved" | "saving" | "saved" | "error">("idle");
   const [draftSavedAt, setDraftSavedAt] = useState<string | null>(null);
   const [publishedAt, setPublishedAt] = useState<string | null>(null);
@@ -93,7 +94,7 @@ export function CreativeStudio({ room, userId }: { room: string; userId: string 
   const normalizedRoomSearch = roomSearch.trim().toLocaleLowerCase();
   const roomLabels = design.studioRoomLabels ?? {};
   const labelledRooms = ROOMS.map((item) => ({ ...item, label: roomLabels[item.id]?.trim() || item.label }));
-  const visibleRooms = labelledRooms.filter((item) => !normalizedRoomSearch || [item.label, item.note, item.group, item.id].join(" ").toLocaleLowerCase().includes(normalizedRoomSearch));
+  const visibleRooms = labelledRooms.filter((item) => (roomCategory === "ALL" || item.group === roomCategory) && (!normalizedRoomSearch || [item.label, item.note, item.group, item.id].join(" ").toLocaleLowerCase().includes(normalizedRoomSearch)));
   useUnsavedChangesWarning(draftStatus === "unsaved" || draftStatus === "saving" || draftStatus === "error");
 
   const designQuery = useQuery({
@@ -280,38 +281,16 @@ export function CreativeStudio({ room, userId }: { room: string; userId: string 
         </div>
       </header>
 
-      <div className="studio-workbench">
-        <details className="studio-mobile-rooms">
-          <summary><span>Open a studio room</span><b>{active.label}</b></summary>
-          <div>
-            {visibleRooms.map((item) => {
-              const Icon = item.icon;
-              return <Link key={item.id} to="/studio" search={{ room: item.id }} onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")}><Icon size={16} /><span>{item.label}</span></Link>;
-            })}
-          </div>
-        </details>
-        <aside className="studio-rail">
-          <div className="studio-rail-intro"><span>✿</span><b>Your rooms</b><small>A place for every little detail</small></div>
-          <label className="studio-room-search"><Search size={16}/><input value={roomSearch} onChange={(event)=>setRoomSearch(event.target.value)} placeholder="Find an editor…" aria-label="Search Creative Studio editors"/>{roomSearch && <button type="button" onClick={()=>setRoomSearch("")} aria-label="Clear editor search">×</button>}</label>
-          <div className="studio-room-search-count">{visibleRooms.length} of {ROOMS.length} workrooms</div>
-          {(["THE STUDIO", "DESIGN ROOMS", "CONTENT & REPLIES", "SOCIAL APP", "SITE CARE"] as const).filter((group) => visibleRooms.some((r) => r.group === group)).map((group) => (
-            <div className="studio-room-group" key={group}><div className="studio-room-heading">{group}</div>{visibleRooms.filter((r) => r.group === group).map((r) => {
-              const Icon = r.icon;
-              return <Link key={r.id} to="/studio" search={{ room: r.id }} className={`studio-room-link ${activeRoom === r.id ? "active" : ""}`}><Icon size={16} /><span><b>{r.label}</b><small>{r.note}</small></span>{activeRoom === r.id && <ChevronRight size={15} />}</Link>;
-            })}</div>
-          ))}
-          <div className="studio-rail-bottom"><span>❧</span><p>Made with patience, tiny details, and an unreasonable amount of love.</p></div>
-        </aside>
-
+      <div className={"studio-workbench " + (activeRoom === "overview" ? "is-directory" : "is-room-open")}>
         <section className="studio-canvas">
           {draftQuery.error && <p role="alert" className="studio-save-warning">The saved draft could not be read, so automatic draft writes are paused to protect it. {draftQuery.error.message}</p>}
           <div className="studio-breadcrumb"><span>THE CREATIVE STUDIO</span><span>／</span><b>{active.label.toUpperCase()}</b></div>
           <div className="studio-room-heading-block"><div><span className="studio-room-overline">A LITTLE WORKROOM</span><h2>{active.label}</h2><p>{active.note}. This is where the details get their say.</p></div><span className="studio-room-flower">❀</span></div>
+          {activeRoom !== "overview" && <div className="studio-open-room-toolbar"><Link to="/studio" search={{ room: "overview" }} className="studio-back-directory">← All workrooms</Link><label>Switch workroom<select value={activeRoom} onChange={(event) => window.location.assign("/studio?room=" + encodeURIComponent(event.target.value))}>{labelledRooms.filter((item) => item.id !== "overview").map((item) => <option key={item.id} value={item.id}>{item.group} · {item.label}</option>)}</select></label></div>}
           {activeRoom === "overview" && <div className="studio-overview">
             <div className="studio-welcome-note"><span className="note-pin">✦</span><div><span className="studio-room-overline">A NOTE FROM THE KEEPER</span><h3>Every little thing belongs somewhere.</h3><p>This is the private workshop for shaping the experience: its pages, atmosphere, words, questions, and all the little flourishes in between. Changes in the design rooms preview immediately; save when you're happy with them.</p></div><span className="welcome-scribble">♡</span></div>
             <div className="studio-stat-grid">{totals?.map((t) => <div className="studio-stat-card" key={t.app}><span>{APP_LABEL[t.app]}</span><b>{t.questions.toLocaleString()}</b><small>questions · {t.chapters} chapters</small></div>) ?? <div className="studio-stat-card">Counting the archive…</div>}<div className="studio-stat-card"><span>Published replies</span><b>{replies.data?.size ?? "—"}</b><small>your words, ready to reveal</small></div></div>
-            <div className="studio-section-title"><h3>Choose a room</h3><span>THE WORKTABLE</span></div>
-            <div className="studio-quick-rooms">{labelledRooms.filter((r) => ["page", "palette", "reply-bubbles", "themes", "type", "ornaments", "motion", "content", "questions", "archive", "bonus-game", "preview", "media", "responsive", "components", "history"].includes(r.id)).map((r) => { const Icon = r.icon; return <Link key={r.id} to="/studio" search={{ room: r.id }}><Icon size={19} /><b>{r.label}</b><small>{r.note}</small><span>Open room ↗</span></Link>; })}</div>
+            <div className="studio-directory-tools"><div className="studio-section-title"><h3>Every room, ready to open</h3><span>{ROOMS.length} WORKROOMS</span></div><p>Choose a dedicated workspace. Search by name or browse the collections.</p><label className="studio-directory-search"><Search size={17}/><input value={roomSearch} onChange={(event)=>setRoomSearch(event.target.value)} placeholder="Search all 35 workrooms…" aria-label="Search all workrooms"/>{roomSearch&&<button type="button" onClick={()=>setRoomSearch("")}>Clear</button>}</label><div className="studio-directory-filters">{["ALL","DESIGN ROOMS","CONTENT & REPLIES","SOCIAL APP","SITE CARE"].map(group=><button key={group} type="button" aria-pressed={roomCategory===group} onClick={()=>setRoomCategory(group)}>{group==="ALL"?"All rooms":group==="DESIGN ROOMS"?"Design":group==="CONTENT & REPLIES"?"Content":group==="SOCIAL APP"?"Social":"Site care"}</button>)}</div><div className="studio-directory-count">Showing {visibleRooms.length} of {ROOMS.length} workrooms</div></div>{(["THE STUDIO","DESIGN ROOMS","CONTENT & REPLIES","SOCIAL APP","SITE CARE"] as const).filter(group=>visibleRooms.some(item=>item.group===group)).map(group=><section className="studio-directory-group" key={group}><h4>{group}</h4><div className="studio-quick-rooms">{visibleRooms.filter(item=>item.group===group).map(item=>{const Icon=item.icon;return <Link key={item.id} to="/studio" search={{room:item.id}}><Icon size={20}/><b>{item.label}</b><small>{item.note}</small><span>Open workroom ↗</span></Link>;})}</div></section>)}{visibleRooms.length===0&&<div className="studio-panel"><p>No workrooms match that search. Try another phrase or category.</p></div>}
             <div className="studio-import-feature"><div><span className="studio-room-overline">NEED TO BRING YOUR ARCHIVE IN?</span><h3>Import recovered replies</h3><p>Import recovered answers once, then return to review only the unmatched entries. Matching sessions read your saved progress without importing the archive again.</p></div><Link to="/studio" search={{ room: "archive" }}><BookOpen size={17}/> Open the import room <ChevronRight size={16}/></Link></div>
             <div className="studio-caution-note"><b>Preservation promise</b><p>The question archive and respondent records are separate from the design settings. Changing the look of the site does not rewrite the questions or erase anyone's answers.</p></div>
           </div>}
