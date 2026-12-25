@@ -35,6 +35,8 @@ export function Shell({ children }: { children: ReactNode }) {
   const isStudioRoute = pathname === "/studio";
   const environment = pathname.startsWith("/romantic") || pathname.startsWith("/friendship") ? "messages" : pathname.startsWith("/keeps") ? "together" : pathname.startsWith("/bonus-game") || pathname.startsWith("/play") ? "play" : "default";
   const activeHub = routeSearch["hub"] ?? "profile";
+  const navigationLabels = siteSettings.data?.studio_design?.navigation;
+  const navLabel = (key: keyof NonNullable<typeof navigationLabels>, fallback: string) => navigationLabels?.[key]?.trim() || fallback;
   const signOut = async () => {
     try {
       const { error } = await supabase.auth.signOut();
@@ -141,15 +143,15 @@ export function Shell({ children }: { children: ReactNode }) {
     };
   }, [pathname, siteSettings.data?.studio_design]);
 
-  type NavItem = { to: string; label: string; icon: typeof House; exact?: boolean; hub?: string };
+  type NavItem = { to: string; label: string; displayLabel?: string; icon: typeof House; exact?: boolean; hub?: string };
   const primary: NavItem[] = [
-    { to: "/", label: "Home", icon: House, exact: true },
-    { to: "/romantic", label: "Conversations", icon: Heart },
-    { to: "/messages", label: "Inbox", icon: MessageCircle },
-    { to: "/keeps", label: "Together", icon: BookHeart, hub: "scrapbook" },
-    { to: "/play", label: "Play", icon: Gamepad2 },
-    { to: "/features", label: "Discover", icon: Compass },
-    { to: "/keeps", label: "Profile", icon: UserRound, hub: "profile" },
+    { to: "/", label: "Home", displayLabel: navLabel("home", "Home"), icon: House, exact: true },
+    { to: "/romantic", label: "Conversations", displayLabel: navLabel("romantic", "Conversations"), icon: Heart },
+    { to: "/messages", label: "Inbox", displayLabel: navLabel("inbox", "Inbox"), icon: MessageCircle },
+    { to: "/keeps", label: "Together", displayLabel: navLabel("together", "Together"), icon: BookHeart, hub: "scrapbook" },
+    { to: "/play", label: "Play", displayLabel: navLabel("play", "Play"), icon: Gamepad2 },
+    { to: "/features", label: "Discover", displayLabel: navLabel("discover", "Discover"), icon: Compass },
+    { to: "/keeps", label: "Profile", displayLabel: navLabel("profile", "Profile"), icon: UserRound, hub: "profile" },
   ];
 
   // Every non-home environment owns the primary navigation rail. This is
@@ -158,7 +160,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const context = (() : { title: string; links: ContextLink[] } | null => {
     if (pathname === "/" || pathname === "/login") return null;
     if (pathname.startsWith("/studio")) return { title: "CREATIVE STUDIO", links: [
-      {to:"/studio",label:"Studio workrooms",icon:WandSparkles},
+      {to:"/studio",label:navLabel("studio","Studio workrooms"),icon:WandSparkles},
     ]};
     if (pathname.startsWith("/desk")) return { title:"REPLY DESK", links:[
       {to:"/desk",label:"Overview",icon:LayoutGrid,search:{tab:"overview"}},
@@ -172,23 +174,23 @@ export function Shell({ children }: { children: ReactNode }) {
       ]};
     if (pathname.startsWith("/romantic") || pathname.startsWith("/friendship"))
       return {title:"MESSAGES",links:[
-        {to:"/romantic",label:"Romantic",icon:Heart,search:{ch:"0",q:"0"}},
-        {to:"/friendship",label:"Friendship",icon:Users},
+        {to:"/romantic",label:navLabel("romantic","Romantic"),icon:Heart,search:{ch:"0",q:"0"}},
+        {to:"/friendship",label:navLabel("friendship","Friendship"),icon:Users},
       ]};
     if (pathname.startsWith("/keeps") || pathname.startsWith("/jar"))
       return {title:"OUR SHARED SPACE",links:[
-        {to:"/keeps",label:"Our shared space",icon:BookHeart,search:{tab:"our-world",hub:"scrapbook"}},
-        {to:"/keeps",label:"Profiles",icon:UserRound,search:{tab:"our-world",hub:"profile"}},
-        {to:"/jar",label:"Prompt jar",icon:Sparkles},
+        {to:"/keeps",label:navLabel("together","Our shared space"),icon:BookHeart,search:{tab:"our-world",hub:"scrapbook"}},
+        {to:"/keeps",label:navLabel("profile","Profiles"),icon:UserRound,search:{tab:"our-world",hub:"profile"}},
+        {to:"/jar",label:navLabel("jar","Prompt jar"),icon:Sparkles},
       ]};
     if (pathname.startsWith("/play") || pathname.startsWith("/bonus-game"))
       return {title:"PLAY TOGETHER",links:[
-        {to:"/play",label:"Game directory",icon:Gamepad2},
-        {to:"/bonus-game",label:"Bonus game",icon:Sparkles},
+        {to:"/play",label:navLabel("play","Game directory"),icon:Gamepad2},
+        {to:"/bonus-game",label:navLabel("bonus","Bonus game"),icon:Sparkles},
       ]};
     if (pathname.startsWith("/features") || pathname.startsWith("/people"))
       return {title:"DISCOVER",links:[
-        {to:"/features",label:"Explore features",icon:Compass},
+        {to:"/features",label:navLabel("discover","Explore features"),icon:Compass},
         {to:"/people",label:"People",icon:Users},
       ]};
     if (pathname.startsWith("/u/"))
@@ -226,7 +228,7 @@ export function Shell({ children }: { children: ReactNode }) {
           {orderedPrimary.map((item) => {
             const Icon=item.icon;
             const active=item.exact ? pathname === item.to : item.to === "/keeps" ? pathname.startsWith("/keeps") && routeSearch["hub"] === item.hub : pathname.startsWith(item.to);
-            return <Link key={item.label} to={item.to} {...(item.to === "/romantic" ? {search:{ch:0,q:0}} : item.hub ? {search:{tab:"our-world",hub:item.hub}} : {})} className={`app-nav-link${active ? " is-active" : ""}`}><Icon size={19}/><span>{item.label}</span>{item.label === "Inbox" && Boolean(inboxUnread.data) && <b className="app-nav-count">{inboxUnread.data}</b>}{active && <i/>}</Link>;
+            return <Link key={item.label} to={item.to} {...(item.to === "/romantic" ? {search:{ch:0,q:0}} : item.hub ? {search:{tab:"our-world",hub:item.hub}} : {})} className={`app-nav-link${active ? " is-active" : ""}`}><Icon size={19}/><span>{item.displayLabel ?? item.label}</span>{item.label === "Inbox" && Boolean(inboxUnread.data) && <b className="app-nav-count">{inboxUnread.data}</b>}{active && <i/>}</Link>;
           })}
         </nav>
         <div className="app-sidebar-spacer"/>
@@ -248,7 +250,7 @@ export function Shell({ children }: { children: ReactNode }) {
       </aside>}
       <div className="app-main-column">
         <header className="app-topbar">
-          <div className="app-breadcrumb"><span>THE LITTLE THINGS</span><b>/</b><strong>{orderedPrimary.find(isNavActive)?.label ?? (pathname.startsWith("/people") ? "Discover people" : "Your space")}</strong></div>
+          <div className="app-breadcrumb"><span>THE LITTLE THINGS</span><b>/</b><strong>{orderedPrimary.find(isNavActive)?.displayLabel ?? orderedPrimary.find(isNavActive)?.label ?? (pathname.startsWith("/people") ? "Discover people" : "Your space")}</strong></div>
           <div className="app-top-actions"><Link to="/" aria-label="Go to Home" title="Home"><House size={18}/></Link><Link to="/messages" aria-label="Private inbox" title="Inbox"><MessageCircle size={18}/>{Boolean(inboxUnread.data) && <b className="app-top-action-count">{inboxUnread.data}</b>}</Link><Link to="/features" aria-label="Discover" title="Discover"><Search size={18}/></Link><Link to="/keeps" aria-label="Your profile" title="Your profile"><UserRound size={18}/></Link></div>
         </header>
         <main className={`app-content${pathname === "/" ? " app-content--home" : " app-content--extended"}`} data-environment={environment} data-route={pathname}>{pathname === "/" ? children : <div className="extended-page-frame">{children}</div>}</main>
