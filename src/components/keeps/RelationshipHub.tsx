@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Camera, Sparkles, Video } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { countMutualSharedStreak, dailyQuestionForDate, nextCalendarOccurrence } from "./relationship-utils";
-import { SharedExperiences, type SharedCreationKind } from "./SharedExperiences";
+import { SharedExperiences } from "./SharedExperiences";
 
 type Profile = {
  [key:string]:any;
