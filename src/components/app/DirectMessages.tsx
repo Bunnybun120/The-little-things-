@@ -147,6 +147,7 @@ export function DirectMessages({ userId }: { userId: string }) {
     if (!file || !connection.data?.id) return;
     const allowed = ["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm","audio/webm","audio/mp4","audio/ogg"];
     if (!allowed.includes(file.type)) { setNotice("Choose an image, video, or audio file in a supported format."); return; }
+    if (file.size < 1) { setNotice("That file is empty. Choose another attachment."); return; }
     if (file.size > 50 * 1024 * 1024) { setNotice("Attachments must be 50 MB or smaller."); return; }
     setUploadingAttachment(true); setNotice("");
     try {
