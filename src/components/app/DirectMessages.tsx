@@ -129,7 +129,7 @@ export function DirectMessages({ userId }: { userId: string }) {
     <section className="rounded-2xl border bg-card p-5">
       <h2 className="font-semibold">Start with a connection</h2>
       <p className="mt-2 text-sm text-muted-foreground">Create an invite or accept the code someone shared with you. Your messages will appear here once you're connected.</p>
-      <Link to="/keeps" search={{ tab: "our-world", hub: "profile" }} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground">Open your connection space <ArrowDown size={15}/></Link>
+      <Link to="/keeps" search={{ tab: "together" }} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground">Open your connection space <ArrowDown size={15}/></Link>
     </section>
   </main>;
 
