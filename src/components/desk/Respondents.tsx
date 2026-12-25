@@ -68,6 +68,7 @@ export function Respondents() {
     mutationFn: async (value: { id: string; answer: string; followUp: string; isPrivate: boolean }) => {
       const { error } = await supabase.from("answers").update({
         answer: value.answer,
+        status: value.answer.trim() ? "answered" : "skipped",
         follow_up: value.followUp,
         is_private: value.isPrivate,
         updated_at: new Date().toISOString(),
