@@ -1906,3 +1906,13 @@ html,body,#root{width:100%;min-width:320px;max-width:100%;margin:0}body{overflow
   .app-content { width: 100%; max-width: min(100%,var(--site-width-mobile,480px)); padding-inline: var(--site-padding-mobile,18px); font-size: var(--site-font-size-mobile,100%); }
   [data-hide-ornaments-mobile="true"] .site-decoration-layer { display:none!important; }
 }
+
+@media (min-width: 821px) {
+  .keeps-room-tabs,.reply-desk-nav { display:none!important; }
+}
+@media (max-width: 820px) {
+  .keeps-room-tabs { display:flex; overflow-x:auto; flex-wrap:nowrap; padding-bottom:6px; scrollbar-width:thin; }
+  .keeps-room-tabs>[role="tab"] { flex:0 0 auto; white-space:nowrap; }
+  .reply-desk-nav { display:flex; overflow-x:auto; flex-wrap:nowrap; scrollbar-width:thin; }
+  .reply-desk-nav>* { flex:0 0 auto; white-space:nowrap; }
+}
