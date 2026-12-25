@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, ExternalLink, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/lib/auth";
 
 type PublicProfile = { username: string; profile: { username?: string; displayName?: string; bio?: string; pronouns?: string; photoURL?: string; bannerURL?: string; profileTheme?: string; profileLayout?: string; interests?: string[] | string; highlights?: string[] | string; socialLinks?: Record<string,string> | string } };
 
@@ -16,6 +17,7 @@ export const Route = createFileRoute("/u/$username")({
 
 function PublicProfilePage() {
   const { username } = Route.useParams();
+  const { userId } = useAuth();
   const result = useQuery({
     queryKey: ["public-little-things-profile", username],
     queryFn: async () => {
@@ -43,6 +45,7 @@ function PublicProfilePage() {
         <div className="mt-4 flex flex-wrap items-center gap-2"><span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">Public profile</span>{p.pronouns && <span className="text-sm text-muted-foreground">{p.pronouns}</span>}</div>
         <h1 className="mt-2 font-serif text-4xl">{p.displayName || p.username}</h1><p className="text-sm text-muted-foreground">@{p.username || username}</p>
         {p.bio && <p className="mt-5 max-w-2xl whitespace-pre-wrap text-base leading-7">{p.bio}</p>}
+        <div className="mt-6 flex flex-wrap gap-3"><a href={userId?"/keeps?tab=together":"/login"} className="inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground">Create a connection invite ♡</a><span className="self-center text-xs text-muted-foreground">Make an invite code to share with them. Shared spaces open only after both people accept.</span></div>
         {interests.length>0 && <section className="mt-7"><h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">Things I love</h2><div className="mt-3 flex flex-wrap gap-2">{interests.map(item=><span key={item} className="rounded-full bg-secondary px-3 py-1.5 text-sm">{item}</span>)}</div></section>}
         {highlights.length>0 && <section className="mt-7"><h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground"><Sparkles size={15}/> Little highlights</h2><ul className="mt-3 grid gap-2 sm:grid-cols-2">{highlights.map(item=><li key={item} className="rounded-xl bg-muted/60 p-3 text-sm">{item}</li>)}</ul></section>}
         {safeLinks.length>0 && <section className="mt-7"><h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">Find me elsewhere</h2><div className="mt-3 flex flex-wrap gap-2">{safeLinks.map(item=><a key={item.url} href={item.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium">{item.label} <ExternalLink size={13}/></a>)}</div></section>}
