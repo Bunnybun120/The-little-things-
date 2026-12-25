@@ -56,7 +56,7 @@ describe("Shared-space privacy field grouping", () => {
   const fields = [...source.slice(fieldsStart, fieldsEnd).matchAll(/\["([^"]+)"/g)].map(match => match[1]);
   const groupsSource = source.slice(groupStart, groupEnd);
   const groups = [...groupsSource.matchAll(/keys:\[([^\]]+)\]/g)];
-  const groupedFields = groups.flatMap(group => [...group[1].matchAll(/"([^"]+)"/g)].map(match => match[1]));
+  const groupedFields = groups.flatMap(group => [...(group[1] ?? "").matchAll(/"([^"]+)"/g)].map(match => match[1]));
 
   it("places every privacy control in exactly one of the five groups", () => {
     expect(groups).toHaveLength(5);
