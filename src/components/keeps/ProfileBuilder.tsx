@@ -24,6 +24,7 @@ const layouts = [{id:"floral",name:"Soft floral",desc:"A little romantic flouris
 
 export function ProfileBuilder(p: Props) {
  const [section,setSection]=useState("profile");
+ const [showMore,setShowMore]=useState(false);
  const hidden: string[] = Array.isArray(p.profile.privateFields) ? p.profile.privateFields : privacyFields;
  const set=(key:string,value:unknown)=>p.setProfile(current=>({...current,[key]:value}));
  const interests=Array.isArray(p.profile.interests)?p.profile.interests.join(", "):String(p.profile.interests??"");
