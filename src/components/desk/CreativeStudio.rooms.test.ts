@@ -1,8 +1,9 @@
 import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 describe("Creative Studio workroom inventory", () => {
-  const source = readFileSync(new URL("./CreativeStudio.tsx", import.meta.url), "utf8");
+  const source = readFileSync(resolve(process.cwd(), "src/components/desk/CreativeStudio.tsx"), "utf8");
   const start = source.indexOf("const ROOMS = [");
   const end = source.indexOf("] as const;", start);
   const inventory = source.slice(start, end);
