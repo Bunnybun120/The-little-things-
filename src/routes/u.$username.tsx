@@ -5,7 +5,7 @@ import { ArrowLeft, ExternalLink, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 
-type PublicProfile = { username: string; profile: { username?: string; displayName?: string; bio?: string; pronouns?: string; photoURL?: string; bannerURL?: string; profileTheme?: string; profileLayout?: string; interests?: string[] | string; highlights?: string[] | string; socialLinks?: Record<string,string> | string } };
+type PublicProfile = { username: string; profile: { username?: string; displayName?: string; bio?: string; pronouns?: string; photoURL?: string; bannerURL?: string; profileTheme?: string; profileLayout?: string; profileAccent?: string; location?: string; photoPath?: string; bannerPath?: string; interests?: string[] | string; highlights?: string[] | string; socialLinks?: Record<string,string> | string } };
 function safeHttpsUrl(value?: string) { try { const url = new URL(value ?? ""); return url.protocol === "https:" ? url.href : undefined; } catch { return undefined; } }
 
 export const Route = createFileRoute("/u/$username")({
@@ -28,6 +28,8 @@ function PublicProfilePage() {
     },
     enabled: Boolean(username),
   });
+  const publicPhoto = useQuery({ queryKey: ["public-profile-photo", username, result.data?.profile?.photoPath], enabled: Boolean(result.data?.profile?.photoPath), queryFn: async () => { const { data, error } = await supabase.storage.from("little-things-profile-media").createSignedUrl(result.data!.profile.photoPath!, 3600); if (error) throw error; return data.signedUrl; } });
+  const publicBanner = useQuery({ queryKey: ["public-profile-banner", username, result.data?.profile?.bannerPath], enabled: Boolean(result.data?.profile?.bannerPath), queryFn: async () => { const { data, error } = await supabase.storage.from("little-things-profile-media").createSignedUrl(result.data!.profile.bannerPath!, 3600); if (error) throw error; return data.signedUrl; } });
   if (result.isLoading) return <main className="mx-auto max-w-3xl p-8 text-center text-muted-foreground">Opening this little corner…</main>;
   if (result.error) return <main className="mx-auto max-w-3xl p-8 text-center"><p role="alert" className="text-destructive">This profile couldn't be loaded right now.</p><Link to="/people" className="mt-4 inline-flex text-sm underline">Back to discover</Link></main>;
   if (!result.data) return <main className="mx-auto max-w-3xl p-8 text-center"><div className="text-4xl">♡</div><h1 className="mt-3 text-2xl font-semibold">This profile isn't public</h1><p className="mt-2 text-sm text-muted-foreground">It may be private, unavailable, or the username may have changed.</p><Link to="/people" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold underline"><ArrowLeft size={15}/> Back to discover</Link></main>;
@@ -46,8 +48,8 @@ function PublicProfilePage() {
       <div className="px-5 pb-8 md:px-9">
         <div className="-mt-14 flex h-28 w-28 items-center justify-center overflow-hidden rounded-full border-4 border-card bg-rose-100 text-4xl text-rose-800 md:h-32 md:w-32">{photoURL ? <img src={photoURL} alt="" className="h-full w-full object-cover"/> : (p.displayName ?? p.username ?? username).slice(0,1).toUpperCase()}</div>
         <div className="mt-4 flex flex-wrap items-center gap-2"><span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">Public profile</span>{p.pronouns && <span className="text-sm text-muted-foreground">{p.pronouns}</span>}</div>
-        <h1 className="mt-2 font-serif text-4xl">{p.displayName || p.username}</h1><p className="text-sm text-muted-foreground">@{p.username || username}</p>
-        {p.bio && <p className="mt-5 max-w-2xl whitespace-pre-wrap text-base leading-7">{p.bio}</p>}
+        <h1 className="mt-2 font-serif text-4xl" style={{ color: p.profileAccent || undefined }}>{p.displayName || p.username}</h1><p className="text-sm text-muted-foreground">@{p.username || username}</p>
+        {p.bio && <p className="mt-5 max-w-2xl whitespace-pre-wrap text-base leading-7">{p.bio}</p>}{p.location && <p className="mt-2 text-sm text-muted-foreground">⌖ {p.location}</p>}
         <div className="mt-6 flex flex-wrap gap-3"><a href={userId?"/keeps?tab=together":"/login"} className="inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground">Create a connection invite ♡</a><span className="self-center text-xs text-muted-foreground">Make an invite code to share with them. Shared spaces open only after both people accept.</span></div>
         {interests.length>0 && <section className="mt-7"><h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">Things I love</h2><div className="mt-3 flex flex-wrap gap-2">{interests.map(item=><span key={item} className="rounded-full bg-secondary px-3 py-1.5 text-sm">{item}</span>)}</div></section>}
         {highlights.length>0 && <section className="mt-7"><h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground"><Sparkles size={15}/> Little highlights</h2><ul className="mt-3 grid gap-2 sm:grid-cols-2">{highlights.map(item=><li key={item} className="rounded-xl bg-muted/60 p-3 text-sm">{item}</li>)}</ul></section>}
