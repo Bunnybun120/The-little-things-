@@ -87,7 +87,7 @@ jobs:
           check_route /studio "The Creative Studio"
           mkdir -p /tmp/tlttbu-responsive
           timeout 180s npx --yes playwright install --with-deps chromium
-          for viewport in "390,844" "768,1024" "1366,768"; do
+          for viewport in "390,844" "768,1024" "810,1080" "1024,768" "1366,900"; do
             width=${viewport%,*}
             height=${viewport#*,}
             for route in features people romantic friendship keeps login; do
