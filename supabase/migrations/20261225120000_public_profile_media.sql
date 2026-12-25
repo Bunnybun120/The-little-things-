@@ -51,10 +51,10 @@ as $$
       'displayName', case when not (coalesce(p.profile->'privateFields','[]'::jsonb) ?| array['displayName','name','preferredName']) then coalesce(p.profile->>'displayName', p.profile->>'name', p.profile->>'preferredName') end,
       'bio', case when not (coalesce(p.profile->'privateFields','[]'::jsonb) ? 'bio') then p.profile->>'bio' end,
       'pronouns', case when not (coalesce(p.profile->'privateFields','[]'::jsonb) ? 'pronouns') then p.profile->>'pronouns' end,
-      'photoURL', case when not (coalesce(p.profile->'privateFields','[]'::jsonb) ? 'photoURL') then p.profile->>'photoURL' end,
-      'bannerURL', case when not (coalesce(p.profile->'privateFields','[]'::jsonb) ? 'bannerURL') then p.profile->>'bannerURL' end,
-      'photoPath', case when not (coalesce(p.profile->'privateFields','[]'::jsonb) ? 'photoPath') then p.profile->>'photoPath' end,
-      'bannerPath', case when not (coalesce(p.profile->'privateFields','[]'::jsonb) ? 'bannerPath') then p.profile->>'bannerPath' end,
+      'photoURL', case when p.profile->>'sharePortrait' is distinct from 'false' and not (coalesce(p.profile->'privateFields','[]'::jsonb) ? 'photoURL') then p.profile->>'photoURL' end,
+      'bannerURL', case when p.profile->>'sharePortrait' is distinct from 'false' and not (coalesce(p.profile->'privateFields','[]'::jsonb) ? 'bannerURL') then p.profile->>'bannerURL' end,
+      'photoPath', case when p.profile->>'sharePortrait' is distinct from 'false' and not (coalesce(p.profile->'privateFields','[]'::jsonb) ? 'photoPath') then p.profile->>'photoPath' end,
+      'bannerPath', case when p.profile->>'sharePortrait' is distinct from 'false' and not (coalesce(p.profile->'privateFields','[]'::jsonb) ? 'bannerPath') then p.profile->>'bannerPath' end,
       'profileTheme', p.profile->>'profileTheme',
       'profileLayout', p.profile->>'profileLayout',
       'profileAccentColor', p.profile->>'profileAccentColor',
@@ -70,7 +70,7 @@ as $$
       'funFacts', case when not (coalesce(p.profile->'privateFields','[]'::jsonb) ? 'funFacts') then p.profile->>'funFacts' end,
       'birthday', case when not (coalesce(p.profile->'privateFields','[]'::jsonb) ? 'birthday') then p.profile->>'birthday' end,
       'interests', case when not (coalesce(p.profile->'privateFields','[]'::jsonb) ? 'interests') then p.profile->'interests' end,
-      'highlights', case when not (coalesce(p.profile->'privateFields','[]'::jsonb) ? 'highlights') then p.profile->'highlights' end,
+      'highlights', case when not (coalesce(p.profile->'privateFields','[]'::jsonb) ? 'highlights') then p.profile->'highlights' end,\n      'galleryPaths', case when p.profile->>'sharePortrait' is distinct from 'false' and not (coalesce(p.profile->'privateFields','[]'::jsonb) ? 'galleryPaths') then p.profile->'galleryPaths' end,
       'socialLinks', case when not (coalesce(p.profile->'privateFields','[]'::jsonb) ? 'publicSocialLinks') then p.profile->'publicSocialLinks' end
     ))
   from public.little_things_profiles p
