@@ -8,7 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 import { settingsQuery } from "@/lib/bank";
 import { applyPageStudioPalette } from "@/lib/theme";
 import { applyStudioElementOverrides, registerStudioElements } from "@/lib/studio-elements";
-import { BookHeart, Compass, Gamepad2, Heart, House, LogOut, Mail, Search, UserRound, WandSparkles, MessageCircle, Users, Sparkles, LayoutGrid } from "lucide-react";
+import { BookHeart, Compass, Gamepad2, Heart, House, LogOut, Mail, Search, UserRound, WandSparkles, MessageCircle, Users, Sparkles, LayoutGrid, LockKeyhole } from "lucide-react";
 import { toast } from "sonner";
 
 export function Shell({ children }: { children: ReactNode }) {
