@@ -33,7 +33,7 @@ export function ProfileBuilder(p: Props) {
  const banner=p.bannerPreview||p.profile.bannerURL||"";
  const previewAvatar=canShow("photoURL")?avatar:"";
  const previewBanner=canShow("bannerURL")?banner:"";
- const previewName=(canShow("displayName")&&p.profile.displayName)||(canShow("name")&&p.profile.name)||(canShow("preferredName")&&p.profile.preferredName)||p.profile.username||"Your display name";
+ const previewName=(canShow("displayName")?p.profile.displayName:canShow("name")?p.profile.name:canShow("preferredName")?p.profile.preferredName:"")||p.profile.username||"Your display name";
  const selectedPalette=palettes.find(x=>x.id===(p.profile.profileTheme??"rosewater"))??palettes[0]!;
  const accent=selectedPalette.colors[2]??"#a94d70";
  const surface=selectedPalette.colors[1]??"#fff8f7";
