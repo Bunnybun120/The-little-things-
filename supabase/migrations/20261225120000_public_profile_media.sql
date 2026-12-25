@@ -1,25 +1,39 @@
 -- Allow opted-in public profile image paths to be signed by anonymous visitors.
 -- The object remains in the private bucket; access is limited to image paths explicitly
 -- exposed by a public profile and not marked private by its owner.
+create or replace function public.can_read_public_profile_media(p_path text)
+returns boolean
+language sql
+security definer
+set search_path = public, storage, pg_temp
+set row_security = off
+stable
+as $$
+  select exists (
+    select 1
+    from public.little_things_profiles p
+    where p.visibility = 'public'
+      and p.user_id::text = (storage.foldername(p_path))[1]
+      and (
+        (p_path like '%/banner-%'
+          and p.profile->>'bannerPath' = p_path
+          and not (coalesce(p.profile->'privateFields','[]'::jsonb) ? 'bannerPath'))
+        or
+        (p_path like '%/photo-%'
+          and p.profile->>'photoPath' = p_path
+          and not (coalesce(p.profile->'privateFields','[]'::jsonb) ? 'photoPath'))
+      )
+  );
+$$;
+revoke all on function public.can_read_public_profile_media(text) from public;
+grant execute on function public.can_read_public_profile_media(text) to anon, authenticated;
+
 drop policy if exists "visitors read public profile images" on storage.objects;
 create policy "visitors read public profile images" on storage.objects
   for select to anon, authenticated
   using (
     bucket_id = 'little-things-profile-media'
-    and exists (
-      select 1
-      from public.little_things_profiles p
-      where p.visibility = 'public'
-        and p.user_id::text = (storage.foldername(name))[1]
-        and not (
-          coalesce(p.profile->'privateFields', '[]'::jsonb)
-          ? case when name like '%/banner-%' then 'bannerPath' else 'photoPath' end
-        )
-        and (
-          (name like '%/banner-%' and p.profile->>'bannerPath' = name)
-          or (name like '%/photo-%' and p.profile->>'photoPath' = name)
-        )
-    )
+    and public.can_read_public_profile_media(name)
   );
 
 create or replace function public.get_public_little_things_profile(p_username text)
