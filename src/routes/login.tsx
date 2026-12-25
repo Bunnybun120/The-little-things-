@@ -2,9 +2,11 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { toast } from "sonner";
+import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { loginSearchSchema } from "@/lib/login-search";
+import { DEFAULT_ONBOARDING_CONTENT, onboardingContentQuery, type AccountFlowContent } from "@/lib/onboarding";
 
 export const Route = createFileRoute("/login")({
   validateSearch: loginSearchSchema,
@@ -23,6 +25,8 @@ export const Route = createFileRoute("/login")({
 
 function Login() {
   const { recovery = false } = Route.useSearch();
+  const onboarding = useQuery(onboardingContentQuery);
+  const accountFlow = onboarding.data?.accountFlow ?? DEFAULT_ONBOARDING_CONTENT.accountFlow;
   const { userId, ready: authReady, error: authError } = useAuth();
   const navigate = useNavigate();
   const [mode, setMode] = useState<"in" | "up" | "recover">("in");
@@ -41,12 +45,12 @@ function Login() {
   }, [userId, recovery, navigate]);
 
   if (recovery && !authReady) {
-    return <AuthFrame><p className="font-hand text-mauve">Checking the password-reset link…</p></AuthFrame>;
+    return <AuthFrame accountFlow={accountFlow}><p className="font-hand text-mauve">Checking the password-reset link…</p></AuthFrame>;
   }
 
   if (recovery && !userId && authError) {
     return (
-      <AuthFrame><div className="text-center">
+      <AuthFrame accountFlow={accountFlow}><div className="text-center">
         <h1 className="my-2 text-3xl">We couldn't check this reset link.</h1>
         <p role="alert" className="text-sm text-destructive">{authError}</p>
         <Link to="/login" search={{ recovery: false }} className="mt-5 inline-block rounded-xl bg-primary px-5 py-2.5 font-bold text-primary-foreground">Return to sign in</Link>
@@ -56,7 +60,7 @@ function Login() {
 
   if (recovery && !userId) {
     return (
-      <AuthFrame><div className="text-center">
+      <AuthFrame accountFlow={accountFlow}><div className="text-center">
         <h1 className="my-2 text-3xl">This reset link has expired.</h1>
         <p className="text-sm text-muted-foreground">Request a new link and use it soon after it arrives.</p>
         <Link to="/login" search={{ recovery: false }} className="mt-5 inline-block rounded-xl bg-primary px-5 py-2.5 font-bold text-primary-foreground">Request another link</Link>
@@ -99,53 +103,53 @@ function Login() {
   };
 
   return (
-    <AuthFrame>
+    <AuthFrame accountFlow={accountFlow}>
       <div className="auth-eyebrow">A tiny key for your little file</div>
       <h1 className="auth-title">
-        {recovery ? "Choose a new password" : mode === "in" ? "Welcome back ♡" : mode === "up" ? "Let's make you a key" : "Reset your password"}
+        {recovery ? accountFlow.passwordResetTitle : mode === "in" ? accountFlow.signInTitle : mode === "up" ? accountFlow.signUpTitle : accountFlow.recoveryTitle}
       </h1>
-      <p className="auth-intro">Your answers are saved to your own account, so you can return on any device. Only you and I can ever read them.</p>
+      <p className="auth-intro">{accountFlow.intro}</p>
       {authError && <p role="alert" className="mt-4 text-sm text-destructive">{authError}</p>}
       {checkEmail || resetSent ? (
         <p role="status" className="bubble-you">
-          {checkEmail ? "Check your inbox for a confirmation link, then come right back. ♡" : "If an account exists for that address, a password reset link is on its way. ♡"}
+          {checkEmail ? accountFlow.confirmationMessage : accountFlow.resetSentMessage}
         </p>
       ) : (
         <form onSubmit={submit} className="auth-form">
           {!recovery && <label className="auth-field">Email<input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className="auth-input" /></label>}
           {(recovery || mode !== "recover") && <label className="auth-field">{recovery ? "New password" : "Password"}<input type="password" required minLength={6} autoComplete={recovery ? "new-password" : mode === "in" ? "current-password" : "new-password"} value={password} onChange={(e) => setPassword(e.target.value)} className="auth-input" /></label>}
           <button disabled={busy} className="auth-submit">
-            {busy ? "One moment…" : recovery ? "Save new password" : mode === "recover" ? "Send reset link" : mode === "in" ? "Sign in" : "Create my account"}
+            {busy ? "One moment…" : recovery ? accountFlow.passwordResetButton : mode === "recover" ? accountFlow.recoveryButton : mode === "in" ? accountFlow.signInButton : accountFlow.signUpButton}
           </button>
         </form>
       )}
       {!recovery && !checkEmail && !resetSent && mode === "in" && (
-        <button type="button" className="auth-link" onClick={() => setMode("recover")}>Forgot your password?</button>
+        <button type="button" className="auth-link" onClick={() => setMode("recover")}>{accountFlow.forgotPassword}</button>
       )}
       {!recovery && !checkEmail && !resetSent && (
         <button type="button" className="auth-link" onClick={() => setMode(mode === "in" ? "up" : "in")}>
-          {mode === "in" ? "New here? Create an account" : mode === "up" ? "Already have an account? Sign in" : "Back to sign in"}
+          {mode === "in" ? accountFlow.newAccount : mode === "up" ? accountFlow.existingAccount : accountFlow.backToSignIn}
         </button>
       )}
       {!recovery && (
         <details className="auth-details">
           <summary className="cursor-pointer font-hand text-sm">What's stored, and who can see it?</summary>
-          <p className="mt-2">Your email, and the answers, follow-ups and skip choices you send. Each respondent can only see their own answers. The owner of this site can read everyone's answers in a private desk and can delete a respondent's record on request. Your profile stays private unless you choose public visibility. Private answers, personal keepsakes and connected-only details are never listed in the public directory.</p>
+          <p className="mt-2">{accountFlow.privacyDisclosure}</p>
         </details>
       )}
     </AuthFrame>
   );
 }
 
-function AuthFrame({ children }: { children: ReactNode }) {
+function AuthFrame({ children, accountFlow }: { children: ReactNode; accountFlow: AccountFlowContent }) {
   return (
     <section className="auth-layout">
       <div className="auth-story">
         <span className="auth-seal" aria-hidden="true">♡</span>
-        <p className="auth-story-kicker">THE LITTLE THINGS BETWEEN US</p>
-        <h2>A little room for the things you want to share.</h2>
-        <p>Your place is yours. Sign in when you're ready, take your time, and come back whenever you like.</p>
-        <span className="auth-story-signoff">— with care, always</span>
+        <p className="auth-story-kicker">{accountFlow.eyebrow}</p>
+        <h2>{accountFlow.storyHeading}</h2>
+        <p>{accountFlow.storyBody}</p>
+        <span className="auth-story-signoff">{accountFlow.signoff}</span>
       </div>
       <div className="paper auth-card">{children}</div>
     </section>

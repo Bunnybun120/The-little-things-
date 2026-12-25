@@ -43,6 +43,7 @@ const ROOMS = [
   { id: "motion", label: "Animation workshop", note: "Movement & timing", icon: WandSparkles, group: "DESIGN ROOMS" },
   { id: "content", label: "Words & content", note: "Site copy & messages", icon: Sparkles, group: "CONTENT & REPLIES" },
   { id: "questions", label: "Question & reply library", note: "The application banks", icon: CircleHelp, group: "CONTENT & REPLIES" },
+  { id: "integrity", label: "Question integrity auditor", note: "Exact duplicates, intentional overlaps & archived copies", icon: Search, group: "CONTENT & REPLIES" },
   { id: "archive", label: "IMPORT · Recovered replies", note: "Bring in missing answers safely", icon: BookOpen, group: "CONTENT & REPLIES" },
   { id: "bonus-game", label: "Bonus Game editor", note: "Edit all 322 rounds", icon: Sparkles, group: "CONTENT & REPLIES" },
   { id: "chapters", label: "Chapter organizer", note: "Order & structure", icon: BookOpen, group: "CONTENT & REPLIES" },
@@ -316,7 +317,7 @@ export function CreativeStudio({ room, userId }: { room: string; userId: string 
 
 
           {activeRoom === "profile" && <div className="studio-embedded"><div className="studio-embedded-intro"><h3>Your profile & identity</h3><p>Edit the real profile, public identity, visibility, favourites and personal details stored in your account.</p></div><RelationshipHub userId={userId} initialTab="profile" /></div>}
-          {activeRoom === "messages" && <div className="studio-panel-stack"><div className="studio-embedded-intro"><h3>Conversation appearance</h3><p>Control the shared visual language for reply bubbles and voice-message playback.</p></div><ReplyBubbleEditor design={design} setDesign={setDesign} /><div className="studio-voice-editor"><div className="studio-voice-editor-copy"><h3>Voice note presentation</h3><p>Fine-tune the player in the dedicated Voice Message Studio.</p></div><button className={btn} onClick={() => { void navigate({ to: "/studio", search: { room: "voice" } }); }}>Open Voice Message Studio</button></div></div>}
+          {activeRoom === "messages" && <div className="studio-panel-stack"><div className="studio-embedded-intro"><h3>Conversation appearance</h3><p>Control the shared visual language for reply bubbles and voice-message playback.</p></div><ReplyBubbleEditor design={design} setDesign={setDesign} /><div className="studio-voice-editor"><div className="studio-voice-editor-copy"><h3>Voice note presentation</h3><p>Fine-tune the player in the dedicated Voice Message Studio.</p></div><div className="flex flex-wrap gap-2"><button className={btn} onClick={() => { void navigate({ to: "/studio", search: { room: "voice" } }); }}>Open Voice Message Studio</button><Link to="/messages" className={btn}>Open private inbox ↗</Link></div></div></div>}
           {activeRoom === "together" && <div className="studio-embedded"><div className="studio-embedded-intro"><h3>Your shared space</h3><p>Manage the real connection, relationship stages, shared keepsakes, letters, reactions and memory garden for your account.</p></div><SharedKeepsakes userId={userId} /></div>}
           {activeRoom === "play" && <div className="studio-panel-stack"><div className="studio-embedded-intro"><h3>Play & game lab</h3><p>Edit the 322-round Bonus Game and open the real shared games for two.</p></div><BonusGameEditor /><div className="studio-panel"><h3>Games for two</h3><p>Build and play shared rounds with the person connected to your account.</p><RelationshipHub userId={userId} initialTab="games" /></div></div>}
           {activeRoom === "discover" && <div className="studio-panel-stack"><div className="studio-embedded-intro"><h3>Discover & public directories</h3><p>Open the actual visitor-facing directories and jump to the correct workroom to edit their content. These are live destinations, not sample pages.</p></div><div className="studio-panel"><h3>Discover navigation labels</h3><p>Change the labels visitors see for Discover, public profiles and the friendship path. These save with your Studio design draft.</p><div className="studio-nav-fields"><label><span>Discover</span><input className={input} value={design.navigation.discover??"Discover"} onChange={e=>setDesign(current=>({...current,navigation:{...current.navigation,discover:e.target.value}}))}/></label><label><span>Public profiles</span><input className={input} value={design.navigation.profile??"Profile"} onChange={e=>setDesign(current=>({...current,navigation:{...current.navigation,profile:e.target.value}}))}/></label><label><span>Friendship path</span><input className={input} value={design.navigation.friendship??"Friendship"} onChange={e=>setDesign(current=>({...current,navigation:{...current.navigation,friendship:e.target.value}}))}/></label></div><Link to="/studio" search={{room:"navigation"}} className="mt-3 inline-flex text-sm font-semibold text-primary underline">Open all navigation labels ↗</Link></div><div className="grid gap-3 md:grid-cols-2"><article className="studio-panel"><h3>Feature directory</h3><p>Review the real onboarding guide, feature groups and working destinations visitors can explore.</p><a href="/features" className="mt-3 inline-flex font-semibold text-primary underline">Open live Discover ↗</a><Link to="/studio" search={{room:"onboarding"}} className="mt-2 block text-sm font-semibold underline">Edit welcome guide</Link></article><article className="studio-panel"><h3>People directory</h3><p>Review the opt-in public profile directory and its search experience.</p><a href="/people" className="mt-3 inline-flex font-semibold text-primary underline">Open public profiles ↗</a></article><article className="studio-panel"><h3>Navigation labels</h3><p>Change the labels used across desktop, mobile and contextual navigation.</p><Link to="/studio" search={{room:"navigation"}} className="mt-3 inline-flex font-semibold text-primary underline">Open navigation editor ↗</Link></article></div><div className="studio-embedded"><div className="studio-embedded-intro"><h3>Discover cards & pathway content</h3><p>Edit the actual public Discover onboarding cards and their working destinations.</p></div><OnboardingEditor /></div></div>}
@@ -368,6 +369,7 @@ export function CreativeStudio({ room, userId }: { room: string; userId: string 
 
           {activeRoom === "content" && <div className="studio-embedded"><div className="studio-embedded-intro"><h3>Words, messages & settings</h3><p>Edit the front porch copy, disclaimer, completion letters, fallback reply, typing pace, theme and Full Nosy Mode settings.</p></div><SettingsEditor /></div>}
           {activeRoom === "questions" && <div className="studio-embedded"><div className="studio-embedded-intro"><h3>The question archive</h3><p>Manage romantic, friendship and question-jar wording, answer types, required/optional status, hidden questions and prerecorded replies.</p></div><QuestionsEditor /></div>}
+          {activeRoom === "integrity" && <div className="studio-embedded"><div className="studio-embedded-intro"><h3>Question integrity audit</h3><p>Check the live Romantic, Friendship and Question Jar banks. Same-app repeats and Question Jar overlaps are flagged; matching questions across Romantic and Friendship are shown as intentional context-specific pairs.</p></div><QuestionIntegrityAuditor /></div>}
           {activeRoom === "archive" && <div className="studio-embedded"><div className="studio-embedded-intro"><h3>The recovered archive</h3><p>Import the recovered archive once, then work through any remaining matches without repeating the import.</p></div><ArchiveImport /></div>}
           {activeRoom === "bonus-game" && <div className="studio-embedded"><div className="studio-embedded-intro"><h3>The Bonus Game editor</h3><p>Edit the title, introduction, prompts, choices, original responses, and expanded answers for all 322 rounds.</p></div><BonusGameEditor /></div>}
           {activeRoom === "chapters" && <div className="studio-embedded"><div className="studio-embedded-intro"><h3>Chapters & their order</h3><p>Organize the chapters, edit descriptions and introductory notes, and control visibility.</p></div><ChaptersEditor /></div>}
@@ -381,4 +383,80 @@ export function CreativeStudio({ room, userId }: { room: string; userId: string 
       </div>
     </div>
   );
+}
+
+const AUDITED_ARCHIVED_QUESTIONS = [
+  "What does commitment mean to you?",
+  "Are you close with your family?",
+  "Do you have pets?",
+  "Have you ever felt replaced by a friend?",
+];
+
+function QuestionIntegrityAuditor() {
+  const bank = useQuery(ownerBankQuery);
+  const archived = useQuery({
+    queryKey: ["studio-duplicate-audit-archived"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("questions")
+        .select("id,text,chapter_id,source_number,position")
+        .in("text", AUDITED_ARCHIVED_QUESTIONS)
+        .not("archived_at", "is", null);
+      if (error) throw error;
+      const ids = [...new Set((data ?? []).map(item => item.chapter_id))];
+      if (!ids.length) return [];
+      const { data: chapters, error: chapterError } = await supabase.from("chapters").select("id,title,app").in("id", ids);
+      if (chapterError) throw chapterError;
+      const chapterMap = new Map((chapters ?? []).map(chapter => [chapter.id, chapter]));
+      return (data ?? []).map(item => ({ ...item, chapter: chapterMap.get(item.chapter_id) }));
+    },
+  });
+  const audit = useMemo(() => {
+    if (!bank.data) return { sameApp: [], jarOverlaps: [], intentionalPairs: [], retainedCopies: [], questionCount: 0 };
+    const groups = new Map<string, Array<{ app: string; chapter: string; number: number; text: string }>>();
+    const retainedCopies: Array<{ app: string; chapter: string; number: number; text: string }> = [];
+    let questionCount = 0;
+    for (const app of ["romantic", "friendship", "jar"] as const) {
+      for (const chapter of bank.data[app] ?? []) {
+        for (const question of chapter.questions ?? []) {
+          questionCount++;
+          const text = String(question.text ?? "").trim();
+          if (AUDITED_ARCHIVED_QUESTIONS.includes(text)) retainedCopies.push({ app, chapter: chapter.title, number: Number(question.source_number ?? question.position ?? 0), text });
+          const normalized = text.normalize("NFKC").toLocaleLowerCase().replace(/\s+/g, " ").trim();
+          if (!normalized) continue;
+          const locations = groups.get(normalized) ?? [];
+          locations.push({ app, chapter: chapter.title, number: Number(question.source_number ?? question.position ?? 0), text });
+          groups.set(normalized, locations);
+        }
+      }
+    }
+    const repeated = [...groups.values()].filter(locations => locations.length > 1);
+    const sameApp = repeated.filter(locations => locations.some((location,index) => locations.slice(index+1).some(other => other.app === location.app)));
+    const jarOverlaps = repeated.filter(locations => !sameApp.includes(locations) && locations.some(location => location.app === "jar") && locations.some(location => location.app !== "jar"));
+    const intentionalPairs = repeated.filter(locations => !sameApp.includes(locations) && !jarOverlaps.includes(locations) && locations.some(location => location.app === "romantic") && locations.some(location => location.app === "friendship"));
+    return { sameApp, jarOverlaps, intentionalPairs, retainedCopies, questionCount };
+  }, [bank.data]);
+  const loading = bank.isLoading || archived.isLoading;
+  const error = bank.error ?? archived.error;
+  const rerun = () => { void bank.refetch(); void archived.refetch(); };
+  const locationLabel = (location: { app: string; chapter: string; number: number }) => `${location.app === "jar" ? "Question Jar" : location.app === "romantic" ? "Romantic" : "Friendship"} · ${location.chapter} · #${location.number || "—"}`;
+  return <div className="space-y-4">
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-4">
+      <div><p className="font-semibold">Live bank audit</p><p className="text-xs text-muted-foreground">{loading ? "Checking active questions…" : `${audit.questionCount} active questions checked`}</p></div>
+      <button type="button" className={btn} onClick={rerun} disabled={loading}>Re-run audit</button>
+    </div>
+    {error && <p role="alert" className="rounded-xl border border-destructive/30 p-3 text-sm text-destructive">The duplicate audit could not finish: {error.message}</p>}
+    {!loading && !error && <div className="grid gap-3 sm:grid-cols-3">
+      <div className="rounded-2xl border bg-card p-4"><p className="text-2xl font-semibold tabular-nums">{audit.sameApp.length}</p><p className="text-xs text-muted-foreground">Same-app duplicate groups</p></div>
+      <div className="rounded-2xl border bg-card p-4"><p className="text-2xl font-semibold tabular-nums">{audit.jarOverlaps.length}</p><p className="text-xs text-muted-foreground">Question Jar overlaps</p></div>
+      <div className="rounded-2xl border bg-card p-4"><p className="text-2xl font-semibold tabular-nums">{audit.intentionalPairs.length}</p><p className="text-xs text-muted-foreground">Intentional Romantic/Friendship pairs</p></div>
+    </div>}
+    {!loading && !error && <>
+      <section className="rounded-2xl border bg-card p-4"><h4 className="font-semibold">Same-application repeats</h4>{audit.sameApp.length ? audit.sameApp.map((group,index)=><article key={index} className="mt-3 border-t pt-3"><p className="font-medium">{group[0]?.text ?? "Repeated question"}</p><ul className="mt-1 space-y-1 text-xs text-muted-foreground">{group.map((location,i)=><li key={i}>{locationLabel(location)}</li>)}</ul></article>) : <p className="mt-2 text-sm text-emerald-800">No exact repeated questions remain inside the same application.</p>}</section>
+      <section className="rounded-2xl border bg-card p-4"><h4 className="font-semibold">Question Jar overlaps</h4>{audit.jarOverlaps.length ? audit.jarOverlaps.map((group,index)=><article key={index} className="mt-3 border-t pt-3"><p className="font-medium">{group[0]?.text ?? "Repeated question"}</p><ul className="mt-1 space-y-1 text-xs text-muted-foreground">{group.map((location,i)=><li key={i}>{locationLabel(location)}</li>)}</ul></article>) : <p className="mt-2 text-sm text-emerald-800">No active Question Jar copies duplicate another application's question.</p>}</section>
+      <section className="rounded-2xl border bg-card p-4"><h4 className="font-semibold">Intentional Romantic/Friendship pairs</h4>{audit.intentionalPairs.length ? <p className="mt-2 text-sm text-muted-foreground">{audit.intentionalPairs.length} matching question groups remain across the two separate applications. They are retained as requested because each belongs to its own audience and context.</p> : <p className="mt-2 text-sm text-muted-foreground">No cross-application pairs detected.</p>}</section>
+    </>}
+    <section className="rounded-2xl border bg-card p-4"><h4 className="font-semibold">First copies retained</h4>{audit.retainedCopies.length ? <ul className="mt-3 space-y-2">{audit.retainedCopies.map((item,index)=><li key={index} className="rounded-xl bg-muted p-3"><p className="text-sm font-medium">{item.text}</p><p className="mt-1 text-xs text-muted-foreground">{locationLabel(item)}</p></li>)}</ul> : <p className="mt-2 text-sm text-muted-foreground">The original audited questions could not be found in the active bank.</p>}</section>
+    <section className="rounded-2xl border bg-card p-4"><div className="flex flex-wrap items-center justify-between gap-3"><h4 className="font-semibold">Archived redundant copies</h4><span className="text-xs text-muted-foreground">{archived.data?.length ?? 0} audited copies</span></div>{archived.error ? <p role="alert" className="mt-2 text-sm text-destructive">{archived.error.message}</p> : archived.data?.length ? <ul className="mt-3 space-y-2">{archived.data.map((item)=><li key={item.id} className="rounded-xl bg-muted p-3"><p className="text-sm font-medium">{item.text}</p><p className="mt-1 text-xs text-muted-foreground">{item.chapter?.app} · {item.chapter?.title} · #{item.source_number ?? item.position}</p></li>)}</ul> : <p className="mt-2 text-sm text-muted-foreground">The audited archive copies have not been found or are not yet loaded.</p>}</section>
+    <p className="text-xs text-muted-foreground">This audit is read-only. Archiving never deletes answers or chapters; the first intended copy remains in its original application.</p>
+  </div>;
 }

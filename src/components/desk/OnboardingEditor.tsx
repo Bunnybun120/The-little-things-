@@ -34,6 +34,7 @@ export function OnboardingEditor() {
   const updateStep = (key: OnboardingStepKey, patch: { title?: string; body?: string }) => {
     update({ steps: content.steps.map(step => step.key === key ? { ...step, ...patch } : step) });
   };
+  const updateAccountFlow = (patch: Partial<OnboardingContent["accountFlow"]>) => update({ accountFlow: { ...content.accountFlow, ...patch } });
   const save = useMutation({
     mutationFn: async () => {
       const { data, error } = await supabase.from("site_settings")
@@ -68,6 +69,18 @@ export function OnboardingEditor() {
         <label className="block space-y-1 text-sm">Card description<textarea value={step.body} onChange={e=>updateStep(step.key,{body:e.target.value})} rows={2} maxLength={280} className="w-full rounded-lg border bg-background p-2.5"/></label>
       </article>)}
     </section>
-    <button type="button" onClick={()=>save.mutate()} disabled={!dirty||save.isPending} className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground disabled:opacity-50"><Save size={15}/>{save.isPending?"Saving…":"Save welcome guide"}</button>
+    <section className="studio-panel space-y-3">
+      <div><h3>Sign-in & account creation</h3><p>These fields control the real email sign-in, account creation and password-recovery screen. The form behaviour and email-only authentication stay unchanged.</p></div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {([
+          ["eyebrow","Story eyebrow"],["storyHeading","Story heading"],["storyBody","Story introduction"],["signoff","Story sign-off"],
+          ["signInTitle","Sign-in heading"],["signUpTitle","Create-account heading"],["recoveryTitle","Password-recovery heading"],["passwordResetTitle","New-password heading"],
+          ["intro","Form introduction"],["signInButton","Sign-in button"],["signUpButton","Create-account button"],["recoveryButton","Recovery button"],["passwordResetButton","Password-reset button"],
+          ["forgotPassword","Forgot-password link"],["newAccount","Create-account switch link"],["existingAccount","Sign-in switch link"],["backToSignIn","Back-to-sign-in link"],
+          ["confirmationMessage","Email confirmation message"],["resetSentMessage","Password-reset confirmation"],["privacyDisclosure","Privacy disclosure"]
+        ] as const).map(([key,label])=><label key={key} className="block space-y-1 text-sm font-medium">{label}{["storyBody","intro","confirmationMessage","resetSentMessage","privacyDisclosure"].includes(key)?<textarea rows={key==="privacyDisclosure"?5:3} value={content.accountFlow[key]} onChange={e=>updateAccountFlow({[key]:e.target.value})}/>:<input value={content.accountFlow[key]} onChange={e=>updateAccountFlow({[key]:e.target.value})} maxLength={key==="storyHeading"?140:120}/>}</label>)}
+      </div>
+    </section>
+    <button type="button" onClick={()=>save.mutate()} disabled={!dirty||save.isPending} className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground disabled:opacity-50"><Save size={15}/>{save.isPending?"Saving…":"Save onboarding & account flow"}</button>
   </div>;
 }

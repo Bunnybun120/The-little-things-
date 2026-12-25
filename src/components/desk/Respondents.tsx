@@ -13,6 +13,8 @@ export function Respondents() {
   const qc = useQueryClient();
   const bank = useQuery(ownerBankQuery);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [editingAnswer, setEditingAnswer] = useState<{ id: string; answer: string; followUp: string; isPrivate: boolean } | null>(null);
+  const [editingBonus, setEditingBonus] = useState<{ id: string; answer: string; selectedOption: string } | null>(null);
 
   const people = useQuery({
     queryKey: ["respondents"],
@@ -61,6 +63,32 @@ export function Respondents() {
     void qc.invalidateQueries({ queryKey: ["all-answers"] });
     void qc.invalidateQueries({ queryKey: ["all-bonus-game-answers"] });
   };
+
+  const updateAnswer = useMutation({
+    mutationFn: async (value: { id: string; answer: string; followUp: string; isPrivate: boolean }) => {
+      const { error } = await supabase.from("answers").update({
+        answer: value.answer,
+        status: value.answer.trim() ? "answered" : "skipped",
+        follow_up: value.followUp,
+        is_private: value.isPrivate,
+        updated_at: new Date().toISOString(),
+      }).eq("id", value.id);
+      if (error) throw error;
+    },
+    onSuccess: () => { setEditingAnswer(null); invalidate(); },
+  });
+
+  const updateBonusAnswer = useMutation({
+    mutationFn: async (value: { id: string; answer: string; selectedOption: string }) => {
+      const { error } = await supabase.from("bonus_game_answers").update({
+        answer: value.answer,
+        selected_option: value.selectedOption || null,
+        updated_at: new Date().toISOString(),
+      }).eq("id", value.id);
+      if (error) throw error;
+    },
+    onSuccess: () => { setEditingBonus(null); invalidate(); },
+  });
 
   const removeRespondent = useMutation({
     mutationFn: async (userId: string) => {
@@ -127,18 +155,14 @@ export function Respondents() {
                 {mine.map((a) => (
                   <li key={a.id} className="rounded-xl bg-muted p-3 text-sm">
                     <p className="font-medium">{questionText.get(a.question_id) ?? "Question"}</p>
-                    <p className="mt-1 whitespace-pre-wrap">{a.answer || <i>— {a.status === "skipped" ? "skipped" : "no answer"} —</i>}</p>
-                    {a.follow_up && <p className="mt-1 text-muted-foreground">Follow-up: {a.follow_up}</p>}
-                    <p className="mt-1 text-xs text-muted-foreground">{a.is_private ? "Private answer" : "Shared"} · updated {new Date(a.updated_at).toLocaleString()}</p>
+                    {editingAnswer?.id === a.id ? <div className="mt-2 space-y-2"><label className="block text-xs font-semibold">Answer<textarea className={input+" mt-1 min-h-24"} value={editingAnswer.answer} onChange={e=>setEditingAnswer(current=>current?{...current,answer:e.target.value}:current)}/></label><label className="block text-xs font-semibold">Follow-up<textarea className={input+" mt-1 min-h-16"} value={editingAnswer.followUp} onChange={e=>setEditingAnswer(current=>current?{...current,followUp:e.target.value}:current)}/></label><label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={editingAnswer.isPrivate} onChange={e=>setEditingAnswer(current=>current?{...current,isPrivate:e.target.checked}:current)}/> Keep this answer private</label><div className="flex gap-2"><button type="button" className={btn} disabled={updateAnswer.isPending} onClick={()=>updateAnswer.mutate(editingAnswer)}>{updateAnswer.isPending?"Saving…":"Save entry"}</button><button type="button" className={btn} onClick={()=>setEditingAnswer(null)}>Cancel</button></div>{updateAnswer.error&&<p role="alert" className="text-xs text-destructive">{updateAnswer.error.message}</p>}</div> : <><p className="mt-1 whitespace-pre-wrap">{a.answer || <i>— {a.status === "skipped" ? "skipped" : "no answer"} —</i>}</p>{a.follow_up && <p className="mt-1 text-muted-foreground">Follow-up: {a.follow_up}</p>}<p className="mt-1 text-xs text-muted-foreground">{a.is_private ? "Private answer" : "Shared"} · updated {new Date(a.updated_at).toLocaleString()}</p><button type="button" className="mt-2 text-xs font-semibold underline" onClick={()=>setEditingAnswer({id:a.id,answer:a.answer??"",followUp:a.follow_up??"",isPrivate:a.is_private})}>Edit entry</button></>}
                   </li>
                 ))}
                 {bonusMine.length > 0 && <li className="pt-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Bonus Game answers</li>}
                 {bonusMine.sort((a, b) => a.round_number - b.round_number).map((a) => (
                   <li key={"bonus-" + a.id} className="rounded-xl border border-border/70 bg-background/60 p-3 text-sm">
                     <p className="font-medium">Bonus Game · Round #{a.round_number}</p>
-                    {a.selected_option && <p className="mt-1">Choice: {a.selected_option}</p>}
-                    <p className="mt-1 whitespace-pre-wrap">{a.answer || <i>No written detail</i>}</p>
-                    <p className="mt-1 text-xs text-muted-foreground">Updated {new Date(a.updated_at).toLocaleString()}</p>
+                    {editingBonus?.id === a.id ? <div className="mt-2 space-y-2"><label className="block text-xs font-semibold">Selected choice<input className={input+" mt-1"} value={editingBonus.selectedOption} onChange={e=>setEditingBonus(current=>current?{...current,selectedOption:e.target.value}:current)}/></label><label className="block text-xs font-semibold">Written answer<textarea className={input+" mt-1 min-h-20"} value={editingBonus.answer} onChange={e=>setEditingBonus(current=>current?{...current,answer:e.target.value}:current)}/></label><div className="flex gap-2"><button type="button" className={btn} disabled={updateBonusAnswer.isPending} onClick={()=>updateBonusAnswer.mutate(editingBonus)}>{updateBonusAnswer.isPending?"Saving…":"Save entry"}</button><button type="button" className={btn} onClick={()=>setEditingBonus(null)}>Cancel</button></div>{updateBonusAnswer.error&&<p role="alert" className="text-xs text-destructive">{updateBonusAnswer.error.message}</p>}</div> : <>{a.selected_option && <p className="mt-1">Choice: {a.selected_option}</p>}<p className="mt-1 whitespace-pre-wrap">{a.answer || <i>No written detail</i>}</p><p className="mt-1 text-xs text-muted-foreground">Updated {new Date(a.updated_at).toLocaleString()}</p><button type="button" className="mt-2 text-xs font-semibold underline" onClick={()=>setEditingBonus({id:a.id,answer:a.answer??"",selectedOption:a.selected_option??""})}>Edit entry</button></>}
                   </li>
                 ))}
               </ul>
