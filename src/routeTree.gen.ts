@@ -23,6 +23,7 @@ import { Route as FeaturesRouteImport } from './routes/features'
 import { Route as PeopleRouteImport } from './routes/people'
 import { Route as UUsernameRouteImport } from './routes/u.$username'
 import { Route as PlayRouteImport } from './routes/play'
+import { Route as MessagesRouteImport } from './routes/messages'
 import { Route as ShowcaseRouteImport } from './routes/showcase'
 import { Route as MessagesPreviewRouteImport } from './routes/messages-preview'
 
@@ -96,6 +97,11 @@ const PlayRoute = PlayRouteImport.update({
   path: '/play',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MessagesRoute = MessagesRouteImport.update({
+  id: '/messages',
+  path: '/messages',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ShowcaseRoute = ShowcaseRouteImport.update({
   id: '/showcase',
   path: '/showcase',
@@ -124,6 +130,7 @@ export interface FileRoutesByFullPath {
   '/preview': typeof PreviewRoute
   '/showcase': typeof ShowcaseRoute
   '/messages-preview': typeof MessagesPreviewRoute
+  '/messages': typeof MessagesRoute
 }
 export interface FileRoutesByTo {
   '/features': typeof FeaturesRoute
@@ -189,6 +196,7 @@ export interface FileRouteTypes {
     | '/play'
     | '/showcase'
     | '/messages-preview'
+    | '/messages'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -208,6 +216,7 @@ export interface RootRouteChildren {
   PlayRoute: typeof PlayRoute
   ShowcaseRoute: typeof ShowcaseRoute
   MessagesPreviewRoute: typeof MessagesPreviewRoute
+  MessagesRoute: typeof MessagesRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -324,6 +333,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MessagesPreviewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/messages': {
+      id: '/messages'
+      path: '/messages'
+      fullPath: '/messages'
+      preLoaderRoute: typeof MessagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -344,6 +360,7 @@ const rootRouteChildren: RootRouteChildren = {
   PlayRoute: PlayRoute,
   ShowcaseRoute: ShowcaseRoute,
   MessagesPreviewRoute: MessagesPreviewRoute,
+  MessagesRoute: MessagesRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
