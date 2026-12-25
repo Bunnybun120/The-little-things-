@@ -255,10 +255,42 @@ export function CreativeStudio({ room, userId }: { room: string; userId: string 
         ? "This design is published"
         : "Draft only · not live";
 
+  const archiveCountsQuery = useQuery({
+    queryKey: ["studio-archive-counts"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("questions")
+        .select("source_number, archived_at, chapter:chapters!inner(app)");
+      if (error) throw error;
+      const counts = {
+        romantic: { questions: 0, active: 0, archived: 0, supplemental: 0 },
+        friendship: { questions: 0, active: 0, archived: 0, supplemental: 0 },
+        jar: { questions: 0, active: 0, archived: 0, supplemental: 0 },
+      };
+      for (const row of data ?? []) {
+        const app = row.chapter?.app;
+        if (app !== "romantic" && app !== "friendship" && app !== "jar") continue;
+        const count = counts[app];
+        if (row.source_number === null) {
+          count.supplemental += 1;
+          continue;
+        }
+        count.questions += 1;
+        if (row.archived_at) count.archived += 1;
+        else count.active += 1;
+      }
+      return counts;
+    },
+  });
+
   const totals = useMemo(() => {
-    if (!bank.data) return null;
-    return (["romantic", "friendship", "jar"] as const).map((app) => ({ app, chapters: bank.data[app].length, questions: bank.data[app].reduce((n, c) => n + c.questions.filter((q) => !q.archived_at).length, 0) }));
-  }, [bank.data]);
+    if (!bank.data || !archiveCountsQuery.data) return null;
+    return (["romantic", "friendship", "jar"] as const).map((app) => ({
+      app,
+      chapters: bank.data[app].length,
+      ...archiveCountsQuery.data[app],
+    }));
+  }, [archiveCountsQuery.data, bank.data]);
 
   const active = activeRoom === "overview" ? ROOMS[0]! : labelledRooms.find((r) => r.id === activeRoom) ?? labelledRooms[0]!;
   const patchPalette = (key: keyof StudioDesign["palette"], value: string) => setDesign((d) => ({ ...d, palette: { ...d.palette, [key]: value } }));
@@ -295,7 +327,7 @@ export function CreativeStudio({ room, userId }: { room: string; userId: string 
           {(activeRoom as string) !== "overview" && <div className="studio-open-room-toolbar"><Link to="/studio" search={{ room: "overview" }} className="studio-back-directory">← All workrooms</Link><label>Switch workroom<select value={activeRoom} onChange={(event) => { void navigate({ to: "/studio", search: { room: event.target.value } }); }}>{labelledRooms.map((item) => <option key={item.id} value={item.id}>{item.group} · {item.label}</option>)}</select></label></div>}
           {activeRoom === "overview" && <div className="studio-overview">
             <div className="studio-welcome-note"><span className="note-pin">✦</span><div><span className="studio-room-overline">A NOTE FROM THE KEEPER</span><h3>Every little thing belongs somewhere.</h3><p>This is the private workshop for shaping the experience: its pages, atmosphere, words, questions, and all the little flourishes in between. Changes in the design rooms preview immediately; save when you're happy with them.</p></div><span className="welcome-scribble">♡</span></div>
-            <div className="studio-stat-grid">{totals?.map((t) => <div className="studio-stat-card" key={t.app}><span>{APP_LABEL[t.app]}</span><b>{t.questions.toLocaleString()}</b><small>questions · {t.chapters} chapters</small></div>) ?? <div className="studio-stat-card">Counting the archive…</div>}<div className="studio-stat-card"><span>Published replies</span><b>{replies.data?.size ?? "—"}</b><small>your words, ready to reveal</small></div></div>
+            <div className="studio-stat-grid">{totals?.map((t) => <div className="studio-stat-card" key={t.app}><span>{APP_LABEL[t.app]} archive</span><b>{t.questions.toLocaleString()}</b><small>{t.active.toLocaleString()} active · {t.archived.toLocaleString()} archived{t.supplemental > 0 ? ` · ${t.supplemental} supplemental` : ""} · {t.chapters} chapters</small></div>) ?? <div className="studio-stat-card">{archiveCountsQuery.error ? `Archive counts unavailable · ${archiveCountsQuery.error.message}` : "Counting the archive…"}</div>}<div className="studio-stat-card"><span>Published replies</span><b>{replies.data?.size ?? "—"}</b><small>your words, ready to reveal</small></div></div>
             <div className="studio-directory-tools"><div className="studio-section-title"><h3>Every room, ready to open</h3><span>{WORKROOMS.length} WORKROOMS</span></div><p>Choose a dedicated workspace. Search by name or browse the collections.</p><label className="studio-directory-search"><Search size={17}/><input value={roomSearch} onChange={(event)=>setRoomSearch(event.target.value)} placeholder={`Search all ${WORKROOMS.length} workrooms…`} aria-label="Search all workrooms"/>{roomSearch&&<button type="button" onClick={()=>setRoomSearch("")}>Clear</button>}</label><div className="studio-directory-filters">{["ALL","DESIGN ROOMS","CONTENT & REPLIES","SOCIAL APP","SITE CARE"].map(group=><button key={group} type="button" aria-pressed={roomCategory===group} onClick={()=>setRoomCategory(group)}>{group==="ALL"?"All rooms":group==="DESIGN ROOMS"?"Design":group==="CONTENT & REPLIES"?"Content":group==="SOCIAL APP"?"Social":"Site care"}</button>)}</div><div className="studio-directory-count">Showing {visibleRooms.length} of {WORKROOMS.length} workrooms</div></div>{(["THE STUDIO","DESIGN ROOMS","CONTENT & REPLIES","SOCIAL APP","SITE CARE"] as const).filter(group=>visibleRooms.some(item=>item.group===group)).map(group=><section className="studio-directory-group" key={group}><h4>{group}</h4><div className="studio-quick-rooms">{visibleRooms.filter(item=>item.group===group).map(item=>{const Icon=item.icon;return <Link key={item.id} to="/studio" search={{room:WORKROOMS.some((room)=>room.id===roomTargets[item.id])?roomTargets[item.id]!:item.id}}><Icon size={20}/><b>{item.label}</b><small>{item.note}</small><span>Open workroom ↗</span></Link>;})}</div></section>)}{visibleRooms.length===0&&<div className="studio-panel"><p>No workrooms match that search. Try another phrase or category.</p></div>}
             <div className="studio-import-feature"><div><span className="studio-room-overline">NEED TO BRING YOUR ARCHIVE IN?</span><h3>Import recovered replies</h3><p>Import recovered answers once, then return to review only the unmatched entries. Matching sessions read your saved progress without importing the archive again.</p></div><Link to="/studio" search={{ room: "archive" }}><BookOpen size={17}/> Open the import room <ChevronRight size={16}/></Link></div>
             <div className="studio-caution-note"><b>Preservation promise</b><p>The question archive and respondent records are separate from the design settings. Changing the look of the site does not rewrite the questions or erase anyone's answers.</p></div>
