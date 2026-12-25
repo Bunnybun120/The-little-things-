@@ -6,6 +6,7 @@ import { Search, Users, ArrowUpRight, X, RefreshCw } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 type PublicPerson = { username: string; profile: { username?: string; displayName?: string; bio?: string; pronouns?: string; photoURL?: string; profileTheme?: string; bannerURL?: string; interests?: string[] | string } };
+function safeHttpsUrl(value?: string) { try { const url = new URL(value ?? ""); return url.protocol === "https:" ? url.href : undefined; } catch { return undefined; } }
 
 export const Route = createFileRoute("/people")({
   head: () => ({ meta: [
@@ -41,11 +42,12 @@ function PeopleDirectory() {
       : people.data?.length ? <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {people.data.map(person => {
           const p = person.profile ?? {};
+          const bannerURL = safeHttpsUrl(p.bannerURL); const photoURL = safeHttpsUrl(p.photoURL);
           const interests = Array.isArray(p.interests) ? p.interests : typeof p.interests === "string" ? p.interests.split(",").map(x => x.trim()).filter(Boolean) : [];
           return <article key={person.username} className="overflow-hidden rounded-[1.6rem] border bg-card shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-            <div className="h-24 bg-gradient-to-r from-rose-100 via-violet-100 to-amber-100" style={p.bannerURL ? { backgroundImage: `linear-gradient(90deg,rgba(20,10,30,.08),rgba(20,10,30,.08)),url("${p.bannerURL}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}/>
+            <div className="h-24 bg-gradient-to-r from-rose-100 via-violet-100 to-amber-100" style={bannerURL ? { backgroundImage: `linear-gradient(90deg,rgba(20,10,30,.08),rgba(20,10,30,.08)),url("${bannerURL}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}/>
             <div className="px-5 pb-5">
-              <div className="-mt-10 flex items-end justify-between"><div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border-4 border-card bg-rose-100 text-2xl text-rose-800">{p.photoURL ? <img src={p.photoURL} alt={`${p.displayName || person.username} profile`} className="h-full w-full object-cover"/> : (p.displayName ?? person.username).slice(0,1).toUpperCase()}</div><span className="mb-1 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">Public profile</span></div>
+              <div className="-mt-10 flex items-end justify-between"><div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border-4 border-card bg-rose-100 text-2xl text-rose-800">{photoURL ? <img src={photoURL} alt={`${p.displayName || person.username} profile`} className="h-full w-full object-cover"/> : (p.displayName ?? person.username).slice(0,1).toUpperCase()}</div><span className="mb-1 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">Public profile</span></div>
               <h2 className="mt-3 text-xl font-semibold">{p.displayName || person.username}</h2>
               <p className="text-sm text-muted-foreground">@{person.username}{p.pronouns ? " · "+p.pronouns : ""}</p>
               {p.bio && <p className="mt-3 line-clamp-3 text-sm leading-6">{p.bio}</p>}
