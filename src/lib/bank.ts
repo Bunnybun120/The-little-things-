@@ -42,7 +42,7 @@ export type StudioDesign = {
   canvas: "narrow" | "comfortable" | "wide";
   ornaments: "light" | "layered" | "maximal";
   motion: boolean;
-  navigation: { home: string; romantic: string; friendship: string; jar: string; bonus: string; studio: string };
+  navigation: { home: string; romantic: string; friendship: string; jar: string; bonus: string; studio: string; inbox?: string; together?: string; play?: string; discover?: string; profile?: string };
   footer: string;
 };
 export type SiteCopy = {
