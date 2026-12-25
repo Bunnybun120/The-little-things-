@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Search, Users, ArrowUpRight, X, RefreshCw } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
-type PublicPerson = { username: string; profile: { username?: string; displayName?: string; bio?: string; pronouns?: string; photoURL?: string; profileTheme?: string; bannerURL?: string; interests?: string[] | string } };
+type PublicPerson = { username: string; profile: { username?: string; displayName?: string; bio?: string; pronouns?: string; location?: string; photoURL?: string; profileTheme?: string; bannerURL?: string; interests?: string[] | string } };
 function safeHttpsUrl(value?: string) { try { const url = new URL(value ?? ""); return url.protocol === "https:" ? url.href : undefined; } catch { return undefined; } }
 
 export const Route = createFileRoute("/people")({
@@ -50,7 +50,7 @@ function PeopleDirectory() {
               <div className="-mt-10 flex items-end justify-between"><div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border-4 border-card bg-rose-100 text-2xl text-rose-800">{photoURL ? <img src={photoURL} alt={`${p.displayName || person.username} profile`} className="h-full w-full object-cover"/> : (p.displayName ?? person.username).slice(0,1).toUpperCase()}</div><span className="mb-1 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">Public profile</span></div>
               <h2 className="mt-3 text-xl font-semibold">{p.displayName || person.username}</h2>
               <p className="text-sm text-muted-foreground">@{person.username}{p.pronouns ? " · "+p.pronouns : ""}</p>
-              {p.bio && <p className="mt-3 line-clamp-3 text-sm leading-6">{p.bio}</p>}
+              {p.bio && <p className="mt-3 line-clamp-3 text-sm leading-6">{p.bio}</p>}{p.location && <p className="mt-2 text-xs text-muted-foreground">⌖ {p.location}</p>}
               {interests.length > 0 && <div className="mt-3 flex flex-wrap gap-1.5">{interests.slice(0,5).map(item=><span key={item} className="rounded-full bg-secondary px-2.5 py-1 text-xs">{item}</span>)}</div>}
               <Link to="/u/$username" params={{ username: person.username }} className="mt-5 inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground">View profile <ArrowUpRight size={15}/></Link>
             </div>
