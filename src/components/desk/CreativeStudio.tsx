@@ -24,6 +24,7 @@ import { SharedKeepsakes } from "@/components/keeps/SharedKeepsakes";
 import { SecretsAccessRoom } from "./SecretsAccessRoom";
 import { AccessibilityInspector } from "./AccessibilityInspector";
 import { OnboardingEditor } from "./OnboardingEditor";
+import { STUDIO_ROOMS } from "@/lib/studio-rooms";
 
 const DEFAULT_DESIGN: StudioDesign = {
   palette: { paper: "#fff8ef", ink: "#573e48", rose: "#c98d9f", berry: "#874d68", gold: "#c6a46a" },
@@ -32,44 +33,8 @@ const DEFAULT_DESIGN: StudioDesign = {
   footer: "made for the lovely little moments between hello and tell me more ♡",
 };
 
-const ROOMS = [
-  { id: "overview", label: "Studio overview", note: "Your whole little world", icon: LayoutDashboard, group: "THE STUDIO" },
-  { id: "page", label: "Page architect", note: "Visual canvas & composition", icon: PanelsTopLeft, group: "DESIGN ROOMS" },
-  { id: "palette", label: "Theme Atelier", note: "Build every detail of the atmosphere", icon: Palette, group: "DESIGN ROOMS" },
-  { id: "reply-bubbles", label: "Reply bubble atelier", note: "Upload chat backgrounds & style replies", icon: Mail, group: "DESIGN ROOMS" },
-  { id: "themes", label: "Theme wardrobe", note: "Create and save visual identities", icon: Flower2, group: "DESIGN ROOMS" },
-  { id: "type", label: "Typography room", note: "The voice on the page", icon: Type, group: "DESIGN ROOMS" },
-  { id: "ornaments", label: "Decoration archive", note: "Little details & layers", icon: Flower2, group: "DESIGN ROOMS" },
-  { id: "motion", label: "Animation workshop", note: "Movement & timing", icon: WandSparkles, group: "DESIGN ROOMS" },
-  { id: "content", label: "Words & content", note: "Site copy & messages", icon: Sparkles, group: "CONTENT & REPLIES" },
-  { id: "questions", label: "Question & reply library", note: "The application banks", icon: CircleHelp, group: "CONTENT & REPLIES" },
-  { id: "archive", label: "IMPORT · Recovered replies", note: "Bring in missing answers safely", icon: BookOpen, group: "CONTENT & REPLIES" },
-  { id: "bonus-game", label: "Bonus Game editor", note: "Edit all 322 rounds", icon: Sparkles, group: "CONTENT & REPLIES" },
-  { id: "chapters", label: "Chapter organizer", note: "Order & structure", icon: BookOpen, group: "CONTENT & REPLIES" },
-  { id: "interstitials", label: "Little interruptions", note: "Your funny asides", icon: Mail, group: "CONTENT & REPLIES" },
-  { id: "respondents", label: "The guest book", note: "Respondents & answers", icon: Eye, group: "SITE CARE" },
-  { id: "navigation", label: "Navigation workshop", note: "Labels & signposts", icon: PanelsTopLeft, group: "SITE CARE" },
-  { id: "preview", label: "Preview & publishing", note: "Check before sharing", icon: Monitor, group: "SITE CARE" },
-  { id: "history", label: "Revision library", note: "Named snapshots & restoration", icon: History, group: "SITE CARE" },
-  { id: "media", label: "Media & keepsakes", note: "Uploaded papers & artwork", icon: Flower2, group: "DESIGN ROOMS" },
-  { id: "responsive", label: "Responsive design", note: "Desktop, tablet & mobile", icon: Smartphone, group: "DESIGN ROOMS" },
-  { id: "components", label: "Component library", note: "Reusable visual pieces", icon: PanelsTopLeft, group: "DESIGN ROOMS" },
-  { id: "voice", label: "Voice message studio", note: "Player, waveform & transcript styling", icon: AudioLines, group: "SOCIAL APP" },
-  { id: "profile", label: "Profile & identity studio", note: "Public profile presentation and identity settings", icon: Eye, group: "SOCIAL APP" },
-  { id: "messages", label: "Messages & voice studio", note: "Conversation surfaces, voice notes and reply styling", icon: Mail, group: "SOCIAL APP" },
-  { id: "together", label: "Together space builder", note: "Shared spaces, relationship stages and keepsake access", icon: Flower2, group: "SOCIAL APP" },
-  { id: "play", label: "Play & game lab", note: "Game rounds, prompts and play experiences", icon: Sparkles, group: "SOCIAL APP" },
-  { id: "discover", label: "Discover navigation labels", note: "Update the labels used for public pathways and destinations", icon: Search, group: "SOCIAL APP" },
-  { id: "privacy", label: "Privacy & notification studio", note: "Visibility, access and visitor-facing privacy copy", icon: Eye, group: "SITE CARE" },
-  { id: "onboarding", label: "Onboarding & account flow", note: "Welcome steps, sign-in copy and first-run guidance", icon: BookOpen, group: "SITE CARE" },
-  { id: "letters", label: "Letters & keepsakes editor", note: "Letter copy, interstitials and keepsake presentation", icon: Mail, group: "CONTENT & REPLIES" },
-  { id: "secrets", label: "Secrets & access editor", note: "Private content guidance and reveal language", icon: Eye, group: "CONTENT & REPLIES" },
-  { id: "jar", label: "Question jar editor", note: "Prompt wording, categories and question bank", icon: CircleHelp, group: "CONTENT & REPLIES" },
-  { id: "museum", label: "Memory museum editor", note: "Decorative collections and visual keepsake assets", icon: Flower2, group: "DESIGN ROOMS" },
-  { id: "directory", label: "Studio directory editor", note: "Rename all 35 workrooms while keeping their links stable", icon: PanelsTopLeft, group: "SITE CARE" },
-  { id: "accessibility", label: "Accessibility inspector", note: "Typography, responsive layout and reduced-motion settings", icon: Smartphone, group: "SITE CARE" },
-] as const;
-
+const ROOMS = STUDIO_ROOMS;
+const ROOMS = STUDIO_ROOMS;
 
 export function CreativeStudio({ room, userId }: { room: string; userId: string }) {
   const qc = useQueryClient();
@@ -311,7 +276,7 @@ export function CreativeStudio({ room, userId }: { room: string; userId: string 
             <div className="studio-welcome-note"><span className="note-pin">✦</span><div><span className="studio-room-overline">A NOTE FROM THE KEEPER</span><h3>Every little thing belongs somewhere.</h3><p>This is the private workshop for shaping the experience: its pages, atmosphere, words, questions, and all the little flourishes in between. Changes in the design rooms preview immediately; save when you're happy with them.</p></div><span className="welcome-scribble">♡</span></div>
             <div className="studio-stat-grid">{totals?.map((t) => <div className="studio-stat-card" key={t.app}><span>{APP_LABEL[t.app]}</span><b>{t.questions.toLocaleString()}</b><small>questions · {t.chapters} chapters</small></div>) ?? <div className="studio-stat-card">Counting the archive…</div>}<div className="studio-stat-card"><span>Published replies</span><b>{replies.data?.size ?? "—"}</b><small>your words, ready to reveal</small></div></div>
             <div className="studio-section-title"><h3>Choose a room</h3><span>THE WORKTABLE</span></div>
-            <div className="studio-quick-rooms">{labelledRooms.filter((r) => ["page", "palette", "reply-bubbles", "themes", "type", "ornaments", "motion", "content", "questions", "archive", "bonus-game", "preview", "media", "responsive", "components", "history"].includes(r.id)).map((r) => { const Icon = r.icon; return <Link key={r.id} to="/studio" search={{ room: r.id }}><Icon size={19} /><b>{r.label}</b><small>{r.note}</small><span>Open room ↗</span></Link>; })}</div>
+            <div className="studio-quick-rooms">{labelledRooms.filter((r) => r.id !== "overview").map((r) => { const Icon = r.icon; return <Link key={r.id} to="/studio" search={{ room: r.id }}><Icon size={19} /><b>{r.label}</b><small>{r.note}</small><span>Open room ↗</span></Link>; })}</div>
             <div className="studio-import-feature"><div><span className="studio-room-overline">NEED TO BRING YOUR ARCHIVE IN?</span><h3>Import recovered replies</h3><p>Import recovered answers once, then return to review only the unmatched entries. Matching sessions read your saved progress without importing the archive again.</p></div><Link to="/studio" search={{ room: "archive" }}><BookOpen size={17}/> Open the import room <ChevronRight size={16}/></Link></div>
             <div className="studio-caution-note"><b>Preservation promise</b><p>The question archive and respondent records are separate from the design settings. Changing the look of the site does not rewrite the questions or erase anyone's answers.</p></div>
           </div>}
