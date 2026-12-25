@@ -26,7 +26,8 @@ function PlayHub() {
     { title: "The Bonus Game", kicker: "322 little side quests", body: "Hypotheticals, tiny confessions, ridiculous choices and heartfelt detours. Pick up where you left off.", href: "/bonus-game", icon: Dice5, mark: "🎲" },
     { title: "Games for two", kicker: "A shared little adventure", body: "This or That, Would You Rather, Truth or Dare, guessing games and custom rounds for your connected person.", href: "/keeps?tab=our-world&hub=games", icon: Users, mark: "♡" },
     { title: "The Question Jar", kicker: "A question for right now", body: "Pull something thoughtful, silly, nosy or unexpectedly revealing whenever conversation needs a spark.", href: "/jar", icon: Sparkles, mark: "✧" },
-    { title: "Get to know someone", kicker: "A playful conversation", body: "Switch between the maybe-more file and the friends-first conversation, one answer at a time.", href: "/romantic", icon: MessageCircle, mark: "💌" },
+    { title: "Romantic questions", kicker: "A maybe-more conversation", body: "Explore the romantic question file, answer at your own pace, and revisit the things you have shared.", href: "/romantic", icon: Heart, mark: "💌" },
+    { title: "Friendship questions", kicker: "A friends-first conversation", body: "Start with curiosity, build a friendship, and discover the little details that make someone who they are.", href: "/friendship", icon: MessageCircle, mark: "🍓" },
   ];
   return <main className="play-hub mx-auto max-w-6xl space-y-6 px-3 py-5 md:px-8 md:py-8">
     <header className="play-hub-hero overflow-hidden rounded-[2rem] border border-violet-200/70 bg-gradient-to-br from-violet-50 via-card to-amber-50 p-6 md:p-10">
