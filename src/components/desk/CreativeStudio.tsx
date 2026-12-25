@@ -32,7 +32,7 @@ const DEFAULT_DESIGN: StudioDesign = {
   footer: "made for the lovely little moments between hello and tell me more ♡",
 };
 
-const ROOMS = [
+export const STUDIO_ROOMS = [
   { id: "overview", label: "Studio overview", note: "Your whole little world", icon: LayoutDashboard, group: "THE STUDIO" },
   { id: "page", label: "Page architect", note: "Visual canvas & composition", icon: PanelsTopLeft, group: "DESIGN ROOMS" },
   { id: "palette", label: "Theme Atelier", note: "Build every detail of the atmosphere", icon: Palette, group: "DESIGN ROOMS" },
@@ -69,7 +69,7 @@ const ROOMS = [
   { id: "directory", label: "Studio directory editor", note: "Rename all 35 workrooms while keeping their links stable", icon: PanelsTopLeft, group: "SITE CARE" },
   { id: "accessibility", label: "Accessibility inspector", note: "Typography, responsive layout and reduced-motion settings", icon: Smartphone, group: "SITE CARE" },
 ] as const;
-
+const ROOMS = STUDIO_ROOMS;
 
 export function CreativeStudio({ room, userId }: { room: string; userId: string }) {
   const qc = useQueryClient();
