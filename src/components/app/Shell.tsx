@@ -8,7 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 import { settingsQuery } from "@/lib/bank";
 import { applyPageStudioPalette } from "@/lib/theme";
 import { applyStudioElementOverrides, registerStudioElements } from "@/lib/studio-elements";
-import { BookHeart, Compass, Gamepad2, Heart, House, LogOut, Mail, Search, UserRound, WandSparkles, MessageCircle, Users, Images, Sparkles, BookOpen, LayoutGrid } from "lucide-react";
+import { BookHeart, Compass, Gamepad2, Heart, House, LogOut, Mail, Search, UserRound, WandSparkles, MessageCircle, Users, Sparkles, LayoutGrid } from "lucide-react";
 import { toast } from "sonner";
 
 export function Shell({ children }: { children: ReactNode }) {
@@ -150,11 +150,10 @@ export function Shell({ children }: { children: ReactNode }) {
       {to:"/desk",label:"Romantic replies",icon:Heart,search:{tab:"romantic"}},
       {to:"/desk",label:"Friendship replies",icon:Users,search:{tab:"friendship"}},
     ]};
-    if (pathname.startsWith("/romantic") || pathname.startsWith("/friendship") || pathname.startsWith("/messages-preview"))
+    if (pathname.startsWith("/romantic") || pathname.startsWith("/friendship"))
       return {title:"MESSAGES",links:[
         {to:"/romantic",label:"Romantic",icon:Heart,search:{ch:"0",q:"0"}},
         {to:"/friendship",label:"Friendship",icon:Users},
-        {to:"/messages-preview",label:"Message preview",icon:MessageCircle},
       ]};
     if (pathname.startsWith("/keeps") || pathname.startsWith("/jar"))
       return {title:"OUR SHARED SPACE",links:[
@@ -167,12 +166,10 @@ export function Shell({ children }: { children: ReactNode }) {
         {to:"/play",label:"Game directory",icon:Gamepad2},
         {to:"/bonus-game",label:"Bonus game",icon:Sparkles},
       ]};
-    if (pathname.startsWith("/features") || pathname.startsWith("/people") || pathname.startsWith("/showcase") || pathname.startsWith("/preview"))
+    if (pathname.startsWith("/features") || pathname.startsWith("/people"))
       return {title:"DISCOVER",links:[
         {to:"/features",label:"Explore features",icon:Compass},
         {to:"/people",label:"People",icon:Users},
-        {to:"/showcase",label:"Showcase",icon:Images},
-        {to:"/preview",label:"Guest preview",icon:Sparkles},
       ]};
     if (pathname.startsWith("/u/"))
       return {title:"PROFILE",links:[
@@ -225,10 +222,6 @@ export function Shell({ children }: { children: ReactNode }) {
         <nav className="app-nav" aria-label={context.title}>
           {context.links.map((item) => { const Icon=item.icon; const active=isContextActive(item); return <Link key={item.label} to={item.to} {...(item.search ? {search:item.search as any} : {})} className={`app-nav-link${active ? " is-active" : ""}`}><Icon size={19}/><span>{item.label}</span>{active && <i/>}</Link>; })}
         </nav>
-        {pathname === "/showcase" && <div className="app-context-shortcuts">
-          <div className="app-sidebar-label">SHOWCASE SECTIONS</div>
-          {[{id:"home",label:"Home",icon:House},{id:"profiles",label:"Profiles",icon:UserRound},{id:"messages",label:"Messages",icon:MessageCircle},{id:"together",label:"Shared Space",icon:BookHeart},{id:"play",label:"Games",icon:Gamepad2},{id:"insights",label:"Conversation Guides",icon:Heart},{id:"themes",label:"Themes",icon:Sparkles},{id:"studio",label:"Creative Studio",icon:WandSparkles},{id:"archive",label:"Archives",icon:LayoutGrid},{id:"safety",label:"Privacy & Safety",icon:Users},{id:"graphics",label:"Graphics",icon:Images}].map((item) => { const Icon=item.icon; return <a key={item.id} href={"#"+item.id}><Icon size={16}/><span>{item.label}</span></a>; })}
-        </div>}
         <div className="app-sidebar-spacer"/>
         <div className="app-context-account">{email ? <><b>{email}</b><small>Signed in</small></> : <><b>Just looking around?</b><small>Explore public areas freely.</small><Link to="/login">Sign in or create an account</Link></>}</div>
       </aside>}
