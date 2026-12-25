@@ -1961,3 +1961,6 @@ html,body,#root{width:100%;min-width:320px;max-width:100%;margin:0}body{overflow
 @keyframes studioAmbientSway{0%,100%{transform:rotate(-8deg) translateY(0)}50%{transform:rotate(var(--motion-sway,6deg)) translateY(var(--motion-lift,-5px))}}
 @media(prefers-reduced-motion:reduce){.studio-motion-preview .studio-motion-star,.studio-motion-preview .studio-motion-flower{animation:none!important;opacity:.6}}
 @media(max-width:560px){.studio-motion-preview{align-items:flex-start;gap:12px;padding:14px}.studio-motion-orbit{flex-basis:84px;height:84px}.studio-motion-preview-copy b{font-size:17px}}
+
+[data-studio-card-shadow="off"] .paper,[data-studio-card-shadow="off"] .path-letter{box-shadow:none!important}
+[data-studio-card-border="off"] .paper,[data-studio-card-border="off"] .path-letter{border-color:transparent!important}
