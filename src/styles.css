@@ -1810,7 +1810,7 @@ html,body,#root{width:100%;min-width:320px;max-width:100%;margin:0}body{overflow
 .app-frame.studio-context-shell .app-content{display:block;width:100%;max-width:none;min-width:0;margin:0;padding:0;overflow:visible}
 .app-frame.studio-context-shell .extended-page-frame{display:block;width:100%;max-width:none;min-width:0;margin:0;padding:0}
 .app-frame.studio-context-shell .creative-studio{display:block;width:100%;max-width:none;min-width:0;margin:0}
-.app-frame.studio-context-shell .creative-studio .studio-workbench{display:grid!important;grid-template-columns:minmax(236px,var(--studio-directory-width,clamp(250px,20vw,310px))) minmax(0,1fr)!important;width:100%;max-width:none;min-width:0}
+.app-frame.studio-context-shell .creative-studio .studio-workbench{display:block!important;grid-template-columns:minmax(0,1fr)!important;width:100%;max-width:none;min-width:0}
 .app-frame.studio-context-shell .creative-studio .studio-rail{display:flex!important;min-width:0;max-width:100%;overflow-y:auto}
 .app-frame.studio-context-shell .creative-studio .studio-canvas{min-width:0;width:100%;max-width:none}
 .app-frame.studio-context-shell>.app-bottom-nav{display:none!important}
