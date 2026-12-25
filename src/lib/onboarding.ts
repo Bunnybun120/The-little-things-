@@ -47,7 +47,7 @@ export function normalizeOnboardingContent(value: unknown): OnboardingContent {
     eyebrow: typeof saved.eyebrow === "string" ? saved.eyebrow : DEFAULT_ONBOARDING_CONTENT.eyebrow,
     title: typeof saved.title === "string" ? saved.title : DEFAULT_ONBOARDING_CONTENT.title,
     description: typeof saved.description === "string" ? saved.description : DEFAULT_ONBOARDING_CONTENT.description,
-    accountFlow: { ...DEFAULT_ONBOARDING_CONTENT.accountFlow, ...(saved.accountFlow && typeof saved.accountFlow === "object" ? saved.accountFlow : {}) },
+    accountFlow: Object.fromEntries(Object.entries(DEFAULT_ONBOARDING_CONTENT.accountFlow).map(([key, fallback]) => { const value = (saved.accountFlow as Record<string, unknown> | undefined)?.[key]; return [key, typeof value === "string" ? value : fallback]; })) as AccountFlowContent,
     steps: DEFAULT_ONBOARDING_CONTENT.steps.map((step,index) => {
       const match = savedSteps.find(item => item && typeof item === "object" && (item as {key?:string}).key === step.key) as Partial<OnboardingStep> | undefined;
       return { key: step.key, title: typeof match?.title === "string" ? match.title : step.title, body: typeof match?.body === "string" ? match.body : step.body };
