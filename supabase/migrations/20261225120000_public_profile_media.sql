@@ -13,13 +13,15 @@ as $$
     select 1
     from public.little_things_profiles p
     where p.visibility = 'public'
+      and p.profile->>'sharePortrait' is distinct from 'false'
       and p.user_id::text = (storage.foldername(p_path))[1]
       and (
-        (p_path like '%/banner-%'
+        ((p.profile->'galleryPaths') ? p_path
+          and not (coalesce(p.profile->'privateFields','[]'::jsonb) ? 'galleryPaths'))
+        or (p_path like '%/banner-%'
           and p.profile->>'bannerPath' = p_path
           and not (coalesce(p.profile->'privateFields','[]'::jsonb) ? 'bannerPath'))
-        or
-        (p_path like '%/photo-%'
+        or (p_path like '%/photo-%'
           and p.profile->>'photoPath' = p_path
           and not (coalesce(p.profile->'privateFields','[]'::jsonb) ? 'photoPath'))
       )
