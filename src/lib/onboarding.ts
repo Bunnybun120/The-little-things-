@@ -2,7 +2,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 export type OnboardingStepKey = "profile" | "conversation" | "connection" | "shared" | "play";
 export type OnboardingStep = { key: OnboardingStepKey; title: string; body: string };
-export type AccountFlowContent = { eyebrow: string; storyHeading: string; storyBody: string; signoff: string; signInTitle: string; signUpTitle: string; recoveryTitle: string; passwordResetTitle: string; intro: string; signInButton: string; signUpButton: string; recoveryButton: string; passwordResetButton: string; forgotPassword: string; newAccount: string; existingAccount: string; confirmationMessage: string; resetSentMessage: string; privacyDisclosure: string };
+export type AccountFlowContent = { eyebrow: string; storyHeading: string; storyBody: string; signoff: string; signInTitle: string; signUpTitle: string; recoveryTitle: string; passwordResetTitle: string; intro: string; signInButton: string; signUpButton: string; recoveryButton: string; passwordResetButton: string; forgotPassword: string; newAccount: string; existingAccount: string; backToSignIn: string; confirmationMessage: string; resetSentMessage: string; privacyDisclosure: string };
 export type OnboardingContent = { eyebrow: string; title: string; description: string; steps: OnboardingStep[]; accountFlow: AccountFlowContent };
 
 export const DEFAULT_ONBOARDING_CONTENT: OnboardingContent = {
@@ -26,6 +26,7 @@ export const DEFAULT_ONBOARDING_CONTENT: OnboardingContent = {
     forgotPassword: "Forgot your password?",
     newAccount: "New here? Create an account",
     existingAccount: "Already have an account? Sign in",
+    backToSignIn: "Back to sign in",
     confirmationMessage: "Check your inbox for a confirmation link, then come right back. ♡",
     resetSentMessage: "If an account exists for that address, a password reset link is on its way. ♡",
     privacyDisclosure: "Your email, and the answers, follow-ups and skip choices you send. Each respondent can only see their own answers. The owner of this site can read everyone's answers in a private desk and can delete a respondent's record on request. Your profile stays private unless you choose public visibility. Private answers, personal keepsakes and connected-only details are never listed in the public directory.",
