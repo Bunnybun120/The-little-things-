@@ -390,6 +390,11 @@ const AUDITED_ARCHIVED_QUESTIONS = [
   "Are you close with your family?",
   "Do you have pets?",
   "Have you ever felt replaced by a friend?",
+  "Would you relocate for a relationship?",
+  "How would you handle a partner who didn’t get along with your family?",
+  "Do you want children?",
+  "What are your views on contraception?",
+  "How important is career ambition?",
 ];
 
 function QuestionIntegrityAuditor() {
