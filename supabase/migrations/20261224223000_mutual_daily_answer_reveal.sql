@@ -45,7 +45,7 @@ using (
   )
 );
 
-revoke update on public.little_things_daily_prompts from anon, authenticated;
+revoke update on public.little_things_daily_prompts from public, anon, authenticated;
 grant update (mutual_reveal) on public.little_things_daily_prompts to authenticated;
 drop policy if exists "connected people update daily prompt reveal mode" on public.little_things_daily_prompts;
 create policy "connected people update daily prompt reveal mode"
