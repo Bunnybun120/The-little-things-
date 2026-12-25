@@ -187,6 +187,7 @@ export function Shell({ children }: { children: ReactNode }) {
       return {title:"OUR SHARED SPACE",links:[
         {to:"/keeps",label:navLabel("together","Our shared space"),icon:BookHeart,search:{tab:"our-world",hub:"scrapbook"}},
         {to:"/keeps",label:navLabel("profile","Profiles"),icon:UserRound,search:{tab:"our-world",hub:"profile"}},
+        {to:"/keeps",label:"Personality & connection",icon:Heart,search:{tab:"our-world",hub:"personality"}},
         {to:"/keeps",label:"Privacy & sharing",icon:Users,search:{tab:"our-world",hub:"privacy"}},
         {to:"/keeps",label:"Connection setup",icon:Users,search:{tab:"together"}},
         {to:"/keeps",label:"The Vault",icon:BookHeart,search:{tab:"vault"}},
