@@ -5,7 +5,7 @@ import { ArrowLeft, ExternalLink, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 
-type PublicProfile = { username: string; profile: { username?: string; displayName?: string; bio?: string; pronouns?: string; photoURL?: string; bannerURL?: string; profileTheme?: string; profileLayout?: string; interests?: string[] | string; highlights?: string[] | string; socialLinks?: Record<string,string> | string } };
+type PublicProfile = { username: string; profile: { username?: string; displayName?: string; bio?: string; pronouns?: string; photoURL?: string; bannerURL?: string; photoPath?: string; bannerPath?: string; profileTheme?: string; profileLayout?: string; interests?: string[] | string; highlights?: string[] | string; socialLinks?: Record<string,string> | string } };
 function safeHttpsUrl(value?: string) { try { const url = new URL(value ?? ""); return url.protocol === "https:" ? url.href : undefined; } catch { return undefined; } }
 
 export const Route = createFileRoute("/u/$username")({
@@ -24,7 +24,7 @@ function PublicProfilePage() {
     queryFn: async () => {
       const { data, error } = await (supabase as any).rpc("get_public_little_things_profile", { p_username: username });
       if (error) throw error;
-      return ((data ?? [])[0] ?? null) as PublicProfile | null;
+      const profile = ((data ?? [])[0] ?? null) as PublicProfile | null;\n      if (!profile) return null;\n      const value = { ...profile.profile };\n      if (value.photoPath) { const result = await supabase.storage.from("little-things-profile-media").createSignedUrl(value.photoPath, 3600); if (!result.error) value.photoURL = result.data.signedUrl; }\n      if (value.bannerPath) { const result = await supabase.storage.from("little-things-profile-media").createSignedUrl(value.bannerPath, 3600); if (!result.error) value.bannerURL = result.data.signedUrl; }\n      return { ...profile, profile: value };
     },
     enabled: Boolean(username),
   });
