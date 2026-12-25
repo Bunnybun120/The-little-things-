@@ -163,10 +163,10 @@ function Jar() {
   }, [currentId, memory.answers]);
 
   function pullNext() {
-    if (!all.length) return;
+    if (!allSlips.length) return;
     if (answerDraftDirty && !window.confirm("Discard this unsaved jar answer and pull another question?")) return;
-    let deck = memory.remaining.filter((id) => all.some((slip) => slip.id === id));
-    if (!deck.length) deck = shuffle(all.filter((slip) => slip.id !== currentId).map((slip) => slip.id));
+    let deck = memory.remaining.filter((id) => allSlips.some((slip) => slip.id === id));
+    if (!deck.length) deck = shuffle(allSlips.filter((slip) => slip.id !== currentId).map((slip) => slip.id));
     const [next, ...rest] = deck;
     if (next) {
       setCurrentId(next);
