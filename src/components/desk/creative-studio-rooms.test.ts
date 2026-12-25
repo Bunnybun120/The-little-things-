@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { STUDIO_ROOMS } from "./CreativeStudio";
+import { STUDIO_ROOMS } from "@/lib/studio-rooms";
 
 describe("Creative Studio workroom inventory", () => {
   it("contains exactly 35 uniquely addressable workrooms", () => {
