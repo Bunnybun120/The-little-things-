@@ -259,7 +259,7 @@ export function CreativeStudio({ room, userId }: { room: string; userId: string 
     return (["romantic", "friendship", "jar"] as const).map((app) => ({ app, chapters: bank.data[app].length, questions: bank.data[app].reduce((n, c) => n + c.questions.filter((q) => !q.archived_at).length, 0) }));
   }, [bank.data]);
 
-  const active = labelledRooms.find((r) => r.id === activeRoom) ?? labelledRooms[0]!;
+  const active = activeRoom === "overview" ? ROOMS[0]! : labelledRooms.find((r) => r.id === activeRoom) ?? labelledRooms[0]!;
   const patchPalette = (key: keyof StudioDesign["palette"], value: string) => setDesign((d) => ({ ...d, palette: { ...d.palette, [key]: value } }));
 
   if (designQuery.error) {
