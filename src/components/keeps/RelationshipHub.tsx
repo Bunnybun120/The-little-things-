@@ -116,7 +116,8 @@ export function RelationshipHub({userId,initialTab}:{userId:string;initialTab?:s
   const mine=String(profile[key]??"").trim();
   const theirs=String(partner.data?.profile?.[key]??"").trim();
   const comparable=Boolean(mine&&theirs);
-  const same=comparable&&mine.toLocaleLowerCase()===theirs.toLocaleLowerCase();
+  const normalize=(value:string)=>value.split(" · ").map(part=>part.trim().toLocaleLowerCase()).filter(Boolean).sort().join(" · ");
+  const same=comparable&&normalize(mine)===normalize(theirs);
   return {key,label,question,mine,theirs,comparable,same};
  }),[profile,partner.data?.profile]);
  const hiddenFields=profile.privateFields??[];
