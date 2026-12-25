@@ -187,7 +187,7 @@ function Jar() {
   }
 
   return (
-    <div className="question-jar-page">
+    <div className="question-jar-page min-w-0 w-full">
       <div className="eyebrow">A tiny interruption</div>
       <h1 className="my-2 text-4xl">Pick a little question.</h1>
       <p className="max-w-2xl text-muted-foreground">

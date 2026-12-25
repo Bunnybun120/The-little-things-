@@ -1988,3 +1988,48 @@ html,body,#root{width:100%;min-width:320px;max-width:100%;margin:0}body{overflow
   .studio-voice-wave { gap:2px; }
   .studio-voice-wave i { width:2px; }
 }
+
+/* Site-wide layout hardening: let content use the space its parent actually has.
+   This applies to visitor pages, member spaces and every embedded studio room. */
+:where(.app-frame,.app-main-column,.app-content,.question-jar-page,
+  .feature-page,.keeps-page,.reply-desk,.creative-studio,.studio-workbench,
+  .studio-canvas,.studio-room-content,.studio-room-body,.studio-embedded,
+  .studio-panel-stack,.studio-panel,.studio-overview,.studio-quick-rooms,
+  .studio-pro-layout,.studio-pro-workspace,.studio-pro-canvas,
+  .studio-voice-editor,.studio-voice-editor-grid,.studio-voice-preview-card,
+  .studio-voice-controls,.room-messages-view,.room-message-properties) {
+  min-width:0; max-width:100%;
+}
+:where(.question-jar-page,.feature-page,.keeps-page,.creative-studio,
+  .studio-canvas,.studio-room-content,.studio-embedded,.studio-panel,
+  .studio-pro-canvas,.studio-voice-preview-card) :where(h1,h2,h3,h4,p,small,label,button,a,span) {
+  min-width:0; overflow-wrap:break-word; word-break:normal; hyphens:manual;
+}
+:where(.studio-workbench,.studio-pro-layout,.studio-pro-workspace,
+  .studio-voice-editor-grid,.room-messages-view) > * { min-width:0; }
+:where(.studio-quick-rooms,.studio-choice-grid,.studio-nav-fields,
+  .studio-type-controls,.studio-overview-grid,.studio-asset-grid) {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));
+}
+.question-jar-page textarea,.feature-page input,.feature-page textarea,
+.studio-canvas input,.studio-canvas textarea,.studio-canvas select {
+  min-width:0; max-width:100%;
+}
+@media(max-width:1100px) {
+  .creative-studio .studio-workbench { grid-template-columns:minmax(190px,clamp(190px,24vw,250px)) minmax(0,1fr); }
+  .creative-studio .studio-canvas { min-width:0; }
+}
+@media(max-width:820px) {
+  .creative-studio .studio-workbench { display:block!important; }
+  .creative-studio .studio-mobile-rooms,.creative-studio .studio-canvas { width:100%; max-width:100%; }
+  .studio-embedded,.studio-panel-stack,.studio-pro-layout,
+  .studio-pro-workspace,.studio-voice-editor-grid { grid-template-columns:minmax(0,1fr)!important; }
+  .studio-pro-canvas:has(.room-messages-view) .room-messages-view { grid-template-columns:minmax(0,1fr)!important; }
+}
+@media(max-width:560px) {
+  .question-jar-page,.feature-page { padding-inline:12px; }
+  .question-jar-page .paper { padding:clamp(14px,4vw,22px); }
+  .studio-canvas { padding-inline:12px; }
+  .studio-panel { padding:clamp(12px,3.5vw,20px); }
+  .studio-quick-rooms { grid-template-columns:minmax(0,1fr)!important; }
+}

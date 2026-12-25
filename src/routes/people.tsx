@@ -39,7 +39,7 @@ function PeopleDirectory() {
     </header>
     {people.isLoading ? <div className="rounded-2xl border bg-card p-8 text-center text-muted-foreground">Finding the public profiles…</div>
       : people.error ? <div role="alert" className="rounded-2xl border border-destructive/30 bg-card p-6 text-center"><p className="text-sm text-destructive">The public directory couldn't load. Please try again in a moment.</p><button type="button" onClick={() => void people.refetch()} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold hover:bg-muted"><RefreshCw size={15}/> Try again</button></div>
-      : people.data?.length ? <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      : people.data?.length ? <section className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {people.data.map(person => {
           const p = person.profile ?? {};
           const bannerURL = safeHttpsUrl(p.bannerURL); const photoURL = safeHttpsUrl(p.photoURL);

@@ -100,7 +100,7 @@ function FeatureDirectory() {
         {groups.map((item) => { const Icon = item.icon; return <button key={item.name} role="tab" aria-selected={group === item.name} onClick={() => setGroup(item.name)} className={`flex shrink-0 items-center gap-2 rounded-full border px-4 py-2.5 text-sm transition ${group === item.name ? "border-rose-400 bg-rose-100 text-rose-950" : "bg-background hover:bg-rose-50"}`}><Icon size={15}/>{item.name}</button>; })}
       </div>
     </section>
-    <section className="space-y-3">
+    <section className="feature-page min-w-0 space-y-3">
       <div><p className="font-hand text-rose-700">{groups.find(item => item.name === group)?.note}</p><h2 className="font-serif text-2xl">{group}</h2></div>
       {group === "Conversations" ? <div className="space-y-4 rounded-2xl border bg-card p-4 md:p-6">
         <div><p className="text-sm text-muted-foreground">Choose how you'd like to get to know someone. Both conversations stay inside this tab, and your place is remembered as you move through the questions.</p></div>
