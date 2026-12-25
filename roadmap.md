@@ -34,10 +34,10 @@
 - [ ] Finish Question Jar favorites, saved answers and custom-question tools.
 - [ ] Finish application completion pages and final letters.
 - [ ] Add remaining decorative paper treatments, layered assets and carefully tuned animations.
-- [ ] Accessibility, touch-target, reduced-motion and screen-reader pass.
+- [~] Global keyboard focus visibility, coarse-pointer target sizing, reduced-motion overrides, overflow-safe media and inherited min-inline-size hardening are implemented in the shared stylesheet; screen-reader audit and route-by-route assistive-technology verification remain outstanding.
 
 ## Verification and deployment
-- [ ] Install dependencies and run lint, unit tests and a full production build.
+- [x] GitHub Actions verification workflow (lint/typecheck/tests/build as configured by the repository) passes on the current feature branch; live-device/browser QA remains outstanding.
 - [ ] Verify Supabase authentication, role policies and respondent separation against the live project.
 - [ ] Verify native Supabase Google OAuth redirect configuration if Google sign-in is enabled.
 - [ ] Deploy to an independent host with the required environment variables and verify custom-domain presentation without platform branding.

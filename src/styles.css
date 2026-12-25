@@ -2033,3 +2033,34 @@ html,body,#root{width:100%;min-width:320px;max-width:100%;margin:0}body{overflow
   .studio-panel { padding:clamp(12px,3.5vw,20px); }
   .studio-quick-rooms { grid-template-columns:minmax(0,1fr)!important; }
 }
+
+/* Global interaction and accessibility finishing pass */
+/* Keyboard users get a visible, consistent focus treatment across all rooms. */
+:where(a,button,input,select,textarea,[role="button"],[tabindex]):focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--primary, #a84d70) 78%, white);
+  outline-offset: 3px;
+  scroll-margin-block: 6rem;
+}
+:where(button,a,[role="button"],input[type="checkbox"],input[type="radio"],select) {
+  -webkit-tap-highlight-color: transparent;
+}
+:where(button,a,[role="button"]) { touch-action: manipulation; }
+:where(img,video,canvas,svg) { max-inline-size:100%; }
+:where(textarea,input,select) { font: inherit; }
+:where(textarea) { resize: vertical; }
+:where(main,section,article,aside,nav,header,footer) { min-inline-size:0; }
+:where(h1,h2,h3,h4,p,li,label,small) { overflow-wrap:break-word; }
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after {
+    scroll-behavior:auto!important;
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+    transition-delay:0ms!important;
+  }
+}
+@media (pointer:coarse) {
+  :where(button,a,[role="button"],input[type="checkbox"],input[type="radio"],select) {
+    min-block-size:42px;
+  }
+}
