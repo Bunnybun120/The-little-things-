@@ -82,7 +82,7 @@ export function DirectMessages({ userId }: { userId: string }) {
       .is("read_at", null)
       .then(({ error }: { error: { message: string } | null }) => {
         if (error) setNotice("Messages loaded, but read receipts couldn't be updated.");
-        else void queryClient.invalidateQueries({ queryKey: ["lt-direct-messages", connection.data!.id] });
+        else { void queryClient.invalidateQueries({ queryKey: ["lt-direct-messages", connection.data!.id] }); void queryClient.invalidateQueries({ queryKey: ["lt-hub-direct-message-notifications", userId] }); }
       });
   }, [connection.data?.id, ordered, queryClient, userId]);
 
