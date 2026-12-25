@@ -2117,3 +2117,6 @@ html,body,#root{width:100%;min-width:320px;max-width:100%;margin:0}body{overflow
     min-block-size:42px;
   }
 }
+
+/* Profile builder: social identity first, account preferences elsewhere. */
+.profile-builder { min-width: 0; }
