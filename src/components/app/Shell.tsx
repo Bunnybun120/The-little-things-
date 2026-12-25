@@ -267,6 +267,9 @@ export function Shell({ children }: { children: ReactNode }) {
         <div className="app-sidebar-spacer"/>
         <div className="app-context-account">{email ? <><b>{email}</b><small>Signed in</small></> : <><b>Just looking around?</b><small>Explore public areas freely.</small><Link to="/login">Sign in or create an account</Link></>}</div>
       </aside>}
+      {context && !isStudioRoute && <nav className="app-context-bottom" aria-label={context.title}>
+        {context.links.map((item) => { const Icon=item.icon; const active=isContextActive(item); return <Link key={item.label} to={item.to} {...(item.search ? {search:item.search as any} : {})} className={active ? "is-active" : ""}><Icon size={18}/><span>{item.label}</span></Link>; })}
+      </nav>}
       <div className="app-main-column">
         <header className="app-topbar">
           <div className="app-breadcrumb"><span>THE LITTLE THINGS</span><b>/</b><strong>{orderedPrimary.find(isNavActive)?.displayLabel ?? orderedPrimary.find(isNavActive)?.label ?? (pathname.startsWith("/people") ? "Discover people" : "Your space")}</strong></div>
