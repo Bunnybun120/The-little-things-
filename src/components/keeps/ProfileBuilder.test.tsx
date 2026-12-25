@@ -52,7 +52,7 @@ describe("ProfileBuilder social profile experience", () => {
     render(<ProfileBuilderHarness />);
 
     fireEvent.click(screen.getByRole("button", { name: /Privacy/ }));
-    const biographyVisibility = screen.getByLabelText("Biography");
+    const biographyVisibility = screen.getByRole("checkbox", { name: "Biography" });
     expect(biographyVisibility).toBeChecked();
     fireEvent.click(biographyVisibility);
 
