@@ -26,8 +26,9 @@ export function ProfileBuilder(p: Props) {
  const hidden: string[] = Array.isArray(p.profile.privateFields) ? p.profile.privateFields : privacyFields;
  const set=(key:string,value:unknown)=>p.setProfile(current=>({...current,[key]:value}));
  const interests=Array.isArray(p.profile.interests)?p.profile.interests.join(", "):String(p.profile.interests??"");
- const avatar=p.avatarPreview||p.profile.photoURL||"";
- const banner=p.bannerPreview||p.profile.bannerURL||"";
+ const canShow=(key:string)=>!hidden.includes(key);
+ const avatar=canShow("photoURL")?(p.avatarPreview||p.profile.photoURL||""):"";
+ const banner=canShow("bannerURL")?(p.bannerPreview||p.profile.bannerURL||""):"";
  const accent=palettes.find(x=>x.id===(p.profile.profileTheme??"rosewater"))?.colors[2]??"#a94d70";
  const sections=[["profile","Profile","Your identity"],["about","About me","The little details"],["appearance","Appearance","Make it yours"],["privacy","Privacy","Choose what to share"],["preview","Preview","See your profile"]];
  const upload=(e:ChangeEvent<HTMLInputElement>,fn:(file:File)=>void)=>{const f=e.target.files?.[0];if(f)fn(f);e.target.value="";};
@@ -35,11 +36,10 @@ export function ProfileBuilder(p: Props) {
  const preview=<article className="overflow-hidden rounded-[1.8rem] border border-rose-200/70 bg-white shadow-xl shadow-rose-950/5">
   <div className="relative h-36 sm:h-44" style={{backgroundImage:banner?"linear-gradient(90deg,rgba(34,18,34,.12),rgba(34,18,34,.04)),url("+JSON.stringify(banner)+")":undefined,backgroundSize:"cover",backgroundPosition:"center",backgroundColor:"#f4dfe8"}}>{!banner&&<div className="grid h-full place-items-center bg-gradient-to-br from-rose-100 via-violet-100 to-amber-50 text-4xl text-rose-400">✿　♡　✧</div>}<span className="absolute right-3 top-3 rounded-full bg-white/90 px-3 py-1 text-[11px] font-semibold text-rose-900">PROFILE PREVIEW</span></div>
   <div className="px-5 pb-6 sm:px-7"><div className="-mt-12 flex items-end justify-between"><div className="grid h-24 w-24 place-items-center overflow-hidden rounded-full border-[5px] border-white bg-rose-100 text-rose-800 shadow-md">{avatar?<img src={avatar} alt="Avatar preview" className="h-full w-full object-cover"/>:<UserRound size={36}/>}</div><span className="mb-2 rounded-full px-3 py-1 text-xs font-semibold" style={{backgroundColor:accent+"18",color:accent}}>{p.visibility==="public"?"Public profile":p.visibility==="connected"?"Connections only":"Private draft"}</span></div>
-   <h3 className="mt-4 font-serif text-3xl text-slate-900">{p.profile.displayName||"Your display name"}</h3><p className="mt-1 text-sm text-slate-500">@{p.profile.username||"your_username"}{p.profile.pronouns?" · "+p.profile.pronouns:""}</p>
-   <p className="mt-4 min-h-12 whitespace-pre-wrap text-sm leading-6 text-slate-700">{p.profile.bio||"Your biography will appear here. Tell people a little about the person behind the screen."}</p>
-   {p.profile.location&&<p className="mt-2 text-xs text-slate-500">⌖ {p.profile.location}</p>}
-   {interests&&<div className="mt-4 flex flex-wrap gap-2">{interests.split(",").map((x:string)=>x.trim()).filter(Boolean).slice(0,8).map((x:string)=><span key={x} className="rounded-full px-3 py-1.5 text-xs font-medium" style={{backgroundColor:accent+"16",color:accent}}>{x}</span>)}</div>}
-   {(p.galleryPreviews?.length??0)>0&&<div className="mt-5 grid grid-cols-3 gap-2">{p.galleryPreviews!.slice(0,3).map((src,i)=><img key={i} src={src} alt="Gallery preview" className="aspect-square w-full rounded-xl object-cover"/>)}</div>}
+   <h3 className="mt-4 font-serif text-3xl text-slate-900">{canShow("displayName")?(p.profile.displayName||"Your display name"):(p.profile.username||"Your username")}</h3><p className="mt-1 text-sm text-slate-500">@{p.profile.username||"your_username"}{canShow("pronouns")&&p.profile.pronouns?" · "+p.profile.pronouns:""}</p>
+   <p className="mt-4 min-h-12 whitespace-pre-wrap text-sm leading-6 text-slate-700">{canShow("bio")?(p.profile.bio||"Your biography will appear here. Tell people a little about the person behind the screen."):""}</p>
+   {canShow("location")&&p.profile.location&&<p className="mt-2 text-xs text-slate-500">⌖ {p.profile.location}</p>}
+   {canShow("interests")&&interests&&<div className="mt-4 flex flex-wrap gap-2">{interests.split(",").map((x:string)=>x.trim()).filter(Boolean).slice(0,8).map((x:string)=><span key={x} className="rounded-full px-3 py-1.5 text-xs font-medium" style={{backgroundColor:accent+"16",color:accent}}>{x}</span>)}</div>}
    <div className="mt-5 flex items-center gap-2 border-t border-rose-100 pt-4 text-xs text-slate-500"><Heart size={13} style={{color:accent}}/> A little corner of the internet, belonging to you.</div>
   </div>
  </article>;
