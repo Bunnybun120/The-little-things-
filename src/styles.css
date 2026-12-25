@@ -2122,3 +2122,106 @@ html,body,#root{width:100%;min-width:320px;max-width:100%;margin:0}body{overflow
   .studio-open-room-toolbar select { width: 100%; max-width: none; }
 }
 
+/* Login page layout correction — give the story panel real space and stack before either
+   column becomes cramped. This intentionally supersedes the earlier overlapping auth
+   breakpoint rules above; the visual design and type scale remain unchanged. */
+.auth-shell .house-content {
+  min-width: 0;
+  overflow: visible;
+}
+.auth-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(380px, 0.95fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 56px);
+  width: min(100%, 1240px);
+  max-width: 1240px;
+  min-width: 0;
+  margin-inline: auto;
+}
+.auth-layout > * {
+  min-width: 0;
+}
+.auth-story {
+  width: 100%;
+  max-width: 560px;
+  min-width: 0;
+  padding: clamp(12px, 1.5vw, 20px);
+  overflow: visible;
+}
+.auth-story h2 {
+  max-width: 16ch;
+  margin-block: 20px 14px;
+  font-size: clamp(36px, 5vw, 62px);
+  line-height: 1.05;
+  text-wrap: balance;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+}
+.auth-story > p:not(.auth-story-kicker) {
+  display: block;
+  max-width: 42ch;
+  margin-block: 0;
+  font-size: 17px;
+  line-height: 1.7;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.auth-story-signoff {
+  display: block;
+}
+.auth-card {
+  width: 100%;
+  min-width: 0;
+  max-width: 560px;
+  justify-self: stretch;
+  overflow-wrap: normal;
+}
+@media (max-width: 980px) {
+  .auth-layout {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(100%, 680px);
+    gap: 20px;
+  }
+  .auth-story {
+    max-width: 620px;
+    justify-self: center;
+    text-align: center;
+  }
+  .auth-story h2 {
+    max-width: 18ch;
+    margin-inline: auto;
+  }
+  .auth-story > p:not(.auth-story-kicker) {
+    max-width: 48ch;
+    margin-inline: auto;
+  }
+  .auth-seal {
+    margin-inline: auto;
+  }
+  .auth-card {
+    max-width: 620px;
+    justify-self: center;
+  }
+}
+@media (max-width: 680px) {
+  .auth-layout {
+    gap: 14px;
+  }
+  .auth-story {
+    padding: 0 6px;
+  }
+  .auth-story h2 {
+    margin-block: 8px 10px;
+    font-size: clamp(28px, 7vw, 38px);
+  }
+  .auth-story > p:not(.auth-story-kicker) {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .auth-story-signoff {
+    margin-top: 10px;
+    font-size: 16px;
+  }
+}
