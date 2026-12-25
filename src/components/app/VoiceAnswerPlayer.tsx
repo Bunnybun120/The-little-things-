@@ -56,7 +56,7 @@ export function VoiceAnswerPlayer({ path, durationMs, background, accent, decora
     seekTo(Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width)) * duration);
   };
   const toggle = async () => {
-    if (!audio.current || !url || error) return;
+    if (!audio.current || !url) return;
     if (!audio.current.paused) {
       audio.current.pause();
       return;
@@ -90,7 +90,7 @@ export function VoiceAnswerPlayer({ path, durationMs, background, accent, decora
       <button type="button" aria-label={playing ? "Pause voice message" : "Play voice message"} onClick={() => void toggle()} disabled={!url || Boolean(error)} className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-white shadow-sm disabled:opacity-50" style={{ backgroundColor: accent }}>{playing ? <Pause size={17} fill="currentColor" /> : <Play size={17} fill="currentColor" />}</button>
       <div className="min-w-0 flex-1">
         <div className="mb-1 flex items-center justify-between gap-2"><span className="truncate text-xs font-bold">{decoration} Voice message</span><span className="shrink-0 text-[11px] tabular-nums">{stamp(current)} / {stamp(duration)}</span></div>
-        <div role="slider" aria-label="Seek voice message" aria-valuemin={0} aria-valuemax={Math.round(duration)} aria-valuenow={Math.round(current)} aria-valuetext={`${stamp(current)} of ${stamp(duration)}`} aria-disabled={!url || Boolean(error)} tabIndex={url && !error ? 0 : -1} onClick={seek} onKeyDown={handleSeekKey} className="flex h-7 min-w-0 cursor-pointer items-center gap-[2px] rounded outline-none focus-visible:ring-2 focus-visible:ring-offset-2" style={{ ["--tw-ring-color" as string]: accent }}>
+        <div role="slider" aria-label="Seek voice message" aria-valuemin={0} aria-valuemax={Math.round(duration)} aria-valuenow={Math.round(current)} aria-valuetext={`${stamp(current)} of ${stamp(duration)}`} aria-disabled={!url} tabIndex={url ? 0 : -1} onClick={seek} onKeyDown={handleSeekKey} className="flex h-7 min-w-0 cursor-pointer items-center gap-[2px] rounded outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
           {playerStyle === "minimal" ? <span className="relative h-1 flex-1 overflow-hidden rounded-full" style={{backgroundColor:`${accent}35`}}><span className="absolute inset-y-0 left-0 rounded-full" style={{width:`${Math.min(100,current/Math.max(duration,1)*100)}%`,backgroundColor:accent}} /></span> : bars.map((height, index) => <span key={index} className={`min-w-0 flex-1 rounded-full ${playerStyle === "bars" ? "max-w-[5px]" : ""}`} style={{ height: `${playerStyle === "bars" ? Math.max(18,height*.72) : height}%`, backgroundColor: (index / bars.length) <= current / Math.max(duration, 1) ? accent : `${accent}55` }} />)}
         </div>
       </div>
