@@ -15,6 +15,20 @@ export function Shell({ children }: { children: ReactNode }) {
   const { email, isOwner, userId } = useAuth();
   const siteSettings = useQuery(settingsQuery);
   const userProfile = useQuery({ queryKey: ["lt-hub-profile", userId], enabled: Boolean(userId), staleTime: 60_000, queryFn: async () => { const { data, error } = await (supabase as any).rpc("get_little_things_profile", { p_user_id: userId }); if (error) throw error; return data?.[0] ?? null; } });
+  const inboxUnread = useQuery({
+    queryKey: ["lt-direct-message-unread-count", userId],
+    enabled: Boolean(userId),
+    refetchInterval: 30_000,
+    queryFn: async () => {
+      const { count, error } = await (supabase as any)
+        .from("little_things_direct_messages")
+        .select("id", { count: "exact", head: true })
+        .eq("recipient_id", userId)
+        .is("read_at", null);
+      if (error) throw error;
+      return count ?? 0;
+    },
+  });
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const routeSearch = useRouterState({ select: (s) => s.location.search as Record<string, string | undefined> });
   const isAuthRoute = pathname === "/login";
@@ -191,7 +205,7 @@ export function Shell({ children }: { children: ReactNode }) {
     ]};
   })();
   const isContextActive = (item: ContextLink) => item.to === pathname && (!item.search || Object.entries(item.search).every(([key,value]) => String(routeSearch[key] ?? "") === value));
-  const savedNavOrder = Array.isArray(userProfile.data?.profile?.appNavOrder) ? userProfile.data.profile.appNavOrder as string[] : [];
+  const savedNavOrder = Array.isArray(userProfile.data?.profile?.appNavOrder) ? (userProfile.data.profile.appNavOrder as string[]).map(label => label === "Messages" ? "Conversations" : label) : [];
   const orderedPrimary = [...primary].sort((a,b) => { const ai=savedNavOrder.indexOf(a.label), bi=savedNavOrder.indexOf(b.label); return (ai < 0 ? 99 : ai) - (bi < 0 ? 99 : bi); });
   const isNavActive = (item: NavItem) => {
     if (item.hub) return pathname.startsWith("/keeps") && (item.hub === "scrapbook" ? activeHub !== "profile" : activeHub === item.hub);
@@ -212,7 +226,7 @@ export function Shell({ children }: { children: ReactNode }) {
           {orderedPrimary.map((item) => {
             const Icon=item.icon;
             const active=item.exact ? pathname === item.to : item.to === "/keeps" ? pathname.startsWith("/keeps") && routeSearch["hub"] === item.hub : pathname.startsWith(item.to);
-            return <Link key={item.label} to={item.to} {...(item.to === "/romantic" ? {search:{ch:0,q:0}} : item.hub ? {search:{tab:"our-world",hub:item.hub}} : {})} className={`app-nav-link${active ? " is-active" : ""}`}><Icon size={19}/><span>{item.label}</span>{active && <i/>}</Link>;
+            return <Link key={item.label} to={item.to} {...(item.to === "/romantic" ? {search:{ch:0,q:0}} : item.hub ? {search:{tab:"our-world",hub:item.hub}} : {})} className={`app-nav-link${active ? " is-active" : ""}`}><Icon size={19}/><span>{item.label}</span>{item.label === "Inbox" && Boolean(inboxUnread.data) && <b className="app-nav-count">{inboxUnread.data}</b>}{active && <i/>}</Link>;
           })}
         </nav>
         <div className="app-sidebar-spacer"/>
@@ -244,7 +258,7 @@ export function Shell({ children }: { children: ReactNode }) {
         {primary.map((item) => {
           const Icon=item.icon;
           const active=isNavActive(item);
-          return <Link key={item.label} to={item.to} {...(item.to==="/romantic"?{search:{ch:0,q:0}}:item.hub?{search:{tab:"our-world",hub:item.hub}}:{})} className={active?"is-active":""}><Icon size={19}/><span>{item.label}</span></Link>;
+          return <Link key={item.label} to={item.to} {...(item.to==="/romantic"?{search:{ch:0,q:0}}:item.hub?{search:{tab:"our-world",hub:item.hub}}:{})} className={active?"is-active":""}><Icon size={19}/><span>{item.label}</span>{item.label === "Inbox" && Boolean(inboxUnread.data) && <b className="app-nav-count">{inboxUnread.data}</b>}</Link>;
         })}
       </nav>}
     </div>
