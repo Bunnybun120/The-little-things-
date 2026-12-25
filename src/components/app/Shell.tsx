@@ -1,35 +1,42 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from "@tanstack/react-query";
 import { settingsQuery } from "@/lib/bank";
 import { applyPageStudioPalette } from "@/lib/theme";
 import { applyStudioElementOverrides, registerStudioElements } from "@/lib/studio-elements";
-import { BookHeart, Flower2, Gamepad2, Heart, House, Mail, Sparkles, WandSparkles } from "lucide-react";
+import { BookHeart, Compass, Gamepad2, Heart, House, LogOut, Mail, Search, UserRound, WandSparkles, MessageCircle, Users, Sparkles, LayoutGrid, LockKeyhole } from "lucide-react";
 import { toast } from "sonner";
 
-const correspondence = [
-  { to: "/features", label: "Your little world", note: "Your tabs, tools & keepsakes", icon: Sparkles },
-  { to: "/", label: "The Front Porch", note: "Start here", icon: House },
-  { to: "/romantic", label: "The Maybe-More File", note: "A little romance", icon: Heart },
-  { to: "/friendship", label: "The Friend-Shaped File", note: "A new friendship", icon: Flower2 },
-] as const;
-
-const curiosities = [
-  { to: "/jar", label: "The Little Question Jar", note: "Pick something unexpected", icon: Sparkles },
-  { to: "/bonus-game", label: "The Bonus Game", note: "322 little side quests", icon: Gamepad2 },
-  { to: "/keeps", label: "The Little Things", note: "Your private keepsake world", icon: BookHeart },
-] as const;
-
 export function Shell({ children }: { children: ReactNode }) {
-  const { email, isOwner } = useAuth();
+  const { email, isOwner, userId } = useAuth();
   const siteSettings = useQuery(settingsQuery);
-  const labels = siteSettings.data?.studio_design?.navigation;
-  const footer = siteSettings.data?.studio_design?.footer;
+  const userProfile = useQuery({ queryKey: ["lt-hub-profile", userId], enabled: Boolean(userId), staleTime: 60_000, queryFn: async () => { const { data, error } = await (supabase as any).rpc("get_little_things_profile", { p_user_id: userId }); if (error) throw error; return data?.[0] ?? null; } });
+  const inboxUnread = useQuery({
+    queryKey: ["lt-direct-message-unread-count", userId],
+    enabled: Boolean(userId),
+    refetchInterval: 30_000,
+    queryFn: async () => {
+      const { count, error } = await (supabase as any)
+        .from("little_things_direct_messages")
+        .select("id", { count: "exact", head: true })
+        .eq("recipient_id", userId)
+        .is("read_at", null);
+      if (error) throw error;
+      return count ?? 0;
+    },
+  });
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const routeSearch = useRouterState({ select: (s) => s.location.search as Record<string, string | undefined> });
   const isAuthRoute = pathname === "/login";
+  const isStudioRoute = pathname === "/studio";
+  const environment = pathname.startsWith("/romantic") || pathname.startsWith("/friendship") ? "messages" : pathname.startsWith("/keeps") ? "together" : pathname.startsWith("/bonus-game") || pathname.startsWith("/play") ? "play" : "default";
+  const activeHub = routeSearch["hub"] ?? "profile";
+  const navigationLabels = siteSettings.data?.studio_design?.navigation;
+  const navLabel = (key: keyof NonNullable<typeof navigationLabels>, fallback: string) => navigationLabels?.[key]?.trim() || fallback;
   const signOut = async () => {
     try {
       const { error } = await supabase.auth.signOut();
@@ -40,8 +47,41 @@ export function Shell({ children }: { children: ReactNode }) {
     }
   };
   useEffect(() => {
+    const root = document.documentElement;
+    const profile = userProfile.data?.profile ?? {};
+    const accent = typeof profile.appAccentColor === "string" && /^#[0-9a-f]{6}$/i.test(profile.appAccentColor) ? profile.appAccentColor : "";
+    if (accent) {
+      const hex = accent.slice(1);
+      const r = parseInt(hex.slice(0,2),16) / 255, g = parseInt(hex.slice(2,4),16) / 255, b = parseInt(hex.slice(4,6),16) / 255;
+      const linear = [r,g,b].map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
+      const luminance = .2126 * linear[0]! + .7152 * linear[1]! + .0722 * linear[2]!;
+      root.style.setProperty("--primary", accent);
+      root.style.setProperty("--berry", accent);
+      root.style.setProperty("--ring", accent);
+      root.style.setProperty("--primary-foreground", luminance > .42 ? "#30232a" : "#fffaf7");
+    } else {
+      root.style.removeProperty("--primary");
+      root.style.removeProperty("--berry");
+      root.style.removeProperty("--ring");
+      root.style.removeProperty("--primary-foreground");
+    }
+    const width = profile.appContentWidth === "comfortable" ? "1180px" : profile.appContentWidth === "wide" ? "1600px" : "100%";
+    root.style.setProperty("--app-content-max", width);
+    root.dataset["userDensity"] = ["compact","cozy","spacious"].includes(profile.appDensity) ? profile.appDensity : "cozy";
+    root.dataset["userMotion"] = profile.appMotion === "reduced" ? "reduced" : "system";
+    return () => {
+      root.style.removeProperty("--primary");
+      root.style.removeProperty("--berry");
+      root.style.removeProperty("--ring");
+      root.style.removeProperty("--primary-foreground");
+      root.style.removeProperty("--app-content-max");
+      delete root.dataset["userDensity"];
+      delete root.dataset["userMotion"];
+    };
+  }, [userProfile.data?.profile]);
+  useEffect(() => {
     const design = siteSettings.data?.studio_design;
-    const page = pathname.startsWith("/romantic") ? "romantic" : pathname.startsWith("/friendship") ? "friendship" : pathname.startsWith("/jar") ? "jar" : pathname.startsWith("/bonus-game") ? "bonus" : "home";
+    const page = pathname.startsWith("/romantic") ? "romantic" : pathname.startsWith("/friendship") ? "friendship" : pathname.startsWith("/jar") ? "jar" : pathname.startsWith("/bonus-game") || pathname.startsWith("/play") ? "bonus" : "home";
     applyPageStudioPalette(design, page);
   }, [pathname, siteSettings.data?.studio_design]);
   useEffect(() => {
@@ -103,117 +143,145 @@ export function Shell({ children }: { children: ReactNode }) {
     };
   }, [pathname, siteSettings.data?.studio_design]);
 
+  type NavItem = { to: string; label: string; displayLabel?: string; icon: typeof House; exact?: boolean; hub?: string };
+  const primary: NavItem[] = [
+    { to: "/", label: "Home", displayLabel: navLabel("home", "Home"), icon: House, exact: true },
+    { to: "/romantic", label: "Conversations", displayLabel: navLabel("romantic", "Conversations"), icon: Heart },
+    { to: "/messages", label: "Inbox", displayLabel: navLabel("inbox", "Inbox"), icon: MessageCircle },
+    { to: "/keeps", label: "Together", displayLabel: navLabel("together", "Together"), icon: BookHeart, hub: "scrapbook" },
+    { to: "/play", label: "Play", displayLabel: navLabel("play", "Play"), icon: Gamepad2 },
+    { to: "/features", label: "Discover", displayLabel: navLabel("discover", "Discover"), icon: Compass },
+    { to: "/keeps", label: "Profile", displayLabel: navLabel("profile", "Profile"), icon: UserRound, hub: "profile" },
+  ];
+
+  // Every non-home environment owns the primary navigation rail. This is
+  // intentionally independent of authentication so visitors get the same IA.
+  type ContextLink = { to: string; label: string; icon: typeof House; search?: Record<string, string> };
+  const context = (() : { title: string; links: ContextLink[] } | null => {
+    if (pathname === "/" || pathname === "/login") return null;
+    if (pathname.startsWith("/studio")) return { title: "CREATIVE STUDIO", links: [
+      {to:"/studio",label:navLabel("studio","Studio workrooms"),icon:WandSparkles},
+    ]};
+    if (pathname.startsWith("/desk")) return { title:"REPLY DESK", links:[
+      {to:"/desk",label:"Overview",icon:LayoutGrid,search:{tab:"overview"}},
+      {to:"/desk",label:"Questions & replies",icon:Mail,search:{tab:"questions"}},
+      {to:"/desk",label:"Chapters",icon:BookHeart,search:{tab:"chapters"}},
+      {to:"/desk",label:"Little interruptions",icon:Sparkles,search:{tab:"interstitials"}},
+      {to:"/desk",label:"Words & settings",icon:Search,search:{tab:"settings"}},
+      {to:"/desk",label:"Respondents",icon:Users,search:{tab:"respondents"}},
+      {to:"/desk",label:"Recovered archive",icon:LayoutGrid,search:{tab:"archive"}},
+      {to:"/desk",label:"Bonus Game",icon:Gamepad2,search:{tab:"bonus-game"}},
+      {to:"/desk",label:"Backups & safety",icon:LayoutGrid,search:{tab:"backups"}},
+    ]};
+    if (pathname.startsWith("/messages"))
+      return {title:"PRIVATE INBOX",links:[
+        {to:"/messages",label:"Private messages",icon:MessageCircle},
+        {to:"/keeps",label:"Connection setup",icon:Users,search:{tab:"together"}},
+      ]};
+    if (pathname.startsWith("/romantic") || pathname.startsWith("/friendship"))
+      return {title:"MESSAGES",links:[
+        {to:"/romantic",label:navLabel("romantic","Romantic"),icon:Heart,search:{ch:"0",q:"0"}},
+        {to:"/friendship",label:navLabel("friendship","Friendship"),icon:Users},
+      ]};
+    if (pathname.startsWith("/keeps") || pathname.startsWith("/jar"))
+      return {title:"OUR SHARED SPACE",links:[
+        {to:"/keeps",label:navLabel("together","Our shared space"),icon:BookHeart,search:{tab:"our-world",hub:"scrapbook"}},
+        {to:"/keeps",label:navLabel("profile","Profiles"),icon:UserRound,search:{tab:"our-world",hub:"profile"}},
+        {to:"/keeps",label:"Personality & connection",icon:Heart,search:{tab:"our-world",hub:"personality"}},
+        {to:"/keeps",label:"Privacy & sharing",icon:Users,search:{tab:"our-world",hub:"privacy"}},
+        {to:"/keeps",label:"Connection setup",icon:Users,search:{tab:"together"}},
+        {to:"/keeps",label:"The Vault",icon:BookHeart,search:{tab:"vault"}},
+        {to:"/keeps",label:"Then & Now",icon:Heart,search:{tab:"then"}},
+        {to:"/keeps",label:"Surprise Letters",icon:Mail,search:{tab:"letters"}},
+        {to:"/keeps",label:"Memory Map",icon:LayoutGrid,search:{tab:"map"}},
+        {to:"/keeps",label:"Answer Reactions",icon:Heart,search:{tab:"reactions"}},
+        {to:"/keeps",label:"Little Challenge",icon:Gamepad2,search:{tab:"challenge"}},
+        {to:"/keeps",label:"Compatibility",icon:Sparkles,search:{tab:"constellation"}},
+        {to:"/keeps",label:"Your Little Ending",icon:BookHeart,search:{tab:"ending"}},
+        {to:"/keeps",label:"Little Secrets",icon:LockKeyhole,search:{tab:"secret-notes"}},
+        {to:"/keeps",label:"Discoveries",icon:Sparkles,search:{tab:"discoveries"}},
+        {to:"/jar",label:navLabel("jar","Prompt jar"),icon:Sparkles},
+      ]};
+    if (pathname.startsWith("/play") || pathname.startsWith("/bonus-game"))
+      return {title:"PLAY TOGETHER",links:[
+        {to:"/play",label:navLabel("play","Game directory"),icon:Gamepad2},
+        {to:"/bonus-game",label:navLabel("bonus","Bonus game"),icon:Sparkles},
+      ]};
+    if (pathname.startsWith("/features") || pathname.startsWith("/people"))
+      return {title:"DISCOVER",links:[
+        {to:"/features",label:navLabel("discover","Explore features"),icon:Compass},
+        {to:"/people",label:"People",icon:Users},
+      ]};
+    if (pathname.startsWith("/u/"))
+      return {title:"PROFILE",links:[
+        {to:pathname,label:"Profile",icon:UserRound},
+        {to:"/keeps",label:"Shared space",icon:BookHeart,search:{tab:"our-world",hub:"scrapbook"}},
+        {to:"/romantic",label:"Messages",icon:MessageCircle,search:{ch:"0",q:"0"}},
+      ]};
+    return {title:"YOUR SPACE",links:[
+      {to:"/features",label:"Discover",icon:Compass},
+      {to:"/people",label:"People",icon:Users},
+      {to:"/play",label:"Play",icon:Gamepad2},
+      {to:"/keeps",label:"Shared space",icon:BookHeart,search:{tab:"our-world",hub:"scrapbook"}},
+    ]};
+  })();
+  const isContextActive = (item: ContextLink) => item.to === pathname && (!item.search || Object.entries(item.search).every(([key,value]) => String(routeSearch[key] ?? "") === value));
+  const savedNavOrder = Array.isArray(userProfile.data?.profile?.appNavOrder) ? (userProfile.data.profile.appNavOrder as string[]).map(label => label === "Messages" ? "Conversations" : label) : [];
+  const orderedPrimary = [...primary].sort((a,b) => { const ai=savedNavOrder.indexOf(a.label), bi=savedNavOrder.indexOf(b.label); return (ai < 0 ? 99 : ai) - (bi < 0 ? 99 : bi); });
+  const isNavActive = (item: NavItem) => {
+    if (item.hub) return pathname.startsWith("/keeps") && (item.hub === "scrapbook" ? activeHub !== "profile" : activeHub === item.hub);
+    if (item.exact) return pathname === item.to;
+    if (item.label === "Conversations") return pathname.startsWith("/romantic") || pathname.startsWith("/friendship");
+    if (item.label === "Inbox") return pathname.startsWith("/messages");
+    if (item.label === "Play") return pathname.startsWith("/play") || pathname.startsWith("/bonus-game");
+    if (item.label === "Discover") return pathname.startsWith("/features") || pathname.startsWith("/people");
+    return pathname.startsWith(item.to);
+  };
   return (
-    <div className={`house-shell${isAuthRoute ? " auth-shell" : ""}`}>
-      <div className="house-atmosphere" aria-hidden="true">
-        <span className="atmosphere-sparkle sparkle-one">✧</span>
-        <span className="atmosphere-sparkle sparkle-two">✦</span>
-        <span className="atmosphere-flower flower-one">❀</span>
-        <span className="atmosphere-flower flower-two">✿</span>
-      </div>
-
-      <aside className="house-sidebar">
-        <Link to="/" className="house-brand" aria-label="The Little Things Between Us — home">
-          <span className="brand-seal">♡</span>
-          <span className="brand-name">The Little Things<br />Between Us</span>
-          <span className="brand-caption">a collection of little conversations</span>
-        </Link>
-
-        <div className="sidebar-note">
-          <span className="note-pin">✦</span>
-          <p>Come in, get comfortable.<br />There's no such thing as<br />an answer that's too long.</p>
-          <span className="note-signature">— with love, always</span>
-        </div>
-
-        <div className="nav-heading"><span>01</span> The correspondence</div>
-        <nav className="house-nav" aria-label="The correspondence">
-          {correspondence.map((item) => {
-            const Icon = item.icon;
-            const active = item.to === "/" ? pathname === "/" : pathname.startsWith(item.to);
-            const customLabel = item.to === "/" ? labels?.home : item.to === "/romantic" ? labels?.romantic : item.to === "/friendship" ? labels?.friendship : undefined;
-            const content = <><span className="nav-icon"><Icon size={17} strokeWidth={1.65} /></span><span className="nav-copy"><span>{customLabel ?? item.label}</span><small>{item.note}</small></span><span className="nav-flourish" aria-hidden="true">›</span></>;
-            return item.to === "/" ? (
-              <Link key={item.to} to="/" activeOptions={{ exact: true }} className={`house-nav-link ${active ? "is-current" : ""}`}>{content}</Link>
-            ) : (
-              <Link key={item.to} to={item.to} {...(item.to === "/romantic" || item.to === "/friendship" ? { search: { ch: 0, q: 0 } } : {})} className={`house-nav-link ${active ? "is-current" : ""}`}>{content}</Link>
-            );
+    <div className={`app-frame${isAuthRoute ? " auth-shell" : ""}${context ? " contextual-shell" : ""}${isStudioRoute ? " studio-context-shell" : ""}`}>
+      <div className="app-atmosphere" aria-hidden="true"><span>✧</span><span>✿</span><span>♡</span></div>
+      {!context && !isStudioRoute && <aside className="app-sidebar">
+        <Link to="/" className="app-wordmark"><span className="app-mark">♡</span><span><b>The Little Things</b><small>BETWEEN US</small></span></Link>
+        <div className="app-sidebar-label">YOUR LITTLE WORLD</div>
+        <nav className="app-nav" aria-label="Main navigation">
+          {orderedPrimary.map((item) => {
+            const Icon=item.icon;
+            const active=item.exact ? pathname === item.to : item.to === "/keeps" ? pathname.startsWith("/keeps") && routeSearch["hub"] === item.hub : pathname.startsWith(item.to);
+            return <Link key={item.label} to={item.to} {...(item.to === "/romantic" ? {search:{ch:0,q:0}} : item.hub ? {search:{tab:"our-world",hub:item.hub}} : {})} className={`app-nav-link${active ? " is-active" : ""}`}><Icon size={19}/><span>{item.displayLabel ?? item.label}</span>{item.label === "Inbox" && Boolean(inboxUnread.data) && <b className="app-nav-count">{inboxUnread.data}</b>}{active && <i/>}</Link>;
           })}
         </nav>
-
-        <div className="nav-heading nav-heading-spaced"><span>02</span> A little curiosity</div>
-        <nav className="house-nav" aria-label="More to explore">
-          {curiosities.map((item) => {
-            const Icon = item.icon;
-            const active = pathname.startsWith(item.to);
-            return (
-              <Link key={item.to} to={item.to} className={`house-nav-link ${active ? "is-current" : ""}`}>
-                <span className="nav-icon"><Icon size={17} strokeWidth={1.65} /></span>
-                <span className="nav-copy"><span>{item.to === "/jar" ? labels?.jar ?? item.label : item.to === "/bonus-game" ? labels?.bonus ?? item.label : item.label}</span><small>{item.note}</small></span>
-                <span className="nav-flourish" aria-hidden="true">›</span>
-              </Link>
-            );
-          })}
+        <div className="app-sidebar-spacer"/>
+        {isOwner && <div className="app-owner-tools"><span>YOUR WORKSHOP</span><Link to="/studio"><WandSparkles size={17}/> Creative Studio <span>↗</span></Link><Link to="/desk" search={{tab:"overview"}}><Mail size={17}/> Reply Desk</Link></div>}
+        <div className="app-account">
+          <span className="app-account-avatar">{email?.slice(0,1).toUpperCase() ?? "♡"}</span>
+          <span className="app-account-copy">{email ? <><b>{email}</b><small>Signed in</small></> : <><b>Your account</b><small><Link to="/login">Sign in to save your place</Link></small></>}</span>
+          {email && <button aria-label="Sign out" title="Sign out" onClick={() => void signOut()}><LogOut size={16}/></button>}
+        </div>
+      </aside>}
+      {context && !isStudioRoute && <aside className="app-context-sidebar" aria-label={context.title}>
+        <Link to="/" className="app-wordmark"><span className="app-mark">♡</span><span><b>The Little Things</b><small>BETWEEN US</small></span></Link>
+        <div className="app-sidebar-label">{context.title}</div>
+        <nav className="app-nav" aria-label={context.title}>
+          {context.links.map((item) => { const Icon=item.icon; const active=isContextActive(item); return <Link key={item.label} to={item.to} {...(item.search ? {search:item.search as any} : {})} className={`app-nav-link${active ? " is-active" : ""}`}><Icon size={19}/><span>{item.label}</span>{active && <i/>}</Link>; })}
         </nav>
-
-        {isOwner && (
-          <div className="private-drawer">
-            <div className="nav-heading"><span>✉</span> Behind the scenes</div>
-            <Link to="/studio" className={`studio-entry ${pathname.startsWith("/studio") || pathname.startsWith("/desk") ? "is-current" : ""}`}>
-              <span className="studio-entry-icon"><WandSparkles size={19} /></span>
-              <span><b>{labels?.studio ?? "The Creative Studio"}</b><small>Your private editing rooms</small></span>
-              <span className="studio-entry-arrow">↗</span>
-            </Link>
-            <Link to="/desk" search={{ tab: "overview" }} className="quiet-desk-link"><Mail size={13} /> Classic Reply Desk</Link>
-          </div>
-        )}
-
-        <div className="sidebar-bottom">
-          <div className="sidebar-account">
-            <span className="account-flower">✿</span>
-            {email ? (
-              <div className="account-copy"><span className="account-label">A little note from</span><b className="break-all">{email}</b><button onClick={() => void signOut()}>Put the key away · sign out</button></div>
-            ) : (
-              <div className="account-copy"><span className="account-label">Keep your place</span><Link to="/login">Sign in to save your answers ♡</Link></div>
-            )}
-          </div>
-          <p className="sidebar-footer">made of small things &amp; a lot of heart</p>
-        </div>
-      </aside>
-
-      <div className="house-main-column">
-        <div className="site-decoration-layer" aria-hidden="true">
-          {(siteSettings.data?.studio_design?.decorations ?? []).filter((d) => d.visible && d.page === (pathname === "/" ? "Front Porch" : pathname.startsWith("/romantic") ? "Romantic application" : pathname.startsWith("/friendship") ? "Friendship application" : pathname.startsWith("/jar") ? "Question Jar" : pathname.startsWith("/bonus-game") ? "Bonus Game" : pathname.startsWith("/keeps") ? "Little Things" : pathname === "/login" ? "Sign-in" : "")).map((d) => {
-            const desktop = d.positions?.["desktop"] ?? d; const tablet = d.positions?.["tablet"] ?? desktop; const mobile = d.positions?.["mobile"] ?? tablet;
-            const style = { "--deco-left-desktop": `${desktop.x}%`, "--deco-top-desktop": `${desktop.y}%`, "--deco-size-desktop": `${desktop.size}px`, "--deco-left-tablet": `${tablet.x}%`, "--deco-top-tablet": `${tablet.y}%`, "--deco-size-tablet": `${tablet.size}px`, "--deco-left-mobile": `${mobile.x}%`, "--deco-top-mobile": `${mobile.y}%`, "--deco-size-mobile": `${mobile.size}px`, opacity: d.opacity / 100, transform: `rotate(${d.rotate}deg)` } as CSSProperties;
-            const asset = d.assetId ? siteSettings.data?.studio_design?.assets?.find((a) => a.id === d.assetId) : undefined;
-            return <span key={d.id} className={`site-decoration ${d.animation && d.animation !== "none" ? `site-decoration-${d.animation}` : ""}`} style={style}>{asset ? <img src={asset.data} alt="" /> : d.glyph}</span>;
-          })}
-        </div>
-        <header className="mobile-house-header">
-          <Link to="/" className="mobile-brand"><span>♡</span> The Little Things Between Us</Link>
-          {isOwner && <Link to="/studio" className="mobile-studio-link"><WandSparkles size={16} /> Studio</Link>}
+        <div className="app-sidebar-spacer"/>
+        <div className="app-context-account">{email ? <><b>{email}</b><small>Signed in</small></> : <><b>Just looking around?</b><small>Explore public areas freely.</small><Link to="/login">Sign in or create an account</Link></>}</div>
+      </aside>}
+      <div className="app-main-column">
+        <header className="app-topbar">
+          <div className="app-breadcrumb"><span>THE LITTLE THINGS</span><b>/</b><strong>{orderedPrimary.find(isNavActive)?.displayLabel ?? orderedPrimary.find(isNavActive)?.label ?? (pathname.startsWith("/people") ? "Discover people" : "Your space")}</strong></div>
+          <div className="app-top-actions"><Link to="/" aria-label="Go to Home" title="Home"><House size={18}/></Link><Link to="/messages" aria-label="Private inbox" title="Inbox"><MessageCircle size={18}/>{Boolean(inboxUnread.data) && <b className="app-top-action-count">{inboxUnread.data}</b>}</Link><Link to="/features" aria-label="Discover" title="Discover"><Search size={18}/></Link><Link to="/keeps" aria-label="Your profile" title="Your profile"><UserRound size={18}/></Link></div>
         </header>
-        <nav className="mobile-house-nav" aria-label="Main navigation">
-          {correspondence.map((item) => {
-            const Icon = item.icon;
-            const className = pathname === item.to || (item.to !== "/" && pathname.startsWith(item.to)) ? "is-current" : "";
-            const label = item.to === "/" ? labels?.home ?? item.label : item.to === "/romantic" ? labels?.romantic ?? item.label : item.to === "/friendship" ? labels?.friendship ?? item.label : item.label;
-            return item.to === "/" ? <Link key={item.to} to="/" className={className}><Icon size={15} />{label.replace(/^The /, "")}</Link> : <Link key={item.to} to={item.to} {...(item.to === "/romantic" || item.to === "/friendship" ? { search: { ch: 0, q: 0 } } : {})} className={className}><Icon size={15} />{label.replace(/^The /, "")}</Link>;
-          })}
-          <Link to="/jar" className={pathname.startsWith("/jar") ? "is-current" : ""}><Sparkles size={15} /> {labels?.jar ?? "Question Jar"}</Link>
-          <Link to="/bonus-game" className={pathname.startsWith("/bonus-game") ? "is-current" : ""}><Gamepad2 size={15} /> {labels?.bonus ?? "Bonus Game"}</Link>
-          <Link to="/keeps" className={pathname.startsWith("/keeps") ? "is-current" : ""}><BookHeart size={15} /> Little Things</Link>
-        </nav>
-        <main className="house-content">
-          {siteSettings.isError && pathname !== "/preview" && (
-            <p role="alert" className="mb-5 rounded-xl border border-destructive/30 bg-card p-3 text-sm text-destructive">
-              Some saved site content could not be loaded from Supabase. Please try again later.
-            </p>
-          )}
-          {children}
-          <footer className="house-footer"><span>❧</span> {footer ?? "made for the lovely little moments between hello and tell me more ♡"} <span>❧</span></footer>
-        </main>
+        <main className={`app-content${pathname === "/" ? " app-content--home" : " app-content--extended"}`} data-environment={environment} data-route={pathname}>{pathname === "/" ? children : <div className="extended-page-frame">{children}</div>}</main>
+        <footer className="app-footer">made of small things &amp; a lot of heart <span>♡</span></footer>
       </div>
+      {!isStudioRoute && <nav className="app-bottom-nav" aria-label="Main navigation">
+        {orderedPrimary.map((item) => {
+          const Icon=item.icon;
+          const active=isNavActive(item);
+          return <Link key={item.label} to={item.to} {...(item.to==="/romantic"?{search:{ch:0,q:0}}:item.hub?{search:{tab:"our-world",hub:item.hub}}:{})} className={active?"is-active":""}><Icon size={19}/><span>{item.displayLabel ?? item.label}</span>{item.label === "Inbox" && Boolean(inboxUnread.data) && <b className="app-nav-count">{inboxUnread.data}</b>}</Link>;
+        })}
+      </nav>}
     </div>
   );
 }

@@ -130,7 +130,7 @@ function Login() {
       {!recovery && (
         <details className="auth-details">
           <summary className="cursor-pointer font-hand text-sm">What's stored, and who can see it?</summary>
-          <p className="mt-2">Your email, and the answers, follow-ups and skip choices you send. Each respondent can only see their own answers. The owner of this site can read everyone's answers in a private desk and can delete a respondent's record on request. Nothing is shared publicly.</p>
+          <p className="mt-2">Your email, and the answers, follow-ups and skip choices you send. Each respondent can only see their own answers. The owner of this site can read everyone's answers in a private desk and can delete a respondent's record on request. Your profile stays private unless you choose public visibility. Private answers, personal keepsakes and connected-only details are never listed in the public directory.</p>
         </details>
       )}
     </AuthFrame>

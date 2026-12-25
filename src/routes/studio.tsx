@@ -1,8 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { z } from "zod";
 import { useAuth } from "@/lib/auth";
 import { CreativeStudio } from "@/components/desk/CreativeStudio";
-import { Link } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/studio")({
   validateSearch: z.object({ room: z.string().default("overview").catch("overview") }),
@@ -22,5 +21,5 @@ function StudioRoute() {
   if (!ready) return <div className="studio-lock-screen">Turning the little key…</div>;
   if (userId && error) return <div className="studio-lock-screen" role="alert">{error}</div>;
   if (!userId || !isOwner) return <div className="studio-lock-screen"><div className="studio-lock-card"><span>✉</span><h1>This room is private.</h1><p>The Creative Studio is only for the keeper of this little archive.</p><Link to="/login" search={{ next: "" }}>Sign in to continue ♡</Link><Link to="/">Return to the front porch</Link></div></div>;
-  return <CreativeStudio room={room} />;
+  return <CreativeStudio room={room} userId={userId} />;
 }

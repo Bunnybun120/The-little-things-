@@ -198,7 +198,7 @@ function Keeps() {
       <div className="mt-5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><span className="rounded-full bg-white/70 px-3 py-1.5">♡ {space.vault.length} keeps</span><span className="rounded-full bg-white/70 px-3 py-1.5">✉ {space.letters.length} letters</span><span className="rounded-full bg-white/70 px-3 py-1.5">✧ {space.timeline.length} memories</span><span className="rounded-full bg-white/70 px-3 py-1.5">☼ {space.discoveries.length} discoveries</span></div>
     </div>
 
-    <div className="mb-5 flex flex-wrap gap-2" role="tablist" aria-label="Little Things rooms">
+    <div className="keeps-room-tabs mb-5 flex flex-wrap gap-2" role="tablist" aria-label="Little Things rooms">
       {tabs.map(([id,label]) => <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={`rounded-full border px-4 py-2 text-sm transition ${tab === id ? "border-primary bg-primary text-primary-foreground shadow-sm" : "border-border bg-card/70 text-muted-foreground hover:border-primary"}`}>{label}</button>)}
     </div>
 

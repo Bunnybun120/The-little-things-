@@ -21,6 +21,7 @@ export type StudioDesign = {
   semanticColors?: StudioSemanticColors;
   backgrounds?: Partial<Record<"home" | "romantic" | "friendship" | "jar" | "bonus", StudioBackground>>;
   replyBubbles?: Partial<Record<"romantic" | "friendship", ReplyBubbleStyle>>;
+  voiceMessageStyle?: { bubbleColor: string; accentColor: string; playerStyle: "waveform" | "bars" | "minimal"; maxWidth: number };
   pagePalettes?: Partial<Record<"home" | "romantic" | "friendship" | "jar" | "bonus", { paper: string; ink: string; rose: string; berry: string; gold: string }>>;
   themePresets?: Array<{ id: string; name: string; semanticColors?: StudioSemanticColors; backgrounds?: Partial<Record<"home" | "romantic" | "friendship" | "jar" | "bonus", StudioBackground>>; decorations?: StudioDecoration[]; palette: { paper: string; ink: string; rose: string; berry: string; gold: string }; font: "serif" | "classic" | "handwritten"; canvas: "narrow" | "comfortable" | "wide"; ornaments: "light" | "layered" | "maximal"; pagePalettes?: Partial<Record<"home" | "romantic" | "friendship" | "jar" | "bonus", { paper: string; ink: string; rose: string; berry: string; gold: string }>>; typography?: { headingFamily: string; bodyFamily: string; headingScale: number; bodyScale: number; letterSpacing: number; lineHeight: number }; animationSettings?: { enabled: boolean; intensity: number; speed: number; hover: boolean; reveal: boolean } }>;
   decorations?: StudioDecoration[];
@@ -34,13 +35,14 @@ export type StudioDesign = {
   elementStyles?: Record<string, { color?: string; backgroundColor?: string; fontSize?: string; borderRadius?: string; padding?: string; textAlign?: string; borderColor?: string }>;
   elementText?: Record<string, string>;
   pageSectionOrder?: Partial<Record<"home" | "romantic" | "friendship" | "jar" | "bonus", string[]>>;
+  studioRoomLabels?: Record<string, string>;
 
   palette: { paper: string; ink: string; rose: string; berry: string; gold: string };
   font: "serif" | "classic" | "handwritten";
   canvas: "narrow" | "comfortable" | "wide";
   ornaments: "light" | "layered" | "maximal";
   motion: boolean;
-  navigation: { home: string; romantic: string; friendship: string; jar: string; bonus: string; studio: string };
+  navigation: { home: string; romantic: string; friendship: string; jar: string; bonus: string; studio: string; inbox?: string; together?: string; play?: string; discover?: string; profile?: string };
   footer: string;
 };
 export type SiteCopy = {
