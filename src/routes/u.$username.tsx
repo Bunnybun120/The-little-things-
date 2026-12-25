@@ -24,7 +24,12 @@ function PublicProfilePage() {
     queryFn: async () => {
       const { data, error } = await (supabase as any).rpc("get_public_little_things_profile", { p_username: username });
       if (error) throw error;
-      const profile = ((data ?? [])[0] ?? null) as PublicProfile | null;\n      if (!profile) return null;\n      const value = { ...profile.profile };\n      if (value.photoPath) { const result = await supabase.storage.from("little-things-profile-media").createSignedUrl(value.photoPath, 3600); if (!result.error) value.photoURL = result.data.signedUrl; }\n      if (value.bannerPath) { const result = await supabase.storage.from("little-things-profile-media").createSignedUrl(value.bannerPath, 3600); if (!result.error) value.bannerURL = result.data.signedUrl; }\n      return { ...profile, profile: value };
+      const profile = ((data ?? [])[0] ?? null) as PublicProfile | null;
+      if (!profile) return null;
+      const value = { ...profile.profile };
+      if (value.photoPath) { const result = await supabase.storage.from("little-things-profile-media").createSignedUrl(value.photoPath, 3600); if (!result.error) value.photoURL = result.data.signedUrl; }
+      if (value.bannerPath) { const result = await supabase.storage.from("little-things-profile-media").createSignedUrl(value.bannerPath, 3600); if (!result.error) value.bannerURL = result.data.signedUrl; }
+      return { ...profile, profile: value };
     },
     enabled: Boolean(username),
   });
@@ -45,8 +50,11 @@ function PublicProfilePage() {
   const bannerURL = safeHttpsUrl(p.bannerURL);
   const photoURL = safeHttpsUrl(p.photoURL);
   const interests = Array.isArray(p.interests) ? p.interests : typeof p.interests === "string" ? p.interests.split(",").map(x=>x.trim()).filter(Boolean) : [];
-  const highlights = Array.isArray(p.highlights) ? p.highlights : typeof p.highlights === "string" ? p.highlights.split("\n").map(x=>x.trim()).filter(Boolean) : [];
-  const about = [["Hobbies",p.hobbies],["Favourite things",p.favorites],["Music",p.music],["Films & books",p.filmsBooks],["Personality",p.personalityStyle],["Everyday life",p.lifestyle],["What matters to me",p.values],["Little fun facts",p.funFacts]].filter((item): item is [string,string] => Boolean(item[1]));\n  const links = typeof p.socialLinks === "string" ? p.socialLinks.split("\n").map(line=>line.trim()).filter(Boolean).map(line=>({label:line,url:line})) : Object.entries(p.socialLinks ?? {}).map(([label,url])=>({label,url}));
+  const highlights = Array.isArray(p.highlights) ? p.highlights : typeof p.highlights === "string" ? p.highlights.split("
+").map(x=>x.trim()).filter(Boolean) : [];
+  const about = [["Hobbies",p.hobbies],["Favourite things",p.favorites],["Music",p.music],["Films & books",p.filmsBooks],["Personality",p.personalityStyle],["Everyday life",p.lifestyle],["What matters to me",p.values],["Little fun facts",p.funFacts]].filter((item): item is [string,string] => Boolean(item[1]));
+  const links = typeof p.socialLinks === "string" ? p.socialLinks.split("
+").map(line=>line.trim()).filter(Boolean).map(line=>({label:line,url:line})) : Object.entries(p.socialLinks ?? {}).map(([label,url])=>({label,url}));
   const safeLinks = links.filter(item => /^https:\/\//i.test(item.url));
   return <main className="mx-auto max-w-4xl space-y-5 px-3 py-6 md:px-8">
     <Link to="/people" className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground"><ArrowLeft size={16}/> Discover people</Link>
@@ -59,7 +67,9 @@ function PublicProfilePage() {
         {p.bio && <p className="mt-5 max-w-2xl whitespace-pre-wrap text-base leading-7">{p.bio}</p>}{p.introduction && <p className="mt-3 max-w-2xl whitespace-pre-wrap text-sm leading-7">{p.introduction}</p>}{(p.location||p.birthday)&&<p className="mt-3 text-xs text-muted-foreground">{[p.location,p.birthday?`Birthday · ${p.birthday}`:""].filter(Boolean).join(" · ")}</p>}
         <div className="mt-6 flex flex-wrap gap-3"><a href={userId?"/keeps?tab=together":"/login"} className="inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground">Create a connection invite ♡</a><span className="self-center text-xs text-muted-foreground">Make an invite code to share with them. Shared spaces open only after both people accept.</span></div>
         {interests.length>0 && <section className="mt-7"><h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">Things I love</h2><div className="mt-3 flex flex-wrap gap-2">{interests.map(item=><span key={item} className="rounded-full bg-secondary px-3 py-1.5 text-sm">{item}</span>)}</div></section>}
-        {(gallery.data?.length??0)>0 && <section className="mt-7"><h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">Little gallery</h2><div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">{gallery.data?.map((url,index)=><img key={url} src={url} alt={"Profile gallery image "+(index+1)} className="aspect-square w-full rounded-xl object-cover"/>)}</div></section>}\n        {about.length>0 && <section className="mt-7"><h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">A little more about me</h2><div className="mt-3 grid gap-3 sm:grid-cols-2">{about.map(([label,value])=><div key={label} className="rounded-xl border p-3"><b className="text-xs" style={{color:"var(--profile-accent)"}}>{label}</b><p className="mt-1 whitespace-pre-wrap text-sm leading-6">{value}</p></div>)}</div></section>}\n        {highlights.length>0 && <section className="mt-7"><h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground"><Sparkles size={15}/> Little highlights</h2><ul className="mt-3 grid gap-2 sm:grid-cols-2">{highlights.map(item=><li key={item} className="rounded-xl bg-muted/60 p-3 text-sm">{item}</li>)}</ul></section>}
+        {(gallery.data?.length??0)>0 && <section className="mt-7"><h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">Little gallery</h2><div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">{gallery.data?.map((url,index)=><img key={url} src={url} alt={"Profile gallery image "+(index+1)} className="aspect-square w-full rounded-xl object-cover"/>)}</div></section>}
+        {about.length>0 && <section className="mt-7"><h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">A little more about me</h2><div className="mt-3 grid gap-3 sm:grid-cols-2">{about.map(([label,value])=><div key={label} className="rounded-xl border p-3"><b className="text-xs" style={{color:"var(--profile-accent)"}}>{label}</b><p className="mt-1 whitespace-pre-wrap text-sm leading-6">{value}</p></div>)}</div></section>}
+        {highlights.length>0 && <section className="mt-7"><h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground"><Sparkles size={15}/> Little highlights</h2><ul className="mt-3 grid gap-2 sm:grid-cols-2">{highlights.map(item=><li key={item} className="rounded-xl bg-muted/60 p-3 text-sm">{item}</li>)}</ul></section>}
         {safeLinks.length>0 && <section className="mt-7"><h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">Find me elsewhere</h2><div className="mt-3 flex flex-wrap gap-2">{safeLinks.map(item=><a key={item.url} href={item.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium">{item.label} <ExternalLink size={13}/></a>)}</div></section>}
       </div>
     </article>
