@@ -164,7 +164,7 @@ export function DirectMessages({ userId }: { userId: string }) {
                 <p className="whitespace-pre-wrap break-words text-sm leading-6">{message.body}</p>
                 <div className={`mt-2 flex items-center justify-end gap-2 text-[10px] ${mine ? "text-primary-foreground/75" : "text-muted-foreground"}`}>
                   <time dateTime={message.created_at}>{new Date(message.created_at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</time>
-                  {mine && message.read_at && <span>Seen</span>}
+                  {mine && <span>{message.read_at ? "Seen" : "Sent"}</span>}
                 </div>
               </div>
             </article>;
