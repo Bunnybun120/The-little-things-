@@ -195,11 +195,10 @@ export function ArchiveImport() {
       const chapterApps = new Map<string, { app: string; position: number }>(
         chaptersResult.data.map((chapter) => [chapter.id, { app: chapter.app, position: chapter.position }] as const),
       );
-      const questionRows: Array<{ id: string; source_number: number | null; chapter_id: string; position: number; text: string }> = [];
+      const questionRows: Array<{ id: string; source_number: number | null; chapter_id: string; position: number; text: string; archived_at: string | null }> = [];
       for (let from = 0; ; from += 500) {
         const { data, error } = await supabase.from("questions")
-          .select("id,source_number,chapter_id,position,text")
-          .is("archived_at", null)
+          .select("id,source_number,chapter_id,position,text,archived_at")
           .range(from, from + 499);
         if (error) throw error;
         questionRows.push(...data);
@@ -213,6 +212,7 @@ export function ArchiveImport() {
       const byText = new Map<string, typeof questionRows>();
       const byApp = new Map<string, typeof questionRows>();
       for (const question of questionRows) {
+        if (question.archived_at) continue;
         const chapter = chapterApps.get(question.chapter_id);
         if (!chapter) continue;
         const key = `${chapter.app}:${normalize(question.text)}`;
@@ -243,8 +243,29 @@ export function ArchiveImport() {
         const key = `${app}:${normalize(item.text)}`;
         const matches = byText.get(key) ?? [];
         const savedMatch = savedMatchMap.get(app + ":" + item.number);
-        let question = savedMatch ? questionRows.find((row) => row.id === savedMatch.question_id && chapterApps.get(row.chapter_id)?.app === app) : undefined;
+        const savedQuestion = savedMatch ? questionRows.find((row) => row.id === savedMatch.question_id && chapterApps.get(row.chapter_id)?.app === app) : undefined;
+        let question = savedQuestion;
         if (!question) question = matches.length === 1 ? matches[0] : undefined;
+
+        // Keep completed saved mappings out of the unmatched queue even if
+        // their target question was later archived. Archived questions are
+        // never used for a new automatic match.
+        if (savedQuestion?.archived_at) {
+          if (publishedIds.has(savedQuestion.id) || draftIds.has(savedQuestion.id)) {
+            completedMatches += 1;
+            continue;
+          }
+          unmatchedQuestions += 1;
+          unmatchedEntries.push({
+            number: item.number,
+            app,
+            question: item.text,
+            answer: item.answer,
+            reason: "This saved match points to an archived question. Choose an active replacement to keep the recovered reply available.",
+            questionId: savedQuestion.id,
+          });
+          continue;
+        }
 
         // A handful of prompts intentionally repeat. Use the archive's global
         // question number only to disambiguate those exact-text matches.
