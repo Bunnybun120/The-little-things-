@@ -1,7 +1,7 @@
 import { useState, type ChangeEvent } from "react";
 import { Camera, ImagePlus, Sparkles, UserRound, Eye, ShieldCheck, Upload, Heart } from "lucide-react";
 
-type Draft = { [key: string]: any; privateFields?: string[]; interests?: string[]; photoURL?: string; bannerURL?: string; profileTheme?: string; profileLayout?: string; displayName?: string; username?: string; pronouns?: string; bio?: string; location?: string; thingsToKnow?: string; sharePortrait?: boolean; };
+type Draft = { [key: string]: any; privateFields?: string[]; interests?: string[]; photoURL?: string; bannerURL?: string; profileTheme?: string; profileLayout?: string; bannerPosition?: string; displayName?: string; username?: string; pronouns?: string; bio?: string; location?: string; thingsToKnow?: string; sharePortrait?: boolean; };
 type Props = {
   profile: Draft; setProfile: (updater: (current: Draft) => Draft) => void;
   visibility: string; setVisibility: (value: string) => void;
