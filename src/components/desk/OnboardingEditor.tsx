@@ -76,7 +76,7 @@ export function OnboardingEditor() {
           ["eyebrow","Story eyebrow"],["storyHeading","Story heading"],["storyBody","Story introduction"],["signoff","Story sign-off"],
           ["signInTitle","Sign-in heading"],["signUpTitle","Create-account heading"],["recoveryTitle","Password-recovery heading"],["passwordResetTitle","New-password heading"],
           ["intro","Form introduction"],["signInButton","Sign-in button"],["signUpButton","Create-account button"],["recoveryButton","Recovery button"],["passwordResetButton","Password-reset button"],
-          ["forgotPassword","Forgot-password link"],["newAccount","Create-account switch link"],["existingAccount","Sign-in switch link"],
+          ["forgotPassword","Forgot-password link"],["newAccount","Create-account switch link"],["existingAccount","Sign-in switch link"],["backToSignIn","Back-to-sign-in link"],
           ["confirmationMessage","Email confirmation message"],["resetSentMessage","Password-reset confirmation"],["privacyDisclosure","Privacy disclosure"]
         ] as const).map(([key,label])=><label key={key} className="block space-y-1 text-sm font-medium">{label}{["storyBody","intro","confirmationMessage","resetSentMessage","privacyDisclosure"].includes(key)?<textarea rows={key==="privacyDisclosure"?5:3} value={content.accountFlow[key]} onChange={e=>updateAccountFlow({[key]:e.target.value})}/>:<input value={content.accountFlow[key]} onChange={e=>updateAccountFlow({[key]:e.target.value})} maxLength={key==="storyHeading"?140:120}/>}</label>)}
       </div>
