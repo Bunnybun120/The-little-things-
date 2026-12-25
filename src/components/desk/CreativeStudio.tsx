@@ -397,17 +397,17 @@ function QuestionIntegrityAuditor() {
   const archived = useQuery({
     queryKey: ["studio-duplicate-audit-archived"],
     queryFn: async () => {
-      const { data, error } = await (supabase as any).from("questions")
+      const { data, error } = await supabase.from("questions")
         .select("id,text,chapter_id,source_number,position")
         .in("text", AUDITED_ARCHIVED_QUESTIONS)
         .not("archived_at", "is", null);
       if (error) throw error;
-      const ids = [...new Set((data ?? []).map((item: any) => item.chapter_id))];
+      const ids = [...new Set((data ?? []).map(item => item.chapter_id))];
       if (!ids.length) return [];
-      const { data: chapters, error: chapterError } = await (supabase as any).from("chapters").select("id,title,app").in("id", ids);
+      const { data: chapters, error: chapterError } = await supabase.from("chapters").select("id,title,app").in("id", ids);
       if (chapterError) throw chapterError;
-      const chapterMap = new Map((chapters ?? []).map((chapter: any) => [chapter.id, chapter]));
-      return (data ?? []).map((item: any) => ({ ...item, chapter: chapterMap.get(item.chapter_id) }));
+      const chapterMap = new Map((chapters ?? []).map(chapter => [chapter.id, chapter]));
+      return (data ?? []).map(item => ({ ...item, chapter: chapterMap.get(item.chapter_id) }));
     },
   });
   const audit = useMemo(() => {
@@ -456,7 +456,7 @@ function QuestionIntegrityAuditor() {
       <section className="rounded-2xl border bg-card p-4"><h4 className="font-semibold">Intentional Romantic/Friendship pairs</h4>{audit.intentionalPairs.length ? <p className="mt-2 text-sm text-muted-foreground">{audit.intentionalPairs.length} matching question groups remain across the two separate applications. They are retained as requested because each belongs to its own audience and context.</p> : <p className="mt-2 text-sm text-muted-foreground">No cross-application pairs detected.</p>}</section>
     </>}
     <section className="rounded-2xl border bg-card p-4"><h4 className="font-semibold">First copies retained</h4>{audit.retainedCopies.length ? <ul className="mt-3 space-y-2">{audit.retainedCopies.map((item,index)=><li key={index} className="rounded-xl bg-muted p-3"><p className="text-sm font-medium">{item.text}</p><p className="mt-1 text-xs text-muted-foreground">{locationLabel(item)}</p></li>)}</ul> : <p className="mt-2 text-sm text-muted-foreground">The original audited questions could not be found in the active bank.</p>}</section>
-    <section className="rounded-2xl border bg-card p-4"><div className="flex flex-wrap items-center justify-between gap-3"><h4 className="font-semibold">Archived redundant copies</h4><span className="text-xs text-muted-foreground">{archived.data?.length ?? 0} audited copies</span></div>{archived.error ? <p role="alert" className="mt-2 text-sm text-destructive">{archived.error.message}</p> : archived.data?.length ? <ul className="mt-3 space-y-2">{archived.data.map((item:any)=><li key={item.id} className="rounded-xl bg-muted p-3"><p className="text-sm font-medium">{item.text}</p><p className="mt-1 text-xs text-muted-foreground">{item.chapter?.app} · {item.chapter?.title} · #{item.source_number ?? item.position}</p></li>)}</ul> : <p className="mt-2 text-sm text-muted-foreground">The audited archive copies have not been found or are not yet loaded.</p>}</section>
+    <section className="rounded-2xl border bg-card p-4"><div className="flex flex-wrap items-center justify-between gap-3"><h4 className="font-semibold">Archived redundant copies</h4><span className="text-xs text-muted-foreground">{archived.data?.length ?? 0} audited copies</span></div>{archived.error ? <p role="alert" className="mt-2 text-sm text-destructive">{archived.error.message}</p> : archived.data?.length ? <ul className="mt-3 space-y-2">{archived.data.map((item)=><li key={item.id} className="rounded-xl bg-muted p-3"><p className="text-sm font-medium">{item.text}</p><p className="mt-1 text-xs text-muted-foreground">{item.chapter?.app} · {item.chapter?.title} · #{item.source_number ?? item.position}</p></li>)}</ul> : <p className="mt-2 text-sm text-muted-foreground">The audited archive copies have not been found or are not yet loaded.</p>}</section>
     <p className="text-xs text-muted-foreground">This audit is read-only. Archiving never deletes answers or chapters; the first intended copy remains in its original application.</p>
   </div>;
 }
