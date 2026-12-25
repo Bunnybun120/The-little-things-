@@ -345,7 +345,7 @@ export function CreativeStudio({ room, userId }: { room: string; userId: string 
           {activeRoom === "directory" && <div className="studio-panel-stack"><div className="studio-embedded-intro"><h3>Directory index</h3><p>Search and rename the destinations shown in the Studio directory.</p></div><div className="studio-panel"><h3>Room destinations</h3><div className="studio-nav-fields">{ROOMS.filter(r=>r.id!=="overview").map(r=><label key={r.id}><span>{r.label}</span><input className={input} value={design.studioRoomLabels?.[r.id] ?? r.label} maxLength={48} onChange={e=>setDesign(current=>({...current,studioRoomLabels:{...current.studioRoomLabels,[r.id]:e.target.value}}))} aria-label={"Display name for "+r.label} /></label>)}</div><div className="flex flex-wrap items-center justify-between gap-3"><p>Change visible names without changing stable room URLs or bookmarks. These labels update the directory, mobile room picker and room headings.</p><button type="button" className="studio-quiet-action" onClick={()=>setDesign(current=>({...current,studioRoomLabels:{}}))}>Restore original room names</button></div></div></div>}
           {activeRoom === "accessibility" && <AccessibilityInspector design={design} setDesign={setDesign} />}
           {activeRoom === "voice" && (() => {
-            const voice = design.voiceMessageStyle ?? { bubbleColor: "#f7e9ee", accentColor: "#95647d", playerStyle: "waveform" as const, showTranscript: true, maxWidth: 560 };
+            const voice = design.voiceMessageStyle ?? { bubbleColor: "#f7e9ee", accentColor: "#95647d", playerStyle: "waveform" as const, maxWidth: 560 };
             const patchVoice = (patch: Partial<typeof voice>) => setDesign((current) => ({ ...current, voiceMessageStyle: { ...voice, ...patch } }));
             return <div className="studio-voice-editor">
               <div className="studio-voice-editor-copy">
@@ -358,7 +358,7 @@ export function CreativeStudio({ room, userId }: { room: string; userId: string 
                 <label>Player accent<input type="color" value={voice.accentColor} onChange={e=>patchVoice({accentColor:e.target.value})}/></label>
                 <label>Player presentation<select value={voice.playerStyle} onChange={e=>patchVoice({playerStyle:e.target.value as typeof voice.playerStyle})}><option value="waveform">Waveform</option><option value="bars">Soft audio bars</option><option value="minimal">Minimal progress line</option></select></label>
                 <label>Maximum player width <output>{voice.maxWidth}px</output><input type="range" min="300" max="720" step="10" value={voice.maxWidth} onChange={e=>patchVoice({maxWidth:Number(e.target.value)})}/></label>
-                <label className="studio-voice-toggle"><input type="checkbox" checked={voice.showTranscript} onChange={e=>patchVoice({showTranscript:e.target.checked})}/> Show transcript when one is available</label>
+                
               </section>
             </div>;
           })()}
