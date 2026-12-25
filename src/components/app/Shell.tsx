@@ -181,6 +181,7 @@ export function Shell({ children }: { children: ReactNode }) {
       return {title:"OUR SHARED SPACE",links:[
         {to:"/keeps",label:navLabel("together","Our shared space"),icon:BookHeart,search:{tab:"our-world",hub:"scrapbook"}},
         {to:"/keeps",label:navLabel("profile","Profiles"),icon:UserRound,search:{tab:"our-world",hub:"profile"}},
+        {to:"/keeps",label:"Connection setup",icon:Users,search:{tab:"together"}},
         {to:"/jar",label:navLabel("jar","Prompt jar"),icon:Sparkles},
       ]};
     if (pathname.startsWith("/play") || pathname.startsWith("/bonus-game"))
