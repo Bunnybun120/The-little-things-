@@ -1964,3 +1964,14 @@ html,body,#root{width:100%;min-width:320px;max-width:100%;margin:0}body{overflow
 
 [data-studio-card-shadow="off"] .paper,[data-studio-card-shadow="off"] .path-letter{box-shadow:none!important}
 [data-studio-card-border="off"] .paper,[data-studio-card-border="off"] .path-letter{border-color:transparent!important}
+
+@media (min-width: 1101px) {
+  .app-content { max-width: min(100%,var(--site-width-desktop,1600px)); padding-inline: var(--site-padding-desktop,clamp(20px,2.5vw,40px)); }
+}
+@media (min-width: 681px) and (max-width: 1100px) {
+  .app-content { max-width: min(100%,var(--site-width-tablet,1100px)); padding-inline: var(--site-padding-tablet,28px); font-size: calc(1rem * var(--site-type-scale-tablet,.96)); }
+}
+@media (max-width: 680px) {
+  .app-content { width: 100%; max-width: min(100%,var(--site-width-mobile,480px)); padding-inline: var(--site-padding-mobile,18px); font-size: calc(1rem * var(--site-type-scale-mobile,.92)); }
+  [data-hide-ornaments-mobile="true"] .site-decoration-layer { display:none!important; }
+}
