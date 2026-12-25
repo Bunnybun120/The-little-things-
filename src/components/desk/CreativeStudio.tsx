@@ -19,6 +19,8 @@ import { useUnsavedChangesWarning } from "@/components/app/save-state";
 import { stableJson } from "@/lib/stable-json";
 import { ThemeAtelier, ThemeWardrobe } from "./ThemeRooms";
 import { ReplyBubbleEditor } from "./ReplyBubbleEditor";
+import { RelationshipHub } from "@/components/keeps/RelationshipHub";
+import { SharedKeepsakes } from "@/components/keeps/SharedKeepsakes";
 
 const DEFAULT_DESIGN: StudioDesign = {
   palette: { paper: "#fff8ef", ink: "#573e48", rose: "#c98d9f", berry: "#874d68", gold: "#c6a46a" },
@@ -66,7 +68,7 @@ const ROOMS = [
 ] as const;
 
 
-export function CreativeStudio({ room }: { room: string }) {
+export function CreativeStudio({ room, userId }: { room: string; userId: string }) {
   const qc = useQueryClient();
   const bank = useQuery(ownerBankQuery);
   const replies = useQuery(repliesQuery);
@@ -326,12 +328,12 @@ export function CreativeStudio({ room }: { room: string }) {
           {activeRoom === "history" && <div className="studio-panel-stack"><div className="studio-panel"><h3>The revision library</h3><p>Every successful publish creates its own named, restorable database record. Revisions no longer overwrite one shared JSON array, so simultaneous saves do not silently replace one another.</p><label className="studio-revision-name">Name the next revision<input className={input} value={revisionName} onChange={e=>setRevisionName(e.target.value)} placeholder="e.g. Rosewater homepage polish" /></label><button className={btn} onClick={publishDesign} disabled={save.isPending}>Save a named revision & publish</button></div><div className="studio-panel"><h3>Saved revisions · {revisionsQuery.data?.length ?? 0}</h3>{revisionsQuery.isLoading?<p>Opening the archive…</p>:!revisionsQuery.data?.length?<p>No revisions yet. Publish a design to create the first snapshot. The revision library migration must be applied to your Supabase project.</p>:revisionsQuery.data.map((r)=><div className="studio-revision-row" key={r.id}><div><b>{r.name}</b><small>{new Date(r.createdAt).toLocaleString()}</small></div><button className="studio-quiet-action" onClick={()=>{if(window.confirm(`Restore “${r.name}” into the editor? Your current unsaved work will be replaced.`))setDesign(r.design);}}>Restore to editor</button><button className="studio-quiet-action" onClick={()=>{setDesign(r.design);setRevisionName(`Restored copy of ${r.name}`);}}>Open as copy</button></div>)}</div></div>}
 
 
-          {activeRoom === "profile" && <div className="studio-embedded"><div className="studio-embedded-intro"><h3>Profile & identity settings</h3><p>Manage the profile-facing copy and identity labels used across the experience.</p></div><SettingsEditor /></div>}
+          {activeRoom === "profile" && <div className="studio-embedded"><div className="studio-embedded-intro"><h3>Your profile & identity</h3><p>Edit the real profile, public identity, visibility, favourites and personal details stored in your account.</p></div><RelationshipHub userId={userId} initialTab="profile" /></div>}
           {activeRoom === "messages" && <div className="studio-panel-stack"><div className="studio-embedded-intro"><h3>Conversation appearance</h3><p>Control the shared visual language for reply bubbles and voice-message playback.</p></div><ReplyBubbleEditor design={design} setDesign={setDesign} /><div className="studio-voice-editor"><div className="studio-voice-editor-copy"><h3>Voice note presentation</h3><p>Fine-tune the player in the dedicated Voice Message Studio.</p></div><button className={btn} onClick={() => window.location.assign("/studio?room=voice")}>Open Voice Message Studio</button></div></div>}
-          {activeRoom === "together" && <div className="studio-embedded"><div className="studio-embedded-intro"><h3>Together space guidance</h3><p>Edit the visitor-facing language for shared spaces, connection steps and keepsake access.</p></div><SettingsEditor /></div>}
+          {activeRoom === "together" && <div className="studio-embedded"><div className="studio-embedded-intro"><h3>Your shared space</h3><p>Manage the real connection, relationship stages, shared keepsakes, letters, reactions and memory garden for your account.</p></div><SharedKeepsakes userId={userId} /></div>}
           {activeRoom === "play" && <div className="studio-embedded"><div className="studio-embedded-intro"><h3>Play & game lab</h3><p>Manage the playable round catalogue and the bonus-game content.</p></div><BonusGameEditor /></div>}
           {activeRoom === "discover" && <div className="studio-panel-stack"><div className="studio-embedded-intro"><h3>Discover presentation</h3><p>Set the labels and signposts that help visitors find public areas.</p></div><div className="studio-panel"><h3>Directory labels</h3><div className="studio-nav-fields">{([{key:"home",label:"Home destination"},{key:"romantic",label:"Romantic path"},{key:"friendship",label:"Friendship path"},{key:"jar",label:"Question jar"},{key:"bonus",label:"Play destination"}] as const).map((f) => <label key={f.key}><span>{f.label}</span><input className={input} value={design.navigation[f.key]} onChange={e=>setDesign({...design,navigation:{...design.navigation,[f.key]:e.target.value}})} /></label>)}</div></div></div>}
-          {activeRoom === "privacy" && <div className="studio-embedded"><div className="studio-embedded-intro"><h3>Privacy & visitor guidance</h3><p>Maintain the privacy descriptions and explanatory copy shown around the site.</p></div><SettingsEditor /></div>}
+          {activeRoom === "privacy" && <div className="studio-embedded"><div className="studio-embedded-intro"><h3>Privacy & notification preferences</h3><p>Manage the real profile visibility and notification preferences associated with your account.</p></div><RelationshipHub userId={userId} initialTab="notifications" /></div>}
           {activeRoom === "onboarding" && <div className="studio-embedded"><div className="studio-embedded-intro"><h3>Welcome & first steps</h3><p>Edit the welcome language and account guidance used when someone first arrives.</p></div><SettingsEditor /></div>}
           {activeRoom === "letters" && <div className="studio-embedded"><div className="studio-embedded-intro"><h3>Letters & keepsake language</h3><p>Manage the short-form messages and interstitial copy used throughout the experience.</p></div><InterstitialsEditor /></div>}
           {activeRoom === "secrets" && <div className="studio-embedded"><div className="studio-embedded-intro"><h3>Secrets & access guidance</h3><p>Maintain the visitor-facing descriptions for private notes and reveal experiences. Access rules remain enforced by Supabase policies.</p></div><SettingsEditor /></div>}
