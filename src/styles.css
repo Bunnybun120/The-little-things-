@@ -1859,9 +1859,6 @@ html,body,#root{width:100%;min-width:320px;max-width:100%;margin:0}body{overflow
 }
 @media(min-width:821px) and (max-width:1080px){.app-frame.contextual-shell{grid-template-columns:218px minmax(0,1fr)}.app-context-sidebar{padding-inline:12px}}
 .pv-layout.pv-layout--unified>.pv-main{width:100%;min-width:0}
-.app-context-shortcuts .app-sidebar-label{margin:0 8px 5px}
-.app-context-shortcuts a:hover,.app-context-shortcuts a:focus-visible{outline:0;background:var(--secondary);color:var(--primary)}
-@media(max-width:820px){.app-context-shortcuts{display:none}}
 
 /* Creative Studio owns its navigation: the workroom rail replaces the
    global rail. Override the shell's forced grid declaration as well. */
