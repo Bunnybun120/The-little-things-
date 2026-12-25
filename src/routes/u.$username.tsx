@@ -5,7 +5,7 @@ import { ArrowLeft, ExternalLink, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 
-type PublicProfile = { username: string; profile: { username?: string; displayName?: string; bio?: string; pronouns?: string; location?: string; photoURL?: string; bannerURL?: string; profileTheme?: string; profileLayout?: string; interests?: string[] | string; highlights?: string[] | string; socialLinks?: Record<string,string> | string } };
+type PublicProfile = { username: string; profile: { username?: string; displayName?: string; bio?: string; pronouns?: string; location?: string; photoURL?: string; bannerURL?: string; bannerPosition?: string; profileTheme?: string; profileLayout?: string; interests?: string[] | string; highlights?: string[] | string; socialLinks?: Record<string,string> | string } };
 function safeHttpsUrl(value?: string) { try { const url = new URL(value ?? ""); return url.protocol === "https:" ? url.href : undefined; } catch { return undefined; } }
 
 export const Route = createFileRoute("/u/$username")({
@@ -49,7 +49,7 @@ function PublicProfilePage() {
   return <main className="mx-auto max-w-4xl space-y-5 px-3 py-6 md:px-8" style={{backgroundColor:theme.page}}>
     <Link to="/people" className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground"><ArrowLeft size={16}/> Discover people</Link>
     <article className={"overflow-hidden border shadow-sm "+layoutClass} style={{backgroundColor:theme.surface,borderColor:theme.accent+"35"}}>
-      <div className="h-40 bg-gradient-to-r from-rose-100 via-violet-100 to-amber-100 md:h-56" style={bannerURL ? { backgroundImage: `linear-gradient(90deg,rgba(20,10,30,.12),rgba(20,10,30,.12)),url("${bannerURL}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}/>
+      <div className="h-40 bg-gradient-to-r from-rose-100 via-violet-100 to-amber-100 md:h-56" style={bannerURL ? { backgroundImage: `linear-gradient(90deg,rgba(20,10,30,.12),rgba(20,10,30,.12)),url("${bannerURL}")`, backgroundSize: "cover", backgroundPosition: p.bannerPosition ?? "center" } : undefined}/>
       <div className="px-5 pb-8 md:px-9">
         <div className="-mt-14 flex h-28 w-28 items-center justify-center overflow-hidden rounded-full border-4 border-card bg-rose-100 text-4xl text-rose-800 md:h-32 md:w-32">{photoURL ? <img src={photoURL} alt="" className="h-full w-full object-cover"/> : (p.displayName ?? p.username ?? username).slice(0,1).toUpperCase()}</div>
         <div className="mt-4 flex flex-wrap items-center gap-2"><span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">Public profile</span>{p.pronouns && <span className="text-sm text-muted-foreground">{p.pronouns}</span>}</div>
