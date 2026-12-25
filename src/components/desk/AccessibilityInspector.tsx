@@ -64,6 +64,9 @@ export function AccessibilityInspector({ design, setDesign }: {
           </div>;
         })}
       </div>
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        {(["paper","ink","berry","rose"] as const).map(key=><label key={key} className="flex items-center justify-between gap-3 rounded-xl border p-3 text-sm font-semibold capitalize">{key}<input type="color" value={design.palette[key]} onChange={e=>setDesign(current=>({...current,palette:{...current.palette,[key]:e.target.value}}))}/></label>)}
+      </div>
       <p className="mt-3 text-xs text-muted-foreground">This is a palette contrast check, not a full automated WCAG audit of every page, image or interaction.</p>
     </section>
     <section className="studio-panel">
