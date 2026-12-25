@@ -48,10 +48,10 @@ export function DirectMessages({ userId }: { userId: string }) {
         .from("little_things_direct_messages")
         .select("id,connection_id,sender_id,recipient_id,body,created_at,read_at")
         .eq("connection_id", connection.data!.id)
-        .order("created_at", { ascending: true })
+        .order("created_at", { ascending: false })
         .limit(300);
       if (error) throw error;
-      return (data ?? []) as DirectMessage[];
+      return ((data ?? []) as DirectMessage[]).reverse();
     },
   });
   const ordered = useMemo(() => messages.data ?? [], [messages.data]);
