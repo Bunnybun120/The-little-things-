@@ -107,8 +107,9 @@ export function RelationshipHub({userId,initialTab}:{userId:string;initialTab?:s
  }),[profile,partner.data?.profile]);
  const hiddenFields=profile.privateFields??[];
  const defaultAppNavOrder=["Home","Conversations","Inbox","Together","Play","Discover","Profile"];
- const appNavOrder=Array.isArray(profile["appNavOrder"])?(profile["appNavOrder"] as string[]):defaultAppNavOrder;
- const moveAppNav=(index:number,delta:number)=>setProfile(current=>{const order=Array.isArray(current["appNavOrder"])?[...(current["appNavOrder"] as string[])]:[...defaultAppNavOrder];const target=index+delta;if(target<0||target>=order.length)return current;[order[index],order[target]]=[order[target]!,order[index]!];return {...current,appNavOrder:order};});
+ const storedAppNavOrder=Array.isArray(profile["appNavOrder"])?(profile["appNavOrder"] as string[]).map(label=>label==="Messages"?"Conversations":label):[];
+ const appNavOrder=[...storedAppNavOrder.filter(label=>defaultAppNavOrder.includes(label)),...defaultAppNavOrder.filter(label=>!storedAppNavOrder.includes(label))];
+ const moveAppNav=(index:number,delta:number)=>{const order=[...appNavOrder];const target=index+delta;if(target<0||target>=order.length)return;[order[index],order[target]]=[order[target]!,order[index]!];setProfile(current=>({...current,appNavOrder:order}));};
  const promptsHistory=useQuery({queryKey:["lt-hub-streak-prompts",cid],enabled:Boolean(cid),queryFn:async()=>{const {data,error}=await (supabase as any).from("little_things_daily_prompts").select("id,prompt_date").eq("connection_id",cid).order("prompt_date",{ascending:false}).limit(30);if(error)throw error;return data??[];}});
  const answersHistory=useQuery({queryKey:["lt-hub-streak-answers",cid],queryFn:async()=>{const {data,error}=await (supabase as any).from("little_things_daily_answers").select("prompt_id,user_id,visibility").in("prompt_id",(promptsHistory.data??[]).map((p:Row)=>p.id));if(error)throw error;return data??[];},enabled:Boolean(cid)&&Boolean(promptsHistory.data?.length)});
  const sharedDays=useMemo(()=>countMutualSharedStreak(promptsHistory.data??[],answersHistory.data??[],userId,today),[promptsHistory.data,answersHistory.data,userId,today]);
