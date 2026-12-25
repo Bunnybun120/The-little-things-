@@ -184,8 +184,8 @@ function QuestionCard(props: {
   const [voicePath, setVoicePath] = useState<string | null>(answer?.voice_path ?? null);
   const [removedVoicePath, setRemovedVoicePath] = useState<string | null>(null);
   const [voiceDuration, setVoiceDuration] = useState(answer?.voice_duration_ms ?? 0);
-  const [voiceColor, setVoiceColor] = useState(answer?.voice_color ?? "#f7dce8");
-  const [voiceAccent, setVoiceAccent] = useState(answer?.voice_accent ?? "#b85c83");
+  const [voiceColor, setVoiceColor] = useState(answer?.voice_color ?? settings.studio_design?.voiceMessageStyle?.bubbleColor ?? "#f7dce8");
+  const [voiceAccent, setVoiceAccent] = useState(answer?.voice_accent ?? settings.studio_design?.voiceMessageStyle?.accentColor ?? "#b85c83");
   const [voiceDecoration, setVoiceDecoration] = useState(answer?.voice_decoration ?? "♡");
   useUnsavedChangesWarning(hasUnsavedChanges);
 
@@ -287,7 +287,7 @@ function QuestionCard(props: {
 
       {answered && (
         <div className="mt-5 space-y-4">
-          <div className="ml-auto max-w-[85%] bubble-you fade-in"><span className="bubble-label">Your turn {answer.is_private ? "· private" : ""}</span>{answer.answer}{answer.voice_path && <div className="mt-3"><VoiceAnswerPlayer path={answer.voice_path} durationMs={answer.voice_duration_ms ?? 0} background={answer.voice_color ?? "#f7dce8"} accent={answer.voice_accent ?? "#b85c83"} decoration={answer.voice_decoration ?? "♡"} playerStyle={settings.studio_design?.voiceMessageStyle?.playerStyle ?? "waveform"} maxWidth={settings.studio_design?.voiceMessageStyle?.maxWidth ?? 720} /></div>}</div>
+          <div className="ml-auto max-w-[85%] bubble-you fade-in"><span className="bubble-label">Your turn {answer.is_private ? "· private" : ""}</span>{answer.answer}{answer.voice_path && <div className="mt-3"><VoiceAnswerPlayer path={answer.voice_path} durationMs={answer.voice_duration_ms ?? 0} background={answer.voice_color ?? settings.studio_design?.voiceMessageStyle?.bubbleColor ?? "#f7dce8"} accent={answer.voice_accent ?? settings.studio_design?.voiceMessageStyle?.accentColor ?? "#b85c83"} decoration={answer.voice_decoration ?? "♡"} playerStyle={settings.studio_design?.voiceMessageStyle?.playerStyle ?? "waveform"} maxWidth={settings.studio_design?.voiceMessageStyle?.maxWidth ?? 720} /></div>}</div>
           <button className="ml-auto block font-hand text-sm text-muted-foreground underline" onClick={() => setEditing(true)}>edit my answer</button>
           <TypedReply text={replyText} {...(settings.studio_design?.replyBubbles?.[props.app] ? { background: settings.studio_design.replyBubbles[props.app] } : {})} mode={justSubmitted && settings.studio_design?.animationSettings?.reveal !== false ? mode : "instant"} charDelayMs={Math.max(5, settings.reveal.charDelayMs * 100 / Math.max(50, settings.studio_design?.animationSettings?.speed ?? 100))} indicatorMs={Math.round(settings.reveal.indicatorMs * 100 / Math.max(50, settings.studio_design?.animationSettings?.speed ?? 100))} motionDurationMs={Math.round((mode === "pop" ? 620 : 720) * 100 / Math.max(50, settings.studio_design?.animationSettings?.speed ?? 100))} paragraphDelayMs={Math.round(900 * 100 / Math.max(50, settings.studio_design?.animationSettings?.speed ?? 100))} />
           {inter && <div className="sticker mx-auto max-w-md text-center fade-in">{inter.body}</div>}
