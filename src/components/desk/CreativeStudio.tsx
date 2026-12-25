@@ -421,7 +421,7 @@ function QuestionIntegrityAuditor() {
           questionCount++;
           const text = String(question.text ?? "").trim();
           if (AUDITED_ARCHIVED_QUESTIONS.includes(text)) retainedCopies.push({ app, chapter: chapter.title, number: Number(question.source_number ?? question.position ?? 0), text });
-          const normalized = text.normalize("NFKC").toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+          const normalized = text.normalize("NFKC").toLocaleLowerCase().replace(/\s+/g, " ").trim();
           if (!normalized) continue;
           const locations = groups.get(normalized) ?? [];
           locations.push({ app, chapter: chapter.title, number: Number(question.source_number ?? question.position ?? 0), text });
