@@ -22,6 +22,7 @@ import { ReplyBubbleEditor } from "./ReplyBubbleEditor";
 import { RelationshipHub } from "@/components/keeps/RelationshipHub";
 import { SharedKeepsakes } from "@/components/keeps/SharedKeepsakes";
 import { SecretsAccessRoom } from "./SecretsAccessRoom";
+import { AccessibilityInspector } from "./AccessibilityInspector";
 
 const DEFAULT_DESIGN: StudioDesign = {
   palette: { paper: "#fff8ef", ink: "#573e48", rose: "#c98d9f", berry: "#874d68", gold: "#c6a46a" },
@@ -57,14 +58,14 @@ const ROOMS = [
   { id: "messages", label: "Messages & voice studio", note: "Conversation surfaces, voice notes and reply styling", icon: Mail, group: "SOCIAL APP" },
   { id: "together", label: "Together space builder", note: "Shared spaces, relationship stages and keepsake access", icon: Flower2, group: "SOCIAL APP" },
   { id: "play", label: "Play & game lab", note: "Game rounds, prompts and play experiences", icon: Sparkles, group: "SOCIAL APP" },
-  { id: "discover", label: "Discover & directory editor", note: "Public discovery labels and directory presentation", icon: Search, group: "SOCIAL APP" },
+  { id: "discover", label: "Discover navigation labels", note: "Update the labels used for public pathways and destinations", icon: Search, group: "SOCIAL APP" },
   { id: "privacy", label: "Privacy & notification studio", note: "Visibility, access and visitor-facing privacy copy", icon: Eye, group: "SITE CARE" },
   { id: "onboarding", label: "Onboarding & account flow", note: "Welcome steps, sign-in copy and first-run guidance", icon: BookOpen, group: "SITE CARE" },
   { id: "letters", label: "Letters & keepsakes editor", note: "Letter copy, interstitials and keepsake presentation", icon: Mail, group: "CONTENT & REPLIES" },
   { id: "secrets", label: "Secrets & access editor", note: "Private content guidance and reveal language", icon: Eye, group: "CONTENT & REPLIES" },
   { id: "jar", label: "Question jar editor", note: "Prompt wording, categories and question bank", icon: CircleHelp, group: "CONTENT & REPLIES" },
   { id: "museum", label: "Memory museum editor", note: "Decorative collections and visual keepsake assets", icon: Flower2, group: "DESIGN ROOMS" },
-  { id: "directory", label: "Directory index editor", note: "Room grouping, navigation labels and search", icon: PanelsTopLeft, group: "SITE CARE" },
+  { id: "directory", label: "Studio directory editor", note: "Rename all 35 workrooms while keeping their links stable", icon: PanelsTopLeft, group: "SITE CARE" },
   { id: "accessibility", label: "Accessibility inspector", note: "Typography, responsive layout and reduced-motion settings", icon: Smartphone, group: "SITE CARE" },
 ] as const;
 
@@ -341,7 +342,7 @@ export function CreativeStudio({ room, userId }: { room: string; userId: string 
           {activeRoom === "jar" && <div className="studio-embedded"><div className="studio-embedded-intro"><h3>Question jar prompts</h3><p>Manage the question and reply content that feeds the little question jar.</p></div><QuestionsEditor /></div>}
           {activeRoom === "museum" && <StudioWorkbench initialTab="media" value={design as StudioDesign & StudioExtended} onChange={(v) => setDesign((d) => ({ ...d, ...v }))} onSaveDraft={saveDraftNow} onPublish={publishDesign} onRestore={restorePublished} onLoadDraft={loadDraft} hasDraft={!!draftQuery.data} canSaveDraft={!draftQuery.isLoading && !draftQuery.error} />}
           {activeRoom === "directory" && <div className="studio-panel-stack"><div className="studio-embedded-intro"><h3>Directory index</h3><p>Search and rename the destinations shown in the Studio directory.</p></div><div className="studio-panel"><h3>Room destinations</h3><div className="studio-nav-fields">{ROOMS.filter(r=>r.id!=="overview").map(r=><label key={r.id}><span>{r.label}</span><input className={input} value={design.studioRoomLabels?.[r.id] ?? r.label} maxLength={48} onChange={e=>setDesign(current=>({...current,studioRoomLabels:{...current.studioRoomLabels,[r.id]:e.target.value}}))} aria-label={"Display name for "+r.label} /></label>)}</div><div className="flex flex-wrap items-center justify-between gap-3"><p>Change visible names without changing stable room URLs or bookmarks. These labels update the directory, mobile room picker and room headings.</p><button type="button" className="studio-quiet-action" onClick={()=>setDesign(current=>({...current,studioRoomLabels:{}}))}>Restore original room names</button></div></div></div>}
-          {activeRoom === "accessibility" && <StudioWorkbench initialTab="responsive" value={design as StudioDesign & StudioExtended} onChange={(v) => setDesign((d) => ({ ...d, ...v }))} onSaveDraft={saveDraftNow} onPublish={publishDesign} onRestore={restorePublished} onLoadDraft={loadDraft} hasDraft={!!draftQuery.data} canSaveDraft={!draftQuery.isLoading && !draftQuery.error} />}
+          {activeRoom === "accessibility" && <AccessibilityInspector design={design} setDesign={setDesign} />}
           {activeRoom === "voice" && (() => {
             const voice = design.voiceMessageStyle ?? { bubbleColor: "#f7e9ee", accentColor: "#95647d", playerStyle: "waveform" as const, showTranscript: true, maxWidth: 560 };
             const patchVoice = (patch: Partial<typeof voice>) => setDesign((current) => ({ ...current, voiceMessageStyle: { ...voice, ...patch } }));
