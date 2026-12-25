@@ -1,10 +1,12 @@
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ProfileBuilder } from "./ProfileBuilder";
 
+type ProfileDraft = ComponentProps<typeof ProfileBuilder>["profile"];
+
 function ProfileBuilderHarness({ onUploadAvatar = vi.fn() }: { onUploadAvatar?: (file: File) => void }) {
-  const [profile, setProfile] = useState({
+  const [profile, setProfile] = useState<ProfileDraft>({
     username: "first_user",
     displayName: "First User",
     bio: "A little introduction that belongs to me.",
