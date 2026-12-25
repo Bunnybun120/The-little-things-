@@ -2256,3 +2256,29 @@ html,body,#root{width:100%;min-width:320px;max-width:100%;margin:0}body{overflow
  .together-space-shell .privacy-group{padding:12px}
  .together-space-shell .privacy-field-grid{grid-template-columns:minmax(0,1fr)}
 }
+
+
+/* Production polish: restore a visible motion sample and strengthen workspace hierarchy. */
+.studio-motion-preview .studio-motion-star,
+.studio-motion-preview .studio-motion-flower {
+  animation: studioAmbientFloat var(--motion-duration, 2600ms) ease-in-out infinite !important;
+  will-change: transform, opacity;
+}
+.studio-motion-preview .studio-motion-star.two { animation-delay: -850ms !important; }
+.studio-motion-preview .studio-motion-star.three { animation-delay: -1650ms !important; }
+.studio-motion-preview .studio-motion-flower { animation-name: studioAmbientSway !important; }
+.studio-wardrobe-layout { grid-template-columns: minmax(0, 1fr) minmax(250px, 320px); gap: 20px; }
+.studio-wardrobe-inspector { min-width: 0; min-height: 100%; background: color-mix(in srgb, var(--card) 96%, var(--rosewater)); }
+.studio-wardrobe-grid { gap: 16px; }
+.studio-wardrobe-card { min-width: 0; }
+.studio-wardrobe-preview { min-width: 0; }
+.profile-builder .profile-editor-layout { align-items: start; }
+.profile-builder .profile-editor-layout > section { min-width: 0; }
+@media (max-width: 900px) {
+  .studio-wardrobe-layout { grid-template-columns: minmax(0, 1fr); }
+  .studio-wardrobe-inspector { position: static; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio-motion-preview .studio-motion-star,
+  .studio-motion-preview .studio-motion-flower { animation: none !important; }
+}
