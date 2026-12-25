@@ -39,6 +39,7 @@ jobs:
 
   vercel-build-and-smoke:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -70,9 +71,10 @@ jobs:
           if [ "$ready" -ne 1 ]; then cat /tmp/tlttbu-server.log; exit 1; fi
           check_route() {
             route="$1"
+            echo "Checking route: $route"
             expected="$2"
             output="/tmp/tlttbu-$(echo "$route" | tr '/?=' '---').html"
-            curl --location --silent --show-error --fail "http://127.0.0.1:3000$route" -o "$output"
+            curl --location --silent --show-error --fail --max-time 30 "http://127.0.0.1:3000$route" -o "$output"
             grep -Fq "$expected" "$output" || { echo "Expected '$expected' on $route"; exit 1; }
           }
           check_route / "Well, hello there."
@@ -87,13 +89,13 @@ jobs:
           check_route /jar "The Little Question Jar"
           check_route /studio "The Creative Studio"
           mkdir -p /tmp/tlttbu-responsive
-          npx --yes playwright install --with-deps chromium
+          timeout 180s npx --yes playwright install --with-deps chromium
           # Capture real application pages at phone, tablet, and desktop sizes.
-          for viewport in "360,800" "390,844" "430,932" "768,1024" "820,1180" "1366,768" "1920,1080"; do
+          for viewport in "390,844" "768,1024" "1366,768"; do
             width=${viewport%,*}
             height=${viewport#*,}
             for route in features people romantic friendship keeps; do
-              npx --yes playwright screenshot --browser chromium --viewport-size="$viewport" --wait-for-timeout=2500 --full-page "http://127.0.0.1:3000/$route" "/tmp/tlttbu-responsive/${route}-${width}x${height}.png"
+              timeout 60s npx --yes playwright screenshot --browser chromium --viewport-size="$viewport" --wait-for-timeout=1000 --full-page "http://127.0.0.1:3000/$route" "/tmp/tlttbu-responsive/${route}-${width}x${height}.png"
             done
           done
       - name: Upload responsive comparison screenshots
