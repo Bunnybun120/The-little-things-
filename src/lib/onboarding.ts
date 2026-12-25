@@ -2,7 +2,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 export type OnboardingStepKey = "profile" | "conversation" | "connection" | "shared" | "play";
 export type OnboardingStep = { key: OnboardingStepKey; title: string; body: string };
-export type AccountFlowContent = { eyebrow: string; storyHeading: string; storyBody: string; signoff: string; signInTitle: string; signUpTitle: string; recoveryTitle: string; passwordResetTitle: string; intro: string; signInButton: string; signUpButton: string; recoveryButton: string; forgotPassword: string; newAccount: string; existingAccount: string; confirmationMessage: string; resetSentMessage: string; privacyDisclosure: string };
+export type AccountFlowContent = { eyebrow: string; storyHeading: string; storyBody: string; signoff: string; signInTitle: string; signUpTitle: string; recoveryTitle: string; passwordResetTitle: string; intro: string; signInButton: string; signUpButton: string; recoveryButton: string; passwordResetButton: string; forgotPassword: string; newAccount: string; existingAccount: string; confirmationMessage: string; resetSentMessage: string; privacyDisclosure: string };
 export type OnboardingContent = { eyebrow: string; title: string; description: string; steps: OnboardingStep[]; accountFlow: AccountFlowContent };
 
 export const DEFAULT_ONBOARDING_CONTENT: OnboardingContent = {
@@ -22,6 +22,7 @@ export const DEFAULT_ONBOARDING_CONTENT: OnboardingContent = {
     signInButton: "Sign in",
     signUpButton: "Create my account",
     recoveryButton: "Send reset link",
+    passwordResetButton: "Save new password",
     forgotPassword: "Forgot your password?",
     newAccount: "New here? Create an account",
     existingAccount: "Already have an account? Sign in",
