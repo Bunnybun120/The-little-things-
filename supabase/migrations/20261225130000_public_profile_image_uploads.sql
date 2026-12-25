@@ -23,5 +23,3 @@ create policy "owners remove public profile images" on storage.objects
     and (storage.foldername(name))[1] = (select auth.uid())::text
   );
 
-create policy "public can view profile images" on storage.objects
-  for select to public using (bucket_id = 'little-things-public-profile-media');
