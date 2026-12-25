@@ -37,7 +37,7 @@ export function OnboardingEditor() {
   const save = useMutation({
     mutationFn: async () => {
       const { data, error } = await supabase.from("site_settings")
-        .upsert({ key: "onboarding_content", value: content as unknown as Json }, { onConflict: "key" })
+        .upsert({ key: "onboarding_content", value: content as unknown as NonNullable<Json> }, { onConflict: "key" })
         .select("key,value").single();
       if (error) throw error;
       if (data.key !== "onboarding_content") throw new Error("Supabase did not confirm the onboarding content.");
