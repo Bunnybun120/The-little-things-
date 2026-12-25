@@ -24,6 +24,7 @@ import { SharedKeepsakes } from "@/components/keeps/SharedKeepsakes";
 import { SecretsAccessRoom } from "./SecretsAccessRoom";
 import { AccessibilityInspector } from "./AccessibilityInspector";
 import { OnboardingEditor } from "./OnboardingEditor";
+import { STUDIO_ROOMS } from "@/lib/studio-rooms";
 
 const DEFAULT_DESIGN: StudioDesign = {
   palette: { paper: "#fff8ef", ink: "#573e48", rose: "#c98d9f", berry: "#874d68", gold: "#c6a46a" },
@@ -32,43 +33,7 @@ const DEFAULT_DESIGN: StudioDesign = {
   footer: "made for the lovely little moments between hello and tell me more ♡",
 };
 
-export const STUDIO_ROOMS = [
-  { id: "overview", label: "Studio overview", note: "Your whole little world", icon: LayoutDashboard, group: "THE STUDIO" },
-  { id: "page", label: "Page architect", note: "Visual canvas & composition", icon: PanelsTopLeft, group: "DESIGN ROOMS" },
-  { id: "palette", label: "Theme Atelier", note: "Build every detail of the atmosphere", icon: Palette, group: "DESIGN ROOMS" },
-  { id: "reply-bubbles", label: "Reply bubble atelier", note: "Upload chat backgrounds & style replies", icon: Mail, group: "DESIGN ROOMS" },
-  { id: "themes", label: "Theme wardrobe", note: "Create and save visual identities", icon: Flower2, group: "DESIGN ROOMS" },
-  { id: "type", label: "Typography room", note: "The voice on the page", icon: Type, group: "DESIGN ROOMS" },
-  { id: "ornaments", label: "Decoration archive", note: "Little details & layers", icon: Flower2, group: "DESIGN ROOMS" },
-  { id: "motion", label: "Animation workshop", note: "Movement & timing", icon: WandSparkles, group: "DESIGN ROOMS" },
-  { id: "content", label: "Words & content", note: "Site copy & messages", icon: Sparkles, group: "CONTENT & REPLIES" },
-  { id: "questions", label: "Question & reply library", note: "The application banks", icon: CircleHelp, group: "CONTENT & REPLIES" },
-  { id: "archive", label: "IMPORT · Recovered replies", note: "Bring in missing answers safely", icon: BookOpen, group: "CONTENT & REPLIES" },
-  { id: "bonus-game", label: "Bonus Game editor", note: "Edit all 322 rounds", icon: Sparkles, group: "CONTENT & REPLIES" },
-  { id: "chapters", label: "Chapter organizer", note: "Order & structure", icon: BookOpen, group: "CONTENT & REPLIES" },
-  { id: "interstitials", label: "Little interruptions", note: "Your funny asides", icon: Mail, group: "CONTENT & REPLIES" },
-  { id: "respondents", label: "The guest book", note: "Respondents & answers", icon: Eye, group: "SITE CARE" },
-  { id: "navigation", label: "Navigation workshop", note: "Labels & signposts", icon: PanelsTopLeft, group: "SITE CARE" },
-  { id: "preview", label: "Preview & publishing", note: "Check before sharing", icon: Monitor, group: "SITE CARE" },
-  { id: "history", label: "Revision library", note: "Named snapshots & restoration", icon: History, group: "SITE CARE" },
-  { id: "media", label: "Media & keepsakes", note: "Uploaded papers & artwork", icon: Flower2, group: "DESIGN ROOMS" },
-  { id: "responsive", label: "Responsive design", note: "Desktop, tablet & mobile", icon: Smartphone, group: "DESIGN ROOMS" },
-  { id: "components", label: "Component library", note: "Reusable visual pieces", icon: PanelsTopLeft, group: "DESIGN ROOMS" },
-  { id: "voice", label: "Voice message studio", note: "Player, waveform & transcript styling", icon: AudioLines, group: "SOCIAL APP" },
-  { id: "profile", label: "Profile & identity studio", note: "Public profile presentation and identity settings", icon: Eye, group: "SOCIAL APP" },
-  { id: "messages", label: "Messages & voice studio", note: "Conversation surfaces, voice notes and reply styling", icon: Mail, group: "SOCIAL APP" },
-  { id: "together", label: "Together space builder", note: "Shared spaces, relationship stages and keepsake access", icon: Flower2, group: "SOCIAL APP" },
-  { id: "play", label: "Play & game lab", note: "Game rounds, prompts and play experiences", icon: Sparkles, group: "SOCIAL APP" },
-  { id: "discover", label: "Discover navigation labels", note: "Update the labels used for public pathways and destinations", icon: Search, group: "SOCIAL APP" },
-  { id: "privacy", label: "Privacy & notification studio", note: "Visibility, access and visitor-facing privacy copy", icon: Eye, group: "SITE CARE" },
-  { id: "onboarding", label: "Onboarding & account flow", note: "Welcome steps, sign-in copy and first-run guidance", icon: BookOpen, group: "SITE CARE" },
-  { id: "letters", label: "Letters & keepsakes editor", note: "Letter copy, interstitials and keepsake presentation", icon: Mail, group: "CONTENT & REPLIES" },
-  { id: "secrets", label: "Secrets & access editor", note: "Private content guidance and reveal language", icon: Eye, group: "CONTENT & REPLIES" },
-  { id: "jar", label: "Question jar editor", note: "Prompt wording, categories and question bank", icon: CircleHelp, group: "CONTENT & REPLIES" },
-  { id: "museum", label: "Memory museum editor", note: "Decorative collections and visual keepsake assets", icon: Flower2, group: "DESIGN ROOMS" },
-  { id: "directory", label: "Studio directory editor", note: "Rename all 35 workrooms while keeping their links stable", icon: PanelsTopLeft, group: "SITE CARE" },
-  { id: "accessibility", label: "Accessibility inspector", note: "Typography, responsive layout and reduced-motion settings", icon: Smartphone, group: "SITE CARE" },
-] as const;
+const ROOMS = STUDIO_ROOMS;
 const ROOMS = STUDIO_ROOMS;
 
 export function CreativeStudio({ room, userId }: { room: string; userId: string }) {
