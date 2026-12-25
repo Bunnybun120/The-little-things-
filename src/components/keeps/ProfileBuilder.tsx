@@ -32,8 +32,8 @@ export function ProfileBuilder(p: Props) {
  const avatar=canShow("photoURL")?(p.avatarPreview||p.profile.photoURL||""):"";
  const banner=canShow("bannerURL")?(p.bannerPreview||p.profile.bannerURL||""):"";
  const selectedPalette=palettes.find(x=>x.id===(p.profile.profileTheme??"rosewater"))??palettes[0]!;
- const accent=selectedPalette.colors[2];
- const surface=selectedPalette.colors[1];
+ const accent=selectedPalette.colors[2]??"#a94d70";
+ const surface=selectedPalette.colors[1]??"#fff8f7";
  const previewRadius=p.profile.profileLayout==="minimal"?"rounded-xl":p.profile.profileLayout==="scrapbook"?"rounded-[1.25rem] rotate-[0.15deg]":"rounded-[1.8rem]";
  const sections: [string,string,string][]=[["profile","Profile","Your identity"],["about","About me","The little details"],["appearance","Appearance","Make it yours"],["privacy","Privacy","Choose what to share"],["preview","Preview","See your profile"]];
  const upload=(e:ChangeEvent<HTMLInputElement>,fn:(file:File)=>void)=>{const f=e.target.files?.[0];if(f)fn(f);e.target.value="";};
