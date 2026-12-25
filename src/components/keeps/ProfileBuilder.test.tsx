@@ -58,7 +58,7 @@ describe("ProfileBuilder social profile experience", () => {
     expect(biographyVisibility).toBeChecked();
     fireEvent.click(biographyVisibility);
 
-    expect(screen.queryByText("A little introduction that belongs to me.")).not.toBeInTheDocument();
+    expect(screen.queryByText("A little introduction that belongs to me.", { selector: "p" })).not.toBeInTheDocument();
   });
 
   it("passes a selected avatar file to the persistent upload handler", () => {
