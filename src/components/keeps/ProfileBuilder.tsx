@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Camera, ImagePlus, Eye, EyeOff, Save, Sparkles, Trash2, UserRound } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -195,9 +195,9 @@ export function ProfileBuilder({ userId }: Props) {
 }
 function ProfilePreview({profile,photo,banner,accent,tags,visibility,gallery}:{profile:ProfileData;photo:string;banner:string;accent:string;tags:string[];visibility:string;gallery:string[]}) {
  const theme=themeOptions.find(item=>item.id===profile.profileTheme)??themeOptions[0]!;
- return <article className={"profile-preview-card layout-"+(profile.profileLayout??"floral")} style={{"--profile-accent":accent,"--profile-paper":theme.color} as React.CSSProperties}>
+ return <article className={"profile-preview-card layout-"+(profile.profileLayout??"floral")} style={{"--profile-accent":accent,"--profile-paper":theme.color} as CSSProperties}>
   <div className="profile-preview-banner" style={banner?{backgroundImage:"linear-gradient(90deg,rgba(25,12,30,.08),rgba(25,12,30,.08)),url('"+banner+"')"}:undefined}>{!banner&&<span>✿ a little space of my own ✿</span>}</div>
-  <div className="profile-preview-content"><div className="profile-preview-avatar">{photo?<img src={photo} alt=""/>:<UserRound size={34}/>}</div><div className="profile-preview-name"><h3>{(profile.privateFields??[]).includes("displayName") ? (profile.username||"Your username") : (profile.displayName||"Your display name")}</h3><p>@{profile.username||"yourusername"}{profile.pronouns&&!((profile.privateFields??[]).includes("pronouns"))?" · "+profile.pronouns:""}</p></div>
+  <div className="profile-preview-content"><div className="profile-preview-avatar">{photo?<img src={photo} alt=""/>:<UserRound size={34}/>}</div><div className="profile-preview-name"><h3>{(profile.privateFields??[]).includes("displayName") ? (profile.username||"Your username") : (profile.displayName||profile.preferredName||"Your display name")}</h3><p>@{profile.username||"yourusername"}{profile.pronouns&&!((profile.privateFields??[]).includes("pronouns"))?" · "+profile.pronouns:""}</p></div>
    {profile.bio&&!((profile.privateFields??[]).includes("bio"))&&<p className="profile-preview-bio">{profile.bio}</p>}
    {profile.introduction&&!((profile.privateFields??[]).includes("introduction"))&&<p className="profile-preview-intro">{profile.introduction}</p>}
    {tags.length>0&&!((profile.privateFields??[]).includes("interests"))&&<div className="profile-preview-tags">{tags.map(tag=><span key={tag}>{tag}</span>)}</div>}
