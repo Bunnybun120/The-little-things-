@@ -73,7 +73,8 @@ as $$
       'birthday', case when not (coalesce(p.profile->'privateFields','[]'::jsonb) ? 'birthday') then p.profile->>'birthday' end,
       'interests', case when not (coalesce(p.profile->'privateFields','[]'::jsonb) ? 'interests') then p.profile->'interests' end,
       'highlights', case when not (coalesce(p.profile->'privateFields','[]'::jsonb) ? 'highlights') then p.profile->'highlights' end,
-      'galleryPaths', case when p.profile->>'sharePortrait' is distinct from 'false' and not (coalesce(p.profile->'privateFields','[]'::jsonb) ? 'galleryPaths') then p.profile->'galleryPaths' end,\n      'galleryPaths', case when p.profile->>'sharePortrait' is distinct from 'false' and not (coalesce(p.profile->'privateFields','[]'::jsonb) ? 'galleryPaths') then p.profile->'galleryPaths' end,
+      'galleryPaths', case when p.profile->>'sharePortrait' is distinct from 'false' and not (coalesce(p.profile->'privateFields','[]'::jsonb) ? 'galleryPaths') then p.profile->'galleryPaths' end,
+      'galleryPaths', case when p.profile->>'sharePortrait' is distinct from 'false' and not (coalesce(p.profile->'privateFields','[]'::jsonb) ? 'galleryPaths') then p.profile->'galleryPaths' end,
       'socialLinks', case when not (coalesce(p.profile->'privateFields','[]'::jsonb) ? 'publicSocialLinks') then p.profile->'publicSocialLinks' end
     ))
   from public.little_things_profiles p
