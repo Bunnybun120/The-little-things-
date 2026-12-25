@@ -31,11 +31,14 @@ export function ProfileBuilder(p: Props) {
  const canShow=(key:string)=>!hidden.includes(key);
  const avatar=canShow("photoURL")?(p.avatarPreview||p.profile.photoURL||""):"";
  const banner=canShow("bannerURL")?(p.bannerPreview||p.profile.bannerURL||""):"";
- const accent=palettes.find(x=>x.id===(p.profile.profileTheme??"rosewater"))?.colors[2]??"#a94d70";
+ const selectedPalette=palettes.find(x=>x.id===(p.profile.profileTheme??"rosewater"))??palettes[0]!;
+ const accent=selectedPalette.colors[2];
+ const surface=selectedPalette.colors[1];
+ const previewRadius=p.profile.profileLayout==="minimal"?"rounded-xl":p.profile.profileLayout==="scrapbook"?"rounded-[1.25rem] rotate-[0.15deg]":"rounded-[1.8rem]";
  const sections: [string,string,string][]=[["profile","Profile","Your identity"],["about","About me","The little details"],["appearance","Appearance","Make it yours"],["privacy","Privacy","Choose what to share"],["preview","Preview","See your profile"]];
  const upload=(e:ChangeEvent<HTMLInputElement>,fn:(file:File)=>void)=>{const f=e.target.files?.[0];if(f)fn(f);e.target.value="";};
  const togglePrivate=(key:string,checked:boolean)=>p.setProfile(current=>({...current,privateFields:checked?[...new Set([...(current.privateFields??privacyFields),key])]: (current.privateFields??privacyFields).filter((x:string)=>x!==key)}));
- const preview=<article className="overflow-hidden rounded-[1.8rem] border border-rose-200/70 bg-white shadow-xl shadow-rose-950/5">
+ const preview=<article className={"overflow-hidden border shadow-xl shadow-rose-950/5 "+previewRadius} style={{backgroundColor:surface,borderColor:accent+"35"}}>
   <div className="relative h-36 sm:h-44" style={{backgroundImage:banner?"linear-gradient(90deg,rgba(34,18,34,.12),rgba(34,18,34,.04)),url("+JSON.stringify(banner)+")":undefined,backgroundSize:"cover",backgroundPosition:p.profile.bannerPosition??"center",backgroundColor:"#f4dfe8"}}>{!banner&&<div className="grid h-full place-items-center bg-gradient-to-br from-rose-100 via-violet-100 to-amber-50 text-4xl text-rose-400">✿  ♡  ✧</div>}<span className="absolute right-3 top-3 rounded-full bg-white/90 px-3 py-1 text-[11px] font-semibold text-rose-900">PROFILE PREVIEW</span></div>
   <div className="px-5 pb-6 sm:px-7"><div className="-mt-12 flex items-end justify-between"><div className="grid h-24 w-24 place-items-center overflow-hidden rounded-full border-[5px] border-white bg-rose-100 text-rose-800 shadow-md">{avatar?<img src={avatar} alt="Avatar preview" className="h-full w-full object-cover"/>:<UserRound size={36}/>}</div><span className="mb-2 rounded-full px-3 py-1 text-xs font-semibold" style={{backgroundColor:accent+"18",color:accent}}>{p.visibility==="public"?"Public profile":p.visibility==="connected"?"Connections only":"Private draft"}</span></div>
    <h3 className="mt-4 font-serif text-3xl text-slate-900">{canShow("displayName")?(p.profile.displayName||"Your display name"):(p.profile.username||"Your username")}</h3><p className="mt-1 text-sm text-slate-500">@{p.profile.username||"your_username"}{canShow("pronouns")&&p.profile.pronouns?" · "+p.profile.pronouns:""}</p>
