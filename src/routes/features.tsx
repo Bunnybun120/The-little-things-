@@ -1,13 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { Search, Heart, Users, Gamepad2, UserRound, CalendarDays, BookHeart, Sparkles, ArrowUpRight, LockKeyhole } from "lucide-react";
+import { Search, Heart, Users, Gamepad2, UserRound, BookHeart, Sparkles, ArrowUpRight, LockKeyhole, MessageCircle } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { Conversation } from "@/components/app/Conversation";
 
-type Feature = { name: string; group: string; description: string; label: string; tab: string; hub?: string; publicTo?: "/romantic" | "/friendship" | "/jar" | "/bonus-game" };
+type Feature = { name: string; group: string; description: string; label: string; tab: string; hub?: string; publicTo?: "/romantic" | "/friendship" | "/jar" | "/bonus-game" | "/messages" };
 
 const features: Feature[] = [
   { name: "Your profile", group: "My profile", description: "Add your name, photo, favourites, personality, preferences and the little details that make you you.", label: "Open profile", tab: "our-world", hub: "profile" },
+  { name: "Private inbox", group: "Messages", description: "Send private messages to the person connected to your account. Only the two connected accounts can read the conversation.", label: "Open inbox", tab: "", publicTo: "/messages" },
   { name: "Your preferences & boundaries", group: "My profile", description: "Choose what matters to you, what feels comfortable, and what stays private.", label: "Edit preferences", tab: "our-world", hub: "profile" },
   { name: "Your personal portrait", group: "My profile", description: "Bring the answers you choose to share together into a small portrait of you.", label: "View portrait", tab: "our-world", hub: "profile" },
   { name: "Daily question", group: "Together", description: "Answer a shared prompt and choose whether your answer is private or shared.", label: "Today's question", tab: "our-world", hub: "daily" },
@@ -28,6 +29,7 @@ const features: Feature[] = [
 
 const groups = [
   { name: "My profile", icon: UserRound, note: "Start with yourself" },
+  { name: "Messages", icon: MessageCircle, note: "Private words between connected people" },
   { name: "Conversations", icon: Heart, note: "Get to know each other" },
   { name: "Together", icon: Users, note: "Shared moments and insights" },
   { name: "Games", icon: Gamepad2, note: "A little playful mischief" },
