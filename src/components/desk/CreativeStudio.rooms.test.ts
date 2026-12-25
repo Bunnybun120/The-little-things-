@@ -6,8 +6,8 @@ describe("Creative Studio workroom inventory", () => {
   const start = source.indexOf("const ROOMS = [");
   const end = source.indexOf("] as const;", start);
   const inventory = source.slice(start, end);
-  const roomIds = [...inventory.matchAll(/\\bid:\\s*"([^"]+)"/g)].map(match => match[1]);
-  const rendererIds = [...source.matchAll(/\\{activeRoom === "([^"]+)" &&/g)].map(match => match[1]);
+  const roomIds = [...inventory.matchAll(/\bid:\\s*"([^"]+)"/g)].map(match => match[1]);
+  const rendererIds = [...source.matchAll(/\{activeRoom === "([^"]+)" &&/g)].map(match => match[1]);
 
   it("keeps 35 distinct workrooms, with the overview counted separately", () => {
     expect(roomIds.filter(id => id !== "overview")).toHaveLength(35);
