@@ -5,7 +5,7 @@ import { ArrowLeft, ExternalLink, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 
-type PublicProfile = { username: string; profile: { username?: string; displayName?: string; bio?: string; pronouns?: string; location?: string; photoURL?: string; bannerURL?: string; bannerPosition?: string; profileTheme?: string; profileLayout?: string; interests?: string[] | string; highlights?: string[] | string; socialLinks?: Record<string,string> | string } };
+type PublicProfile = { username: string; profile: { username?: string; displayName?: string; bio?: string; pronouns?: string; location?: string; photoURL?: string; bannerURL?: string; bannerPosition?: string; profileTheme?: string; profileLayout?: string; interests?: string[] | string; highlights?: string[] | string; socialLinks?: string[] | Record<string,string> | string } };
 function safeHttpsUrl(value?: string) { try { const url = new URL(value ?? ""); return url.protocol === "https:" ? url.href : undefined; } catch { return undefined; } }
 
 export const Route = createFileRoute("/u/$username")({
@@ -37,7 +37,7 @@ function PublicProfilePage() {
   const photoURL = safeHttpsUrl(p.photoURL);
   const interests = Array.isArray(p.interests) ? p.interests : typeof p.interests === "string" ? p.interests.split(",").map(x=>x.trim()).filter(Boolean) : [];
   const highlights = Array.isArray(p.highlights) ? p.highlights : typeof p.highlights === "string" ? p.highlights.split("\n").map(x=>x.trim()).filter(Boolean) : [];
-  const links = typeof p.socialLinks === "string" ? p.socialLinks.split("\n").map(line=>line.trim()).filter(Boolean).map(line=>({label:line,url:line})) : Object.entries(p.socialLinks ?? {}).map(([label,url])=>({label,url}));
+  const links = Array.isArray(p.socialLinks) ? p.socialLinks.map(url=>({label:(()=>{try{return new URL(url).hostname;}catch{return "Link";}})(),url})) : typeof p.socialLinks === "string" ? p.socialLinks.split("\n").map(line=>line.trim()).filter(Boolean).map(line=>({label:(()=>{try{return new URL(line).hostname;}catch{return "Link";}})(),url:line})) : Object.entries(p.socialLinks ?? {}).map(([label,url])=>({label,url}));
   const safeLinks = links.filter(item => /^https:\/\//i.test(item.url));
   const themes = {
     rosewater: { accent: "#a94d70", surface: "#fff8f7", page: "#fff4f5" },
