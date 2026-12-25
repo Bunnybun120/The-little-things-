@@ -37,51 +37,63 @@ jobs:
       - name: Build with recovered archive validation
         run: npm run build
 
-  railway-build:
+  vercel-build-and-smoke:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-      - name: Set up the Railway Node version
+      - name: Set up the Vercel-compatible Node version
         uses: actions/setup-node@v4
         with:
           node-version: 26
-      - name: Set up the Railway Bun version
+      - name: Set up Bun
         uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.5
-      - name: Install from the frozen Railway lockfile
+      - name: Install dependencies from bun.lock
         run: bun install --frozen-lockfile
-      - name: Build with Railway's exact toolchain
+      - name: Build with the Vercel-compatible toolchain
         run: bun run build
-      - name: Smoke-test the integrated feature directory
+      - name: Smoke-test real application routes
         run: |
           PORT=3000 HOST=127.0.0.1 SUPABASE_URL=https://example.supabase.co SUPABASE_PUBLISHABLE_KEY=demo-public-key VITE_SUPABASE_URL=https://example.supabase.co VITE_SUPABASE_PUBLISHABLE_KEY=demo-public-key bun .output/server/index.mjs > /tmp/tlttbu-server.log 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
           ready=0
           for attempt in $(seq 1 30); do
-            if curl --silent --fail http://127.0.0.1:3000/features -o /tmp/tlttbu-features.html; then
+            if curl --silent --fail http://127.0.0.1:3000/ -o /tmp/tlttbu-home.html; then
               ready=1
               break
             fi
             sleep 1
           done
           if [ "$ready" -ne 1 ]; then cat /tmp/tlttbu-server.log; exit 1; fi
-          curl --location --silent --show-error --fail http://127.0.0.1:3000/preview -o /tmp/tlttbu-visitor-preview.html
-          curl --location --silent --show-error --fail http://127.0.0.1:3000/showcase -o /tmp/tlttbu-showcase.html
-          curl --location --silent --show-error --fail http://127.0.0.1:3000/messages-preview -o /tmp/tlttbu-messages.html
-          curl --location --silent --show-error --fail "http://127.0.0.1:3000/studio?preview=true" -o /tmp/tlttbu-studio.html
+          check_route() {
+            route="$1"
+            expected="$2"
+            output="/tmp/tlttbu-$(echo "$route" | tr '/?=' '---').html"
+            curl --location --silent --show-error --fail "http://127.0.0.1:3000$route" -o "$output"
+            grep -Fq "$expected" "$output" || { echo "Expected '$expected' on $route"; exit 1; }
+          }
+          check_route / "The Front Porch"
+          check_route /features "Your little world"
+          check_route /people "Find your people"
+          check_route /messages "Private inbox"
+          check_route /login "Welcome back"
+          check_route /romantic "The Maybe-More File"
+          check_route /friendship "The Friend-Shaped File"
+          check_route /keeps "The Little Things"
+          check_route /bonus-game "The Bonus Game"
+          check_route /jar "The Little Question Jar"
+          check_route /studio "The Creative Studio"
           mkdir -p /tmp/tlttbu-responsive
           npx --yes playwright install --with-deps chromium
-          # Capture the actual rendered public pages at representative CSS viewport sizes.
-          # These screenshots are retained as a CI artifact for visual inspection.
+          # Capture real application pages at phone, tablet, and desktop sizes.
           for viewport in "360,800" "390,844" "430,932" "768,1024" "820,1180" "1366,768" "1920,1080"; do
             width=${viewport%,*}
             height=${viewport#*,}
-            for route in preview showcase messages-preview "studio?preview=true"; do
-              route_name=${route%%\?*}
-              npx --yes playwright screenshot --browser chromium --viewport-size="$viewport" --wait-for-timeout=2500 --full-page "http://127.0.0.1:3000/$route" "/tmp/tlttbu-responsive/${route_name}-${width}x${height}.png"
+            for route in features people romantic friendship keeps; do
+              npx --yes playwright screenshot --browser chromium --viewport-size="$viewport" --wait-for-timeout=2500 --full-page "http://127.0.0.1:3000/$route" "/tmp/tlttbu-responsive/${route}-${width}x${height}.png"
             done
           done
       - name: Upload responsive comparison screenshots
