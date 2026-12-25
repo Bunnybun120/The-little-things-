@@ -1,0 +1,1 @@
+drop policy if exists "public can view profile images" on storage.objects;
