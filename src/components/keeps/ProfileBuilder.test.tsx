@@ -41,7 +41,7 @@ describe("ProfileBuilder social profile experience", () => {
     expect(screen.getByText("@first_user")).toBeInTheDocument();
     expect(screen.getByText("A little introduction that belongs to me.", { selector: "p" })).toBeInTheDocument();
 
-    fireEvent.change(screen.getByLabelText("Username"), { target: { value: "new_person" } });
+    fireEvent.change(screen.getByRole("textbox", { name: /Username/ }), { target: { value: "new_person" } });
     expect(screen.getByText("@new_person")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /Appearance/ }));
