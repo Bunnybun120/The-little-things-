@@ -176,7 +176,7 @@ export function Shell({ children }: { children: ReactNode }) {
     if (pathname.startsWith("/messages"))
       return {title:"PRIVATE INBOX",links:[
         {to:"/messages",label:"Private messages",icon:MessageCircle},
-        {to:"/keeps",label:"Connection space",icon:Users,search:{tab:"our-world",hub:"profile"}},
+        {to:"/keeps",label:"Connection setup",icon:Users,search:{tab:"together"}},
       ]};
     if (pathname.startsWith("/romantic") || pathname.startsWith("/friendship"))
       return {title:"MESSAGES",links:[
@@ -189,6 +189,16 @@ export function Shell({ children }: { children: ReactNode }) {
         {to:"/keeps",label:navLabel("profile","Profiles"),icon:UserRound,search:{tab:"our-world",hub:"profile"}},
         {to:"/keeps",label:"Privacy & sharing",icon:Users,search:{tab:"our-world",hub:"privacy"}},
         {to:"/keeps",label:"Connection setup",icon:Users,search:{tab:"together"}},
+        {to:"/keeps",label:"The Vault",icon:BookHeart,search:{tab:"vault"}},
+        {to:"/keeps",label:"Then & Now",icon:Heart,search:{tab:"then"}},
+        {to:"/keeps",label:"Surprise Letters",icon:Mail,search:{tab:"letters"}},
+        {to:"/keeps",label:"Memory Map",icon:LayoutGrid,search:{tab:"map"}},
+        {to:"/keeps",label:"Answer Reactions",icon:Heart,search:{tab:"reactions"}},
+        {to:"/keeps",label:"Little Challenge",icon:Gamepad2,search:{tab:"challenge"}},
+        {to:"/keeps",label:"Compatibility",icon:Sparkles,search:{tab:"constellation"}},
+        {to:"/keeps",label:"Your Little Ending",icon:BookHeart,search:{tab:"ending"}},
+        {to:"/keeps",label:"Little Secrets",icon:LockKeyhole,search:{tab:"secret-notes"}},
+        {to:"/keeps",label:"Discoveries",icon:Sparkles,search:{tab:"discoveries"}},
         {to:"/jar",label:navLabel("jar","Prompt jar"),icon:Sparkles},
       ]};
     if (pathname.startsWith("/play") || pathname.startsWith("/bonus-game"))
