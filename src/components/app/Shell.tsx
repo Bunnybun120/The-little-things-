@@ -260,7 +260,7 @@ export function Shell({ children }: { children: ReactNode }) {
         {primary.map((item) => {
           const Icon=item.icon;
           const active=isNavActive(item);
-          return <Link key={item.label} to={item.to} {...(item.to==="/romantic"?{search:{ch:0,q:0}}:item.hub?{search:{tab:"our-world",hub:item.hub}}:{})} className={active?"is-active":""}><Icon size={19}/><span>{item.label}</span>{item.label === "Inbox" && Boolean(inboxUnread.data) && <b className="app-nav-count">{inboxUnread.data}</b>}</Link>;
+          return <Link key={item.label} to={item.to} {...(item.to==="/romantic"?{search:{ch:0,q:0}}:item.hub?{search:{tab:"our-world",hub:item.hub}}:{})} className={active?"is-active":""}><Icon size={19}/><span>{item.displayLabel ?? item.label}</span>{item.label === "Inbox" && Boolean(inboxUnread.data) && <b className="app-nav-count">{inboxUnread.data}</b>}</Link>;
         })}
       </nav>}
     </div>
