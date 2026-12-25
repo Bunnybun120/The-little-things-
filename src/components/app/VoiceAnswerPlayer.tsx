@@ -13,6 +13,7 @@ export function VoiceAnswerPlayer({ path, durationMs, background, accent, decora
   const audio = useRef<HTMLAudioElement>(null);
   const [url, setUrl] = useState("");
   const [loading, setLoading] = useState(true);
+  const [retryCount, setRetryCount] = useState(0);
   const [error, setError] = useState("");
   const [playing, setPlaying] = useState(false);
   const [current, setCurrent] = useState(0);
@@ -41,7 +42,7 @@ export function VoiceAnswerPlayer({ path, durationMs, background, accent, decora
       })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [path]);
+  }, [path, retryCount]);
 
   useEffect(() => { if (audio.current) audio.current.playbackRate = speed; }, [speed, url]);
 
@@ -97,6 +98,6 @@ export function VoiceAnswerPlayer({ path, durationMs, background, accent, decora
       <button type="button" aria-label={`Playback speed ${speed} times. Change speed`} onClick={() => setSpeed((v) => v === 1 ? 1.5 : v === 1.5 ? 2 : 1)} className="shrink-0 rounded-full border border-black/10 px-2 py-1 text-[11px] font-bold">{speed}×</button>
     </div>
     {loading && <p className="mt-1 text-[11px] opacity-70"><Volume2 className="mr-1 inline" size={12} />Preparing private audio…</p>}
-    {error && <p role="alert" className="mt-2 text-xs leading-relaxed">{error}</p>}
+    {error && <div role="alert" className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs leading-relaxed"><span>{error}</span>{!url && <button type="button" onClick={() => setRetryCount((count) => count + 1)} disabled={loading} className="rounded-full border border-current/30 px-3 py-1 font-semibold disabled:opacity-50">Try again</button>}</div>}
   </div>;
 }
