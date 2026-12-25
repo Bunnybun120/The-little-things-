@@ -254,7 +254,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <main className={`app-content${pathname === "/" ? " app-content--home" : " app-content--extended"}`} data-environment={environment} data-route={pathname}>{pathname === "/" ? children : <div className="extended-page-frame">{children}</div>}</main>
         <footer className="app-footer">made of small things &amp; a lot of heart <span>♡</span></footer>
       </div>
-      {!context && !isStudioRoute && <nav className="app-bottom-nav" aria-label="Main navigation">
+      {!isStudioRoute && <nav className="app-bottom-nav" aria-label="Main navigation">
         {primary.map((item) => {
           const Icon=item.icon;
           const active=isNavActive(item);
