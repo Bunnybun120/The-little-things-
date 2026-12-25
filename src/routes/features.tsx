@@ -1,8 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Search, Heart, Users, Gamepad2, UserRound, BookHeart, Sparkles, ArrowUpRight, LockKeyhole, MessageCircle } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { Conversation } from "@/components/app/Conversation";
+import { DEFAULT_ONBOARDING_CONTENT, onboardingContentQuery } from "@/lib/onboarding";
 
 type Feature = { name: string; group: string; description: string; label: string; tab: string; hub?: string; publicTo?: "/romantic" | "/friendship" | "/jar" | "/bonus-game" | "/messages" };
 
@@ -53,6 +55,8 @@ export const Route = createFileRoute("/features")({
 
 function FeatureDirectory() {
   const { userId } = useAuth();
+  const onboarding = useQuery(onboardingContentQuery);
+  const guide = onboarding.data ?? DEFAULT_ONBOARDING_CONTENT;
   const [query, setQuery] = useState("");
   const [group, setGroup] = useState<(typeof groups)[number]["name"]>("My profile");
   const [conversationApp, setConversationApp] = useState<"romantic" | "friendship">("romantic");
@@ -70,6 +74,12 @@ function FeatureDirectory() {
       {!userId && <div className="mt-5 flex flex-wrap gap-3"><Link to="/login" className="rounded-full bg-rose-800 px-5 py-3 text-sm font-semibold text-white">Create your profile / sign in ♡</Link><Link to="/romantic" search={{ ch: 0, q: 0 }} className="rounded-full border border-rose-300 bg-white/70 px-5 py-3 text-sm font-semibold text-rose-950">Explore conversations</Link></div>}
       {userId && <div className="mt-5 flex flex-wrap gap-2"><span className="rounded-full bg-white/80 px-3 py-2 text-sm">Your profile is the starting point</span><span className="rounded-full bg-white/80 px-3 py-2 text-sm">Private by default</span><span className="rounded-full bg-white/80 px-3 py-2 text-sm">Phone · iPad · desktop</span></div>}
     </header>
+    <section className="space-y-4 rounded-3xl border border-violet-200/70 bg-gradient-to-br from-violet-50/80 via-card to-rose-50/70 p-5 md:p-7">
+      <div><p className="font-hand text-lg text-violet-800">{guide.eyebrow}</p><h2 className="mt-1 font-serif text-2xl text-violet-950 md:text-3xl">{guide.title}</h2><p className="mt-2 max-w-3xl text-sm leading-7 text-slate-700">{guide.description}</p></div>
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+        {guide.steps.map((step,index)=>{const href=step.key==="profile"?(userId?"/keeps?tab=our-world&hub=profile":"/login"):step.key==="conversation"?"/romantic?ch=0&q=0":step.key==="connection"?(userId?"/keeps?tab=together":"/login"):step.key==="shared"?(userId?"/keeps?tab=our-world&hub=scrapbook":"/login"):"/play";return <article key={step.key} className="flex min-w-0 flex-col rounded-2xl border border-white/80 bg-white/75 p-3 shadow-sm"><span className="grid h-8 w-8 place-items-center rounded-full bg-violet-100 text-sm font-bold text-violet-900">{index+1}</span><h3 className="mt-3 font-semibold text-violet-950">{step.title}</h3><p className="mt-1 flex-1 text-xs leading-5 text-slate-700">{step.body}</p><a href={href} className="mt-3 inline-flex min-h-9 items-center text-xs font-bold text-rose-800 underline underline-offset-4">{userId||["conversation","play"].includes(step.key)?"Open this space":"Sign in to continue"} ↗</a></article>;})}
+      </div>
+    </section>
     <section className="rounded-2xl border bg-card p-4 md:p-5">
       {group !== "Conversations" && <label className="flex items-center gap-3 rounded-xl border bg-background px-3"><Search size={18} className="text-muted-foreground"/><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Find something…" className="min-h-12 w-full bg-transparent outline-none"/></label>}
       <div className="mt-4 flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Your feature sections">
