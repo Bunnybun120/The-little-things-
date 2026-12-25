@@ -128,7 +128,7 @@ function Login() {
       )}
       {!recovery && !checkEmail && !resetSent && (
         <button type="button" className="auth-link" onClick={() => setMode(mode === "in" ? "up" : "in")}>
-          {mode === "in" ? accountFlow.newAccount : accountFlow.existingAccount}
+          {mode === "in" ? accountFlow.newAccount : mode === "up" ? accountFlow.existingAccount : accountFlow.backToSignIn}
         </button>
       )}
       {!recovery && (
