@@ -90,7 +90,7 @@ jobs:
           for viewport in "390,844" "768,1024" "1366,768"; do
             width=${viewport%,*}
             height=${viewport#*,}
-            for route in features people romantic friendship keeps; do
+            for route in features people romantic friendship keeps login; do
               timeout 60s npx --yes playwright screenshot --browser chromium --viewport-size="$viewport" --wait-for-timeout=1000 --full-page "http://127.0.0.1:3000/$route" "/tmp/tlttbu-responsive/${route}-${width}x${height}.png"
             done
           done
