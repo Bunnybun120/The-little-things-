@@ -25,7 +25,12 @@ function PeopleDirectory() {
     queryFn: async () => {
       const { data, error } = await (supabase as any).rpc("search_public_little_things_profiles", { p_query: deferredQuery, p_limit: 36 });
       if (error) throw error;
-      return Promise.all(((data ?? []) as PublicPerson[]).map(async person => {\n        const profile = { ...person.profile };\n        if (profile.photoPath) { const result = await supabase.storage.from("little-things-profile-media").createSignedUrl(profile.photoPath, 3600); if (!result.error) profile.photoURL = result.data.signedUrl; }\n        if (profile.bannerPath) { const result = await supabase.storage.from("little-things-profile-media").createSignedUrl(profile.bannerPath, 3600); if (!result.error) profile.bannerURL = result.data.signedUrl; }\n        return { ...person, profile };\n      }));
+      return Promise.all(((data ?? []) as PublicPerson[]).map(async person => {
+        const profile = { ...person.profile };
+        if (profile.photoPath) { const result = await supabase.storage.from("little-things-profile-media").createSignedUrl(profile.photoPath, 3600); if (!result.error) profile.photoURL = result.data.signedUrl; }
+        if (profile.bannerPath) { const result = await supabase.storage.from("little-things-profile-media").createSignedUrl(profile.bannerPath, 3600); if (!result.error) profile.bannerURL = result.data.signedUrl; }
+        return { ...person, profile };
+      }));
     },
     staleTime: 30_000,
   });
