@@ -1,7 +1,7 @@
 import { useState, type ChangeEvent } from "react";
 import { Camera, ImagePlus, Sparkles, UserRound, Eye, ShieldCheck, Upload, Heart } from "lucide-react";
 
-type Draft = Record<string, any>;
+type Draft = { [key: string]: any; privateFields?: string[]; interests?: string[]; photoURL?: string; bannerURL?: string; profileTheme?: string; profileLayout?: string; displayName?: string; username?: string; pronouns?: string; bio?: string; location?: string; thingsToKnow?: string; sharePortrait?: boolean; };
 type Props = {
   profile: Draft; setProfile: (updater: (current: Draft) => Draft) => void;
   visibility: string; setVisibility: (value: string) => void;
@@ -30,7 +30,7 @@ export function ProfileBuilder(p: Props) {
  const avatar=canShow("photoURL")?(p.avatarPreview||p.profile.photoURL||""):"";
  const banner=canShow("bannerURL")?(p.bannerPreview||p.profile.bannerURL||""):"";
  const accent=palettes.find(x=>x.id===(p.profile.profileTheme??"rosewater"))?.colors[2]??"#a94d70";
- const sections=[["profile","Profile","Your identity"],["about","About me","The little details"],["appearance","Appearance","Make it yours"],["privacy","Privacy","Choose what to share"],["preview","Preview","See your profile"]];
+ const sections: [string,string,string][]=[["profile","Profile","Your identity"],["about","About me","The little details"],["appearance","Appearance","Make it yours"],["privacy","Privacy","Choose what to share"],["preview","Preview","See your profile"]];
  const upload=(e:ChangeEvent<HTMLInputElement>,fn:(file:File)=>void)=>{const f=e.target.files?.[0];if(f)fn(f);e.target.value="";};
  const togglePrivate=(key:string,checked:boolean)=>p.setProfile(current=>({...current,privateFields:checked?[...new Set([...(current.privateFields??privacyFields),key])]: (current.privateFields??privacyFields).filter((x:string)=>x!==key)}));
  const preview=<article className="overflow-hidden rounded-[1.8rem] border border-rose-200/70 bg-white shadow-xl shadow-rose-950/5">
