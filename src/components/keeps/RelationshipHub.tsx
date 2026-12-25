@@ -8,7 +8,7 @@ import { SharedExperiences } from "./SharedExperiences";
 
 type Profile = {
  [key:string]:any;
- privateFields?:string[]; galleryPaths?:string[]; galleryCaptions?:Record<string,string>; photoURL?:string; photoPath?:string; profileTheme?:string; profileLayout?:string; sharePortrait?:boolean; name?:string; preferredName?:string; age?:string; appearance?:string; personalityStyle?:string;
+ privateFields?:string[]; galleryPaths?:string[]; galleryCaptions?:Record<string,string>; photoURL?:string; photoPath?:string; bannerURL?:string; bannerPath?:string; displayName?:string; username?:string; pronouns?:string; location?:string; bio?:string; interests?:string; profileAccent?:string; profileTheme?:string; profileLayout?:string; sharePortrait?:boolean; name?:string; preferredName?:string; age?:string; appearance?:string; personalityStyle?:string;
  bodyType?:string; height?:string; style?:string; loveLanguage?:string; conflictStyle?:string; affection?:string;
  lifestyle?:string; values?:string; idealRelationship?:string; greenFlags?:string; dealbreakers?:string; boundaries?:string;
  thingsToKnow?:string; funFacts?:string; photoPreferences?:string; relationshipHistory?:string; religion?:string; conversion?:string; abortion?:string; lgbtq?:string; children?:string; marriage?:string; politicalValues?:string; favorites?:string; music?:string; filmsBooks?:string; hobbies?:string; socialLinks?:string;
