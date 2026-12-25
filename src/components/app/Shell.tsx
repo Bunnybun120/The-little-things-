@@ -130,7 +130,8 @@ export function Shell({ children }: { children: ReactNode }) {
   type NavItem = { to: string; label: string; icon: typeof House; exact?: boolean; hub?: string };
   const primary: NavItem[] = [
     { to: "/", label: "Home", icon: House, exact: true },
-    { to: "/romantic", label: "Messages", icon: Heart },
+    { to: "/romantic", label: "Conversations", icon: Heart },
+    { to: "/messages", label: "Inbox", icon: MessageCircle },
     { to: "/keeps", label: "Together", icon: BookHeart, hub: "scrapbook" },
     { to: "/play", label: "Play", icon: Gamepad2 },
     { to: "/features", label: "Discover", icon: Compass },
@@ -150,6 +151,11 @@ export function Shell({ children }: { children: ReactNode }) {
       {to:"/desk",label:"Romantic replies",icon:Heart,search:{tab:"romantic"}},
       {to:"/desk",label:"Friendship replies",icon:Users,search:{tab:"friendship"}},
     ]};
+    if (pathname.startsWith("/messages"))
+      return {title:"PRIVATE INBOX",links:[
+        {to:"/messages",label:"Private messages",icon:MessageCircle},
+        {to:"/keeps",label:"Connection space",icon:Users,search:{tab:"our-world",hub:"profile"}},
+      ]};
     if (pathname.startsWith("/romantic") || pathname.startsWith("/friendship"))
       return {title:"MESSAGES",links:[
         {to:"/romantic",label:"Romantic",icon:Heart,search:{ch:"0",q:"0"}},
@@ -190,7 +196,8 @@ export function Shell({ children }: { children: ReactNode }) {
   const isNavActive = (item: NavItem) => {
     if (item.hub) return pathname.startsWith("/keeps") && (item.hub === "scrapbook" ? activeHub !== "profile" : activeHub === item.hub);
     if (item.exact) return pathname === item.to;
-    if (item.label === "Messages") return pathname.startsWith("/romantic") || pathname.startsWith("/friendship");
+    if (item.label === "Conversations") return pathname.startsWith("/romantic") || pathname.startsWith("/friendship");
+    if (item.label === "Inbox") return pathname.startsWith("/messages");
     if (item.label === "Play") return pathname.startsWith("/play") || pathname.startsWith("/bonus-game");
     if (item.label === "Discover") return pathname.startsWith("/features") || pathname.startsWith("/people");
     return pathname.startsWith(item.to);
