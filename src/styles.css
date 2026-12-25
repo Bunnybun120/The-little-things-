@@ -1638,12 +1638,12 @@ html,body,#root{width:100%;min-width:320px;max-width:100%;margin:0}body{overflow
 .app-content--extended :where(input,select,textarea,button){max-width:100%}
 
 /* Actual owner Studio: room directory and canvas share a stable two-column shell. */
-.creative-studio{width:100%;max-width:none;min-width:0;min-height:calc(100dvh - 72px);margin:0;overflow:visible}
+.creative-studio{--studio-directory-width:clamp(250px,20vw,310px);width:100%;max-width:none;min-width:0;min-height:calc(100dvh - 72px);margin:0;overflow:visible}
 .creative-studio .studio-topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:16px;min-width:0}
 .creative-studio .studio-topbar-title,.creative-studio .studio-topbar-actions{min-width:0}
-.creative-studio .studio-workbench{display:grid!important;grid-template-columns:var(--studio-directory-width) minmax(0,1fr)!important;align-items:stretch;width:100%;max-width:none;min-width:0;min-height:calc(100dvh - 150px);gap:0}
+.creative-studio .studio-workbench{display:grid!important;grid-template-columns:minmax(236px,var(--studio-directory-width,clamp(250px,20vw,310px))) minmax(0,1fr)!important;align-items:stretch;width:100%;max-width:none;min-width:0;min-height:calc(100dvh - 150px);gap:0}
 .creative-studio .studio-rail{display:flex!important;position:sticky;top:78px;align-self:start;width:auto;min-width:0;height:calc(100dvh - 94px);max-height:calc(100dvh - 94px);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
-.creative-studio .studio-canvas{display:block;width:100%;max-width:none;min-width:0;margin:0;padding:clamp(16px,2vw,32px);overflow:visible}
+.creative-studio .studio-canvas{display:block;box-sizing:border-box;width:100%;max-width:none;min-width:0;margin:0;padding:clamp(16px,2vw,32px);overflow:visible}
 .creative-studio .studio-mobile-rooms{display:none}
 .creative-studio .studio-room-link{display:grid;grid-template-columns:18px minmax(0,1fr) 16px;align-items:center;gap:9px;width:100%;min-width:0}
 .creative-studio .studio-room-link>span,.creative-studio .studio-room-group{min-width:0}
@@ -1810,7 +1810,7 @@ html,body,#root{width:100%;min-width:320px;max-width:100%;margin:0}body{overflow
 .app-frame.studio-context-shell .app-content{display:block;width:100%;max-width:none;min-width:0;margin:0;padding:0;overflow:visible}
 .app-frame.studio-context-shell .extended-page-frame{display:block;width:100%;max-width:none;min-width:0;margin:0;padding:0}
 .app-frame.studio-context-shell .creative-studio{display:block;width:100%;max-width:none;min-width:0;margin:0}
-.app-frame.studio-context-shell .creative-studio .studio-workbench{display:grid!important;grid-template-columns:var(--studio-directory-width,260px) minmax(0,1fr)!important;width:100%;max-width:none;min-width:0}
+.app-frame.studio-context-shell .creative-studio .studio-workbench{display:grid!important;grid-template-columns:minmax(236px,var(--studio-directory-width,clamp(250px,20vw,310px))) minmax(0,1fr)!important;width:100%;max-width:none;min-width:0}
 .app-frame.studio-context-shell .creative-studio .studio-rail{display:flex!important;min-width:0;max-width:100%;overflow-y:auto}
 .app-frame.studio-context-shell .creative-studio .studio-canvas{min-width:0;width:100%;max-width:none}
 .app-frame.studio-context-shell>.app-bottom-nav{display:none!important}
