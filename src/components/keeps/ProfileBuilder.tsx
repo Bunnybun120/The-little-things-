@@ -142,6 +142,8 @@ export function ProfileBuilder({ userId }: Props) {
   const privateFields = profile.privateFields ?? defaults.privateFields ?? [];
   const photoSrc = photoPreview || photo.data || (profile.photoURL || "");
   const bannerSrc = bannerPreview || banner.data || (profile.bannerURL || "");
+  const previewPhoto = profile.sharePortrait === false || privateFields.includes("photoPath") || privateFields.includes("photoURL") ? "" : photoSrc;
+  const previewBanner = profile.sharePortrait === false || privateFields.includes("bannerPath") || privateFields.includes("bannerURL") ? "" : bannerSrc;
   const accent = themeOptions.find(item => item.id === profile.profileTheme)?.accent ?? "#a85e7a";
   const publicUrl = typeof window !== "undefined" && profile.username ? window.location.origin + "/u/" + encodeURIComponent(profile.username) : "";
   const tags = useMemo(() => splitTags(profile.interests).split(",").map((x: string) => x.trim()).filter(Boolean), [profile.interests]);
@@ -187,7 +189,7 @@ export function ProfileBuilder({ userId }: Props) {
         <div className="profile-builder-footer"><button type="button" className="profile-save-button" onClick={()=>save.mutate()} disabled={save.isPending}><Save size={16}/>{save.isPending?"Saving your profile…":"Save profile ♡"}</button><span>Changes stay in your account and can be edited whenever you return.</span></div>
         {(notice||errorText||save.error)&&<p role={errorText||save.error?"alert":"status"} className={errorText||save.error?"profile-builder-error":"profile-builder-success"}>{errorText || (save.error instanceof Error ? save.error.message : "") || notice}</p>}
       </main>
-      <aside className="profile-builder-preview-rail"><div className="profile-preview-rail-heading"><span>LIVE PREVIEW</span><b>As people will see you</b></div><ProfilePreview profile={profile} photo={photoSrc} banner={bannerSrc} accent={profile.profileAccentColor ?? accent} tags={tags} visibility={visibility} gallery={gallery.data?.map(item=>item.url)??[]}/><p><Eye size={14}/> Only the fields you choose to share are shown to other people.</p></aside>
+      <aside className="profile-builder-preview-rail"><div className="profile-preview-rail-heading"><span>LIVE PREVIEW</span><b>As people will see you</b></div><ProfilePreview profile={profile} photo={previewPhoto} banner={previewBanner} accent={profile.profileAccentColor ?? accent} tags={tags} visibility={visibility} gallery={gallery.data?.map(item=>item.url)??[]}/><p><Eye size={14}/> Only the fields you choose to share are shown to other people.</p></aside>
     </div>
   </div>;
 }
