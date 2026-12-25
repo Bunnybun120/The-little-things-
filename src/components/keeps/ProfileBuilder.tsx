@@ -8,7 +8,7 @@ type Props = {
   avatarPreview?: string; bannerPreview?: string;
   onUploadAvatar: (file: File) => void; onUploadBanner: (file: File) => void;
   avatarUploading?: boolean; bannerUploading?: boolean;
-  onSave: () => void; saving?: boolean; saveError?: string; notice?: string;
+  onSave: () => void; saving?: boolean; saveError?: string | undefined; notice?: string | undefined;
   galleryPreviews?: string[]; onUploadGallery?: (files: File[]) => void;
 };
 const privacyFields = ["preferredName","birthday","importantDate","age","location","hobbies","favorites","personalityStyle","lifestyle","values","music","filmsBooks","funFacts","thingsToKnow","bodyType","height","appearance","style","loveLanguage","conflictStyle","affection","idealRelationship","greenFlags","dealbreakers","boundaries","relationshipHistory","religion","conversion","abortion","lgbtq","children","marriage","politicalValues","photoPreferences","socialLinks"];
