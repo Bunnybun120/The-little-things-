@@ -164,8 +164,14 @@ export function Shell({ children }: { children: ReactNode }) {
     ]};
     if (pathname.startsWith("/desk")) return { title:"REPLY DESK", links:[
       {to:"/desk",label:"Overview",icon:LayoutGrid,search:{tab:"overview"}},
-      {to:"/desk",label:"Romantic replies",icon:Heart,search:{tab:"romantic"}},
-      {to:"/desk",label:"Friendship replies",icon:Users,search:{tab:"friendship"}},
+      {to:"/desk",label:"Questions & replies",icon:Mail,search:{tab:"questions"}},
+      {to:"/desk",label:"Chapters",icon:BookHeart,search:{tab:"chapters"}},
+      {to:"/desk",label:"Little interruptions",icon:Sparkles,search:{tab:"interstitials"}},
+      {to:"/desk",label:"Words & settings",icon:Search,search:{tab:"settings"}},
+      {to:"/desk",label:"Respondents",icon:Users,search:{tab:"respondents"}},
+      {to:"/desk",label:"Recovered archive",icon:LayoutGrid,search:{tab:"archive"}},
+      {to:"/desk",label:"Bonus Game",icon:Gamepad2,search:{tab:"bonus-game"}},
+      {to:"/desk",label:"Backups & safety",icon:LayoutGrid,search:{tab:"backups"}},
     ]};
     if (pathname.startsWith("/messages"))
       return {title:"PRIVATE INBOX",links:[
