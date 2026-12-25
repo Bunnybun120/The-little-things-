@@ -14,7 +14,7 @@ const sections: { id: Section; label: string; detail: string }[] = [
   { id: "preview", label: "Preview", detail: "See your profile as others will" },
 ];
 const defaults: ProfileData = { privateFields: ["birthday", "age", "appearance", "bodyType", "height", "style", "lifestyle", "values", "relationshipHistory", "religion", "conversion", "abortion", "lgbtq", "children", "marriage", "politicalValues"] };
-const privateKeys = ["displayName", "bio", "pronouns", "location", "birthday", "preferredName", "age", "interests", "hobbies", "favorites", "music", "filmsBooks", "personalityStyle", "lifestyle", "values", "photoPath", "bannerPath", "galleryPaths"];
+const privateKeys = ["displayName", "bio", "pronouns", "location", "birthday", "preferredName", "age", "interests", "hobbies", "favorites", "music", "filmsBooks", "personalityStyle", "lifestyle", "values", "photoPath", "bannerPath", "galleryPaths", "importantDates"];
 const themeOptions = [
   { id: "rosewater", label: "Rosewater", color: "#f7e8ed", accent: "#a85e7a" },
   { id: "lavender", label: "Lavender", color: "#eeeafa", accent: "#8066aa" },
@@ -75,6 +75,32 @@ export function ProfileBuilder({ userId }: Props) {
   });
   useEffect(() => { return () => { if (photoPreview.startsWith("blob:")) URL.revokeObjectURL(photoPreview); }; }, [photoPreview]);
   useEffect(() => { return () => { if (bannerPreview.startsWith("blob:")) URL.revokeObjectURL(bannerPreview); }; }, [bannerPreview]);
+  const gallery = useQuery({
+    queryKey: ["profile-builder-gallery", profile.galleryPaths],
+    enabled: Boolean(profile.galleryPaths?.length),
+    queryFn: async () => Promise.all((profile.galleryPaths as string[]).map(async path => {
+      const { data, error } = await supabase.storage.from("little-things-profile-media").createSignedUrl(path, 3600);
+      if (error) throw error;
+      return { path, url: data.signedUrl };
+    })),
+  });
+  const uploadGallery = async (files: File[]) => {
+    setUploading("banner"); setErrorText(""); setNotice("");
+    try {
+      const paths: string[] = [];
+      for (const file of files) {
+        if (!safeImage(file)) throw new Error("Choose JPG, PNG or WebP images under 10 MB each.");
+        const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
+        const path = userId + "/gallery-" + crypto.randomUUID() + "." + ext;
+        const { error } = await supabase.storage.from("little-things-profile-media").upload(path, file, { contentType: file.type, upsert: false });
+        if (error) throw error;
+        paths.push(path);
+      }
+      update({ galleryPaths: [...(profile.galleryPaths ?? []), ...paths] });
+      setNotice("Your gallery pictures are uploaded. Save your profile to keep them. ♡");
+    } catch (cause) { setErrorText(cause instanceof Error ? cause.message : "The gallery upload failed."); }
+    finally { setUploading(null); }
+  };
   const update = (patch: Partial<ProfileData>) => setProfile(current => ({ ...current, ...patch }));
   const upload = async (kind: "photo" | "banner", file?: File) => {
     if (!file) return;
@@ -150,7 +176,11 @@ export function ProfileBuilder({ userId }: Props) {
           {field("values", "What matters to me", "The values you try to live by…", 3)}
           {field("funFacts", "Little fun facts", "Unexpected facts, tiny obsessions, fun details…", 3)}
           {field("thingsToKnow", "Anything else?", "Anything else you would like people to know…", 4)}
-        </div><div className="profile-builder-two-col">{field("music", "Music I love", "Artists, genres, favourite songs…")}{field("filmsBooks", "Films & books", "Stories you return to…")}</div></div>}
+          {field("preferredName", "Preferred name", "What do you like being called?")}
+          {field("importantDates", "Important dates", "Dates you choose to share…")}
+          <label className="profile-builder-field"><span>Birthday <i>optional</i></span><input type="date" value={profile.birthday ?? ""} onChange={event=>update({birthday:event.target.value})}/></label>
+          <label className="profile-builder-field"><span>Age <i>optional</i></span><input value={profile.age ?? ""} onChange={event=>update({age:event.target.value})} placeholder="Only if you want to share"/></label>
+        </div><div className="profile-builder-two-col">{field("music", "Music I love", "Artists, genres, favourite songs…")}{field("filmsBooks", "Films & books", "Stories you return to…")}</div><section className="profile-gallery-editor"><div><h4>Your little gallery</h4><p>Pictures you choose to share on your profile.</p></div><label className="profile-gallery-upload"><ImagePlus size={15}/> Add pictures<input type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={event=>{const files=Array.from(event.target.files??[]);if(files.length)void uploadGallery(files);}}/></label><div className="profile-gallery-grid">{(gallery.data??[]).map(item=><figure key={item.path}><img src={item.url} alt="Profile gallery image"/><button type="button" onClick={()=>update({galleryPaths:(profile.galleryPaths??[]).filter((path:string)=>path!==item.path)})} aria-label="Remove gallery image"><Trash2 size={14}/></button></figure>)}</div></section></div>}
         {section === "appearance" && <div className="profile-builder-panel"><div className="profile-builder-section-title"><span>03 · APPEARANCE</span><h3>Your profile's atmosphere</h3><p>Choose a look and see the preview update as you go.</p></div><h4 className="profile-builder-subtitle">Profile colour</h4><div className="profile-theme-choices">{themeOptions.map(item=><button key={item.id} type="button" className={profile.profileTheme === item.id ? "selected" : ""} onClick={()=>update({profileTheme:item.id,profileAccentColor:item.accent})}><span style={{background:item.color,borderColor:item.accent}}/><b>{item.label}</b><small>Choose this palette</small></button>)}</div><h4 className="profile-builder-subtitle">Profile layout</h4><div className="profile-layout-choices">{layouts.map(item=><button key={item.id} type="button" className={profile.profileLayout === item.id ? "selected" : ""} onClick={()=>update({profileLayout:item.id})}><span>{item.preview}</span><b>{item.label}</b><small>{item.note}</small></button>)}</div><label className="profile-builder-field"><span>Accent colour</span><input type="color" value={profile.profileAccentColor ?? accent} onChange={event=>update({profileAccentColor:event.target.value})}/></label></div>}
         {section === "privacy" && <div className="profile-builder-panel"><div className="profile-builder-section-title"><span>04 · PRIVACY</span><h3>Your details, your decision</h3><p>Private is the default. Nothing here makes quiz answers or shared keepsakes public.</p></div><div className="profile-privacy-summary"><b>Profile visibility</b><p>{visibility==="public"?"Anyone can view the fields you mark as visible.":visibility==="connected"?"Only you and your accepted connection can view shared fields.":"Only you can view your profile."}</p></div><div className="profile-privacy-list">{privateKeys.map(key=>privacyToggle(key,key.replace(/([A-Z])/g," $1").replace(/^./,x=>x.toUpperCase())))}</div><label className="profile-privacy-row"><span>Share profile and gallery images</span><input type="checkbox" checked={profile.sharePortrait !== false} onChange={event=>update({sharePortrait:event.target.checked})}/><small>{profile.sharePortrait===false?"Not shared":"Allowed when profile is shared"}</small></label></div>}
         {section === "preview" && <div className="profile-builder-panel"><div className="profile-builder-section-title"><span>05 · PREVIEW</span><h3>Your profile, as it will appear</h3><p>This preview uses the same identity fields and layout as the visitor profile.</p></div><ProfilePreview profile={profile} photo={photoSrc} banner={bannerSrc} accent={profile.profileAccentColor ?? accent} tags={tags} visibility={visibility}/></div>}
