@@ -1,11 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { createFileRoute, Link } from "@tanstack/react-router";
+import type { CSSProperties } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, ExternalLink, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 
-type PublicProfile = { username: string; profile: { username?: string; displayName?: string; bio?: string; introduction?: string; pronouns?: string; location?: string; birthday?: string; photoURL?: string; bannerURL?: string; photoPath?: string; bannerPath?: string; profileTheme?: string; profileLayout?: string; profileAccentColor?: string; galleryPaths?: string[]; interests?: string[] | string; hobbies?: string; favorites?: string; music?: string; filmsBooks?: string; personalityStyle?: string; lifestyle?: string; values?: string; funFacts?: string; highlights?: string[] | string; socialLinks?: Record<string,string> | string } };
+type PublicProfile = { username: string; profile: { username?: string; displayName?: string; bio?: string; introduction?: string; pronouns?: string; location?: string; birthday?: string; importantDates?: string; photoURL?: string; bannerURL?: string; photoPath?: string; bannerPath?: string; profileTheme?: string; profileLayout?: string; profileAccentColor?: string; galleryPaths?: string[]; interests?: string[] | string; hobbies?: string; favorites?: string; music?: string; filmsBooks?: string; personalityStyle?: string; lifestyle?: string; values?: string; funFacts?: string; highlights?: string[] | string; socialLinks?: Record<string,string> | string } };
 function safeHttpsUrl(value?: string) { try { const url = new URL(value ?? ""); return url.protocol === "https:" ? url.href : undefined; } catch { return undefined; } }
 
 export const Route = createFileRoute("/u/$username")({
@@ -52,13 +53,13 @@ function PublicProfilePage() {
   const interests = Array.isArray(p.interests) ? p.interests : typeof p.interests === "string" ? p.interests.split(",").map(x=>x.trim()).filter(Boolean) : [];
   const highlights = Array.isArray(p.highlights) ? p.highlights : typeof p.highlights === "string" ? p.highlights.split("
 ").map(x=>x.trim()).filter(Boolean) : [];
-  const about = [["Hobbies",p.hobbies],["Favourite things",p.favorites],["Music",p.music],["Films & books",p.filmsBooks],["Personality",p.personalityStyle],["Everyday life",p.lifestyle],["What matters to me",p.values],["Little fun facts",p.funFacts]].filter((item): item is [string,string] => Boolean(item[1]));
+  const about = [["Important dates",p.importantDates],["Hobbies",p.hobbies],["Favourite things",p.favorites],["Music",p.music],["Films & books",p.filmsBooks],["Personality",p.personalityStyle],["Everyday life",p.lifestyle],["What matters to me",p.values],["Little fun facts",p.funFacts]].filter((item): item is [string,string] => Boolean(item[1]));
   const links = typeof p.socialLinks === "string" ? p.socialLinks.split("
 ").map(line=>line.trim()).filter(Boolean).map(line=>({label:line,url:line})) : Object.entries(p.socialLinks ?? {}).map(([label,url])=>({label,url}));
   const safeLinks = links.filter(item => /^https:\/\//i.test(item.url));
   return <main className="mx-auto max-w-4xl space-y-5 px-3 py-6 md:px-8">
     <Link to="/people" className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground"><ArrowLeft size={16}/> Discover people</Link>
-    <article className="overflow-hidden rounded-[2rem] border bg-card shadow-sm" style={{"--profile-accent":p.profileAccentColor??"#a85e7a"} as React.CSSProperties}>
+    <article className="overflow-hidden rounded-[2rem] border bg-card shadow-sm" style={{"--profile-accent":p.profileAccentColor??"#a85e7a"} as CSSProperties}>
       <div className="h-40 bg-gradient-to-r from-rose-100 via-violet-100 to-amber-100 md:h-56" style={bannerURL ? { backgroundImage: `linear-gradient(90deg,rgba(20,10,30,.12),rgba(20,10,30,.12)),url("${bannerURL}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}/>
       <div className="px-5 pb-8 md:px-9">
         <div className="-mt-14 flex h-28 w-28 items-center justify-center overflow-hidden rounded-full border-4 border-card bg-rose-100 text-4xl text-rose-800 md:h-32 md:w-32">{photoURL ? <img src={photoURL} alt="" className="h-full w-full object-cover"/> : (p.displayName ?? p.username ?? username).slice(0,1).toUpperCase()}</div>
