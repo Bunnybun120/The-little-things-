@@ -2,7 +2,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useDeferredValue, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Search, Users, ArrowUpRight } from "lucide-react";
+import { Search, Users, ArrowUpRight, X, RefreshCw } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 type PublicPerson = { username: string; profile: { username?: string; displayName?: string; bio?: string; pronouns?: string; photoURL?: string; profileTheme?: string; bannerURL?: string; interests?: string[] | string } };
@@ -34,10 +34,10 @@ function PeopleDirectory() {
       <div className="flex items-center gap-2 text-sm font-semibold text-rose-800"><Users size={17}/> A little corner of the community</div>
       <h1 className="mt-3 font-serif text-4xl text-rose-950 md:text-5xl">Find your people ♡</h1>
       <p className="mt-3 max-w-2xl leading-7 text-slate-700">Browse profiles belonging to people who have chosen to be discoverable. Only information they have deliberately made public appears here.</p>
-      <label className="mt-6 flex max-w-2xl items-center gap-3 rounded-2xl border border-rose-200 bg-white/90 px-4"><Search size={19} className="shrink-0 text-rose-700"/><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search usernames, names or bios…" className="min-h-14 w-full bg-transparent text-base text-slate-900 outline-none"/></label>
+      <label className="mt-6 flex max-w-2xl items-center gap-3 rounded-2xl border border-rose-200 bg-white/90 px-4"><Search size={19} className="shrink-0 text-rose-700"/><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search usernames, names or bios…" aria-label="Search public profiles" className="min-h-14 w-full min-w-0 bg-transparent text-base text-slate-900 outline-none"/>{query && <button type="button" onClick={() => setQuery("")} aria-label="Clear profile search" className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-slate-600 hover:bg-rose-100"><X size={17}/></button>}</label>
     </header>
     {people.isLoading ? <div className="rounded-2xl border bg-card p-8 text-center text-muted-foreground">Finding the public profiles…</div>
-      : people.error ? <div role="alert" className="rounded-2xl border border-destructive/30 bg-card p-6 text-sm text-destructive">The public directory couldn't load. Please try again in a moment.</div>
+      : people.error ? <div role="alert" className="rounded-2xl border border-destructive/30 bg-card p-6 text-center"><p className="text-sm text-destructive">The public directory couldn't load. Please try again in a moment.</p><button type="button" onClick={() => void people.refetch()} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold hover:bg-muted"><RefreshCw size={15}/> Try again</button></div>
       : people.data?.length ? <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {people.data.map(person => {
           const p = person.profile ?? {};
@@ -45,7 +45,7 @@ function PeopleDirectory() {
           return <article key={person.username} className="overflow-hidden rounded-[1.6rem] border bg-card shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
             <div className="h-24 bg-gradient-to-r from-rose-100 via-violet-100 to-amber-100" style={p.bannerURL ? { backgroundImage: `linear-gradient(90deg,rgba(20,10,30,.08),rgba(20,10,30,.08)),url("${p.bannerURL}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}/>
             <div className="px-5 pb-5">
-              <div className="-mt-10 flex items-end justify-between"><div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border-4 border-card bg-rose-100 text-2xl text-rose-800">{p.photoURL ? <img src={p.photoURL} alt="" className="h-full w-full object-cover"/> : (p.displayName ?? person.username).slice(0,1).toUpperCase()}</div><span className="mb-1 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">Public profile</span></div>
+              <div className="-mt-10 flex items-end justify-between"><div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border-4 border-card bg-rose-100 text-2xl text-rose-800">{p.photoURL ? <img src={p.photoURL} alt={`${p.displayName || person.username} profile`} className="h-full w-full object-cover"/> : (p.displayName ?? person.username).slice(0,1).toUpperCase()}</div><span className="mb-1 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">Public profile</span></div>
               <h2 className="mt-3 text-xl font-semibold">{p.displayName || person.username}</h2>
               <p className="text-sm text-muted-foreground">@{person.username}{p.pronouns ? " · "+p.pronouns : ""}</p>
               {p.bio && <p className="mt-3 line-clamp-3 text-sm leading-6">{p.bio}</p>}
