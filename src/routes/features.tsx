@@ -6,7 +6,7 @@ import { useAuth } from "@/lib/auth";
 import { Conversation } from "@/components/app/Conversation";
 import { DEFAULT_ONBOARDING_CONTENT, onboardingContentQuery } from "@/lib/onboarding";
 
-type Feature = { name: string; group: string; description: string; label: string; tab: string; hub?: string; publicTo?: "/romantic" | "/friendship" | "/jar" | "/bonus-game" | "/messages" };
+type Feature = { name: string; group: string; description: string; label: string; tab: string; hub?: string; publicTo?: "/romantic" | "/friendship" | "/jar" | "/bonus-game" | "/messages" | "/people" };
 
 const features: Feature[] = [
   { name: "Your profile", group: "My profile", description: "Add your name, photo, favourites, personality, preferences and the little details that make you you.", label: "Open profile", tab: "our-world", hub: "profile" },
