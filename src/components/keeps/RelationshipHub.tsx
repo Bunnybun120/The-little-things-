@@ -38,7 +38,7 @@ const personalityQuestions = [
 ] as const;
 
 export function RelationshipHub({userId,initialTab}:{userId:string;initialTab?:string | undefined}) {
- const qc=useQueryClient(); const [tab,setTab]=useState(initialTab||"profile"); const profileBootstrapped=useRef(false); const [jarPick,setJarPick]=useState<string|null>(null); const [profile,setProfile]=useState<Profile>({}); const [visibility,setVisibility]=useState("private"); const [notice,setNotice]=useState("");
+ const qc=useQueryClient(); const [tab,setTab]=useState(initialTab||"profile"); const [jarPick,setJarPick]=useState<string|null>(null); const [profile,setProfile]=useState<Profile>({}); const [visibility,setVisibility]=useState("private"); const [notice,setNotice]=useState("");
  const [eventTitle,setEventTitle]=useState(""); const [eventDate,setEventDate]=useState(""); const [eventType,setEventType]=useState("moment"); const [eventNote,setEventNote]=useState("");
  const [dailyAnswer,setDailyAnswer]=useState(""); const [dailyShared,setDailyShared]=useState(false);
  const [scrapTitle,setScrapTitle]=useState(""); const [scrapBody,setScrapBody]=useState("");
