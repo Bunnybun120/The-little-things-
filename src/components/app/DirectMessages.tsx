@@ -140,7 +140,7 @@ export function DirectMessages({ userId }: { userId: string }) {
     </header>
     <section aria-label="Private conversation" className="flex min-h-[58vh] flex-col overflow-hidden rounded-3xl border bg-card shadow-sm">
       <div className="flex items-center justify-between gap-3 border-b px-4 py-3 md:px-5">
-        <div><b className="text-sm">Your connected person</b><p className="text-xs text-muted-foreground">Private conversation · end-to-end account access controls</p></div>
+        <div><b className="text-sm">Your connected person</b><p className="text-xs text-muted-foreground">Private conversation · connected accounts only</p></div>
         <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">Connected</span>
       </div>
       <div className="flex-1 space-y-3 overflow-y-auto p-3 md:p-5" aria-live="polite">
