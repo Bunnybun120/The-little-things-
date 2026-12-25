@@ -238,6 +238,15 @@ export function ArchiveImport() {
       const usedQuestionIds = new Set<string>();
       let unmatchedQuestions = 0;
       let completedMatches = 0;
+      const unmatchedKeys = new Set<string>();
+      const addUnmatched = (entry: ReviewEntry) => {
+        const canonical = (value: string) => normalize(value).replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
+        const key = `${entry.app}:${canonical(entry.question)}:${canonical(entry.answer)}`;
+        if (unmatchedKeys.has(key)) return;
+        unmatchedKeys.add(key);
+        unmatchedQuestions += 1;
+        unmatchedEntries.push(entry);
+      };
       for (const item of recoveredReplies) {
         const app = expectedApp(item.number);
         const key = `${app}:${normalize(item.text)}`;
@@ -255,8 +264,7 @@ export function ArchiveImport() {
             completedMatches += 1;
             continue;
           }
-          unmatchedQuestions += 1;
-          unmatchedEntries.push({
+          addUnmatched({
             number: item.number,
             app,
             question: item.text,
@@ -280,8 +288,7 @@ export function ArchiveImport() {
         }
 
         if (!question || !item.answer.trim()) {
-          unmatchedQuestions += 1;
-          unmatchedEntries.push({
+          addUnmatched({
             number: item.number,
             app,
             question: item.text,
