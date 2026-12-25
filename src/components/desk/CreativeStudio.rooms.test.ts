@@ -40,7 +40,7 @@ describe("Creative Studio responsive workspace structure", () => {
     const index = styles.lastIndexOf(selector);
     expect(index).toBeGreaterThan(-1);
     const rule = styles.slice(index, styles.indexOf("}", index));
-    expect(rule.replace(/\\s+/g, "")).toContain("width:100%");
+    expect(rule).toContain("width: 100%");
     expect(rule).not.toContain("!important");
     expect(workbenchSource).toContain('mobile: { width: 390');
     expect(workbenchSource).toContain("maxWidth:currentResponsive.width");
