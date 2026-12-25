@@ -254,6 +254,7 @@ export type Database = {
       question_jar_memories: {
         Row: {
           answers: NonNullable<Json>
+          custom_questions: NonNullable<Json>
           favorites: NonNullable<Json>
           remaining: NonNullable<Json>
           updated_at: string
@@ -262,6 +263,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           answers?: NonNullable<Json>
+          custom_questions?: NonNullable<Json>
           favorites?: NonNullable<Json>
           remaining?: NonNullable<Json>
           updated_at?: string
@@ -269,6 +271,7 @@ export type Database = {
         }
         Update: {
           answers?: NonNullable<Json>
+          custom_questions?: NonNullable<Json>
           favorites?: NonNullable<Json>
           remaining?: NonNullable<Json>
           updated_at?: string

@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { z } from "zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { Check, Copy, Gift, Heart, LockKeyhole, MapPin, Plus, Sparkles, Unlock } from "lucide-react";
@@ -57,6 +58,7 @@ function dateLabel(value: string) {
 }
 
 export const Route = createFileRoute("/keeps")({
+  validateSearch: z.object({ tab: z.string().optional(), hub: z.string().optional() }),
   head: () => ({ meta: [
     { title: "The Little Things · The Little Things Between Us" },
     { name: "description", content: "A private place for little details, letters, memories, and things worth keeping." },
@@ -67,13 +69,19 @@ export const Route = createFileRoute("/keeps")({
 
 function Keeps() {
   const { userId, ready } = useAuth();
+  const { tab: requestedTab, hub: requestedHub } = Route.useSearch();
   const qc = useQueryClient();
-  const [tab, setTab] = useState<Tab>("vault");
+  const [tab, setTab] = useState<Tab>((requestedTab as Tab) || "our-world");
   const [space, setSpace] = useState<Space>(emptySpace);
   const [dirty, setDirty] = useState(false);
   const [notice, setNotice] = useState("");
   const [secretTaps, setSecretTaps] = useState(0);
   const [showEnding, setShowEnding] = useState(false);
+
+  useEffect(() => {
+    if (requestedTab && tabs.some(([id]) => id === requestedTab)) setTab(requestedTab as Tab);
+    else if (!requestedTab) setTab("our-world");
+  }, [requestedTab]);
 
   const spaceQuery = useQuery({
     queryKey: ["little-things-space", userId],
@@ -176,9 +184,9 @@ function Keeps() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [discoveries.map((d) => d.unlocked).join("|")]);
 
-  if (!ready || spaceQuery.isLoading) return <div className="paper mx-auto max-w-3xl p-8 text-center"><p className="font-hand text-xl text-mauve">Unlocking your little keepsake box…</p></div>;
+  if (!ready || (spaceQuery.isLoading && tab !== "our-world")) return <div className="paper mx-auto max-w-3xl p-8 text-center"><p className="font-hand text-xl text-mauve">Unlocking your little keepsake box…</p></div>;
   if (!userId) return <div className="paper mx-auto max-w-xl p-8 text-center"><LockKeyhole className="mx-auto" size={30}/><h1 className="mt-3 text-3xl">A private little place</h1><p className="mt-3 text-muted-foreground">Sign in to keep letters, details, and memories safely attached to your account.</p><Link to="/login" className="mt-5 inline-flex rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground">Sign in to open it ♡</Link></div>;
-  if (spaceQuery.error) return <p role="alert" className="text-destructive">Your keepsake box couldn't be opened: {spaceQuery.error.message}</p>;
+  if (spaceQuery.error && tab !== "our-world") return <p role="alert" className="text-destructive">Your keepsake box couldn't be opened: {spaceQuery.error.message}</p>;
 
   return <div className="mx-auto max-w-5xl">
     <div className="mb-6 rounded-[2rem] border border-rose-200/50 bg-gradient-to-br from-rose-50/90 via-background to-amber-50/80 p-6 shadow-sm md:p-9">
@@ -190,7 +198,7 @@ function Keeps() {
       <div className="mt-5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><span className="rounded-full bg-white/70 px-3 py-1.5">♡ {space.vault.length} keeps</span><span className="rounded-full bg-white/70 px-3 py-1.5">✉ {space.letters.length} letters</span><span className="rounded-full bg-white/70 px-3 py-1.5">✧ {space.timeline.length} memories</span><span className="rounded-full bg-white/70 px-3 py-1.5">☼ {space.discoveries.length} discoveries</span></div>
     </div>
 
-    <div className="mb-5 flex flex-wrap gap-2" role="tablist" aria-label="Little Things rooms">
+    <div className="keeps-room-tabs mb-5 flex flex-wrap gap-2" role="tablist" aria-label="Little Things rooms">
       {tabs.map(([id,label]) => <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={`rounded-full border px-4 py-2 text-sm transition ${tab === id ? "border-primary bg-primary text-primary-foreground shadow-sm" : "border-border bg-card/70 text-muted-foreground hover:border-primary"}`}>{label}</button>)}
     </div>
 
@@ -203,7 +211,7 @@ function Keeps() {
       {tab === "challenge" && <Challenges space={space} update={update} userId={userId}/>}
       {tab === "constellation" && <ConstellationRoom space={space} update={update}/>}
       {tab === "together" && <SharedKeepsakes userId={userId}/>}
-      {tab === "our-world" && <RelationshipHub userId={userId}/>}
+      {tab === "our-world" && <RelationshipHub userId={userId} initialTab={requestedHub}/>}
       {tab === "secret-notes" && <SharedSecretsRoom userId={userId}/>}
       {tab === "discoveries" && <section><div className="eyebrow">A little treasure hunt</div><h2 className="mt-2 text-3xl">Little discoveries</h2><p className="mt-2 text-muted-foreground">Some notes appear as you explore. Tap the tiny heart at the top of this page five times to find one more.</p><div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{discoveries.map((item) => <article key={item.id} className="rounded-2xl border bg-background/70 p-4"><div className="flex items-center gap-2 text-sm font-semibold">{item.unlocked ? <Unlock size={15}/> : <LockKeyhole size={15}/>} {item.unlocked ? item.title : "Something is tucked away…"}</div><p className="mt-2 text-xs text-muted-foreground">{item.unlocked ? item.description : "Keep exploring and this little secret may find you."}</p>{item.unlocked && <p className="mt-3 font-hand text-sm text-berry">{item.secret}</p>}</article>)}</div><p className="mt-4 text-xs text-muted-foreground">{discoveries.filter(d=>d.unlocked).length} of {discoveries.length} discoveries found. Unlocks are saved automatically.</p></section>}
       {tab === "ending" && <section><div className="eyebrow">A little letter, made from your own words</div><h2 className="mt-2 text-3xl">Your Little Ending</h2><p className="mt-2 text-muted-foreground">A changing keepsake made from the details and memories you've chosen to save, plus your own answered questions. Nothing is invented about another person.</p><div className="mt-5 whitespace-pre-wrap rounded-2xl border border-rose-200/60 bg-rose-50/50 p-5 font-serif text-lg leading-relaxed">{ending}</div><div className="mt-4 flex flex-wrap gap-2"><button onClick={() => { void navigator.clipboard.writeText(ending); setShowEnding(true); }} className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 font-bold text-primary-foreground"><Copy size={16}/> Copy my little letter</button><button onClick={() => setShowEnding((v) => !v)} className="rounded-xl border px-4 py-2 text-sm">{showEnding ? "Hide" : "Show"} what shaped it</button></div>{showEnding && <p className="mt-3 text-sm text-muted-foreground">Built from {space.vault.length} saved details, {space.timeline.length} memories, and {answers.length} answered questions.</p>}</section>}

@@ -22,7 +22,7 @@ export const Route = createFileRoute("/login")({
 });
 
 function Login() {
-  const { next, recovery = false } = Route.useSearch();
+  const { recovery = false } = Route.useSearch();
   const { userId, ready: authReady, error: authError } = useAuth();
   const navigate = useNavigate();
   const [mode, setMode] = useState<"in" | "up" | "recover">("in");
@@ -34,10 +34,11 @@ function Login() {
 
   useEffect(() => {
     if (!userId || recovery) return;
-    if (next === "romantic") navigate({ to: "/romantic", search: { ch: 0, q: 0 } });
-    else if (next === "friendship") navigate({ to: "/friendship", search: { ch: 0, q: 0 } });
-    else navigate({ to: "/" });
-  }, [userId, recovery, next, navigate]);
+    // Every new or returning account lands in its own profile first.
+    // The profile is private by default and the rest of the app is available
+    // from the integrated tabs once this first step is complete.
+    navigate({ to: "/keeps", search: { tab: "our-world", hub: "profile" } });
+  }, [userId, recovery, navigate]);
 
   if (recovery && !authReady) {
     return <AuthFrame><p className="font-hand text-mauve">Checking the password-reset link…</p></AuthFrame>;
@@ -86,7 +87,7 @@ function Login() {
 
       const result = mode === "in"
         ? await supabase.auth.signInWithPassword({ email, password })
-        : await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin } });
+        : await supabase.auth.signUp({ email, password, options: { emailRedirectTo: `${window.location.origin}/login` } });
       if (result.error) throw result.error;
       if (mode === "up" && !result.data.session) setCheckEmail(true);
     } catch (cause) {
@@ -129,7 +130,7 @@ function Login() {
       {!recovery && (
         <details className="auth-details">
           <summary className="cursor-pointer font-hand text-sm">What's stored, and who can see it?</summary>
-          <p className="mt-2">Your email, and the answers, follow-ups and skip choices you send. Each respondent can only see their own answers. The owner of this site can read everyone's answers in a private desk and can delete a respondent's record on request. Nothing is shared publicly.</p>
+          <p className="mt-2">Your email, and the answers, follow-ups and skip choices you send. Each respondent can only see their own answers. The owner of this site can read everyone's answers in a private desk and can delete a respondent's record on request. Your profile stays private unless you choose public visibility. Private answers, personal keepsakes and connected-only details are never listed in the public directory.</p>
         </details>
       )}
     </AuthFrame>

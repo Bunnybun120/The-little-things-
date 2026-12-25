@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, BookOpen, ChevronRight, CircleHelp, Eye, Flower2, LayoutDashboard, Mail, Monitor, Palette, PanelsTopLeft, Save, Smartphone, Sparkles, Type, WandSparkles, History, Copy, RotateCcw } from "lucide-react";
+import { ArrowLeft, BookOpen, ChevronRight, CircleHelp, Eye, Flower2, LayoutDashboard, Mail, Monitor, Palette, PanelsTopLeft, Save, Smartphone, Sparkles, Type, WandSparkles, History, Search, AudioLines } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { ownerBankQuery, btn, input, APP_LABEL } from "./shared";
 import { repliesQuery, type StudioDesign } from "@/lib/bank";
@@ -19,6 +19,11 @@ import { useUnsavedChangesWarning } from "@/components/app/save-state";
 import { stableJson } from "@/lib/stable-json";
 import { ThemeAtelier, ThemeWardrobe } from "./ThemeRooms";
 import { ReplyBubbleEditor } from "./ReplyBubbleEditor";
+import { RelationshipHub } from "@/components/keeps/RelationshipHub";
+import { SharedKeepsakes } from "@/components/keeps/SharedKeepsakes";
+import { SecretsAccessRoom } from "./SecretsAccessRoom";
+import { AccessibilityInspector } from "./AccessibilityInspector";
+import { OnboardingEditor } from "./OnboardingEditor";
 
 const DEFAULT_DESIGN: StudioDesign = {
   palette: { paper: "#fff8ef", ink: "#573e48", rose: "#c98d9f", berry: "#874d68", gold: "#c6a46a" },
@@ -49,10 +54,24 @@ const ROOMS = [
   { id: "media", label: "Media & keepsakes", note: "Uploaded papers & artwork", icon: Flower2, group: "DESIGN ROOMS" },
   { id: "responsive", label: "Responsive design", note: "Desktop, tablet & mobile", icon: Smartphone, group: "DESIGN ROOMS" },
   { id: "components", label: "Component library", note: "Reusable visual pieces", icon: PanelsTopLeft, group: "DESIGN ROOMS" },
+  { id: "voice", label: "Voice message studio", note: "Player, waveform & transcript styling", icon: AudioLines, group: "SOCIAL APP" },
+  { id: "profile", label: "Profile & identity studio", note: "Public profile presentation and identity settings", icon: Eye, group: "SOCIAL APP" },
+  { id: "messages", label: "Messages & voice studio", note: "Conversation surfaces, voice notes and reply styling", icon: Mail, group: "SOCIAL APP" },
+  { id: "together", label: "Together space builder", note: "Shared spaces, relationship stages and keepsake access", icon: Flower2, group: "SOCIAL APP" },
+  { id: "play", label: "Play & game lab", note: "Game rounds, prompts and play experiences", icon: Sparkles, group: "SOCIAL APP" },
+  { id: "discover", label: "Discover navigation labels", note: "Update the labels used for public pathways and destinations", icon: Search, group: "SOCIAL APP" },
+  { id: "privacy", label: "Privacy & notification studio", note: "Visibility, access and visitor-facing privacy copy", icon: Eye, group: "SITE CARE" },
+  { id: "onboarding", label: "Onboarding & account flow", note: "Welcome steps, sign-in copy and first-run guidance", icon: BookOpen, group: "SITE CARE" },
+  { id: "letters", label: "Letters & keepsakes editor", note: "Letter copy, interstitials and keepsake presentation", icon: Mail, group: "CONTENT & REPLIES" },
+  { id: "secrets", label: "Secrets & access editor", note: "Private content guidance and reveal language", icon: Eye, group: "CONTENT & REPLIES" },
+  { id: "jar", label: "Question jar editor", note: "Prompt wording, categories and question bank", icon: CircleHelp, group: "CONTENT & REPLIES" },
+  { id: "museum", label: "Memory museum editor", note: "Decorative collections and visual keepsake assets", icon: Flower2, group: "DESIGN ROOMS" },
+  { id: "directory", label: "Studio directory editor", note: "Rename all 35 workrooms while keeping their links stable", icon: PanelsTopLeft, group: "SITE CARE" },
+  { id: "accessibility", label: "Accessibility inspector", note: "Typography, responsive layout and reduced-motion settings", icon: Smartphone, group: "SITE CARE" },
 ] as const;
 
 
-export function CreativeStudio({ room }: { room: string }) {
+export function CreativeStudio({ room, userId }: { room: string; userId: string }) {
   const qc = useQueryClient();
   const bank = useQuery(ownerBankQuery);
   const replies = useQuery(repliesQuery);
@@ -60,6 +79,7 @@ export function CreativeStudio({ room }: { room: string }) {
   const [loaded, setLoaded] = useState(false);
   const [viewport, setViewport] = useState<"desktop" | "tablet" | "mobile">("desktop");
   const [revisionName, setRevisionName] = useState("");
+  const [roomSearch, setRoomSearch] = useState("");
   const [draftStatus, setDraftStatus] = useState<"idle" | "unsaved" | "saving" | "saved" | "error">("idle");
   const [draftSavedAt, setDraftSavedAt] = useState<string | null>(null);
   const [publishedAt, setPublishedAt] = useState<string | null>(null);
@@ -70,6 +90,10 @@ export function CreativeStudio({ room }: { room: string }) {
   designRef.current = design;
   const draftQueue = useRef<Promise<void>>(Promise.resolve());
   const activeRoom = ROOMS.some((r) => r.id === room) ? room : "overview";
+  const normalizedRoomSearch = roomSearch.trim().toLocaleLowerCase();
+  const roomLabels = design.studioRoomLabels ?? {};
+  const labelledRooms = ROOMS.map((item) => ({ ...item, label: roomLabels[item.id]?.trim() || item.label }));
+  const visibleRooms = labelledRooms.filter((item) => !normalizedRoomSearch || [item.label, item.note, item.group, item.id].join(" ").toLocaleLowerCase().includes(normalizedRoomSearch));
   useUnsavedChangesWarning(draftStatus === "unsaved" || draftStatus === "saving" || draftStatus === "error");
 
   const designQuery = useQuery({
@@ -229,7 +253,7 @@ export function CreativeStudio({ room }: { room: string }) {
     return (["romantic", "friendship", "jar"] as const).map((app) => ({ app, chapters: bank.data[app].length, questions: bank.data[app].reduce((n, c) => n + c.questions.filter((q) => !q.archived_at).length, 0) }));
   }, [bank.data]);
 
-  const active = ROOMS.find((r) => r.id === activeRoom) ?? ROOMS[0];
+  const active = labelledRooms.find((r) => r.id === activeRoom) ?? labelledRooms[0]!;
   const patchPalette = (key: keyof StudioDesign["palette"], value: string) => setDesign((d) => ({ ...d, palette: { ...d.palette, [key]: value } }));
 
   if (designQuery.error) {
@@ -245,7 +269,7 @@ export function CreativeStudio({ room }: { room: string }) {
       "--studio-ui-gold": design.palette.gold,
     } as CSSProperties}>
       <header className="studio-topbar">
-        <div className="studio-topbar-title"><Link to="/" aria-label="Back to the site"><ArrowLeft size={17} /></Link><span className="studio-topbar-seal">✧</span><div><span className="studio-kicker">THE PRIVATE BACK ROOM</span><h1>The Creative Studio</h1></div></div>
+        <div className="studio-topbar-title"><Link to="/" aria-label="Go to Home" className="studio-home-link"><ArrowLeft size={17} /><span>Home</span></Link><span className="studio-topbar-seal">✧</span><div><span className="studio-kicker">THE PRIVATE BACK ROOM</span><h1>The Creative Studio</h1></div></div>
         <div className="studio-topbar-actions">
           <div className="studio-save-feedback">
             <SaveFeedback status={draftStatus} lastSavedAt={draftSavedAt} error={saveDraft.error?.message} />
@@ -260,7 +284,7 @@ export function CreativeStudio({ room }: { room: string }) {
         <details className="studio-mobile-rooms">
           <summary><span>Open a studio room</span><b>{active.label}</b></summary>
           <div>
-            {ROOMS.map((item) => {
+            {visibleRooms.map((item) => {
               const Icon = item.icon;
               return <Link key={item.id} to="/studio" search={{ room: item.id }} onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")}><Icon size={16} /><span>{item.label}</span></Link>;
             })}
@@ -268,8 +292,10 @@ export function CreativeStudio({ room }: { room: string }) {
         </details>
         <aside className="studio-rail">
           <div className="studio-rail-intro"><span>✿</span><b>Your rooms</b><small>A place for every little detail</small></div>
-          {(["THE STUDIO", "DESIGN ROOMS", "CONTENT & REPLIES", "SITE CARE"] as const).map((group) => (
-            <div className="studio-room-group" key={group}><div className="studio-room-heading">{group}</div>{ROOMS.filter((r) => r.group === group).map((r) => {
+          <label className="studio-room-search"><Search size={16}/><input value={roomSearch} onChange={(event)=>setRoomSearch(event.target.value)} placeholder="Find an editor…" aria-label="Search Creative Studio editors"/>{roomSearch && <button type="button" onClick={()=>setRoomSearch("")} aria-label="Clear editor search">×</button>}</label>
+          <div className="studio-room-search-count">{visibleRooms.length} of {ROOMS.length} workrooms</div>
+          {(["THE STUDIO", "DESIGN ROOMS", "CONTENT & REPLIES", "SOCIAL APP", "SITE CARE"] as const).filter((group) => visibleRooms.some((r) => r.group === group)).map((group) => (
+            <div className="studio-room-group" key={group}><div className="studio-room-heading">{group}</div>{visibleRooms.filter((r) => r.group === group).map((r) => {
               const Icon = r.icon;
               return <Link key={r.id} to="/studio" search={{ room: r.id }} className={`studio-room-link ${activeRoom === r.id ? "active" : ""}`}><Icon size={16} /><span><b>{r.label}</b><small>{r.note}</small></span>{activeRoom === r.id && <ChevronRight size={15} />}</Link>;
             })}</div>
@@ -285,7 +311,7 @@ export function CreativeStudio({ room }: { room: string }) {
             <div className="studio-welcome-note"><span className="note-pin">✦</span><div><span className="studio-room-overline">A NOTE FROM THE KEEPER</span><h3>Every little thing belongs somewhere.</h3><p>This is the private workshop for shaping the experience: its pages, atmosphere, words, questions, and all the little flourishes in between. Changes in the design rooms preview immediately; save when you're happy with them.</p></div><span className="welcome-scribble">♡</span></div>
             <div className="studio-stat-grid">{totals?.map((t) => <div className="studio-stat-card" key={t.app}><span>{APP_LABEL[t.app]}</span><b>{t.questions.toLocaleString()}</b><small>questions · {t.chapters} chapters</small></div>) ?? <div className="studio-stat-card">Counting the archive…</div>}<div className="studio-stat-card"><span>Published replies</span><b>{replies.data?.size ?? "—"}</b><small>your words, ready to reveal</small></div></div>
             <div className="studio-section-title"><h3>Choose a room</h3><span>THE WORKTABLE</span></div>
-            <div className="studio-quick-rooms">{ROOMS.filter((r) => ["page", "palette", "reply-bubbles", "themes", "type", "ornaments", "motion", "content", "questions", "archive", "bonus-game", "preview", "media", "responsive", "components", "history"].includes(r.id)).map((r) => { const Icon = r.icon; return <Link key={r.id} to="/studio" search={{ room: r.id }}><Icon size={19} /><b>{r.label}</b><small>{r.note}</small><span>Open room ↗</span></Link>; })}</div>
+            <div className="studio-quick-rooms">{labelledRooms.filter((r) => ["page", "palette", "reply-bubbles", "themes", "type", "ornaments", "motion", "content", "questions", "archive", "bonus-game", "preview", "media", "responsive", "components", "history"].includes(r.id)).map((r) => { const Icon = r.icon; return <Link key={r.id} to="/studio" search={{ room: r.id }}><Icon size={19} /><b>{r.label}</b><small>{r.note}</small><span>Open room ↗</span></Link>; })}</div>
             <div className="studio-import-feature"><div><span className="studio-room-overline">NEED TO BRING YOUR ARCHIVE IN?</span><h3>Import recovered replies</h3><p>Import recovered answers once, then return to review only the unmatched entries. Matching sessions read your saved progress without importing the archive again.</p></div><Link to="/studio" search={{ room: "archive" }}><BookOpen size={17}/> Open the import room <ChevronRight size={16}/></Link></div>
             <div className="studio-caution-note"><b>Preservation promise</b><p>The question archive and respondent records are separate from the design settings. Changing the look of the site does not rewrite the questions or erase anyone's answers.</p></div>
           </div>}
@@ -305,6 +331,55 @@ export function CreativeStudio({ room }: { room: string }) {
           {activeRoom === "history" && <div className="studio-panel-stack"><div className="studio-panel"><h3>The revision library</h3><p>Every successful publish creates its own named, restorable database record. Revisions no longer overwrite one shared JSON array, so simultaneous saves do not silently replace one another.</p><label className="studio-revision-name">Name the next revision<input className={input} value={revisionName} onChange={e=>setRevisionName(e.target.value)} placeholder="e.g. Rosewater homepage polish" /></label><button className={btn} onClick={publishDesign} disabled={save.isPending}>Save a named revision & publish</button></div><div className="studio-panel"><h3>Saved revisions · {revisionsQuery.data?.length ?? 0}</h3>{revisionsQuery.isLoading?<p>Opening the archive…</p>:!revisionsQuery.data?.length?<p>No revisions yet. Publish a design to create the first snapshot. The revision library migration must be applied to your Supabase project.</p>:revisionsQuery.data.map((r)=><div className="studio-revision-row" key={r.id}><div><b>{r.name}</b><small>{new Date(r.createdAt).toLocaleString()}</small></div><button className="studio-quiet-action" onClick={()=>{if(window.confirm(`Restore “${r.name}” into the editor? Your current unsaved work will be replaced.`))setDesign(r.design);}}>Restore to editor</button><button className="studio-quiet-action" onClick={()=>{setDesign(r.design);setRevisionName(`Restored copy of ${r.name}`);}}>Open as copy</button></div>)}</div></div>}
 
 
+          {activeRoom === "profile" && <div className="studio-embedded"><div className="studio-embedded-intro"><h3>Your profile & identity</h3><p>Edit the real profile, public identity, visibility, favourites and personal details stored in your account.</p></div><RelationshipHub userId={userId} initialTab="profile" /></div>}
+          {activeRoom === "messages" && <div className="studio-panel-stack"><div className="studio-embedded-intro"><h3>Conversation appearance</h3><p>Control the shared visual language for reply bubbles and voice-message playback.</p></div><ReplyBubbleEditor design={design} setDesign={setDesign} /><div className="studio-voice-editor"><div className="studio-voice-editor-copy"><h3>Voice note presentation</h3><p>Fine-tune the player in the dedicated Voice Message Studio.</p></div><button className={btn} onClick={() => window.location.assign("/studio?room=voice")}>Open Voice Message Studio</button></div></div>}
+          {activeRoom === "together" && <div className="studio-embedded"><div className="studio-embedded-intro"><h3>Your shared space</h3><p>Manage the real connection, relationship stages, shared keepsakes, letters, reactions and memory garden for your account.</p></div><SharedKeepsakes userId={userId} /></div>}
+          {activeRoom === "play" && <div className="studio-panel-stack"><div className="studio-embedded-intro"><h3>Play & game lab</h3><p>Edit the 322-round Bonus Game and open the real shared games for two.</p></div><BonusGameEditor /><div className="studio-panel"><h3>Games for two</h3><p>Build and play shared rounds with the person connected to your account.</p><RelationshipHub userId={userId} initialTab="games" /></div></div>}
+          {activeRoom === "discover" && <div className="studio-panel-stack"><div className="studio-embedded-intro"><h3>Discover & public directories</h3><p>Open the actual visitor-facing directories and jump to the correct workroom to edit their content. These are live destinations, not sample pages.</p></div><div className="grid gap-3 md:grid-cols-2"><article className="studio-panel"><h3>Feature directory</h3><p>Review the real onboarding guide, feature groups and working destinations visitors can explore.</p><a href="/features" className="mt-3 inline-flex font-semibold text-primary underline">Open live Discover ↗</a><Link to="/studio" search={{room:"onboarding"}} className="mt-2 block text-sm font-semibold underline">Edit welcome guide</Link></article><article className="studio-panel"><h3>People directory</h3><p>Review the opt-in public profile directory and its search experience.</p><a href="/people" className="mt-3 inline-flex font-semibold text-primary underline">Open public profiles ↗</a></article><article className="studio-panel"><h3>Navigation labels</h3><p>Change the labels used across desktop, mobile and contextual navigation.</p><Link to="/studio" search={{room:"navigation"}} className="mt-3 inline-flex font-semibold text-primary underline">Open navigation editor ↗</Link></article></div></div>}
+          {activeRoom === "privacy" && <div className="studio-embedded"><div className="studio-embedded-intro"><h3>Privacy & sharing preferences</h3><p>Manage profile visibility, field-level privacy and connected-person sharing. Notification controls remain available in the same account hub.</p></div><RelationshipHub userId={userId} initialTab="privacy" /></div>}
+          {activeRoom === "onboarding" && <div className="studio-embedded"><div className="studio-embedded-intro"><h3>Welcome & first steps</h3><p>Edit the real visitor guide shown on the Discover page. Each card stays connected to its working destination.</p></div><OnboardingEditor /></div>}
+          {activeRoom === "letters" && <div className="studio-embedded"><div className="studio-embedded-intro"><h3>Letters & shared keepsakes</h3><p>Write, schedule and manage real letters and keepsakes in your connected space.</p></div><SharedKeepsakes userId={userId} /></div>}
+          {activeRoom === "secrets" && <div className="studio-embedded"><div className="studio-embedded-intro"><h3>Secrets & access controls</h3><p>Create private notes and schedule their reveal for the person connected to your account. Supabase policies enforce access.</p></div><SecretsAccessRoom userId={userId} /></div>}
+          {activeRoom === "jar" && <div className="studio-embedded"><div className="studio-embedded-intro"><h3>Question jar prompts</h3><p>Manage the question and reply content that feeds the little question jar.</p></div><QuestionsEditor /></div>}
+          {activeRoom === "museum" && <div className="studio-embedded"><div className="studio-embedded-intro"><h3>Your memory museum</h3><p>Curate the real shared scrapbook, captions, photos, drawings and saved moments for your connected space.</p></div><RelationshipHub userId={userId} initialTab="scrapbook" /></div>}
+          {activeRoom === "directory" && <div className="studio-panel-stack"><div className="studio-embedded-intro"><h3>Directory index</h3><p>Search and rename the destinations shown in the Studio directory.</p></div><div className="studio-panel"><h3>Room destinations</h3><div className="studio-nav-fields">{ROOMS.filter(r=>r.id!=="overview").map(r=><label key={r.id}><span>{r.label}</span><input className={input} value={design.studioRoomLabels?.[r.id] ?? r.label} maxLength={48} onChange={e=>setDesign(current=>({...current,studioRoomLabels:{...current.studioRoomLabels,[r.id]:e.target.value}}))} aria-label={"Display name for "+r.label} /></label>)}</div><div className="flex flex-wrap items-center justify-between gap-3"><p>Change visible names without changing stable room URLs or bookmarks. These labels update the directory, mobile room picker and room headings.</p><button type="button" className="studio-quiet-action" onClick={()=>setDesign(current=>({...current,studioRoomLabels:{}}))}>Restore original room names</button></div></div></div>}
+          {activeRoom === "accessibility" && <AccessibilityInspector design={design} setDesign={setDesign} />}
+          {activeRoom === "voice" && (() => {
+            const voice = design.voiceMessageStyle ?? { bubbleColor: "#f7e9ee", accentColor: "#95647d", playerStyle: "waveform" as const, maxWidth: 560 };
+            const patchVoice = (patch: Partial<typeof voice>) => setDesign((current) => ({ ...current, voiceMessageStyle: { ...voice, ...patch } }));
+            return <div className="studio-voice-editor">
+              <div className="studio-voice-editor-copy">
+                <span className="studio-kicker">SOCIAL APP / VOICE EXPERIENCE</span>
+                <h3>Voice message appearance</h3>
+                <p>These controls style the actual voice messages attached to answers and conversations. Changes save as a Studio draft and take effect when the design is published.</p>
+              </div>
+              <section className="studio-voice-preview-card" style={{ maxWidth: `min(100%, ${voice.maxWidth + 100}px)` }} aria-label="Live voice message appearance preview">
+                <div className="studio-voice-preview-head">
+                  <span className="studio-voice-avatar">♡</span>
+                  <div><b>A little voice note</b><small>Sample conversation · appearance preview</small></div>
+                </div>
+                <div className="studio-voice-preview-player" style={{ background: voice.bubbleColor, color: voice.accentColor }}>
+                  <span aria-hidden="true">▶</span>
+                  {voice.playerStyle === "minimal"
+                    ? <div className="studio-voice-minimal-track"><i /></div>
+                    : <div className={`studio-voice-wave ${voice.playerStyle === "bars" ? "bars" : ""}`} aria-hidden="true">
+                        {Array.from({ length: 34 }, (_, index) => <i key={index} style={{ height: `${8 + ((index * 17 + 11) % 29)}px` }} />)}
+                      </div>}
+                  <span>0:18</span>
+                </div>
+                <p className="studio-voice-transcript">“I just wanted to leave you a little something to listen to whenever you have a quiet moment.”</p>
+                <div className="studio-voice-preview-caption">LIVE APPEARANCE PREVIEW · SAMPLE CONTENT</div>
+              </section>
+              <section className="studio-panel studio-voice-controls" style={{ width: "min(100%, 680px)", marginInline: "auto" }}>
+                <label>Message bubble color<input type="color" value={voice.bubbleColor} onChange={e=>patchVoice({bubbleColor:e.target.value})}/></label>
+                <label>Player accent<input type="color" value={voice.accentColor} onChange={e=>patchVoice({accentColor:e.target.value})}/></label>
+                <label>Player presentation<select value={voice.playerStyle} onChange={e=>patchVoice({playerStyle:e.target.value as typeof voice.playerStyle})}><option value="waveform">Waveform</option><option value="bars">Soft audio bars</option><option value="minimal">Minimal progress line</option></select></label>
+                <label>Maximum player width <output>{voice.maxWidth}px</output><input type="range" min="300" max="720" step="10" value={voice.maxWidth} onChange={e=>patchVoice({maxWidth:Number(e.target.value)})}/></label>
+                
+              </section>
+            </div>;
+          })()}
+
           {activeRoom === "type" && <div className="studio-panel-stack"><div className="studio-panel"><h3>Type pairing</h3><p>Choose the overall voice of the site. The display headings remain expressive; body text stays readable.</p><div className="studio-choice-grid">{([{v:"serif",label:"Romantic editorial",sub:"Serif headings · clean body"},{v:"classic",label:"Old correspondence",sub:"Classic bookish serif"},{v:"handwritten",label:"Personal journal",sub:"Handwritten accents"}] as const).map((o) => <button key={o.v} className={design.font === o.v ? "selected" : ""} onClick={() => setDesign({ ...design, font: o.v })}><b>{o.label}</b><small>{o.sub}</small></button>)}</div><div className="studio-type-controls"><label>Heading font<select value={design.typography?.headingFamily ?? "'DM Serif Display', Georgia, serif"} onChange={e=>setDesign({...design,typography:{headingFamily:e.target.value,bodyFamily:design.typography?.bodyFamily??"'DM Sans', sans-serif",headingScale:design.typography?.headingScale??100,bodyScale:design.typography?.bodyScale??100,letterSpacing:design.typography?.letterSpacing??0,lineHeight:design.typography?.lineHeight??1.65}})}><option value="'DM Serif Display', Georgia, serif">Editorial serif</option><option value="Georgia, serif">Classic book serif</option><option value="'Palatino Linotype', serif">Soft literary serif</option></select></label><label>Body font<select value={design.typography?.bodyFamily ?? "'DM Sans', sans-serif"} onChange={e=>setDesign({...design,typography:{headingFamily:design.typography?.headingFamily??"'DM Serif Display', Georgia, serif",bodyFamily:e.target.value,headingScale:design.typography?.headingScale??100,bodyScale:design.typography?.bodyScale??100,letterSpacing:design.typography?.letterSpacing??0,lineHeight:design.typography?.lineHeight??1.65}})}><option value="'DM Sans', sans-serif">Clean sans-serif</option><option value="Georgia, serif">Book serif</option><option value="'Palatino Linotype', serif">Classic humanist</option></select></label><label>Heading scale <input type="range" min="75" max="140" value={design.typography?.headingScale??100} onChange={e=>setDesign({...design,typography:{headingFamily:design.typography?.headingFamily??"'DM Serif Display', Georgia, serif",bodyFamily:design.typography?.bodyFamily??"'DM Sans', sans-serif",headingScale:+e.target.value,bodyScale:design.typography?.bodyScale??100,letterSpacing:design.typography?.letterSpacing??0,lineHeight:design.typography?.lineHeight??1.65}})}/></label><label>Body scale <input type="range" min="80" max="125" value={design.typography?.bodyScale??100} onChange={e=>setDesign({...design,typography:{headingFamily:design.typography?.headingFamily??"'DM Serif Display', Georgia, serif",bodyFamily:design.typography?.bodyFamily??"'DM Sans', sans-serif",headingScale:design.typography?.headingScale??100,bodyScale:+e.target.value,letterSpacing:design.typography?.letterSpacing??0,lineHeight:design.typography?.lineHeight??1.65}})}/></label><label>Letter spacing <input type="range" min="-1" max="3" step="0.1" value={design.typography?.letterSpacing??0} onChange={e=>setDesign({...design,typography:{headingFamily:design.typography?.headingFamily??"'DM Serif Display', Georgia, serif",bodyFamily:design.typography?.bodyFamily??"'DM Sans', sans-serif",headingScale:design.typography?.headingScale??100,bodyScale:design.typography?.bodyScale??100,letterSpacing:+e.target.value,lineHeight:design.typography?.lineHeight??1.65}})}/></label><label>Line height <input type="range" min="1.2" max="2.2" step="0.05" value={design.typography?.lineHeight??1.65} onChange={e=>setDesign({...design,typography:{headingFamily:design.typography?.headingFamily??"'DM Serif Display', Georgia, serif",bodyFamily:design.typography?.bodyFamily??"'DM Sans', sans-serif",headingScale:design.typography?.headingScale??100,bodyScale:design.typography?.bodyScale??100,letterSpacing:design.typography?.letterSpacing??0,lineHeight:+e.target.value}})}/></label></div></div><div className="studio-type-specimen"><span>A LITTLE TYPE SPECIMEN</span><h3>Some things are better said slowly.</h3><p>There is room for a long answer, a little tangent, a confession, or a story that starts with “you are never going to believe this.”</p><em>— a note from the other side of the page</em></div></div>}
 
           {activeRoom === "content" && <div className="studio-embedded"><div className="studio-embedded-intro"><h3>Words, messages & settings</h3><p>Edit the front porch copy, disclaimer, completion letters, fallback reply, typing pace, theme and Full Nosy Mode settings.</p></div><SettingsEditor /></div>}
@@ -314,7 +389,7 @@ export function CreativeStudio({ room }: { room: string }) {
           {activeRoom === "chapters" && <div className="studio-embedded"><div className="studio-embedded-intro"><h3>Chapters & their order</h3><p>Organize the chapters, edit descriptions and introductory notes, and control visibility.</p></div><ChaptersEditor /></div>}
           {activeRoom === "interstitials" && <div className="studio-embedded"><div className="studio-embedded-intro"><h3>Little interruptions</h3><p>Edit the funny asides and choose when they appear between questions.</p></div><InterstitialsEditor /></div>}
           {activeRoom === "respondents" && <div className="studio-embedded"><div className="studio-embedded-intro"><h3>The guest book</h3><p>Review respondent records and their answers. Export or remove a record when needed.</p></div><Respondents /></div>}
-          {activeRoom === "navigation" && <div className="studio-panel-stack"><div className="studio-panel"><h3>Navigation labels</h3><p>Rename the signposts visitors see. These labels are saved with the site's design settings and update the desktop and mobile navigation.</p><div className="studio-nav-fields">{([{key:"home",label:"Front Porch"},{key:"romantic",label:"Romantic application"},{key:"friendship",label:"Friendship application"},{key:"jar",label:"Question Jar"},{key:"bonus",label:"Bonus Game"},{key:"studio",label:"Private Studio"}] as const).map((f) => <label key={f.key}><span>{f.label}</span><input className={input} value={design.navigation[f.key]} onChange={(e) => setDesign({ ...design, navigation: { ...design.navigation, [f.key]: e.target.value } })} /></label>)}</div></div><div className="studio-panel"><h3>Footer signature</h3><p>A small sign-off at the bottom of each visitor-facing page.</p><input className={input} value={design.footer} onChange={(e) => setDesign({ ...design, footer: e.target.value })} /></div></div>}
+          {activeRoom === "navigation" && <div className="studio-panel-stack"><div className="studio-panel"><h3>Navigation labels</h3><p>Rename the primary navigation and each contextual destination. Leave a field blank to use its standard label; changes apply to desktop, mobile and room directories.</p><div className="studio-nav-fields">{([{key:"home",label:"Home"},{key:"romantic",label:"Conversations"},{key:"inbox",label:"Private inbox"},{key:"together",label:"Together"},{key:"play",label:"Play"},{key:"discover",label:"Discover"},{key:"profile",label:"Profile"},{key:"friendship",label:"Friendship path"},{key:"jar",label:"Question Jar"},{key:"bonus",label:"Bonus Game"},{key:"studio",label:"Creative Studio"}] as const).map((f) => <label key={f.key}><span>{f.label}</span><input className={input} value={design.navigation[f.key] ?? ""} placeholder={f.label} onChange={(e) => setDesign({ ...design, navigation: { ...design.navigation, [f.key]: e.target.value } })} /></label>)}</div></div><div className="studio-panel"><h3>Footer signature</h3><p>A small sign-off at the bottom of each visitor-facing page.</p><input className={input} value={design.footer} onChange={(e) => setDesign({ ...design, footer: e.target.value })} /></div></div>}
 
 
           <div className="studio-room-bottom"><span>✧</span> A little work at a time. Nothing precious should be lost. <span>✧</span></div>

@@ -41,6 +41,34 @@ function persistThemeSnapshot(root: HTMLElement = document.documentElement) {
   }
 }
 
+/** Restore the last published theme before React paints, then refresh from Supabase. */
+function restoreThemeSnapshot(root: HTMLElement = document.documentElement) {
+  try {
+    if (typeof window === "undefined") return;
+    const raw = window.localStorage.getItem(THEME_CACHE_KEY);
+    if (!raw) return;
+    const snapshot = JSON.parse(raw) as { version?: number; theme?: string; styles?: Record<string, unknown>; data?: Record<string, unknown> };
+    if (snapshot.version !== 1) return;
+    const theme = snapshot.theme;
+    if (theme === "rosewater" || !THEMES.some(item => item.slug === theme)) root.removeAttribute("data-theme");
+    else if (theme) root.setAttribute("data-theme", theme);
+    for (const [name, value] of Object.entries(snapshot.styles ?? {})) {
+      if (name.startsWith("--") && typeof value === "string" && value.length <= 12000) root.style.setProperty(name, value);
+    }
+    const allowedData = new Set([
+      "ornaments", "motion", "studioFont", "studioAnimations", "studioHover", "studioReveal",
+      "studioCardShadow", "studioCardBorder", "studioPage", "hideOrnamentsDesktop", "hideOrnamentsTablet", "hideOrnamentsMobile",
+    ]);
+    for (const [name, value] of Object.entries(snapshot.data ?? {})) {
+      if (allowedData.has(name) && typeof value === "string") root.dataset[name] = value;
+    }
+  } catch {
+    // A stale or unavailable cache should never prevent the app from starting.
+  }
+}
+
+if (typeof document !== "undefined") restoreThemeSnapshot();
+
 /** Keep every semantic surface token in step with the active palette. */
 function applyPaletteTokens(
   palette: StudioDesign["palette"],
@@ -191,6 +219,7 @@ export function applyStudioDesign(
       root.style.setProperty(`--site-width-${device}`, `${item.width}px`);
       root.style.setProperty(`--site-padding-${device}`, `${item.padding}px`);
       root.style.setProperty(`--site-type-scale-${device}`, `${item.typeScale / 100}`);
+      root.style.setProperty(`--site-font-size-${device}`, `${item.typeScale}%`);
       root.dataset[`hideOrnaments${device.charAt(0).toUpperCase()}${device.slice(1)}`] = item.hideOrnaments ? "true" : "false";
     }
   }
