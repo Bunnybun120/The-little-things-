@@ -6,7 +6,7 @@ create table if not exists public.little_things_shared_creations (
   creator_id uuid not null references auth.users(id) on delete cascade,
   kind text not null check (kind in ('mixtape','bedroom','story','dictionary','memory_quiz')),
   title text not null check (char_length(trim(title)) between 1 and 120),
-  content jsonb not null default '{}'::jsonb,
+  content jsonb not null default '{}'::jsonb check (jsonb_typeof(content) = 'object' and pg_column_size(content) <= 65536),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
