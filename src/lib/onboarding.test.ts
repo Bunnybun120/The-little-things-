@@ -24,7 +24,7 @@ describe("visitor onboarding content", () => {
   });
 
   it("merges editable account-flow copy with safe defaults", () => {
-    const result = normalizeOnboardingContent({ accountFlow: { storyHeading: "A quieter welcome", signInButton: "Come back in" } });
+    const result = normalizeOnboardingContent({ accountFlow: { storyHeading: "A quieter welcome", signInButton: "Come back in", signUpButton: 42 } });
     expect(result.accountFlow.storyHeading).toBe("A quieter welcome");
     expect(result.accountFlow.signInButton).toBe("Come back in");
     expect(result.accountFlow.signUpButton).toBe(DEFAULT_ONBOARDING_CONTENT.accountFlow.signUpButton);
