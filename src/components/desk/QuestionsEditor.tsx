@@ -20,12 +20,12 @@ function optionsToText(options: unknown): string {
   return options.map((o) => (typeof o === "string" ? o : String((o as { label?: string })?.label ?? ""))).join("\n");
 }
 
-export function QuestionsEditor() {
+export function QuestionsEditor({ initialApp = "romantic" }: { initialApp?: App }) {
   const qc = useQueryClient();
   const bank = useQuery(ownerBankQuery);
   const drafts = useQuery(draftsQuery);
   const replies = useQuery(repliesQuery);
-  const [app, setApp] = useState<App>("romantic");
+  const [app, setApp] = useState<App>(initialApp);
   const [chapterId, setChapterId] = useState<string | null>(null);
   const [questionSearch, setQuestionSearch] = useState("");
   const [showArchived, setShowArchived] = useState(false);
