@@ -10,7 +10,7 @@ export const DEFAULT_ONBOARDING_CONTENT: OnboardingContent = {
   title: "Start with the little things",
   description: "You don't have to explore everything at once. Begin wherever feels comfortable, and let this little world grow at your pace.",
   accountFlow: {
-    eyebrow: "A tiny key for your little file",
+    eyebrow: "THE LITTLE THINGS BETWEEN US",
     storyHeading: "A little room for the things you want to share.",
     storyBody: "Your place is yours. Sign in when you're ready, take your time, and come back whenever you like.",
     signoff: "— with care, always",
