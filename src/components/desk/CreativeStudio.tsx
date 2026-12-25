@@ -86,7 +86,9 @@ export function CreativeStudio({ room }: { room: string }) {
   const draftQueue = useRef<Promise<void>>(Promise.resolve());
   const activeRoom = ROOMS.some((r) => r.id === room) ? room : "overview";
   const normalizedRoomSearch = roomSearch.trim().toLocaleLowerCase();
-  const visibleRooms = ROOMS.filter((item) => !normalizedRoomSearch || [item.label, item.note, item.group, item.id].join(" ").toLocaleLowerCase().includes(normalizedRoomSearch));
+  const roomLabels = design.studioRoomLabels ?? {};
+  const labelledRooms = ROOMS.map((item) => ({ ...item, label: roomLabels[item.id]?.trim() || item.label }));
+  const visibleRooms = labelledRooms.filter((item) => !normalizedRoomSearch || [item.label, item.note, item.group, item.id].join(" ").toLocaleLowerCase().includes(normalizedRoomSearch));
   useUnsavedChangesWarning(draftStatus === "unsaved" || draftStatus === "saving" || draftStatus === "error");
 
   const designQuery = useQuery({
@@ -246,7 +248,7 @@ export function CreativeStudio({ room }: { room: string }) {
     return (["romantic", "friendship", "jar"] as const).map((app) => ({ app, chapters: bank.data[app].length, questions: bank.data[app].reduce((n, c) => n + c.questions.filter((q) => !q.archived_at).length, 0) }));
   }, [bank.data]);
 
-  const active = ROOMS.find((r) => r.id === activeRoom) ?? ROOMS[0];
+  const active = labelledRooms.find((r) => r.id === activeRoom) ?? labelledRooms[0]!;
   const patchPalette = (key: keyof StudioDesign["palette"], value: string) => setDesign((d) => ({ ...d, palette: { ...d.palette, [key]: value } }));
 
   if (designQuery.error) {
@@ -335,7 +337,7 @@ export function CreativeStudio({ room }: { room: string }) {
           {activeRoom === "secrets" && <div className="studio-embedded"><div className="studio-embedded-intro"><h3>Secrets & access guidance</h3><p>Maintain the visitor-facing descriptions for private notes and reveal experiences. Access rules remain enforced by Supabase policies.</p></div><SettingsEditor /></div>}
           {activeRoom === "jar" && <div className="studio-embedded"><div className="studio-embedded-intro"><h3>Question jar prompts</h3><p>Manage the question and reply content that feeds the little question jar.</p></div><QuestionsEditor /></div>}
           {activeRoom === "museum" && <StudioWorkbench initialTab="media" value={design as StudioDesign & StudioExtended} onChange={(v) => setDesign((d) => ({ ...d, ...v }))} onSaveDraft={saveDraftNow} onPublish={publishDesign} onRestore={restorePublished} onLoadDraft={loadDraft} hasDraft={!!draftQuery.data} canSaveDraft={!draftQuery.isLoading && !draftQuery.error} />}
-          {activeRoom === "directory" && <div className="studio-panel-stack"><div className="studio-embedded-intro"><h3>Directory index</h3><p>Search and rename the destinations shown in the Studio directory.</p></div><div className="studio-panel"><h3>Room destinations</h3><div className="studio-nav-fields">{ROOMS.filter(r=>r.id!=="overview").map(r=><label key={r.id}><span>{r.label}</span><input className={input} value={r.label} readOnly aria-label={r.label+" (fixed room title)"} /></label>)}</div><p>Room destinations are kept stable so bookmarks and existing links continue to work.</p></div></div>}
+          {activeRoom === "directory" && <div className="studio-panel-stack"><div className="studio-embedded-intro"><h3>Directory index</h3><p>Search and rename the destinations shown in the Studio directory.</p></div><div className="studio-panel"><h3>Room destinations</h3><div className="studio-nav-fields">{ROOMS.filter(r=>r.id!=="overview").map(r=><label key={r.id}><span>{r.label}</span><input className={input} value={design.studioRoomLabels?.[r.id] ?? r.label} maxLength={48} onChange={e=>setDesign(current=>({...current,studioRoomLabels:{...current.studioRoomLabels,[r.id]:e.target.value}}))} aria-label={"Display name for "+r.label} /></label>)}</div><div className="flex flex-wrap items-center justify-between gap-3"><p>Change visible names without changing stable room URLs or bookmarks. These labels update the directory, mobile room picker and room headings.</p><button type="button" className="studio-quiet-action" onClick={()=>setDesign(current=>({...current,studioRoomLabels:{}}))}>Restore original room names</button></div></div></div>}
           {activeRoom === "accessibility" && <StudioWorkbench initialTab="responsive" value={design as StudioDesign & StudioExtended} onChange={(v) => setDesign((d) => ({ ...d, ...v }))} onSaveDraft={saveDraftNow} onPublish={publishDesign} onRestore={restorePublished} onLoadDraft={loadDraft} hasDraft={!!draftQuery.data} canSaveDraft={!draftQuery.isLoading && !draftQuery.error} />}
           {activeRoom === "voice" && (() => {
             const voice = design.voiceMessageStyle ?? { bubbleColor: "#f7e9ee", accentColor: "#95647d", playerStyle: "waveform" as const, showTranscript: true, maxWidth: 560 };
