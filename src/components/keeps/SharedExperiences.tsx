@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BookOpen, Music2, Plus, Save, Trash2, WandSparkles } from "lucide-react";
+import { BookOpen, Plus, Save, Trash2, WandSparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 export type SharedCreationKind = "mixtape" | "bedroom" | "story" | "dictionary" | "memory_quiz";
