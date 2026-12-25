@@ -1984,3 +1984,6 @@ html,body,#root{width:100%;min-width:320px;max-width:100%;margin:0}body{overflow
 .app-nav-count{display:inline-grid;min-width:19px;height:19px;place-items:center;margin-left:auto;padding:0 5px;border-radius:999px;background:var(--primary);color:var(--primary-foreground);font-size:10px;font-weight:800;line-height:1}
 .app-top-actions a{position:relative}
 .app-top-action-count{position:absolute;top:-6px;right:-7px;display:grid;min-width:16px;height:16px;place-items:center;padding:0 4px;border:2px solid var(--card);border-radius:999px;background:var(--primary);color:var(--primary-foreground);font-size:9px;line-height:1}
+
+.app-bottom-nav a{position:relative}
+.app-bottom-nav .app-nav-count{position:absolute;top:1px;right:18%;margin:0;min-width:16px;height:16px;padding:0 4px;font-size:9px}
