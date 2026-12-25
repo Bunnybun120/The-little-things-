@@ -10,6 +10,7 @@ type Feature = { name: string; group: string; description: string; label: string
 
 const features: Feature[] = [
   { name: "Your profile", group: "My profile", description: "Add your name, photo, favourites, personality, preferences and the little details that make you you.", label: "Open profile", tab: "our-world", hub: "profile" },
+  { name: "Personality & connection quiz", group: "My profile", description: "Choose the personality, affection, conflict, lifestyle, values and boundaries that feel true to you, then compare only what you choose to share.", label: "Take the questionnaire", tab: "our-world", hub: "personality" },
   { name: "Private inbox", group: "Messages", description: "Send private messages to the person connected to your account. Only the two connected accounts can read the conversation.", label: "Open inbox", tab: "", publicTo: "/messages" },
   { name: "Your preferences & boundaries", group: "My profile", description: "Choose what matters to you, what feels comfortable, and what stays private.", label: "Edit preferences", tab: "our-world", hub: "profile" },
   { name: "Privacy & sharing", group: "My profile", description: "Control profile visibility, private fields and what you choose to share with a connected person.", label: "Review privacy", tab: "our-world", hub: "privacy" },
