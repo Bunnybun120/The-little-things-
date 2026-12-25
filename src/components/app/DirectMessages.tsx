@@ -2,7 +2,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ArrowDown, MessageCircle, Search, Send } from "lucide-react";
+import { ArrowDown, MessageCircle, Search, Send, Paperclip, X } from "lucide-react";
+import { VoiceMessageComposer } from "@/components/keeps/VoiceMessageComposer";
 import { supabase } from "@/integrations/supabase/client";
 
 type Connection = { id: string; inviter_id: string; invitee_id: string | null };
@@ -14,6 +15,14 @@ type DirectMessage = {
   body: string;
   created_at: string;
   read_at: string | null;
+  voice_path: string | null;
+  voice_duration_ms: number | null;
+  attachment_path: string | null;
+  attachment_name: string | null;
+  attachment_mime: string | null;
+  attachment_size: number | null;
+  voice_url?: string;
+  attachment_url?: string;
 };
 
 export function DirectMessages({ userId }: { userId: string }) {
@@ -21,6 +30,11 @@ export function DirectMessages({ userId }: { userId: string }) {
   const [draft, setDraft] = useState("");
   const [notice, setNotice] = useState("");
   const [messageSearch, setMessageSearch] = useState("");
+  const [voicePath, setVoicePath] = useState<string | null>(null);
+  const [voiceDurationMs, setVoiceDurationMs] = useState<number | null>(null);
+  const [voiceComposerKey, setVoiceComposerKey] = useState(0);
+  const [attachment, setAttachment] = useState<{ path: string; name: string; mime: string; size: number } | null>(null);
+  const [uploadingAttachment, setUploadingAttachment] = useState(false);
   const bottom = useRef<HTMLDivElement>(null);
   const connection = useQuery({
     queryKey: ["lt-direct-message-connection", userId],
@@ -47,18 +61,23 @@ export function DirectMessages({ userId }: { userId: string }) {
     queryFn: async () => {
       const { data, error } = await (supabase as any)
         .from("little_things_direct_messages")
-        .select("id,connection_id,sender_id,recipient_id,body,created_at,read_at")
+        .select("id,connection_id,sender_id,recipient_id,body,created_at,read_at,voice_path,voice_duration_ms,attachment_path,attachment_name,attachment_mime,attachment_size")
         .eq("connection_id", connection.data!.id)
         .order("created_at", { ascending: false })
         .limit(300);
       if (error) throw error;
-      return ((data ?? []) as DirectMessage[]).reverse();
+      const rows = ((data ?? []) as DirectMessage[]).reverse();
+      return Promise.all(rows.map(async message => {
+        const voice = message.voice_path ? await supabase.storage.from("little-things-voice").createSignedUrl(message.voice_path, 3600) : null;
+        const file = message.attachment_path ? await supabase.storage.from("little-things-shared-media").createSignedUrl(message.attachment_path, 3600) : null;
+        return { ...message, voice_url: voice?.data?.signedUrl, attachment_url: file?.data?.signedUrl };
+      }));
     },
   });
   const ordered = useMemo(() => messages.data ?? [], [messages.data]);
   const visibleMessages = useMemo(() => {
     const term = messageSearch.trim().toLocaleLowerCase();
-    return term ? ordered.filter(message => message.body.toLocaleLowerCase().includes(term)) : ordered;
+    return term ? ordered.filter(message => message.body.toLocaleLowerCase().includes(term) || (message.attachment_name??"").toLocaleLowerCase().includes(term)) : ordered;
   }, [ordered, messageSearch]);
 
   useEffect(() => {
@@ -96,30 +115,65 @@ export function DirectMessages({ userId }: { userId: string }) {
   }, [ordered.length]);
 
   const send = useMutation({
-    mutationFn: async (body: string) => {
+    mutationFn: async (payload: { body: string; voicePath: string | null; voiceDurationMs: number | null; attachment: { path: string; name: string; mime: string; size: number } | null }) => {
       if (!connection.data?.id || !partnerId) throw new Error("Connect your person before sending a message.");
       const { error } = await (supabase as any).from("little_things_direct_messages").insert({
         connection_id: connection.data.id,
         sender_id: userId,
         recipient_id: partnerId,
-        body,
+        body: payload.body,
+        voice_path: payload.voicePath,
+        voice_duration_ms: payload.voiceDurationMs,
+        attachment_path: payload.attachment?.path ?? null,
+        attachment_name: payload.attachment?.name ?? null,
+        attachment_mime: payload.attachment?.mime ?? null,
+        attachment_size: payload.attachment?.size ?? null,
       });
       if (error) throw error;
     },
     onSuccess: () => {
       setDraft("");
+      setVoicePath(null);
+      setVoiceDurationMs(null);
+      setAttachment(null);
+      setVoiceComposerKey(value=>value+1);
       setNotice("Your message has been sent. ♡");
       void queryClient.invalidateQueries({ queryKey: ["lt-direct-messages", connection.data?.id] });
     },
     onError: (error: Error) => setNotice(error.message || "Your message couldn't be sent. Please try again."),
   });
 
+  const uploadAttachment = async (file?: File) => {
+    if (!file || !connection.data?.id) return;
+    const allowed = ["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm","audio/webm","audio/mp4","audio/ogg"];
+    if (!allowed.includes(file.type)) { setNotice("Choose an image, video, or audio file in a supported format."); return; }
+    if (file.size > 50 * 1024 * 1024) { setNotice("Attachments must be 50 MB or smaller."); return; }
+    setUploadingAttachment(true); setNotice("");
+    try {
+      const extension = file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g,"") || "bin";
+      const path = `${connection.data.id}/${userId}/${crypto.randomUUID()}.${extension}`;
+      const { error } = await supabase.storage.from("little-things-shared-media").upload(path,file,{contentType:file.type,upsert:false});
+      if (error) throw error;
+      setAttachment({path,name:file.name,mime:file.type,size:file.size});
+    } catch (error) { setNotice(error instanceof Error ? error.message : "The attachment couldn't be uploaded."); }
+    finally { setUploadingAttachment(false); }
+  };
+
+  const removeVoice = async () => {
+    if (voicePath) { const { error } = await supabase.storage.from("little-things-voice").remove([voicePath]); if (error) { setNotice(error.message); return; } }
+    setVoicePath(null); setVoiceDurationMs(null); setVoiceComposerKey(value=>value+1);
+  };
+  const removeAttachment = async () => {
+    if (attachment) { const { error } = await supabase.storage.from("little-things-shared-media").remove([attachment.path]); if (error) { setNotice(error.message); return; } }
+    setAttachment(null);
+  };
+
   const submit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const body = draft.trim();
-    if (!body || send.isPending) return;
+    if ((!body && !voicePath && !attachment) || send.isPending || uploadingAttachment) return;
     setNotice("");
-    send.mutate(body);
+    send.mutate({body,voicePath,voiceDurationMs,attachment});
   };
 
   if (connection.isLoading) return <main className="mx-auto max-w-4xl p-8 text-center text-muted-foreground">Opening your private inbox…</main>;
