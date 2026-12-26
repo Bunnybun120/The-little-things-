@@ -44,9 +44,13 @@ function Inner({ app, ch, q, userId, onNavigate }: { app: Kind; ch: number; q: n
   const replies = useQuery(repliesQuery);
   const inter = useQuery(interstitialsQuery(userId));
   const [nosyOverride, setNosyOverride] = useState<boolean | null>(null);
+  const [hasStarted, setHasStarted] = useState<boolean | null>(null);
   useEffect(() => {
     const saved = localStorage.getItem(`ltbu-mode-${app}`);
     setNosyOverride(saved === "standard" ? false : saved === "nosy" ? true : null);
+  }, [app]);
+  useEffect(() => {
+    setHasStarted(localStorage.getItem(`ltbu-quiz-started-${app}`) === "true");
   }, [app]);
   const globalNosy = settings.data?.nosy_mode[app] ?? true;
   const nosyEnabled = nosyOverride ?? globalNosy;
@@ -84,6 +88,37 @@ function Inner({ app, ch, q, userId, onNavigate }: { app: Kind; ch: number; q: n
   const next = () => (qi < chapter.questions.length - 1 ? go(ci, qi + 1) : ci < chapters.length - 1 ? go(ci + 1, 0) : toast("That's the very last question ♡ You can revisit any chapter whenever you like."));
   const prev = () => (qi > 0 ? go(ci, qi - 1) : ci > 0 ? go(ci - 1, (chapters[ci - 1]?.questions.length ?? 1) - 1) : undefined);
   const skipped = [...answers.data.values()].filter((item) => item.status === "skipped").length;
+
+  if (hasStarted === null && ch === 0 && q === 0) return <p className="font-hand text-mauve">Preparing your little introduction…</p>;
+  if (hasStarted === false && ch === 0 && q === 0) {
+    return (
+      <div className="conversation-page">
+        <nav className="conversation-switcher" aria-label="Choose a conversation"><Link to="/romantic" search={{ch:0,q:0}} aria-current={app==="romantic"?"page":undefined} className={app==="romantic"?"is-active":""}>♡ Maybe-more</Link><Link to="/friendship" search={{ch:0,q:0}} aria-current={app==="friendship"?"page":undefined} className={app==="friendship"?"is-active":""}>✿ Friends first</Link></nav>
+        <article className="paper mx-auto max-w-3xl overflow-hidden rounded-[2rem] border border-rose-200/70 p-6 shadow-sm md:p-10">
+          <div className="mb-5 flex items-center justify-between gap-4"><span className="eyebrow">A LITTLE NOTE BEFORE WE BEGIN</span><span className="font-serif text-4xl text-primary/70" aria-hidden="true">{app === "romantic" ? "♡" : "✿"}</span></div>
+          <h1 className="font-serif text-3xl md:text-4xl">{meta.title}</h1>
+          <p className="mt-3 max-w-2xl text-base leading-7 text-muted-foreground">{meta.intro}</p>
+          <section className="mt-7 rounded-2xl border border-rose-100 bg-rose-50/60 p-5">
+            <h2 className="font-serif text-xl">How this little conversation works</h2>
+            <ul className="mt-3 grid gap-3 text-sm leading-6 text-foreground/85 sm:grid-cols-2">
+              <li><b>♡ One question at a time.</b><br/>Take each chapter at your own pace. There is no timer and no perfect answer.</li>
+              <li><b>✿ Your answers save as you go.</b><br/>You can leave and come back later, or edit an answer whenever you want.</li>
+              <li><b>↺ Skipping is allowed.</b><br/>Skip anything you aren't ready to answer and revisit it when you feel comfortable.</li>
+              <li><b>✉ Replies are part of the experience.</b><br/>The Keeper's responses are waiting alongside the questions, so it feels like a conversation.</li>
+            </ul>
+          </section>
+          <section className="mt-5 rounded-2xl border border-violet-100 bg-violet-50/60 p-5">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div><span className="eyebrow">CHOOSE YOUR COMFORT LEVEL</span><h2 className="mt-1 font-serif text-xl">{nosyEnabled ? "Nosy Mode · the full conversation" : "Standard Mode · a gentler introduction"}</h2><p className="mt-1 text-sm leading-6 text-muted-foreground">{modeDescriptions[app]?.[nosyEnabled ? "nosy" : "standard"] ?? DEFAULT_MODE_DESCRIPTIONS[app][nosyEnabled ? "nosy" : "standard"]}</p></div>
+              <button type="button" className="question-nav-secondary shrink-0" onClick={() => { const next = !nosyEnabled; setNosyOverride(next); localStorage.setItem(`ltbu-mode-${app}`, next ? "nosy" : "standard"); }}>{nosyEnabled ? "Switch to Standard" : "Enable Nosy Mode"} ♡</button>
+            </div>
+          </section>
+          <div className="mt-5 rounded-xl bg-secondary/55 p-4 text-sm leading-6"><b>A couple of things to know:</b> There are {total} questions across {chapters.length} chapters in this mode. You can answer in your own words, take breaks, and keep anything you share private using the controls on individual answers. {settings.data.disclaimer ? <span>{settings.data.disclaimer}</span> : null}</div>
+          <div className="mt-7 flex flex-wrap items-center justify-between gap-3"><span className="text-xs text-muted-foreground">No rush. You're allowed to be wonderfully thorough. ♡</span><button className="question-nav-primary" onClick={() => { localStorage.setItem(`ltbu-quiz-started-${app}`, "true"); setHasStarted(true); }}>I'm ready — let's begin ↗</button></div>
+        </article>
+      </div>
+    );
+  }
 
   if (isCompletionCheckpoint({ completed: done, total, chapterIndex: ci, chapterCount: chapters.length, questionIndex: qi, questionCount: chapter.questions.length })) {
     return (
