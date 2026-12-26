@@ -86,15 +86,10 @@ jobs:
           check_route /jar "The Little Question Jar"
           check_route /studio "The Creative Studio"
           mkdir -p /tmp/tlttbu-responsive
-          timeout 180s npx --yes playwright install --with-deps chromium
-          # Common phone, tablet, and PC CSS viewport sizes (portrait + landscape).
-          for viewport in "360,800" "390,844" "414,896" "768,1024" "810,1080" "1024,768" "1366,768" "1920,1080"; do
-            width=${viewport%,*}
-            height=${viewport#*,}
-            for route in features people romantic friendship keeps login; do
-              timeout 60s npx --yes playwright screenshot --browser chromium --viewport-size="$viewport" --wait-for-timeout=1000 --full-page "http://127.0.0.1:3000/$route" "/tmp/tlttbu-responsive/${route}-${width}x${height}.png"
-            done
-          done
+          npm install --no-save --legacy-peer-deps playwright
+          timeout 240s npx playwright install --with-deps chromium
+          echo "Running full-site responsive checks across all routes and common device sizes"
+          node scripts/site-responsive-smoke.mjs
       - name: Check the profile editor across common phone, tablet, and PC widths
         run: |
           npm install --no-save --legacy-peer-deps playwright
