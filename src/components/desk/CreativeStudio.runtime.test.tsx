@@ -53,7 +53,7 @@ import { CreativeStudio } from "./CreativeStudio";
 const source = readFileSync(resolve(process.cwd(), "src/components/desk/CreativeStudio.tsx"), "utf8");
 const roomStart = source.indexOf("const ROOMS = [");
 const roomEnd = source.indexOf("] as const;", roomStart);
-const roomIds = [...source.slice(roomStart, roomEnd).matchAll(/\bid:\s*"([^"]+)"/g)].map(match => match[1]);
+const roomIds = [...source.slice(roomStart, roomEnd).matchAll(/\bid:\s*"([^"]+)"/g)].map(match => match[1] ?? "");
 
 afterEach(() => cleanup());
 
