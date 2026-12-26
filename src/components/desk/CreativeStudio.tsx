@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import "./creative-studio-directory.css";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, BookOpen, ChevronRight, CircleHelp, Eye, Flower2, LayoutDashboard, Mail, Monitor, Palette, PanelsTopLeft, Save, Smartphone, Sparkles, Type, WandSparkles, History, Search, AudioLines } from "lucide-react";
