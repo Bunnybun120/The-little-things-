@@ -37,6 +37,8 @@ export type StudioDesign = {
   elementStyles?: Record<string, { color?: string; backgroundColor?: string; background?: string; fontSize?: string; borderRadius?: string; padding?: string; textAlign?: string; borderColor?: string }>;
   elementText?: Record<string, string>;
   pageSectionOrder?: Partial<Record<"home" | "romantic" | "friendship" | "jar" | "bonus", string[]>>;
+  signedInSectionOrder?: string[];
+  signedInHiddenSections?: string[];
   studioRoomLabels?: Record<string, string>;
   studioRoomDescriptions?: Record<string, string>;
   studioRoomGroups?: Record<string, string>;
