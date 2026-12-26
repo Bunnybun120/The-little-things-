@@ -23,6 +23,6 @@ describe("ColorStyleField", () => {
     fireEvent.change(screen.getByRole("combobox", { name: "Background gradient type" }), { target: { value: "radial" } });
     expect(screen.getByLabelText("Background preview").getAttribute("style")).toContain("radial-gradient");
     fireEvent.change(screen.getByLabelText("Background gradient color 2"), { target: { value: "#123456" } });
-    expect(screen.getByLabelText("Background preview").getAttribute("style")).toContain("#123456");
+    expect(screen.getByLabelText("Background preview").getAttribute("style")).toContain("rgb(18, 52, 86)");
   });
 });
