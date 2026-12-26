@@ -375,7 +375,7 @@ export function CreativeStudio({ room, userId }: { room: string; userId: string 
                   <span className="studio-voice-avatar">♡</span>
                   <div><b>A little voice note</b><small>Sample conversation · appearance preview</small></div>
                 </div>
-                <div className="studio-voice-preview-player" style={{ background: voice.bubbleColor, color: voice.accentColor }}>
+                <div className="studio-voice-preview-player" style={{ ...colorPaintStyle(voice.bubbleColor), ...colorPaintStyle(voice.accentColor,"text") }}>
                   <span aria-hidden="true">▶</span>
                   {voice.playerStyle === "minimal"
                     ? <div className="studio-voice-minimal-track"><i /></div>
@@ -388,8 +388,8 @@ export function CreativeStudio({ room, userId }: { room: string; userId: string 
                 <div className="studio-voice-preview-caption">LIVE APPEARANCE PREVIEW · SAMPLE CONTENT</div>
               </section>
               <section className="studio-panel studio-voice-controls" style={{ width: "min(100%, 680px)", marginInline: "auto" }}>
-                <label>Message bubble color<input type="color" value={voice.bubbleColor} onChange={e=>patchVoice({bubbleColor:e.target.value})}/></label>
-                <label>Player accent<input type="color" value={voice.accentColor} onChange={e=>patchVoice({accentColor:e.target.value})}/></label>
+                <ColorStyleField label="Message bubble color" value={voice.bubbleColor} onChange={value=>patchVoice({bubbleColor:value})} description="Solid or gradient voice-message surface."/>
+                <ColorStyleField label="Player accent" value={voice.accentColor} onChange={value=>patchVoice({accentColor:value})} description="Solid or gradient controls and waveform."/>
                 <label>Player presentation<select value={voice.playerStyle} onChange={e=>patchVoice({playerStyle:e.target.value as typeof voice.playerStyle})}><option value="waveform">Waveform</option><option value="bars">Soft audio bars</option><option value="minimal">Minimal progress line</option></select></label>
                 <label>Maximum player width <output>{voice.maxWidth}px</output><input type="range" min="300" max="720" step="10" value={voice.maxWidth} onChange={e=>patchVoice({maxWidth:Number(e.target.value)})}/></label>
                 
