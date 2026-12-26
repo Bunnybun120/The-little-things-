@@ -108,9 +108,8 @@ jobs:
             sleep 1
           done
           if [ "$ready" -ne 1 ]; then cat /tmp/tlttbu-profile-editor.log; exit 1; fi
-          playwright_package="$(find "$HOME/.npm/_npx" -path "*/node_modules/playwright/package.json" -print -quit)"
-          if [ -z "$playwright_package" ]; then echo "Playwright package was not found in the npx cache"; exit 1; fi
-          PLAYWRIGHT_PACKAGE_ROOT="$(dirname "$playwright_package")" node scripts/profile-editor-smoke.mjs
+          npm install --no-save --legacy-peer-deps playwright
+          node scripts/profile-editor-smoke.mjs
       - name: Upload responsive comparison screenshots
         uses: actions/upload-artifact@v4
         with:
