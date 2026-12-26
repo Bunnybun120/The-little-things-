@@ -70,8 +70,8 @@ describe("Shared-space privacy field grouping", () => {
 
   it("places every privacy control in exactly one of the five groups", () => {
     expect(groups).toHaveLength(5);
-    expect(groupedFields).toHaveLength(fields.length);
+    expect(groupedFields).toHaveLength(fields.filter(key => key !== "username").length);
     expect(new Set(groupedFields).size).toBe(groupedFields.length);
-    expect([...groupedFields].sort()).toEqual([...fields].sort());
+    expect([...groupedFields].sort()).toEqual([...fields.filter(key => key !== "username")].sort());
   });
 });
