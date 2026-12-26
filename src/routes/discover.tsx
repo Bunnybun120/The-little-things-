@@ -1,11 +1,8 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 
-/**
- * Backwards-compatible entry point for the discovery directory.
- * The directory now lives at /features; keep older bookmarks and links working.
- */
+/** Discovery is its own destination, separate from the Explore feature guide. */
 export const Route = createFileRoute("/discover")({
   beforeLoad: () => {
-    throw redirect({ to: "/features" });
+    throw redirect({ to: "/people" });
   },
 });
