@@ -44,7 +44,12 @@ try {
     await page.getByLabel("Page background gradient HEX 3").waitFor();
     await page.getByRole("button", { name: /Advanced editor/ }).click();
     await page.getByRole("button", { name: /Privacy/ }).click();
+    await page.locator("details").filter({ hasText: "Basics and identity" }).locator("summary").click();
     await page.getByRole("checkbox", { name: "Status" }).waitFor();
+    for (const field of ["Age", "Location"]) {
+      const privacyToggle = page.getByRole("checkbox", { name: field });
+      if (await privacyToggle.isChecked()) throw new Error(`${field} should start private in the profile smoke fixture.`);
+    }
 
     const layout = await page.locator(".profile-editor-layout").evaluate(element => {
       const style = getComputedStyle(element);
