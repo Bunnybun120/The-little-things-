@@ -29,6 +29,19 @@ type Report = {
   duplicateEntriesSkipped: number;
 };
 
+const clearUnmatchedReportEntry = (current: Report, number: number, existing: boolean, published: boolean) => {
+  const wasUnmatched = current.unmatchedEntries.some((item) => item.number === number);
+  return {
+    ...current,
+    matchedQuestions: current.matchedQuestions + (wasUnmatched ? 1 : 0),
+    unmatchedQuestions: Math.max(0, current.unmatchedQuestions - (wasUnmatched ? 1 : 0)),
+    existingRecordsSkipped: current.existingRecordsSkipped + (wasUnmatched && existing ? 1 : 0),
+    publishedAdded: current.publishedAdded + (wasUnmatched && published ? 1 : 0),
+    unmatchedEntries: current.unmatchedEntries.filter((item) => item.number !== number),
+    skippedEntries: current.skippedEntries.filter((item) => item.number !== number),
+  };
+};
+
 const expectedApp = (number: number) => number <= 565 ? "romantic" : number <= 813 ? "friendship" : "jar";
 const normalize = (value: string) => value.toLocaleLowerCase()
   .replace(/[’‘]/g, "'")
@@ -133,7 +146,7 @@ export function ArchiveImport() {
       // If the same mapping and saved content already exist, simply clear the
       // stale review card. Do not overwrite either the draft or published copy.
       if (alreadySavedForThisEntry && targetAlreadyHasReply) {
-        setReport((current) => current ? { ...current, unmatchedEntries: current.unmatchedEntries.filter((item) => item.number !== entry.number), skippedEntries: current.skippedEntries.filter((item) => item.number !== entry.number) } : current);
+        setReport((current) => current ? clearUnmatchedReportEntry(current, entry.number, true, false) : current);
         toast.success("This archive entry was already matched and saved. It has been cleared from the review list ♡");
         return;
       }
@@ -152,7 +165,7 @@ export function ArchiveImport() {
         queryClient.invalidateQueries({ queryKey: ["published_replies"] }),
         queryClient.invalidateQueries({ queryKey: ["reply-drafts"] }),
       ]);
-      setReport((current) => current ? { ...current, unmatchedEntries: current.unmatchedEntries.filter((item) => item.number !== entry.number), skippedEntries: current.skippedEntries.filter((item) => item.number !== entry.number) } : current);
+      setReport((current) => current ? clearUnmatchedReportEntry(current, entry.number, false, mode === "publish") : current);
       toast.success(mode === "publish" ? "Reply published ♡" : "Reply saved as a draft ♡");
     } catch (cause) {
       toast.error(cause instanceof Error ? cause.message : "That reply could not be saved.");
@@ -181,11 +194,7 @@ export function ArchiveImport() {
       }, { onConflict: "app,archive_number" });
       if (error) throw error;
       await queryClient.invalidateQueries({ queryKey: ["recovered-reply-matches"] });
-      setReport((current) => current ? {
-        ...current,
-        unmatchedEntries: current.unmatchedEntries.filter((item) => item.number !== entry.number),
-        skippedEntries: current.skippedEntries.filter((item) => item.number !== entry.number),
-      } : current);
+      setReport((current) => current ? clearUnmatchedReportEntry(current, entry.number, true, false) : current);
       toast.success("Linked to the existing saved reply. Its text was left untouched. ♡");
     } catch (cause) {
       toast.error(cause instanceof Error ? cause.message : "The existing reply could not be linked.");
