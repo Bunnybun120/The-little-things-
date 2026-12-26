@@ -264,7 +264,7 @@ export function ThemeAtelier({ design, setDesign }: { design: StudioDesign; setD
   };
   const updatePagePalette = (key: keyof Palette, value: string) => setDesign({ ...design, pagePalettes: { ...design.pagePalettes, [page]: { ...pagePalette, [key]: value } } });
   const updatePaletteStyle = (key: keyof Palette, value: string) => {
-    const isGradient = /^(?:linear|radial|conic)-gradient\\(/i.test(value.trim());
+    const isGradient = /^(?:linear|radial|conic)-gradient\(/i.test(value.trim());
     if (page === "home") {
       const gradients = { ...design.paletteGradients };
       if (isGradient) gradients[key] = value; else delete gradients[key];
