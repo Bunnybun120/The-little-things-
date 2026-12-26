@@ -21,6 +21,7 @@ import { Route as StudioRouteImport } from './routes/studio'
 import { Route as PreviewRouteImport } from './routes/preview'
 import { Route as FeaturesRouteImport } from './routes/features'
 import { Route as PeopleRouteImport } from './routes/people'
+import { Route as DiscoverRouteImport } from './routes/discover'
 import { Route as UUsernameRouteImport } from './routes/u.$username'
 import { Route as PlayRouteImport } from './routes/play'
 import { Route as MessagesRouteImport } from './routes/messages'
@@ -87,6 +88,11 @@ const PeopleRoute = PeopleRouteImport.update({
   path: '/people',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DiscoverRoute = DiscoverRouteImport.update({
+  id: '/discover',
+  path: '/discover',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const UUsernameRoute = UUsernameRouteImport.update({
   id: '/u/$username',
   path: '/u/$username',
@@ -115,6 +121,7 @@ const MessagesPreviewRoute = MessagesPreviewRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/features': typeof FeaturesRoute
+  '/discover': typeof DiscoverRoute
   '/people': typeof PeopleRoute
   '/u/$username': typeof UUsernameRoute
   '/play': typeof PlayRoute
@@ -134,6 +141,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/features': typeof FeaturesRoute
+  '/discover': typeof DiscoverRoute
   '/people': typeof PeopleRoute
   '/u/$username': typeof UUsernameRoute
   '/play': typeof PlayRoute
@@ -153,6 +161,7 @@ export interface FileRoutesByTo {
 }
 export interface FileRoutesById {
   '/features': typeof FeaturesRoute
+  '/discover': typeof DiscoverRoute
   '/people': typeof PeopleRoute
   '/u/$username': typeof UUsernameRoute
   '/play': typeof PlayRoute
@@ -193,6 +202,7 @@ export interface FileRouteTypes {
     | '/studio'
     | '/preview'
     | '/features'
+    | '/discover'
     | '/people'
     | '/u/$username'
     | '/play'
@@ -213,6 +223,7 @@ export interface RootRouteChildren {
   StudioRoute: typeof StudioRoute
   PreviewRoute: typeof PreviewRoute
   FeaturesRoute: typeof FeaturesRoute
+  DiscoverRoute: typeof DiscoverRoute
   PeopleRoute: typeof PeopleRoute
   UUsernameRoute: typeof UUsernameRoute
   PlayRoute: typeof PlayRoute
@@ -300,6 +311,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FeaturesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/discover': {
+      id: '/discover'
+      path: '/discover'
+      fullPath: '/discover'
+      preLoaderRoute: typeof DiscoverRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/people': {
       id: '/people'
       path: '/people'
@@ -357,6 +375,7 @@ const rootRouteChildren: RootRouteChildren = {
   StudioRoute: StudioRoute,
   PreviewRoute: PreviewRoute,
   FeaturesRoute: FeaturesRoute,
+  DiscoverRoute: DiscoverRoute,
   PeopleRoute: PeopleRoute,
   UUsernameRoute: UUsernameRoute,
   PlayRoute: PlayRoute,
