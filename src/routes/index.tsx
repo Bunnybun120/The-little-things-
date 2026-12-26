@@ -29,10 +29,9 @@ function Porch() {
   const order = (id: string) => Math.max(0, sectionOrder.indexOf(id));
   return (
     <div className="front-porch" data-studio-id="porch-root">
-      {(!authReady || !userId) && <div className="porch-preview-action"><span>Want to look around first?</span><Link to="/features"><span aria-hidden="true">✧</span> Explore the real features and spaces <span aria-hidden="true">↗</span></Link></div>}
-      {authReady && !userId && <div className="porch-account-action">
-        <span>Already have a little place here?</span>
-        <Link to="/login">Sign in to save your answers <span aria-hidden="true">♡</span></Link>
+      {<div className="porch-preview-action"><span>Want to look around first?</span><Link to="/features"><span aria-hidden="true">✧</span> Explore the real features and spaces <span aria-hidden="true">↗</span></Link></div>}
+      {authReady && <div className="porch-account-action">
+        {userId ? <><span>Your little place is saved.</span><Link to="/keeps" search={{tab:"our-world",hub:"profile"}}>Visit your profile <span aria-hidden="true">♡</span></Link></> : <><span>Already have a little place here?</span><Link to="/login">Sign in to save your answers <span aria-hidden="true">♡</span></Link></>}
       </div>}
       <div data-studio-id="porch-eyebrow" className="porch-eyebrow" data-porch-section="eyebrow" style={{order:order("eyebrow")}} hidden={hiddenSections.includes("eyebrow")}><span>✧</span> {c("eyebrow", "A little place to get to know one another")} <span>✧</span></div>
       <section data-studio-id="porch-hero" className="porch-hero" data-porch-section="hero" style={{order:order("hero")}} hidden={hiddenSections.includes("hero")}>
