@@ -129,7 +129,7 @@ function applyPaletteTokens(
     ];
     for (const [key, token] of overrides) {
       const value = semantic[key];
-      const gradient = typeof value === "string" && /^(?:linear|radial|conic)-gradient\\(/i.test(value.trim());
+      const gradient = typeof value === "string" && /^(?:linear|radial|conic)-gradient\(/i.test(value.trim());
       const datasetKey = `studioGradient${key.charAt(0).toUpperCase()}${key.slice(1)}`;
       const variableKey = `--studio-gradient-${key}`;
       if (gradient) {
@@ -148,7 +148,7 @@ function applyPaletteTokens(
   for (const key of ["paper", "ink", "rose", "berry", "gold"] as const) {
     const value = paletteGradients?.[key];
     const datasetKey = `studioPaletteGradient${key.charAt(0).toUpperCase()}${key.slice(1)}`;
-    if (value && /^(?:linear|radial|conic)-gradient\\(/i.test(value.trim())) {
+    if (value && /^(?:linear|radial|conic)-gradient\(/i.test(value.trim())) {
       set(`--studio-palette-gradient-${key}`, value);
       root.dataset[datasetKey] = "on";
     } else {
