@@ -3,6 +3,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, BookOpen, ChevronRight, CircleHelp, Eye, Flower2, LayoutDashboard, Mail, Monitor, Palette, PanelsTopLeft, Save, Smartphone, Sparkles, Type, WandSparkles, History, Search, AudioLines } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { ColorStyleField } from "@/components/ui/ColorStyleField";
+import { colorPaintStyle } from "@/lib/color-style";
 import { ownerBankQuery, btn, input, APP_LABEL } from "./shared";
 import { repliesQuery, type StudioDesign } from "@/lib/bank";
 import { applyStudioDesign } from "@/lib/theme";
