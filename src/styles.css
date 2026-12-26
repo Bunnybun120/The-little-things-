@@ -2394,3 +2394,115 @@ html,body,#root{width:100%;min-width:320px;max-width:100%;margin:0}body{overflow
 .signed-in-letter-home>.porch-last-line{padding:12px 0 4px}
 @media(max-width:900px){.signed-in-room-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.signed-in-lower-grid{grid-template-columns:minmax(0,1fr)}.signed-in-side-notes{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.signed-in-welcome{min-height:420px;padding:30px 23px 145px}.signed-in-postmark{top:22px;right:27px;width:67px;height:67px}.signed-in-postmark b{font-size:21px}.signed-in-postmark span,.signed-in-postmark small{font-size:6px}.signed-in-welcome-copy h1{font-size:clamp(36px,10vw,46px)}.signed-in-welcome-copy>p{font-size:12px}.signed-in-welcome-actions{display:grid;max-width:285px}.signed-in-welcome-actions a{justify-content:space-between}.signed-in-letter-edge{right:20px;bottom:22px;width:175px}.signed-in-stat-strip{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}.signed-in-stat-strip .strip-divider{display:none}.signed-in-room-grid{grid-template-columns:minmax(0,1fr)}.signed-in-room-card{min-height:280px}.signed-in-side-notes{grid-template-columns:minmax(0,1fr)}.signed-in-paper-panel{padding:18px}.signed-in-panel-heading h2{font-size:23px}}
+
+
+/* --------------------------------------------------------------------------
+   Sitewide theme bridge.
+   Legacy room/porch/studio components retain their individual layouts and
+   ornamentation, but all visual surfaces now resolve through the active theme.
+   -------------------------------------------------------------------------- */
+:root {
+  --surface-raised: var(--card);
+  --surface-sunken: var(--secondary);
+  --surface-soft: var(--muted);
+  --surface-overlay: var(--popover);
+  --surface-navigation: var(--sidebar);
+  --text-primary: var(--foreground);
+  --text-secondary: var(--muted-foreground);
+  --text-on-primary: var(--primary-foreground);
+  --text-on-accent: var(--accent-foreground);
+  --border-subtle: color-mix(in srgb, var(--border) 68%, transparent);
+  --border-emphasis: color-mix(in srgb, var(--border) 72%, var(--foreground));
+  --ribbon-background: var(--primary);
+  --ribbon-foreground: var(--primary-foreground);
+  --ornament-ink: var(--gold);
+  --control-background: var(--card);
+  --control-foreground: var(--card-foreground);
+  --card-shadow: var(--shadow-soft);
+}
+:where(button, input, select, textarea) { color-scheme: inherit; }
+body, #root { color: var(--text-primary); }
+:where(.house-shell,.app-frame,.app-content,.creative-studio,.studio-pro,.pv-layout,.dm-shell,.people-page) { color: var(--text-primary); }
+:where(.paper,.house-sidebar,.house-content,.studio-panel,.studio-atelier-preview,.studio-wardrobe-inspector,.studio-advanced-toolbar,.studio-canvas-preview-paper,.studio-visitor-frame,.studio-theme-card,.studio-revision-row,.porch-intro-strip,.porch-question-jar,.keeper-disclaimer,.path-letter,.porch-hero,.signed-in-room-card,.signed-in-paper-panel) {
+  color: var(--text-primary);
+  border-color: var(--border);
+}
+:where(.paper,.studio-panel,.studio-atelier-preview,.studio-wardrobe-inspector,.studio-theme-card,.porch-intro-strip,.signed-in-room-card,.signed-in-paper-panel) {
+  background-color: var(--surface-raised);
+  box-shadow: var(--card-shadow);
+}
+:where(.house-sidebar,.mobile-house-nav,.app-sidebar,.app-topbar,.app-bottom-nav,.studio-pro-rail,.studio-pro-localnav,.pv-sidebar) {
+  background-color: var(--surface-navigation);
+  color: var(--sidebar-foreground);
+  border-color: var(--sidebar-border);
+}
+:where(.house-sidebar,.house-content,.studio-pro-rail,.studio-pro-localnav,.pv-sidebar) :where(p,small,span,label,a:not(.is-current)) {
+  color: inherit;
+}
+:where(.house-nav-link,.mobile-house-nav a,.app-bottom-nav a,.studio-room-link,.studio-advanced-tabs button,.studio-device-switch button) {
+  border-color: var(--border);
+  background-color: var(--surface-raised);
+  color: var(--text-primary);
+}
+:where(.house-nav-link.is-current,.mobile-house-nav a.is-current,.studio-room-link.active,.studio-advanced-tabs button.active,.studio-device-switch button.active) {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 16%, var(--surface-raised));
+  color: var(--primary);
+}
+:where(.porch-hero,.path-letter,.keeper-disclaimer,.porch-question-jar,.studio-topbar,.studio-welcome-note,.studio-component-specimen,.studio-caution-note,.mini-preview-paper,.studio-pro-canvas,.studio-pro-frame.device-tablet .studio-pro-canvas>*,.studio-pro-frame.device-mobile .studio-pro-canvas>*) {
+  background: linear-gradient(135deg, var(--surface-raised), color-mix(in srgb, var(--surface-sunken) 68%, var(--surface-raised)));
+  color: var(--text-primary);
+  border-color: var(--border);
+}
+:where(.porch-hero,.path-letter,.keeper-disclaimer,.porch-question-jar,.studio-topbar,.studio-welcome-note,.studio-component-specimen,.mini-preview-paper) :where(h1,h2,h3,h4,b,strong) {
+  color: var(--text-primary);
+}
+:where(.porch-hero,.path-letter,.keeper-disclaimer,.porch-question-jar,.studio-topbar,.studio-welcome-note,.studio-component-specimen,.mini-preview-paper) :where(p,small,label) {
+  color: var(--text-secondary);
+}
+:where(.porch-hero-actions a,.porch-question-jar .flex>a,.studio-publish-actions button:not(.secondary),.signed-in-small-button) {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+}
+:where(.porch-hero-actions a+a,.studio-publish-actions button.secondary,.studio-danger-action,.studio-upload-button,.studio-quiet-action) {
+  background: var(--surface-sunken);
+  border-color: var(--border);
+  color: var(--secondary-foreground);
+}
+:where(.path-ribbon,.disclaimer-tape,.signed-in-room-card [data-ribbon],.studio-theme-card [data-ribbon]) {
+  background: var(--ribbon-background);
+  color: var(--ribbon-foreground);
+}
+:where(.porch-stamp,.porch-hero-ornament,.porch-letter-edge,.path-flower,.jar-doodle,.strip-divider,.studio-motion-flower,.studio-welcome-note .welcome-scribble) {
+  color: var(--ornament-ink);
+}
+:where(.auth-input,.studio-input,.studio-pro-setting input,.studio-pro-setting select,.studio-pro-setting textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea) {
+  background-color: var(--control-background);
+  color: var(--control-foreground);
+  border-color: var(--input);
+}
+:where(input,textarea,select)::placeholder { color: var(--muted-foreground); opacity: 1; }
+:where(.studio-danger-action,.studio-upload-button,.studio-quiet-action,.reorder-handle,.studio-glyph-library button,.studio-layer-row button,.studio-media-grid button,.studio-toggle-row,.studio-range-row,.studio-inspector-grid label,.studio-type-controls label) {
+  color: var(--text-primary);
+  border-color: var(--border);
+}
+:where(.studio-glyph-library button,.reorder-handle,.studio-media-grid button) { background: var(--surface-sunken); }
+:where(.studio-layer-row,.studio-toggle-row,.studio-type-controls) { border-color: var(--border-subtle); }
+:where(.studio-pro-canvas,.studio-pro-railhead,.studio-pro-frame,.studio-visitor-frame,.studio-visitor-frame iframe) { background-color: var(--surface-raised); color: var(--text-primary); border-color: var(--border); }
+:where(.studio-pro-localnav>button,.studio-pro-preview-links a,.studio-pro-inspector,.studio-pro-appbar) { background-color: var(--surface-navigation); color: var(--text-primary); border-color: var(--border); }
+:where(.studio-pro-localnav>button[aria-pressed=true],.studio-pro-localnav>button.active,.studio-pro-preview-links a:hover) { background: color-mix(in srgb, var(--primary) 18%, var(--surface-raised)); color: var(--primary); }
+:where(.studio-canvas-deco:hover,.studio-canvas-deco.selected,[data-studio-selected=true]) { border-color: var(--ring); outline-color: color-mix(in srgb, var(--ring) 48%, transparent); }
+:where(.studio-preview-placeholder,.studio-empty-media,.studio-small-note,.studio-contrast-pass,.studio-contrast-warn) { color: var(--text-secondary); }
+:where(.studio-contrast-pass) { border-color: color-mix(in srgb, var(--sage-ink) 42%, var(--border)); background: color-mix(in srgb, var(--sage) 28%, var(--surface-raised)); }
+:where(.studio-contrast-warn) { border-color: color-mix(in srgb, var(--champagne-ink) 42%, var(--border)); background: color-mix(in srgb, var(--champagne) 28%, var(--surface-raised)); }
+:where(.studio-motion-preview,.studio-atelier-paper,.studio-wardrobe-paper) { background: var(--surface-sunken); color: var(--text-primary); border-color: var(--border); }
+:where(.signed-in-room-card,.signed-in-paper-panel,.signed-in-reminder-note,.signed-in-studio-note) { background: var(--surface-raised); color: var(--text-primary); border-color: var(--border); }
+:where(.signed-in-room-card,.signed-in-paper-panel,.signed-in-reminder-note,.signed-in-studio-note) :where(h1,h2,h3,h4,p,small,span,a) { color: inherit; }
+:where(a,button) { accent-color: var(--primary); }
+:where(button:hover,a:hover) { outline-color: var(--ring); }
+[data-theme="evening"] { color-scheme: dark; }
+[data-theme="rosewater"],[data-theme="champagne"],[data-theme="scrapbook"] { color-scheme: light; }
+@media (max-width: 820px) {
+  :where(.app-bottom-nav,.mobile-house-nav,.studio-pro-localnav) { background: var(--surface-navigation); border-color: var(--border); }
+}
