@@ -43,7 +43,7 @@ const features: Feature[] = [
   { name: "Open-when letters", group: "Surprises", description: "Write letters for a particular feeling or future moment and choose when they can be opened.", label: "Write an open-when letter", tab: "letters" },
   { name: "Little secrets", group: "Surprises", description: "Send private notes with controlled visibility and scheduled reveals.", label: "Open secrets", tab: "secret-notes" },
   { name: "Compliment jar", group: "Surprises", description: "Keep kind words close and pick one whenever you need a reminder.", label: "Open compliment jar", tab: "our-world", hub: "jar" },
-  { name: "Notifications & reminders", group: "Surprises", description: "See new letters, secrets and in-app reminders, and choose which notices you want.", label: "Notification centre", tab: "our-world", hub: "notifications" },
+  { name: "Notifications & reminders", group: "Surprises", description: "See new letters, secrets and in-app reminders, and choose which notices you want.", label: "Notification center", tab: "our-world", hub: "notifications" },
 ];
 
 const groups = [
