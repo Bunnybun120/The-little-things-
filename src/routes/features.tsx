@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Search, Heart, Users, Gamepad2, UserRound, BookHeart, Sparkles, ArrowUpRight, LockKeyhole, MessageCircle } from "lucide-react";
 import { useAuth } from "@/lib/auth";
@@ -67,7 +67,7 @@ export const Route = createFileRoute("/features")({
   component: FeatureDirectory,
 });
 
-function PreviewFrame({ children, tone = "rose" }: { children: React.ReactNode; tone?: "rose" | "violet" | "blue" | "amber" | "sage" }) {
+function PreviewFrame({ children, tone = "rose" }: { children: ReactNode; tone?: "rose" | "violet" | "blue" | "amber" | "sage" }) {
   const tones = {
     rose: "border-rose-200 bg-[#fffaf8]",
     violet: "border-violet-200 bg-[#faf8ff]",
