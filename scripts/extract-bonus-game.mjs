@@ -142,6 +142,22 @@ if (recoveredQuestions.length !== 903 || recoveredQuestions.some((question, inde
 }
 const importableReplies = recoveredQuestions.filter((question) => question.importable);
 
+const originalResponseStats = { romantic: 0, friendship: 0, jar: 0, missing: 0, intentionallySkipped: 0 };
+for (const question of recoveredQuestions) {
+  const app = question.number <= 565 ? "romantic" : question.number <= 813 ? "friendship" : "jar";
+  const original = question.originalResponse.trim();
+  if (!original || /^(?:No (?:direct )?answer recovered)/i.test(original)) {
+    originalResponseStats.missing += 1;
+  } else if (/^Intentionally skipped/i.test(original)) {
+    originalResponseStats.intentionallySkipped += 1;
+  } else {
+    originalResponseStats[app] += 1;
+  }
+}
+console.log(
+  `Recovered personal responses: romantic ${originalResponseStats.romantic}, friendship ${originalResponseStats.friendship}, jar ${originalResponseStats.jar}; intentionally skipped ${originalResponseStats.intentionallySkipped}; no original response ${originalResponseStats.missing}.`
+);
+
 mkdirSync(dirname(outputPath), { recursive: true });
 writeFileSync(outputPath,
   `// Generated from the recovered archive at build time. Do not edit by hand.\n` +
