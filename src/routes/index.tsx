@@ -135,12 +135,12 @@ function SignedInHome({ userId }: { userId: string }) {
   const completion = completionFields.filter(key => String(person[key] ?? "").trim()).length;
   const total = counts.data?.answered ?? 0;
   const directories = [
-    { title: "Your profile & identity", eyebrow: "START WITH YOURSELF", note: "Your profile, personality answers, preferences, boundaries and privacy controls.", icon: UserRound, href: "/keeps?tab=our-world&hub=profile", detail: "Profile · Personality · Preferences · Privacy" },
-    { title: "Together rooms", eyebrow: "A SHARED LITTLE WORLD", note: "Your connection, daily questions, scrapbook, calendar, bedroom and shared activities.", icon: Heart, href: "/keeps?tab=our-world&hub=scrapbook", detail: "Connection · Daily question · Scrapbook · Calendar" },
-    { title: "Keepsake directory", eyebrow: "THINGS WORTH KEEPING", note: "Open the Vault, Then & Now, memory map, compatibility, reactions and your little ending.", icon: BookHeart, href: "/keeps?tab=vault", detail: "Vault · Memories · Reactions · Compatibility" },
-    { title: "Letters & secrets", eyebrow: "SOMETHING JUST BETWEEN", note: "Write future letters, keep secrets, leave surprises and collect kind words.", icon: MailOpen, href: "/keeps?tab=letters", detail: "Letters · Little secrets · Surprises · Notifications" },
-    { title: "Games & conversations", eyebrow: "A LITTLE PLAYFUL MISCHIEF", note: "Continue either questionnaire, draw from the jar or start a game together.", icon: Gamepad2, href: "/play", detail: "Maybe-more · Friends first · Question jar · Bonus Game" },
-    { title: "Discover & directory", eyebrow: "FIND YOUR WAY AROUND", note: "Browse the public feature directory and discover people who chose to be visible.", icon: Compass, href: "/features", detail: "Explore features · Public profiles · Search" },
+    { title: "Your profile & identity", eyebrow: "START WITH YOURSELF", note: "Your profile, personality answers, preferences, boundaries and privacy controls.", icon: UserRound, href: "/keeps?tab=our-world&hub=profile", detail: "Profile · Personality · Preferences · Privacy", mark: "♡", ribbon: "your introduction" },
+    { title: "Together rooms", eyebrow: "A SHARED LITTLE WORLD", note: "Your connection, daily questions, scrapbook, calendar, bedroom and shared activities.", icon: Heart, href: "/keeps?tab=our-world&hub=scrapbook", detail: "Connection · Daily question · Scrapbook · Calendar", mark: "✧", ribbon: "made for two" },
+    { title: "Keepsake directory", eyebrow: "THINGS WORTH KEEPING", note: "Open the Vault, Then & Now, memory map, compatibility, reactions and your little ending.", icon: BookHeart, href: "/keeps?tab=vault", detail: "Vault · Memories · Reactions · Compatibility", mark: "❀", ribbon: "little treasures" },
+    { title: "Letters & secrets", eyebrow: "SOMETHING JUST BETWEEN", note: "Write future letters, keep secrets, leave surprises and collect kind words.", icon: MailOpen, href: "/keeps?tab=letters", detail: "Letters · Little secrets · Surprises · Notifications", mark: "✉", ribbon: "sealed with care" },
+    { title: "Games & conversations", eyebrow: "A LITTLE PLAYFUL MISCHIEF", note: "Continue either questionnaire, draw from the jar or start a game together.", icon: Gamepad2, href: "/play", detail: "Maybe-more · Friends first · Question jar · Bonus Game", mark: "✿", ribbon: "come play" },
+    { title: "Discover & directory", eyebrow: "FIND YOUR WAY AROUND", note: "Browse the public feature directory and discover people who chose to be visible.", icon: Compass, href: "/features", detail: "Explore features · Public profiles · Search", mark: "⌖", ribbon: "look around" },
   ];
   const studioRooms = [
     { title: "Studio overview", note: "Your creative workbench and room directory.", href: "/studio?room=overview" },
@@ -148,41 +148,58 @@ function SignedInHome({ userId }: { userId: string }) {
     { title: "Design & decorations", note: "Themes, typography, colours, media and animation rooms.", href: "/studio?room=design" },
     { title: "Content & archive", note: "Questions, replies, chapters and recovered answers.", href: "/studio?room=archive" },
   ];
-  return <main className="front-porch signed-in-porch mx-auto w-full max-w-7xl space-y-6 px-3 py-4 md:px-7 md:py-7">
+  return <main className="front-porch signed-in-porch signed-in-letter-home mx-auto w-full max-w-7xl space-y-6 px-3 py-4 md:px-7 md:py-7">
     <div className="porch-preview-action"><span>Welcome back to your little place.</span><Link to="/features"><span aria-hidden="true">✧</span> Explore the real features and spaces <span aria-hidden="true">↗</span></Link></div>
     <div className="porch-account-action"><span>Your account is tucked in safely.</span><Link to="/keeps" search={{ tab: "our-world", hub: "profile" }}>Open your profile <span aria-hidden="true">♡</span></Link></div>
 
-    <section className="relative overflow-hidden rounded-[2rem] border border-rose-200/70 bg-gradient-to-br from-rose-50 via-background to-violet-50 p-6 shadow-sm md:p-9">
-      <span aria-hidden="true" className="pointer-events-none absolute -right-2 -top-5 font-serif text-8xl text-rose-200/60">✧</span>
-      <span aria-hidden="true" className="pointer-events-none absolute bottom-2 right-10 font-serif text-5xl text-violet-200/70">❀</span>
-      <div className="relative flex flex-wrap items-start justify-between gap-5">
-        <div className="max-w-3xl"><p className="font-hand text-lg text-rose-700">{greeting}, {displayName} ♡</p><h1 className="mt-2 font-serif text-4xl text-rose-950 md:text-5xl">Your little world.</h1><p className="mt-3 max-w-2xl text-sm leading-7 text-slate-700 md:text-base">A home for the conversations you're having, the rooms you're making your own, and the little moments you decide to keep. Pick up wherever you left off.</p></div>
-        <Link to="/keeps" search={{ tab: "our-world", hub: "profile" }} className="inline-flex items-center gap-2 rounded-full border border-rose-200 bg-white/85 px-4 py-2.5 text-sm font-semibold text-rose-950 shadow-sm"><UserRound size={16}/> Your profile <ArrowUpRight size={14}/></Link>
+    <section className="signed-in-welcome">
+      <span className="signed-in-welcome-ornament signed-in-ornament-left" aria-hidden="true">❀</span>
+      <span className="signed-in-welcome-ornament signed-in-ornament-right" aria-hidden="true">✧</span>
+      <div className="signed-in-postmark" aria-hidden="true"><span>YOUR</span><b>♡</b><small>LITTLE PLACE</small></div>
+      <div className="signed-in-welcome-copy">
+        <span className="porch-script">{greeting}, {displayName} ♡</span>
+        <h1>Your little world.</h1>
+        <p>A home for the conversations you're having, the rooms you're making your own, and the little moments you decide to keep. Pick up wherever you left off.</p>
+        <div className="signed-in-welcome-actions">
+          <Link to="/keeps" search={{ tab: "our-world", hub: "profile" }}>Visit your profile <span>↗</span></Link>
+          <Link to="/play">Continue a conversation <span>♡</span></Link>
+        </div>
       </div>
-      <div className="relative mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <div className="rounded-2xl border border-rose-100 bg-white/80 p-4"><b className="block text-2xl text-rose-900">{counts.isSuccess ? total : "—"}</b><span className="text-xs text-slate-600">Answers saved</span></div>
-        <div className="rounded-2xl border border-rose-100 bg-white/80 p-4"><b className="block text-2xl text-rose-900">{counts.isSuccess ? counts.data.skipped : "—"}</b><span className="text-xs text-slate-600">Questions to revisit</span></div>
-        <div className="col-span-2 rounded-2xl border border-rose-100 bg-white/80 p-4 sm:col-span-1"><div className="flex items-center justify-between"><b className="text-2xl text-rose-900">{profile.isSuccess ? `${completion}/5` : "—/5"}</b><span className="text-xs text-slate-600">Profile details</span></div><div className="mt-2 h-1.5 overflow-hidden rounded-full bg-rose-100"><div className="h-full rounded-full bg-rose-500 transition-all" style={{ width: (profile.isSuccess ? completion / 5 * 100 : 0) + "%" }}/></div></div>
+      <div className="signed-in-letter-edge"><span>A NOTE TO YOURSELF</span><b>Take your time.</b><i>There is room for all the little things ♡</i></div>
+    </section>
+
+    <section className="porch-intro-strip signed-in-stat-strip" aria-label="Your account at a glance">
+      <div><span className="strip-icon"><BookOpen size={18}/></span><div><b>{counts.isSuccess ? total : "—"} answers saved</b><small>Your conversations, kept safely.</small></div></div>
+      <span className="strip-divider">✦</span>
+      <div><span className="strip-icon"><Heart size={18}/></span><div><b>{counts.isSuccess ? counts.data.skipped : "—"} to revisit</b><small>Little questions you can return to.</small></div></div>
+      <span className="strip-divider">✦</span>
+      <div><span className="strip-icon"><UserRound size={18}/></span><div><b>{profile.isSuccess ? completion + "/5" : "—/5"} profile details</b><small>Your introduction is taking shape.</small></div></div>
+    </section>
+
+    <section className="signed-in-directory-section">
+      <div className="porch-section-heading"><span>YOUR LITTLE SPACES</span><h2>A directory of places to wander.</h2><p>Each door leads somewhere different. Come and go as you please.</p></div>
+      <div className="signed-in-room-grid">
+        {directories.map((item, index) => { const Icon = item.icon; return <article key={item.title} className={`path-letter signed-in-room-card ${index % 2 ? "signed-in-room-card-soft" : ""}`}>
+          <div className="path-ribbon">{item.ribbon}</div>
+          <div className="path-icon"><Icon size={21}/></div>
+          <span className="path-number">{item.eyebrow}</span>
+          <h3>{item.title}</h3>
+          <p>{item.note}</p>
+          <div className="signed-in-room-detail">{item.detail}</div>
+          <a href={item.href} className="signed-in-small-button">Open this little room <ArrowUpRight size={13}/></a>
+          <span className="path-flower" aria-hidden="true">{item.mark}</span>
+        </article>; })}
       </div>
     </section>
 
-    <section className="space-y-3">
-      <div className="flex flex-wrap items-end justify-between gap-2"><div><p className="font-hand text-lg text-rose-700">your little spaces</p><h2 className="font-serif text-2xl text-rose-950 md:text-3xl">Room directory</h2><p className="mt-1 text-sm text-slate-600">Your signed-in spaces, gathered in one place.</p></div><Link to="/features" className="text-sm font-semibold text-rose-800 hover:underline">Full feature directory ↗</Link></div>
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        {directories.map((item, index) => { const Icon = item.icon; return <a key={item.title} href={item.href} className="group relative flex min-h-44 flex-col overflow-hidden rounded-2xl border border-rose-100/90 bg-gradient-to-br from-card via-card to-rose-50/70 p-5 shadow-sm transition hover:-translate-y-1 hover:border-rose-200 hover:shadow-md">
-          <div className="flex items-start justify-between gap-3"><span className="grid h-11 w-11 place-items-center rounded-xl border border-rose-100 bg-white/85 text-rose-800"><Icon size={20}/></span><span className="font-serif text-xl text-rose-300">{["♡","✧","❀","✉","✿","⌖"][index]}</span></div>
-          <p className="mt-3 text-[9px] font-bold tracking-[.16em] text-rose-700">{item.eyebrow}</p><h3 className="mt-1 font-serif text-xl text-rose-950">{item.title}</h3><p className="mt-2 flex-1 text-xs leading-5 text-slate-600">{item.note}</p><p className="mt-3 border-t border-rose-100 pt-2 text-[9px] leading-4 text-rose-800/80">{item.detail}</p>
-          <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-rose-800">Enter this directory <ArrowUpRight size={13}/></span>
-        </a>; })}
-      </div>
-    </section>
-
-    <section className="grid gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(260px,.65fr)]">
-      <article className="rounded-[1.75rem] border border-rose-100 bg-card/90 p-5 shadow-sm md:p-6"><div className="flex items-center justify-between gap-3"><div><p className="font-hand text-lg text-rose-700">a little activity feed</p><h2 className="font-serif text-2xl text-rose-950">Recently, you said…</h2></div><Heart className="text-rose-400" size={20}/></div>
-        {activity.isLoading ? <p className="mt-5 text-sm text-muted-foreground">Gathering your recent answers…</p> : activity.data?.length ? <div className="mt-4 space-y-3">{activity.data.slice(0, 6).map(item => <div key={item.id} className="rounded-xl border border-rose-100/70 bg-rose-50/50 p-3"><div className="flex items-center justify-between gap-3"><b className="text-sm text-slate-800">{item.question}</b><span className="shrink-0 text-[10px] text-muted-foreground">{new Date(item.updated_at).toLocaleDateString()}</span></div><p className="mt-2 line-clamp-3 whitespace-pre-wrap text-sm leading-6 text-foreground/85">{item.answer || (item.status === "skipped" ? "You saved this to revisit later." : "")}</p></div>)}</div> : <div className="mt-5 rounded-xl bg-rose-50/70 p-5 text-center"><p className="font-serif text-lg text-rose-950">Your story starts with one little answer.</p><p className="mt-1 text-sm text-muted-foreground">Choose a conversation and add the first page to your feed.</p><Link to="/romantic" search={{ ch: 0, q: 0 }} className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-rose-800">Start a conversation <ArrowUpRight size={14}/></Link></div>}
+    <section className="signed-in-lower-grid">
+      <article className="signed-in-paper-panel signed-in-activity">
+        <div className="signed-in-panel-heading"><div><span className="porch-script">a little activity feed</span><h2>Recently, you said…</h2><p>Small pieces of your story, gathered in one place.</p></div><span className="signed-in-panel-seal">♡</span></div>
+        {activity.isLoading ? <p className="signed-in-empty-note">Gathering your recent answers…</p> : activity.data?.length ? <div className="signed-in-activity-list">{activity.data.slice(0, 6).map(item => <div key={item.id} className="signed-in-activity-note"><div><b>{item.question}</b><time>{new Date(item.updated_at).toLocaleDateString()}</time></div><p>{item.answer || (item.status === "skipped" ? "You saved this to revisit later." : "")}</p></div>)}</div> : <div className="signed-in-empty-note"><b>Your story starts with one little answer.</b><span>Choose a conversation and add the first page to your feed.</span><Link to="/romantic" search={{ ch: 0, q: 0 }} className="signed-in-small-button">Start a conversation <ArrowUpRight size={13}/></Link></div>}
       </article>
-      <aside className="space-y-4"><article className="rounded-[1.5rem] border border-amber-200/70 bg-gradient-to-br from-amber-50/90 to-card p-5"><p className="font-hand text-lg text-amber-800">a small reminder</p><h3 className="mt-2 font-serif text-xl text-amber-950">You don't have to do everything today.</h3><p className="mt-2 text-sm leading-6 text-slate-600">This place will keep your progress. Wander, answer one question, save a memory, or simply come back another time.</p></article>
-        <article className="rounded-[1.5rem] border border-violet-200/70 bg-gradient-to-br from-violet-50/80 to-card p-5"><p className="font-hand text-lg text-violet-800">for the keeper</p><h3 className="mt-2 font-serif text-xl text-violet-950">Your creative rooms.</h3><p className="mt-2 text-sm leading-6 text-slate-600">The page architect, design rooms, archive and content workbench stay together in your private studio.</p><div className="mt-3 grid gap-2">{studioRooms.map(room => <Link key={room.title} to={room.href.split("?")[0] as "/studio"} search={{ room: room.href.split("=")[1] ?? "overview" }} className="rounded-xl border border-violet-100 bg-white/80 p-3 hover:border-violet-300"><b className="block text-xs text-violet-950">{room.title} ↗</b><span className="mt-1 block text-[10px] leading-4 text-slate-600">{room.note}</span></Link>)}</div><Link to="/studio" search={{ room: "overview" }} className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-violet-900">Open Creative Studio <ArrowUpRight size={14}/></Link></article>
+      <aside className="signed-in-side-notes">
+        <article className="signed-in-reminder-note"><span className="signed-in-note-tape">A LITTLE REMINDER</span><span className="signed-in-note-flower">✿</span><h3>You don't have to do everything today.</h3><p>This place will keep your progress. Wander, answer one question, save a memory, or simply come back another time.</p><Link to="/jar" className="signed-in-small-button">Open the Question Jar <Sparkles size={13}/></Link></article>
+        <article className="signed-in-studio-note"><span className="signed-in-note-tape">FOR THE KEEPER</span><span className="signed-in-note-flower">✧</span><h3>Your creative rooms.</h3><p>The page architect, design rooms, archive and content workbench stay together in your private studio.</p><div className="signed-in-studio-links">{studioRooms.map(room => <Link key={room.title} to={room.href.split("?")[0] as "/studio"} search={{ room: room.href.split("=")[1] ?? "overview" }}><b>{room.title} ↗</b><small>{room.note}</small></Link>)}</div><Link to="/studio" search={{ room: "overview" }} className="signed-in-small-button">Open Creative Studio <ArrowUpRight size={13}/></Link></article>
       </aside>
     </section>
     <p className="porch-last-line">“The point isn't to give the perfect answer. It's to give me something real to respond to.”</p>
