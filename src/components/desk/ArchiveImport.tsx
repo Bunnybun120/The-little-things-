@@ -25,6 +25,7 @@ type Report = {
   existingRecordsSkipped: number;
   unmatchedEntries: ReviewEntry[];
   skippedEntries: ReviewEntry[];
+  duplicateEntriesSkipped: number;
 };
 
 const expectedApp = (number: number) => number <= 565 ? "romantic" : number <= 813 ? "friendship" : "jar";
@@ -238,6 +239,7 @@ export function ArchiveImport() {
       const usedQuestionIds = new Set<string>();
       let unmatchedQuestions = 0;
       let completedMatches = 0;
+      let duplicateEntriesSkipped = 0;
       const unmatchedKeys = new Set<string>();
       const addUnmatched = (entry: ReviewEntry) => {
         const canonical = (value: string) => normalize(value).replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
@@ -297,7 +299,7 @@ export function ArchiveImport() {
           });
           continue;
         }
-        if (usedQuestionIds.has(question.id)) continue;
+        if (usedQuestionIds.has(question.id)) { duplicateEntriesSkipped += 1; continue; }
         usedQuestionIds.add(question.id);
         // A saved mapping with an existing published reply or draft is complete.
         // Keep it out of both review lists on every subsequent import check.
@@ -361,6 +363,7 @@ export function ArchiveImport() {
         existingRecordsSkipped,
         unmatchedEntries,
         skippedEntries,
+        duplicateEntriesSkipped,
       };
     },
     onSuccess: async (next, reviewOnly) => {
@@ -407,10 +410,11 @@ export function ArchiveImport() {
           <h4 className="font-semibold">Import report</h4>
           <ul className="mt-2 grid gap-1 text-sm sm:grid-cols-2">
             <li>{report.sourceReplies} recovered answers available</li>
-            <li>{report.matchedQuestions} matched questions</li>
+            <li>{report.matchedQuestions} matched questions (including existing saved replies)</li>
             <li>{report.publishedAdded} new published replies added</li>
-            <li>{report.existingRecordsSkipped} questions with existing replies/drafts skipped</li>
-            <li>{report.unmatchedQuestions} unmatched entries skipped</li>
+            <li>{report.existingRecordsSkipped} of those matches already had replies/drafts and were left untouched</li>
+            <li>{report.unmatchedQuestions} unmatched entries needing review</li>
+            <li>{report.duplicateEntriesSkipped} duplicate archive entries skipped to avoid attaching one question twice</li>
           </ul>
           <p className="mt-3 text-xs text-muted-foreground">The automatic import never replaces existing work. For skipped entries, you can inspect the current reply, edit the recovered text, and explicitly confirm a one-reply replacement. You can safely run the automatic import again; existing records are preserved.</p>
           {(report.unmatchedEntries.length > 0 || report.skippedEntries.length > 0) && (
