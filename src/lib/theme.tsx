@@ -315,7 +315,7 @@ export function applyPageStudioPalette(
 ) {
   if (!design) return;
   const palette = design.pagePalettes?.[page] ?? design.palette;
-  applyPaletteTokens(palette, root, design.semanticColors);
+  applyPaletteTokens(palette, root, design.semanticColors, design.pagePaletteGradients?.[page] ?? (page === "home" ? design.paletteGradients : undefined));
   applyPageStudioBackground(design, page, root);
   root.dataset["studioPage"] = page;
   persistThemeSnapshot(root);
