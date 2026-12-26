@@ -5,12 +5,12 @@ import { ProfileBuilder } from "./ProfileBuilder";
 
 type ProfileDraft = ComponentProps<typeof ProfileBuilder>["profile"];
 
-function ProfileBuilderHarness({ onUploadAvatar = vi.fn() }: { onUploadAvatar?: (file: File) => void }) {
+function ProfileBuilderHarness({ onUploadAvatar = vi.fn(), media = {} }: { onUploadAvatar?: (file: File) => void; media?: { avatar?: string; banner?: string; privateFields?: string[] } }) {
   const [profile, setProfile] = useState<ProfileDraft>({
     username: "first_user",
     displayName: "First User",
     bio: "A little introduction that belongs to me.",
-    privateFields: [] as string[],
+    privateFields: media.privateFields ?? [],
   });
   const [visibility, setVisibility] = useState("private");
   return (
@@ -19,8 +19,8 @@ function ProfileBuilderHarness({ onUploadAvatar = vi.fn() }: { onUploadAvatar?: 
       setProfile={setProfile}
       visibility={visibility}
       setVisibility={setVisibility}
-      avatarPreview=""
-      bannerPreview=""
+      avatarPreview={media.avatar ?? ""}
+      bannerPreview={media.banner ?? ""}
       onUploadAvatar={onUploadAvatar}
       onUploadBanner={vi.fn()}
       onUploadGallery={vi.fn()}
@@ -48,6 +48,17 @@ describe("ProfileBuilder social profile experience", () => {
     const lavender = screen.getByRole("button", { name: /Lavender letter/ });
     fireEvent.click(lavender);
     expect(lavender).toHaveAttribute("aria-pressed", "true");
+  });
+
+
+  it("shows uploaded avatar and banner in the owner's preview even when visitor sharing is disabled", () => {
+    render(<ProfileBuilderHarness media={{ avatar: "https://cdn.example.test/avatar.jpg", banner: "https://cdn.example.test/banner.jpg", privateFields: ["photoURL", "bannerURL"] }} />);
+
+    const previewLabel = screen.getByText("PROFILE PREVIEW");
+    const banner = previewLabel.parentElement;
+    expect(banner?.getAttribute("style")).toContain("banner.jpg");
+    expect(screen.getAllByRole("img", { name: "Avatar preview" })).toHaveLength(2);
+    expect(screen.getAllByRole("img", { name: "Avatar preview" })[1]).toHaveAttribute("src", "https://cdn.example.test/avatar.jpg");
   });
 
   it("hides a profile field from the live visitor preview when it is marked private", () => {
