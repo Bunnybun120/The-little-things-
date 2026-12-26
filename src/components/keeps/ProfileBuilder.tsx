@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent } from "react";
+import { useEffect, useState, type ChangeEvent } from "react";
 import { Camera, ImagePlus, Sparkles, UserRound, Eye, ShieldCheck, Upload, Heart, Pencil, X } from "lucide-react";
 import { ColorStyleField } from "@/components/ui/ColorStyleField";
 import { colorPaintStyle } from "@/lib/color-style";
