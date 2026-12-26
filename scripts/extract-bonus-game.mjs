@@ -196,10 +196,11 @@ function editDistance(a, b) {
 }
 for (const [app, target] of mappingAuditTargets) {
   const normalizedTarget = normalizeAudit(target);
-  const exact = recoveredQuestions.filter((item) => normalizeAudit(item.text) === normalizedTarget);
+  const belongsToApp = (item) => app === "romantic" ? item.number <= 565 : item.number > 565 && item.number <= 813;
+  const exact = recoveredQuestions.filter((item) => belongsToApp(item) && normalizeAudit(item.text) === normalizedTarget);
   const close = exact.length ? [] : recoveredQuestions
     .map((item) => ({ item, score: 1 - editDistance(normalizedTarget, normalizeAudit(item.text)) / Math.max(normalizedTarget.length, normalizeAudit(item.text).length, 1) }))
-    .filter(({ item, score }) => (app === "romantic" ? item.number <= 565 : item.number > 565 && item.number <= 813) && score >= 0.68)
+    .filter(({ item, score }) => belongsToApp(item) && score >= 0.68)
     .sort((a, b) => b.score - a.score).slice(0, 3);
   const result = exact.length
     ? exact.map((item) => `#${item.number} answer=${Boolean(item.answer.trim())}`).join(", ")
