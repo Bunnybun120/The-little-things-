@@ -1,0 +1,31 @@
+/* Compact workroom directory cards: keep the directory scannable without wasting vertical space. */
+.creative-studio .studio-quick-rooms .studio-quick-room-card {
+  min-height: 78px;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 3px 9px;
+  padding: 10px 12px;
+  border-radius: 13px;
+}
+.creative-studio .studio-quick-rooms .studio-quick-room-card svg {
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+}
+.creative-studio .studio-quick-rooms .studio-quick-room-card b {
+  font-size: 14px;
+  line-height: 1.25;
+}
+.creative-studio .studio-quick-rooms .studio-quick-room-card small {
+  font-size: 11px;
+  line-height: 1.35;
+}
+.creative-studio .studio-quick-rooms .studio-quick-room-card > span {
+  margin-top: 1px;
+  font-size: 10px;
+}
+@media (max-width: 680px) {
+  .creative-studio .studio-quick-rooms .studio-quick-room-card {
+    min-height: 70px;
+    padding: 10px;
+  }
+}
