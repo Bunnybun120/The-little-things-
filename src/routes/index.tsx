@@ -31,7 +31,7 @@ function Porch() {
   const order = (id: string) => Math.max(0, sectionOrder.indexOf(id));
   return (
     <div className="front-porch" data-studio-id="porch-root">
-      {(!authReady || !userId) && <div className="porch-preview-action"><span>Want to look around first?</span><Link to="/features">Explore the real features and spaces ↗</Link></div>}
+      {(!authReady || !userId) && <div className="porch-preview-action"><span>Want to look around first?</span><Link to="/features"><span aria-hidden="true">✧</span> Explore the real features and spaces <span aria-hidden="true">↗</span></Link></div>}
       {authReady && !userId && <div className="porch-account-action">
         <span>Already have a little place here?</span>
         <Link to="/login">Sign in to save your answers <span aria-hidden="true">♡</span></Link>
