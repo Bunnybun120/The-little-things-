@@ -133,6 +133,26 @@ function applyPaletteTokens(
     if (semantic.surface) set("--popover", semantic.surface);
     if (semantic.surfaceText) set("--popover-foreground", semantic.surfaceText);
   }
+
+  // Shared component tokens: every surface derives from the active palette, including
+  // dark palettes. Components consume these semantic roles rather than fixed pink/cream values.
+  set("--surface-raised", "var(--card)");
+  set("--surface-sunken", "var(--secondary)");
+  set("--surface-soft", "var(--muted)");
+  set("--surface-overlay", "var(--popover)");
+  set("--surface-navigation", "var(--sidebar)");
+  set("--text-primary", "var(--foreground)");
+  set("--text-secondary", "var(--muted-foreground)");
+  set("--text-on-primary", "var(--primary-foreground)");
+  set("--text-on-accent", "var(--accent-foreground)");
+  set("--border-subtle", "color-mix(in srgb, var(--border) 68%, transparent)");
+  set("--border-emphasis", "color-mix(in srgb, var(--border) 72%, var(--foreground))");
+  set("--ribbon-background", "var(--primary)");
+  set("--ribbon-foreground", "var(--primary-foreground)");
+  set("--ornament-ink", "var(--gold)");
+  set("--control-background", "var(--card)");
+  set("--control-foreground", "var(--card-foreground)");
+  set("--card-shadow", "var(--shadow-soft)");
 }
 
 function applyPageStudioBackground(
