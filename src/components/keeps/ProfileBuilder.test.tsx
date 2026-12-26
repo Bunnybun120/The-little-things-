@@ -85,7 +85,7 @@ describe("ProfileBuilder social profile experience", () => {
     fireEvent.click(screen.getByRole("button", { name: /Advanced editor/ }));
     fireEvent.click(screen.getByRole("button", { name: /About me/ }));
     fireEvent.change(screen.getByRole("textbox", { name: /Hobbies/ }), { target: { value: "Drawing, gaming and reading" } });
-    expect(screen.getByText("Drawing, gaming and reading")).toBeInTheDocument();
+    expect(screen.getByText("Drawing, gaming and reading", { selector: "p" })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /Personal details/ }));
     fireEvent.change(screen.getByRole("textbox", { name: /Love language/ }), { target: { value: "Quality time" } });
