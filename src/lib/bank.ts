@@ -20,6 +20,7 @@ export type StudioBackground = { mode: "solid" | "gradient" | "image"; color: st
 export type StudioDesign = {
   semanticColors?: StudioSemanticColors;
   paletteGradients?: Partial<Record<"paper" | "ink" | "rose" | "berry" | "gold", string>>;
+  pagePaletteGradients?: Partial<Record<"home" | "romantic" | "friendship" | "jar" | "bonus", Partial<Record<"paper" | "ink" | "rose" | "berry" | "gold", string>>>>;
   backgrounds?: Partial<Record<"home" | "romantic" | "friendship" | "jar" | "bonus", StudioBackground>>;
   replyBubbles?: Partial<Record<"romantic" | "friendship", ReplyBubbleStyle>>;
   voiceMessageStyle?: { bubbleColor: string; accentColor: string; playerStyle: "waveform" | "bars" | "minimal"; maxWidth: number };
