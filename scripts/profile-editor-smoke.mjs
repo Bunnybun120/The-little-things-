@@ -1,10 +1,5 @@
 import { mkdir } from "node:fs/promises";
-import { resolve } from "node:path";
-import { pathToFileURL } from "node:url";
-
-const playwrightRoot = process.env.PLAYWRIGHT_PACKAGE_ROOT;
-if (!playwrightRoot) throw new Error("Set PLAYWRIGHT_PACKAGE_ROOT to the cached Playwright package directory.");
-const { chromium } = await import(pathToFileURL(resolve(playwrightRoot, "index.mjs")).href);
+import { chromium } from "playwright";
 
 const baseUrl = process.env.PROFILE_EDITOR_SMOKE_URL ?? "http://127.0.0.1:4174/profile-editor-smoke.html";
 const outputDir = process.env.PROFILE_EDITOR_SCREENSHOT_DIR ?? "/tmp/tlttbu-responsive";
