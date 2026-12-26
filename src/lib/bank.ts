@@ -16,7 +16,7 @@ export type StudioDecoration = { id: string; glyph: string; label: string; x: nu
 export type StudioAsset = { id: string; name: string; data: string; kind: "image"; storagePath?: string };
 export type ReplyBubbleStyle = { imageUrl?: string; storagePath?: string; backgroundColor?: string; borderColor?: string; overlay?: number; overlayColor?: string; fit?: "cover" | "contain"; position?: string; textColor?: string; radius?: number };
 export type StudioSemanticColors = Partial<Record<"surface" | "surfaceText" | "secondary" | "secondaryText" | "muted" | "mutedText" | "accent" | "accentText" | "border" | "input" | "focusRing", string>>;
-export type StudioBackground = { mode: "solid" | "gradient" | "image"; color: string; gradientStart: string; gradientEnd: string; angle: number; texture: "none" | "paper" | "grain" | "dots" | "linen"; assetId?: string; overlay: number; overlayColor: string };
+export type StudioBackground = { mode: "solid" | "gradient" | "image"; color: string; gradientStart: string; gradientEnd: string; gradientValue?: string; angle: number; texture: "none" | "paper" | "grain" | "dots" | "linen"; assetId?: string; overlay: number; overlayColor: string };
 export type StudioDesign = {
   semanticColors?: StudioSemanticColors;
   backgrounds?: Partial<Record<"home" | "romantic" | "friendship" | "jar" | "bonus", StudioBackground>>;
@@ -32,7 +32,7 @@ export type StudioDesign = {
   typography?: { headingFamily: string; bodyFamily: string; headingScale: number; bodyScale: number; letterSpacing: number; lineHeight: number };
   sectionOrder?: string[];
   hiddenSections?: string[];
-  elementStyles?: Record<string, { color?: string; backgroundColor?: string; fontSize?: string; borderRadius?: string; padding?: string; textAlign?: string; borderColor?: string }>;
+  elementStyles?: Record<string, { color?: string; backgroundColor?: string; background?: string; fontSize?: string; borderRadius?: string; padding?: string; textAlign?: string; borderColor?: string }>;
   elementText?: Record<string, string>;
   pageSectionOrder?: Partial<Record<"home" | "romantic" | "friendship" | "jar" | "bonus", string[]>>;
   studioRoomLabels?: Record<string, string>;
