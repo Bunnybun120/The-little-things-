@@ -159,6 +159,39 @@ export function ArchiveImport() {
     } finally { setSavingEntry(null); }
   };
 
+  const linkExistingReply = async (entry: ReviewEntry) => {
+    const questionId = selectedQuestions[entry.number];
+    if (!questionId) { toast.error("Choose the matching question first."); return; }
+    setSavingEntry(entry.number);
+    try {
+      const [publishedCheck, draftCheck] = await Promise.all([
+        supabase.from("published_replies").select("question_id").eq("question_id", questionId).maybeSingle(),
+        supabase.from("reply_drafts").select("question_id").eq("question_id", questionId).maybeSingle(),
+      ]);
+      if (publishedCheck.error) throw publishedCheck.error;
+      if (draftCheck.error) throw draftCheck.error;
+      if (!publishedCheck.data && !draftCheck.data) {
+        throw new Error("That question has no saved reply or draft to link to yet. Use Save draft or Publish instead.");
+      }
+      const { error } = await supabase.from("recovered_reply_matches").upsert({
+        archive_number: entry.number,
+        app: entry.app,
+        question_id: questionId,
+        question_text: entry.question,
+      }, { onConflict: "app,archive_number" });
+      if (error) throw error;
+      await queryClient.invalidateQueries({ queryKey: ["recovered-reply-matches"] });
+      setReport((current) => current ? {
+        ...current,
+        unmatchedEntries: current.unmatchedEntries.filter((item) => item.number !== entry.number),
+        skippedEntries: current.skippedEntries.filter((item) => item.number !== entry.number),
+      } : current);
+      toast.success("Linked to the existing saved reply. Its text was left untouched. ♡");
+    } catch (cause) {
+      toast.error(cause instanceof Error ? cause.message : "The existing reply could not be linked.");
+    } finally { setSavingEntry(null); }
+  };
+
   const replaceExistingEntry = async (entry: ReviewEntry) => {
     if (!entry.questionId || !entry.existingKind) return;
     const body = (editedAnswers[entry.number] ?? entry.answer).trim();
@@ -450,6 +483,7 @@ export function ArchiveImport() {
                         <div className="mt-3 flex flex-wrap gap-2">
                           <button className={btn} disabled={savingEntry === entry.number} onClick={() => void saveReviewedEntry(entry, "draft")}>Save draft</button>
                           <button className={btnPrimary} disabled={savingEntry === entry.number} onClick={() => void saveReviewedEntry(entry, "publish")}>{savingEntry === entry.number ? "Saving…" : "Publish reply ♡"}</button>
+                          <button className={btn} disabled={!selectedQuestions[entry.number] || savingEntry === entry.number} onClick={() => void linkExistingReply(entry)}>Link existing reply without replacing</button>
                         </div>
                       </article>
                     ))}
