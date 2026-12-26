@@ -33,7 +33,7 @@ describe("public profile image uploads", () => {
     expect(result).toEqual({ kind, url: "https://cdn.example.test/profile-image.gif" });
     expect(storageMocks.from).toHaveBeenCalledWith("little-things-public-profile-media");
     const [path, uploadedFile, options] = storageMocks.upload.mock.calls[0] as [string, File, { contentType: string; upsert: boolean; cacheControl: string }];
-    expect(path).toMatch(new RegExp(`^synthetic-owner/\${kind}-[a-f0-9-]+\\.gif$`));
+    expect(path).toMatch(new RegExp("^synthetic-owner/" + kind + "-[a-f0-9-]+\\.gif$"));
     expect(uploadedFile).toBe(file);
     expect(options).toEqual({ contentType: "image/gif", upsert: false, cacheControl: "3600" });
     expect(storageMocks.getPublicUrl).toHaveBeenCalledWith(path);
