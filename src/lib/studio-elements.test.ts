@@ -31,6 +31,21 @@ describe("studio element identity", () => {
     expect(paragraph?.style.padding).toBe("12px");
   });
 
+
+  it("keeps text, surface and border gradients independently on a visitor element", () => {
+    const doc = document.implementation.createHTMLDocument();
+    doc.body.innerHTML = '<article data-studio-id="gradient-card"><h2>Gradient title</h2></article>';
+    const textGradient = "linear-gradient(90deg, #ff8aa8 0%, #a78bfa 100%)";
+    const surfaceGradient = "radial-gradient(circle, #fff0f5 0%, #c4b5fd 100%)";
+    const borderGradient = "linear-gradient(45deg, #fda4af 0%, #818cf8 100%)";
+    applyStudioElementOverrides(doc, { "gradient-card": { color: textGradient, backgroundColor: surfaceGradient, borderColor: borderGradient } });
+    const card = findStudioElement(doc, "gradient-card");
+    expect(card?.style.backgroundImage).toContain(textGradient);
+    expect(card?.style.backgroundImage).toContain(surfaceGradient);
+    expect(card?.style.backgroundClip).toBe("text, border-box");
+    expect(card?.style.borderImageSource).toBe(borderGradient);
+  });
+
   it("limits registration and overrides to a newly inserted subtree", () => {
     const doc = document.implementation.createHTMLDocument();
     doc.body.innerHTML = '<main><p data-studio-id="existing">Keep</p><section><p>Inserted</p></section></main>';
