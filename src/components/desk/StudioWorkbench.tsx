@@ -53,7 +53,7 @@ export function StudioWorkbench({ value, onChange, onSaveDraft, onPublish, onRes
   onSaveDraft: () => void; onPublish: () => void; onRestore: () => void; onLoadDraft: () => void; hasDraft: boolean; initialTab?: string;
   canSaveDraft?: boolean;
 }) {
-  const [page, setPage] = useState<string>(PAGES[0] ?? "Front Porch");
+  const [page, setPage] = useState<string>(PAGES[0] ?? "Logged-out front page");
   const [device, setDevice] = useState<(typeof DEVICES)[number]>("desktop");
   const [selected, setSelected] = useState<string | null>(null);
   const [tab, setTab] = useState(initialTab);
@@ -166,7 +166,7 @@ export function StudioWorkbench({ value, onChange, onSaveDraft, onPublish, onRes
   const visibleDecorations = useMemo(() => decorations.filter((d) => d.page === page && d.visible), [decorations, page]);
   const visitorStyle = selectedVisitor ? (value.elementStyles?.[selectedVisitor.id] ?? {}) : {};
   const visitorText = selectedVisitor ? (value.elementText?.[selectedVisitor.id] ?? selectedVisitor.text) : "";
-  const visitorPage = page === "Romantic application" ? "romantic" : page === "Friendship application" ? "friendship" : page === "Question Jar" ? "jar" : page === "Bonus Game" ? "bonus" : isSignedInFrontPage ? "signed-home" : "home";
+  const visitorPage = page === "Romantic application" ? "romantic" : page === "Friendship application" ? "friendship" : page === "Question Jar" ? "jar" : page === "Bonus Game" ? "bonus" : "home";
   const applyVisitorDraft = useCallback(() => {
     const doc = visitorFrameRef.current?.contentDocument;
     if (!doc) return;
