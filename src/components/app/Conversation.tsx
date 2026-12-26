@@ -8,7 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { bankQuery, interstitialsQuery, pickInterstitial, repliesQuery, settingsQuery, DEFAULT_MODE_DESCRIPTIONS, type Question, type Interstitial } from "@/lib/bank";
 import { TypedReply } from "./TypedReply";
-import { isCompletionCheckpoint } from "./conversation-state";
+import { isCompletionCheckpoint, isCompletedAnswerStatus } from "./conversation-state";
 import { AnswerInput } from "./AnswerInput";
 import { SaveFeedback } from "./SaveFeedback";
 import { useUnsavedChangesWarning } from "./save-state";
@@ -83,11 +83,13 @@ function Inner({ app, ch, q, userId, onNavigate }: { app: Kind; ch: number; q: n
   const meta = settings.data.apps?.[app];
   if (!meta) return <p role="alert" className="text-destructive">The application details aren't available right now. Please try again later.</p>;
   const total = chapters.reduce((n, c) => n + c.questions.length, 0);
-  const done = chapters.reduce((n, c) => n + c.questions.filter((x) => answers.data.has(x.id)).length, 0);
+  const isQuestionComplete = (questionId: string) => isCompletedAnswerStatus(answers.data.get(questionId)?.status);
+  const done = chapters.reduce((n, c) => n + c.questions.filter((x) => isQuestionComplete(x.id)).length, 0);
   const go = (c: number, qq: number) => onNavigate ? onNavigate(c, qq) : navigate({ to: app === "romantic" ? "/romantic" : "/friendship", search: { ch: c, q: qq } });
   const next = () => (qi < chapter.questions.length - 1 ? go(ci, qi + 1) : ci < chapters.length - 1 ? go(ci + 1, 0) : toast("That's the very last question ♡ You can revisit any chapter whenever you like."));
   const prev = () => (qi > 0 ? go(ci, qi - 1) : ci > 0 ? go(ci - 1, (chapters[ci - 1]?.questions.length ?? 1) - 1) : undefined);
-  const skipped = [...answers.data.values()].filter((item) => item.status === "skipped").length;
+  const visibleQuestionIds = new Set(chapters.flatMap((item) => item.questions.map((question) => question.id)));
+  const skipped = [...answers.data.values()].filter((item) => visibleQuestionIds.has(item.question_id) && item.status === "skipped").length;
 
   if (hasStarted === null && ch === 0 && q === 0) return <p className="font-hand text-mauve">Preparing your little introduction…</p>;
   if (hasStarted === false && ch === 0 && q === 0) {
@@ -129,7 +131,7 @@ function Inner({ app, ch, q, userId, onNavigate }: { app: Kind; ch: number; q: n
           <h1 className="text-3xl md:text-4xl">You made it through every little question. ♡</h1>
           <p className="mx-auto max-w-lg text-muted-foreground">Your progress is saved to your account. You can come back to read, change or add to any answer whenever you like.</p>
           <div className="rounded-xl bg-muted p-4 text-sm">
-            <b>{done} of {total}</b> questions have a saved response
+            <b>{done} of {total}</b> questions completed
             {skipped > 0 && <p className="mt-1 text-muted-foreground">{skipped} marked to skip for now. You can still revisit them.</p>}
           </div>
           <div className="flex flex-wrap justify-center gap-2">
@@ -158,12 +160,12 @@ function Inner({ app, ch, q, userId, onNavigate }: { app: Kind; ch: number; q: n
           <label htmlFor="chapter-picker">Your place in the conversation</label>
           <select id="chapter-picker" value={ci} onChange={(event) => go(Number(event.target.value), 0)}>
             {chapters.map((item, index) => {
-              const count = item.questions.filter((x) => answers.data.has(x.id)).length;
+              const count = item.questions.filter((x) => isQuestionComplete(x.id)).length;
               return <option key={item.id} value={index}>Chapter {item.number ?? index + 1} · {item.title} · {count}/{item.questions.length}</option>;
             })}
           </select>
           <div className="conversation-progress-copy">
-            <span>{done} of {total} questions answered</span>
+            <span>{done} of {total} questions completed</span>
             <span>{Math.round((done / Math.max(total, 1)) * 100)}%</span>
           </div>
           <div className="conversation-progress-track" role="progressbar" aria-label="Conversation progress" aria-valuenow={done} aria-valuemin={0} aria-valuemax={total}>
@@ -177,13 +179,13 @@ function Inner({ app, ch, q, userId, onNavigate }: { app: Kind; ch: number; q: n
             <span>CHAPTER {chapter.number ?? ci + 1} · QUESTION {qi + 1} OF {chapter.questions.length}</span>
             <h2>{chapter.title}</h2>
           </div>
-          <span className="question-progress-note">{chapter.questions.filter((x) => answers.data.has(x.id)).length}/{chapter.questions.length} in this chapter</span>
+          <span className="question-progress-note">{chapter.questions.filter((x) => isQuestionComplete(x.id)).length}/{chapter.questions.length} completed in this chapter</span>
         </div>
         {(chapter.intro || chapter.description) && <p className="question-chapter-intro">{chapter.intro || chapter.description}</p>}
         <QuestionCard key={question.id} app={app} question={question} chapterId={chapter.id} followUps={chapter.follow_up_prompts}
           answer={answers.data.get(question.id)} userId={userId}
           reply={replies.data.get(question.id)} settings={settings.data} interstitials={inter.data}
-          answeredCount={done} chapterRemaining={chapter.questions.filter((x) => !answers.data.has(x.id) && x.id !== question.id).length}
+          answeredCount={done} chapterRemaining={chapter.questions.filter((x) => !isQuestionComplete(x.id) && x.id !== question.id).length}
           onSaved={() => qc.invalidateQueries({ queryKey: ["answers", userId] })} onNext={next} />
         <div className="question-navigation">
           <button className="question-nav-secondary" onClick={prev} disabled={ci === 0 && qi === 0}>← Back a question</button>
