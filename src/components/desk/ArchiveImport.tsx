@@ -5,6 +5,7 @@ import { ownerBankQuery, btn, btnPrimary, input } from "./shared";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { recoveredReplies } from "@/data/recovered-replies.generated";
+import { resolveArchiveQuestion } from "@/lib/recovered-reply-matching";
 
 type ReviewEntry = {
   number: number;
@@ -206,12 +207,10 @@ export function ArchiveImport() {
         if (data.length < 500) break;
       }
 
-      // source_number is chapter-local in Supabase (each chapter starts at 1),
-      // while the recovered archive uses one continuous number across all apps.
-      // Match by app + exact normalized question wording instead of treating the
-      // archive's global number as a chapter-local source_number.
+      // Match by app + normalized wording. Saved matches to retired/archived
+      // question rows are repaired only when exactly one active replacement
+      // exists; ambiguous duplicates stay in the manual review queue.
       const byText = new Map<string, typeof questionRows>();
-      const byApp = new Map<string, typeof questionRows>();
       for (const question of questionRows) {
         if (question.archived_at) continue;
         const chapter = chapterApps.get(question.chapter_id);
@@ -220,16 +219,6 @@ export function ArchiveImport() {
         const exactMatches = byText.get(key);
         if (exactMatches) exactMatches.push(question);
         else byText.set(key, [question]);
-        const appQuestions = byApp.get(chapter.app);
-        if (appQuestions) appQuestions.push(question);
-        else byApp.set(chapter.app, [question]);
-      }
-      for (const questions of byApp.values()) {
-        questions.sort((a, b) => {
-          const chapterA = chapterApps.get(a.chapter_id)?.position ?? 0;
-          const chapterB = chapterApps.get(b.chapter_id)?.position ?? 0;
-          return chapterA - chapterB || a.position - b.position;
-        });
       }
 
       const candidates: Array<{ question_id: string; body: string; follow_up_prompt: string; reveal_mode: string; review: ReviewEntry }> = [];
@@ -255,13 +244,13 @@ export function ArchiveImport() {
         const matches = byText.get(key) ?? [];
         const savedMatch = savedMatchMap.get(app + ":" + item.number);
         const savedQuestion = savedMatch ? questionRows.find((row) => row.id === savedMatch.question_id && chapterApps.get(row.chapter_id)?.app === app) : undefined;
-        let question = savedQuestion;
-        if (!question) question = matches.length === 1 ? matches[0] : undefined;
+        const resolution = resolveArchiveQuestion(savedQuestion, matches, Boolean(savedMatch));
+        const question = resolution.question;
 
-        // Keep completed saved mappings out of the unmatched queue even if
-        // their target question was later archived. Archived questions are
-        // never used for a new automatic match.
-        if (savedQuestion?.archived_at) {
+        // A stale saved mapping can point at a retired duplicate. If one exact
+        // active replacement exists, repair the mapping without replacing its
+        // existing reply. Otherwise preserve the entry for manual review.
+        if (savedQuestion?.archived_at && !question) {
           if (publishedIds.has(savedQuestion.id) || draftIds.has(savedQuestion.id)) {
             completedMatches += 1;
             continue;
@@ -271,22 +260,10 @@ export function ArchiveImport() {
             app,
             question: item.text,
             answer: item.answer,
-            reason: "This saved match points to an archived question. Choose an active replacement to keep the recovered reply available.",
+            reason: "This saved match points to an archived question and has no unique active replacement. Choose the correct active question to keep the recovered reply available.",
             questionId: savedQuestion.id,
           });
           continue;
-        }
-
-        // A handful of prompts intentionally repeat. Use the archive's global
-        // question number only to disambiguate those exact-text matches.
-        if (!question && matches.length > 1) {
-          const ordinal = app === "romantic" ? item.number + 1
-            : app === "friendship" ? item.number - 565
-            : item.number - 813;
-          const numberedCandidate = byApp.get(app)?.[ordinal - 1];
-          if (numberedCandidate && normalize(numberedCandidate.text) === normalize(item.text)) {
-            question = numberedCandidate;
-          }
         }
 
         if (!question || !item.answer.trim()) {
@@ -303,11 +280,11 @@ export function ArchiveImport() {
         usedQuestionIds.add(question.id);
         // A saved mapping with an existing published reply or draft is complete.
         // Keep it out of both review lists on every subsequent import check.
-        if (savedMatch && (publishedIds.has(question.id) || draftIds.has(question.id))) {
+        if (savedMatch && !resolution.remapped && (publishedIds.has(question.id) || draftIds.has(question.id))) {
           completedMatches += 1;
           continue;
         }
-        if (!savedMatch) newMatches.push({ archive_number: item.number, app, question_id: question.id, question_text: item.text });
+        if (!savedMatch || resolution.remapped) newMatches.push({ archive_number: item.number, app, question_id: question.id, question_text: item.text });
         candidates.push({
           question_id: question.id,
           body: item.answer,
