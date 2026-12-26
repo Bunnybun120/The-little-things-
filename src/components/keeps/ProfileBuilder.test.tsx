@@ -89,6 +89,27 @@ describe("ProfileBuilder social profile experience", () => {
     expect(screen.getByText("Quality time")).toBeInTheDocument();
   });
 
+
+  it("keeps the profile read-only until the pencil is pressed and cancels unsaved edits", () => {
+    render(<ProfileBuilderHarness />);
+    expect(screen.queryByRole("textbox", { name: /Username/ })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Edit profile/ }));
+    fireEvent.change(screen.getByRole("textbox", { name: /Display name/ }), { target: { value: "Temporary name" } });
+    fireEvent.click(screen.getByRole("button", { name: /Cancel editing/ }));
+    expect(screen.getByText("First User")).toBeInTheDocument();
+    expect(screen.queryByText("Temporary name")).not.toBeInTheDocument();
+  });
+
+  it("offers gradient controls for profile colors in the simplified editor", () => {
+    render(<ProfileBuilderHarness />);
+    fireEvent.click(screen.getByRole("button", { name: /Edit profile/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Style/ }));
+    const background = screen.getByRole("group", { name: /Page background/ });
+    fireEvent.click(within(background).getByRole("button", { name: "Gradient" }));
+    expect(within(background).getByRole("slider", { name: /Page background gradient angle/ })).toBeInTheDocument();
+    expect(within(background).getByLabelText(/Page background gradient HEX 3/)).toBeInTheDocument();
+  });
+
   it("passes a selected avatar file to the persistent upload handler", () => {
     const onUploadAvatar = vi.fn();
     render(<ProfileBuilderHarness onUploadAvatar={onUploadAvatar} />);
