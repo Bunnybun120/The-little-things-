@@ -2631,3 +2631,70 @@ body, #root { color: var(--text-primary); }
     font-size: 9px;
   }
 }
+
+
+/* Profile editor controls: compact tabs, consistent toggles and comfortable form sizing */
+.profile-builder .profile-section-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 7px;
+  overflow-x: auto;
+  padding: 2px 1px 8px;
+  scrollbar-width: thin;
+  overscroll-behavior-inline: contain;
+}
+.profile-builder .profile-section-tab {
+  flex: 0 0 auto;
+  min-width: 132px;
+  max-width: 185px;
+  padding: 9px 11px;
+  text-align: left;
+}
+.profile-builder .profile-section-tab[aria-current="step"] {
+  border-color: #bd7895;
+  background: linear-gradient(135deg, #fff0f5, #f2edff);
+  box-shadow: 0 2px 9px rgb(145 87 120 / 9%);
+}
+.profile-builder .profile-section-tab > span:first-child {
+  font-size: 12px;
+  line-height: 1.25;
+}
+.profile-builder .profile-section-tab > span:last-child {
+  font-size: 10px;
+  line-height: 1.3;
+}
+.profile-builder input:not([type="checkbox"]):not([type="color"]):not([type="file"]),
+.profile-builder select,
+.profile-builder textarea {
+  min-height: 42px;
+  border-radius: 11px;
+}
+.profile-builder input[type="checkbox"] {
+  width: 19px;
+  height: 19px;
+  flex: 0 0 19px;
+  accent-color: #a94d70;
+  cursor: pointer;
+}
+.profile-builder details > summary {
+  list-style: none;
+}
+.profile-builder details > summary::-webkit-details-marker {
+  display: none;
+}
+.profile-builder details > div > label {
+  min-height: 42px;
+  padding-block: 8px;
+}
+.profile-builder button {
+  min-height: 38px;
+}
+.profile-builder .profile-editor-layout > section {
+  padding: clamp(14px, 2vw, 22px);
+}
+@media (min-width: 1280px) {
+  .profile-builder .profile-section-tabs {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+}
