@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { settingsQuery } from "@/lib/bank";
 import { useAuth } from "@/lib/auth";
-import { ArrowUpRight, BookHeart, BookOpen, Compass, Gamepad2, Heart, MailOpen, MessageCircle, Sparkles, UserRound } from "lucide-react";
+import { BookHeart, BookOpen, Compass, Gamepad2, Heart, MailOpen, MessageCircle, Sparkles, UserRound } from "lucide-react";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -31,7 +31,7 @@ function Porch() {
   if (authReady && userId) return <SignedInHome userId={userId} />;
   return (
     <div className="front-porch" data-studio-id="porch-root">
-      {<div className="porch-preview-action"><span>Want to look around first?</span><Link to="/features"><span aria-hidden="true">✧</span> Explore the real features and spaces <span aria-hidden="true">↗</span></Link></div>}
+      {<div className="porch-preview-action"><span>Want to look around first?</span><Link to="/features"><span aria-hidden="true">✧</span> Explore the real features and spaces <span aria-hidden="true">↗︎</span></Link></div>}
       {authReady && <div className="porch-account-action">
         {userId ? <><span>Your little place is saved.</span><Link to="/keeps" search={{tab:"our-world",hub:"profile"}}>Visit your profile <span aria-hidden="true">♡</span></Link></> : <><span>Already have a little place here?</span><Link to="/login">Sign in to save your answers <span aria-hidden="true">♡</span></Link></>}
       </div>}
@@ -44,7 +44,7 @@ function Porch() {
           <span className="porch-script">{c("heroScript", "a note before we begin")}</span>
           <h1 data-studio-id="porch-hero-title">{c("heroTitle", "Well, hello there.")}<br /><em>{c("heroEmphasis", "I'm glad you found me.")}</em></h1>
           <p>{c("heroDescription", "This is a small collection of conversations, questions, and the little things that make a person a person. Nothing here needs a perfect answer. I would much rather hear the long version.")}</p>
-          <div className="porch-hero-actions"><Link to="/romantic" search={{ ch: 0, q: 0 }}>Follow the maybe-more letter <span>↗</span></Link><Link to="/friendship" search={{ ch: 0, q: 0 }}>Or begin as friends <span>↗</span></Link></div>
+          <div className="porch-hero-actions"><Link to="/romantic" search={{ ch: 0, q: 0 }}>Follow the maybe-more letter <span>↗︎</span></Link><Link to="/friendship" search={{ ch: 0, q: 0 }}>Or begin as friends <span>↗︎</span></Link></div>
         </div>
         <div className="porch-letter-edge" aria-hidden="true"><span>{c("recipient", "to whoever is reading this")}</span><b>{c("letterSignoff", "with a little curiosity,")}</b><i>and an open heart ♡</i></div>
       </section>
@@ -149,7 +149,7 @@ function SignedInHome({ userId }: { userId: string }) {
     { title: "Content & archive", note: "Questions, replies, chapters and recovered answers.", href: "/studio?room=archive" },
   ];
   return <main className="front-porch signed-in-porch signed-in-letter-home mx-auto w-full max-w-7xl space-y-6 px-3 py-4 md:px-7 md:py-7">
-    <div className="porch-preview-action"><span>Welcome back to your little place.</span><Link to="/features"><span aria-hidden="true">✧</span> Explore the real features and spaces <span aria-hidden="true">↗</span></Link></div>
+    <div className="porch-preview-action"><span>Welcome back to your little place.</span><Link to="/features"><span aria-hidden="true">✧</span> Explore the real features and spaces <span aria-hidden="true">↗︎</span></Link></div>
     <div className="porch-account-action"><span>Your account is tucked in safely.</span><Link to="/keeps" search={{ tab: "our-world", hub: "profile" }}>Open your profile <span aria-hidden="true">♡</span></Link></div>
 
     <section className="signed-in-welcome" data-studio-id="signed-home-welcome">
@@ -161,7 +161,7 @@ function SignedInHome({ userId }: { userId: string }) {
         <h1 data-studio-id="signed-home-welcome-title">Your little world.</h1>
         <p data-studio-id="signed-home-welcome-copy">A home for the conversations you're having, the rooms you're making your own, and the little moments you decide to keep. Pick up wherever you left off.</p>
         <div className="signed-in-welcome-actions">
-          <Link to="/keeps" search={{ tab: "our-world", hub: "profile" }}>Visit your profile <span>↗</span></Link>
+          <Link to="/keeps" search={{ tab: "our-world", hub: "profile" }}>Visit your profile <span>↗︎</span></Link>
           <Link to="/play">Continue a conversation <span>♡</span></Link>
         </div>
       </div>
@@ -195,7 +195,7 @@ function SignedInHome({ userId }: { userId: string }) {
     <section className="signed-in-lower-grid">
       <article className="signed-in-paper-panel signed-in-activity" data-studio-id="signed-home-activity">
         <div className="signed-in-panel-heading"><div><span className="porch-script">a little activity feed</span><h2>Recently, you said…</h2><p>Small pieces of your story, gathered in one place.</p></div><span className="signed-in-panel-seal">♡</span></div>
-        {activity.isLoading ? <p className="signed-in-empty-note">Gathering your recent answers…</p> : activity.data?.length ? <div className="signed-in-activity-list">{activity.data.slice(0, 6).map(item => <div key={item.id} className="signed-in-activity-note"><div><b>{item.question}</b><time>{new Date(item.updated_at).toLocaleDateString()}</time></div><p>{item.answer || (item.status === "skipped" ? "You saved this to revisit later." : "")}</p></div>)}</div> : <div className="signed-in-empty-note"><b>Your story starts with one little answer.</b><span>Choose a conversation and add the first page to your feed.</span><Link to="/romantic" search={{ ch: 0, q: 0 }} className="signed-in-small-button">Start a conversation <ArrowUpRight size={13}/></Link></div>}
+        {activity.isLoading ? <p className="signed-in-empty-note">Gathering your recent answers…</p> : activity.data?.length ? <div className="signed-in-activity-list">{activity.data.slice(0, 6).map(item => <div key={item.id} className="signed-in-activity-note"><div><b>{item.question}</b><time>{new Date(item.updated_at).toLocaleDateString()}</time></div><p>{item.answer || (item.status === "skipped" ? "You saved this to revisit later." : "")}</p></div>)}</div> : <div className="signed-in-empty-note"><b>Your story starts with one little answer.</b><span>Choose a conversation and add the first page to your feed.</span><Link to="/romantic" search={{ ch: 0, q: 0 }} className="signed-in-small-button">Start a conversation <span aria-hidden="true">↗︎</span></Link></div>}
       </article>
       <aside className="signed-in-side-notes">
         <article className="signed-in-reminder-note" data-studio-id="home-reminder-card"><span className="signed-in-note-tape" data-studio-id="home-reminder-label">A LITTLE REMINDER</span><span className="signed-in-note-flower" data-studio-id="home-reminder-decoration">✿</span><h3 data-studio-id="home-reminder-title">You don't have to do everything today.</h3><p data-studio-id="home-reminder-copy">This place will keep your progress. Wander, answer one question, save a memory, or simply come back another time.</p><Link to="/jar" className="signed-in-small-button signed-in-home-action" data-studio-id="home-reminder-action">Open the Question Jar</Link></article>
