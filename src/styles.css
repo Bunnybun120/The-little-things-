@@ -2506,3 +2506,21 @@ body, #root { color: var(--text-primary); }
 @media (max-width: 820px) {
   :where(.app-bottom-nav,.mobile-house-nav,.studio-pro-localnav) { background: var(--surface-navigation); border-color: var(--border); }
 }
+
+
+/* Signed-in Keeper workroom: give the editor panel a full, centered row and
+   enough width to use the available page instead of leaving a blank column. */
+.signed-in-lower-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;gap:20px}
+.signed-in-side-notes{display:contents}
+.signed-in-reminder-note{min-width:0;align-self:stretch}
+.signed-in-studio-note{grid-column:1/-1;width:min(100%,1040px);justify-self:center;padding:34px clamp(22px,4vw,48px) 30px;text-align:center}
+.signed-in-studio-note h3{margin:20px auto 10px;max-width:760px;font-size:clamp(27px,3vw,36px)}
+.signed-in-studio-note>p{max-width:760px;margin:0 auto;font-size:13px;line-height:1.8}
+.signed-in-studio-links{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:22px auto 0;max-width:900px;text-align:left}
+.signed-in-studio-links a{min-height:92px;align-content:center;padding:16px 18px;transition:transform .18s,border-color .18s,box-shadow .18s}
+.signed-in-studio-links a:hover{transform:translateY(-2px);border-color:#bca7ca;box-shadow:0 5px 14px #6d567b12}
+.signed-in-studio-links a b{font-size:17px}
+.signed-in-studio-links a small{font-size:12px;line-height:1.55}
+.signed-in-studio-note>.signed-in-small-button{margin:22px auto 0;min-height:44px;padding:11px 20px;font-size:14px}
+@media(max-width:900px){.signed-in-lower-grid{grid-template-columns:minmax(0,1fr)}.signed-in-studio-note{grid-column:1; width:100%}}
+@media(max-width:680px){.signed-in-studio-links{grid-template-columns:minmax(0,1fr)}.signed-in-studio-note{padding:32px 18px 24px}.signed-in-studio-links a{min-height:76px}}
