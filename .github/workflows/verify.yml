@@ -102,7 +102,7 @@ jobs:
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
           ready=0
           for attempt in $(seq 1 30); do
-            if curl --silent --fail http://127.0.0.1:4174/profile-editor-smoke.html -o /dev/null; then
+            if curl --silent --fail http://127.0.0.1:4174/src/profile-editor-smoke.html -o /dev/null; then
               ready=1
               break
             fi
