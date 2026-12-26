@@ -100,7 +100,7 @@ export function applyStudioElementOverrides(
     if (!element) continue;
     for (const [key, value] of Object.entries(style)) {
       if (typeof value !== "string" || !value.trim()) continue;
-      const isGradient = /^(?:linear|radial|conic)-gradient\\(/i.test(value.trim());
+      const isGradient = /^(?:linear|radial|conic)-gradient\(/i.test(value.trim());
       if (key === "color" && isGradient) {
         element.style.backgroundImage = value;
         element.style.backgroundClip = "text";
