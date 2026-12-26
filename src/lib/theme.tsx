@@ -74,6 +74,7 @@ function applyPaletteTokens(
   palette: StudioDesign["palette"],
   root: HTMLElement,
   semantic?: StudioDesign["semanticColors"],
+  paletteGradients?: StudioDesign["paletteGradients"],
 ) {
   const { paper, ink, rose, berry, gold } = palette;
   const set = (name: string, value: string) => root.style.setProperty(name, value);
@@ -142,6 +143,18 @@ function applyPaletteTokens(
     }
     if (semantic.surface) set("--popover", semantic.surface);
     if (semantic.surfaceText) set("--popover-foreground", semantic.surfaceText);
+  }
+
+  for (const key of ["paper", "ink", "rose", "berry", "gold"] as const) {
+    const value = paletteGradients?.[key];
+    const datasetKey = `studioPaletteGradient${key.charAt(0).toUpperCase()}${key.slice(1)}`;
+    if (value && /^(?:linear|radial|conic)-gradient\\(/i.test(value.trim())) {
+      set(`--studio-palette-gradient-${key}`, value);
+      root.dataset[datasetKey] = "on";
+    } else {
+      root.style.removeProperty(`--studio-palette-gradient-${key}`);
+      delete root.dataset[datasetKey];
+    }
   }
 
   // Shared component tokens: every surface derives from the active palette, including
@@ -235,7 +248,7 @@ export function applyStudioDesign(
   root: HTMLElement = document.documentElement,
 ) {
   if (!design) return;
-  applyPaletteTokens(design.palette, root, design.semanticColors);
+  applyPaletteTokens(design.palette, root, design.semanticColors, design.paletteGradients);
   applyPageStudioBackground(design, "home", root);
   root.style.setProperty("--site-max-width", design.canvas === "narrow" ? "1080px" : design.canvas === "wide" ? "1580px" : "1320px");
   root.dataset["ornaments"] = design.ornaments;
