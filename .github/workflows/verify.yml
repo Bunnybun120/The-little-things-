@@ -92,15 +92,12 @@ jobs:
           node scripts/site-responsive-smoke.mjs
       - name: Check the profile editor across common phone, tablet, and PC widths
         run: |
-          npm install --no-save --legacy-peer-deps playwright
-          node -e "console.log('Playwright module:', require.resolve('playwright'))"
-          npx playwright install chromium
           npm run dev -- --host 127.0.0.1 --port 4174 > /tmp/tlttbu-profile-editor.log 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
           ready=0
           for attempt in $(seq 1 30); do
-            if curl --silent --fail http://127.0.0.1:4174/src/profile-editor-smoke.html -o /dev/null; then
+            if curl --silent --fail http://127.0.0.1:4174/profile-editor-smoke.html -o /dev/null; then
               ready=1
               break
             fi
