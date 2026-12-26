@@ -302,7 +302,7 @@ export function CreativeStudio({ room, userId }: { room: string; userId: string 
   }
 
   return (
-    <div className="creative-studio" style={{
+    <div className="creative-studio" data-studio-active-room={activeRoom} style={{
       "--studio-ui-paper": design.palette.paper,
       "--studio-ui-ink": design.palette.ink,
       "--studio-ui-rose": design.palette.rose,
