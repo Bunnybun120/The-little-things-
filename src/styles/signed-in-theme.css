@@ -1,0 +1,96 @@
+/* Signed-in home theme integration.
+   These components intentionally consume the same semantic theme tokens as the
+   visitor homepage. Authentication changes content, never the visual palette. */
+.signed-in-welcome {
+  border-color: var(--border) !important;
+  background:
+    radial-gradient(circle at 90% 13%, color-mix(in srgb, var(--accent) 20%, transparent) 0 8%, transparent 8.5%),
+    linear-gradient(128deg, var(--surface-raised), color-mix(in srgb, var(--surface-sunken) 42%, var(--surface-raised))) !important;
+  box-shadow: var(--card-shadow) !important;
+}
+.signed-in-welcome::before { border-color: var(--border-subtle) !important; }
+.signed-in-welcome::after { border-color: var(--ornament-ink) !important; }
+.signed-in-welcome-copy h1,
+.signed-in-panel-heading h2,
+.signed-in-activity-note b,
+.signed-in-empty-note b,
+.signed-in-reminder-note h3,
+.signed-in-studio-note h3 { color: var(--text-primary) !important; }
+.signed-in-welcome-copy > p,
+.signed-in-panel-heading p,
+.signed-in-activity-note p,
+.signed-in-activity-note time,
+.signed-in-empty-note,
+.signed-in-reminder-note p,
+.signed-in-studio-note p,
+.signed-in-studio-links a small { color: var(--text-secondary) !important; }
+.signed-in-welcome-ornament,
+.signed-in-postmark,
+.signed-in-panel-seal,
+.signed-in-note-flower { color: var(--ornament-ink) !important; }
+.signed-in-postmark { border-color: var(--border-emphasis) !important; outline-color: var(--border-emphasis) !important; }
+.signed-in-letter-edge { color: var(--text-secondary) !important; }
+.signed-in-welcome-actions a,
+.signed-in-welcome-actions a + a {
+  border-color: var(--border) !important;
+  background: var(--surface-raised) !important;
+  color: var(--text-primary) !important;
+}
+.signed-in-room-card,
+.signed-in-room-card:nth-child(3n+2),
+.signed-in-room-card:nth-child(3n),
+.signed-in-paper-panel,
+.signed-in-reminder-note,
+.signed-in-studio-note {
+  border-color: var(--border) !important;
+  background: var(--surface-raised) !important;
+  color: var(--text-primary) !important;
+  box-shadow: var(--card-shadow) !important;
+}
+.signed-in-room-detail { border-color: var(--border-subtle) !important; color: var(--text-secondary) !important; }
+.signed-in-activity-note,
+.signed-in-empty-note,
+.signed-in-studio-links a {
+  border-color: var(--border-subtle) !important;
+  background: color-mix(in srgb, var(--surface-raised) 88%, var(--surface-sunken)) !important;
+  color: var(--text-primary) !important;
+}
+.signed-in-note-tape,
+.signed-in-studio-note .signed-in-note-tape {
+  background: color-mix(in srgb, var(--primary) 16%, var(--surface-sunken)) !important;
+  color: var(--text-primary) !important;
+}
+.signed-in-small-button {
+  border-color: var(--border) !important;
+  background: var(--surface-sunken) !important;
+  color: var(--text-primary) !important;
+  box-shadow: none !important;
+}
+.signed-in-small-button:hover,
+.signed-in-studio-links a:hover {
+  border-color: var(--primary) !important;
+  background: color-mix(in srgb, var(--primary) 12%, var(--surface-raised)) !important;
+  color: var(--text-primary) !important;
+}
+.signed-in-home-action::after,
+.signed-in-studio-links a b::after {
+  content: "↗︎" !important;
+  display: inline-block !important;
+  width: auto !important;
+  height: auto !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--primary) !important;
+  font: 600 1em/1 var(--ff-sans) !important;
+}
+.signed-in-home-action:hover::after,
+.signed-in-studio-links a:hover b::after {
+  transform: translate(2px,-2px);
+  background: transparent !important;
+  color: var(--primary) !important;
+}
+.signed-in-studio-links a { border-color: var(--border) !important; }
+.signed-in-studio-links a b { color: var(--text-primary) !important; }
+.signed-in-stat-strip b { color: var(--text-primary) !important; }
+.signed-in-stat-strip small { color: var(--text-secondary) !important; }
