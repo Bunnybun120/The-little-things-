@@ -375,14 +375,14 @@ export function CreativeStudio({ room, userId }: { room: string; userId: string 
                   <span className="studio-voice-avatar">♡</span>
                   <div><b>A little voice note</b><small>Sample conversation · appearance preview</small></div>
                 </div>
-                <div className="studio-voice-preview-player" style={{ ...colorPaintStyle(voice.bubbleColor), ...colorPaintStyle(voice.accentColor,"text") }}>
-                  <span aria-hidden="true">▶</span>
+                <div className="studio-voice-preview-player" style={colorPaintStyle(voice.bubbleColor)}>
+                  <span aria-hidden="true" style={colorPaintStyle(voice.accentColor,"text")}>▶</span>
                   {voice.playerStyle === "minimal"
-                    ? <div className="studio-voice-minimal-track"><i /></div>
+                    ? <div className="studio-voice-minimal-track"><i style={colorPaintStyle(voice.accentColor)}/></div>
                     : <div className={`studio-voice-wave ${voice.playerStyle === "bars" ? "bars" : ""}`} aria-hidden="true">
-                        {Array.from({ length: 34 }, (_, index) => <i key={index} style={{ height: `${8 + ((index * 17 + 11) % 29)}px` }} />)}
+                        {Array.from({ length: 34 }, (_, index) => <i key={index} style={{ height: `${8 + ((index * 17 + 11) % 29)}px`, ...colorPaintStyle(voice.accentColor) }} />)}
                       </div>}
-                  <span>0:18</span>
+                  <span style={colorPaintStyle(voice.accentColor,"text")}>0:18</span>
                 </div>
                 <p className="studio-voice-transcript">“I just wanted to leave you a little something to listen to whenever you have a quiet moment.”</p>
                 <div className="studio-voice-preview-caption">LIVE APPEARANCE PREVIEW · SAMPLE CONTENT</div>
