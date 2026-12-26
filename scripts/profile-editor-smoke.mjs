@@ -3,10 +3,24 @@ import { chromium } from "playwright";
 
 const baseUrl = process.env.PROFILE_EDITOR_SMOKE_URL ?? "http://127.0.0.1:4174/src/profile-editor-smoke.html";
 const outputDir = process.env.PROFILE_EDITOR_SCREENSHOT_DIR ?? "/tmp/tlttbu-responsive";
+// Representative CSS viewport sizes for common phones, tablets, and PCs.
+ // Include portrait and landscape layouts; CSS viewport dimensions are used
+ // rather than physical panel pixels so browser zoom/device scale do not skew breakpoints.
 const viewports = [
-  { width: 390, height: 844, columns: 1, name: "mobile" },
-  { width: 810, height: 1080, columns: 1, name: "ipad" },
-  { width: 1366, height: 900, columns: 2, name: "desktop" },
+  { width: 360, height: 800, name: "phone-compact" },
+  { width: 375, height: 812, name: "phone-standard" },
+  { width: 390, height: 844, name: "phone-large" },
+  { width: 414, height: 896, name: "phone-xl" },
+  { width: 768, height: 1024, name: "tablet-portrait" },
+  { width: 810, height: 1080, name: "ipad-portrait" },
+  { width: 834, height: 1194, name: "tablet-large-portrait" },
+  { width: 1024, height: 768, name: "tablet-landscape" },
+  { width: 1024, height: 1366, name: "tablet-pro-portrait" },
+  { width: 1180, height: 820, name: "tablet-pro-landscape" },
+  { width: 1280, height: 720, name: "pc-hd" },
+  { width: 1366, height: 768, name: "pc-common" },
+  { width: 1440, height: 900, name: "pc-large" },
+  { width: 1920, height: 1080, name: "pc-full-hd" },
 ];
 
 await mkdir(outputDir, { recursive: true });
@@ -33,8 +47,9 @@ try {
         clientWidth: document.documentElement.clientWidth,
       };
     });
-    if (layout.columns !== viewport.columns) {
-      throw new Error(`${viewport.name}: expected ${viewport.columns} editor columns, got ${layout.columns}`);
+    const expectedColumns = viewport.width >= 1280 ? 2 : 1;
+    if (layout.columns !== expectedColumns) {
+      throw new Error(`${viewport.name}: expected ${expectedColumns} editor columns, got ${layout.columns}`);
     }
     if (layout.documentWidth > layout.clientWidth + 1) {
       throw new Error(`${viewport.name}: horizontal overflow (${layout.documentWidth}px document / ${layout.clientWidth}px viewport)`);
