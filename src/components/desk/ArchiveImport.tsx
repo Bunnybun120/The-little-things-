@@ -336,14 +336,15 @@ export function ArchiveImport() {
         });
       }
 
-      // Reviewing remaining entries is read-only. The initial import writes
-      // mappings once; subsequent matching sessions never re-import the archive.
-      if (!reviewOnly) {
-        for (let from = 0; from < newMatches.length; from += 100) {
-          const { error } = await supabase.from("recovered_reply_matches")
-            .upsert(newMatches.slice(from, from + 100), { onConflict: "app,archive_number" });
-          if (error) throw error;
-        }
+      // Review mode may persist a safe link to a reply/draft that already
+      // exists, but it never writes or replaces reply content.
+      const mappingsToPersist = reviewOnly
+        ? newMatches.filter((match) => publishedIds.has(match.question_id) || draftIds.has(match.question_id))
+        : newMatches;
+      for (let from = 0; from < mappingsToPersist.length; from += 100) {
+        const { error } = await supabase.from("recovered_reply_matches")
+          .upsert(mappingsToPersist.slice(from, from + 100), { onConflict: "app,archive_number" });
+        if (error) throw error;
       }
 
       let publishedAdded = 0;
