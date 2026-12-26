@@ -2,6 +2,8 @@ import { useState, type CSSProperties } from "react";
 import { Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { StudioDesign } from "@/lib/bank";
+import { ColorStyleField } from "@/components/ui/ColorStyleField";
+import { colorPaintStyle } from "@/lib/color-style";
 
 type App = "romantic" | "friendship";
 type BubbleStyle = NonNullable<NonNullable<StudioDesign["replyBubbles"]>[App]>;
@@ -65,16 +67,17 @@ export function ReplyBubbleEditor({ design, setDesign }: {
 
   const overlay = Math.max(0, Math.min(90, style.overlay ?? 18));
   const previewStyle = {
-    color: style.textColor,
+    ...colorPaintStyle(style.textColor, "text"),
     borderRadius: `${style.radius}px`,
-    backgroundColor: style.backgroundColor ?? "#f8e9e9",
+    ...colorPaintStyle(style.backgroundColor ?? "#f8e9e9"),
     backgroundImage: style.imageUrl
       ? `linear-gradient(${style.overlayColor ?? "#ffffff"}${Math.round(overlay * 2.55).toString(16).padStart(2, "0")}, ${style.overlayColor ?? "#ffffff"}${Math.round(overlay * 2.55).toString(16).padStart(2, "0")}), url("${style.imageUrl}")`
       : undefined,
     backgroundSize: style.fit === "contain" ? "contain" : "cover",
     backgroundPosition: style.position ?? "center",
     backgroundRepeat: "no-repeat",
-    border: `1px solid ${style.borderColor ?? "#e7cbd1"}`,
+    border: "1px solid transparent",
+    ...colorPaintStyle(style.borderColor ?? "#e7cbd1", "border"),
   } as CSSProperties;
 
   return <div className="studio-panel-stack">
@@ -103,21 +106,15 @@ export function ReplyBubbleEditor({ design, setDesign }: {
           </label>
         </div>
         <div className="space-y-3">
-          <label className="block text-sm font-semibold">Bubble color
-            <input className="mt-1 block h-10 w-full" type="color" value={style.backgroundColor ?? "#f8e9e9"} onChange={e => patch({ backgroundColor: e.target.value })}/>
-          </label>
-          <label className="block text-sm font-semibold">Bubble border color
-            <input className="mt-1 block h-10 w-full" type="color" value={style.borderColor ?? "#e7cbd1"} onChange={e => patch({ borderColor: e.target.value })}/>
-          </label>
+          <ColorStyleField label="Bubble color" value={style.backgroundColor ?? "#f8e9e9"} onChange={value => patch({ backgroundColor: value })} description="Solid color or a three-stop linear/radial gradient."/>
+          <ColorStyleField label="Bubble border color" value={style.borderColor ?? "#e7cbd1"} onChange={value => patch({ borderColor: value })} description="Gradient borders are supported too."/>
           <label className="block text-sm font-semibold">Soft overlay · {overlay}%
             <input className="mt-1 block w-full" type="range" min="0" max="90" value={overlay} onChange={e => patch({ overlay: Number(e.target.value) })}/>
           </label>
           <label className="block text-sm font-semibold">Overlay tint
             <input className="mt-1 block h-10 w-full" type="color" value={style.overlayColor ?? "#ffffff"} onChange={e => patch({ overlayColor: e.target.value })}/>
           </label>
-          <label className="block text-sm font-semibold">Reply text color
-            <input className="mt-1 block h-10 w-full" type="color" value={style.textColor ?? "#573e48"} onChange={e => patch({ textColor: e.target.value })}/>
-          </label>
+          <ColorStyleField label="Reply text color" value={style.textColor ?? "#573e48"} onChange={value => patch({ textColor: value })} description="Use a solid ink color or gradient lettering."/>
           <label className="block text-sm font-semibold">Bubble corner roundness · {style.radius ?? 22}px
             <input className="mt-1 block w-full" type="range" min="8" max="36" value={style.radius ?? 22} onChange={e => patch({ radius: Number(e.target.value) })}/>
           </label>
