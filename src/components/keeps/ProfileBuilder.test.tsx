@@ -5,12 +5,12 @@ import { ProfileBuilder } from "./ProfileBuilder";
 
 type ProfileDraft = ComponentProps<typeof ProfileBuilder>["profile"];
 
-function ProfileBuilderHarness({ onUploadAvatar = vi.fn(), media = {} }: { onUploadAvatar?: (file: File) => void; media?: { avatar?: string; banner?: string; privateFields?: string[] } }) {
+function ProfileBuilderHarness({ onUploadAvatar = vi.fn(), onUploadBanner = vi.fn(), media = {} }: { onUploadAvatar?: (file: File) => void; onUploadBanner?: (file: File) => void; media?: { avatar?: string; banner?: string; privateFields?: string[]; defaultPrivacy?: boolean } }) {
   const [profile, setProfile] = useState<ProfileDraft>({
     username: "first_user",
     displayName: "First User",
     bio: "A little introduction that belongs to me.",
-    privateFields: media.privateFields ?? [],
+    ...(media.defaultPrivacy ? {} : { privateFields: media.privateFields ?? [] }),
   });
   const [visibility, setVisibility] = useState("private");
   return (
@@ -22,7 +22,7 @@ function ProfileBuilderHarness({ onUploadAvatar = vi.fn(), media = {} }: { onUpl
       avatarPreview={media.avatar ?? ""}
       bannerPreview={media.banner ?? ""}
       onUploadAvatar={onUploadAvatar}
-      onUploadBanner={vi.fn()}
+      onUploadBanner={onUploadBanner}
       onUploadGallery={vi.fn()}
       galleryPreviews={[]}
       onSave={vi.fn()}
@@ -54,12 +54,12 @@ describe("ProfileBuilder social profile experience", () => {
 
 
   it("shows uploaded avatar and banner in the owner's preview even when visitor sharing is disabled", () => {
-    render(<ProfileBuilderHarness media={{ avatar: "https://cdn.example.test/avatar.jpg", banner: "https://cdn.example.test/banner.jpg", privateFields: ["photoURL", "bannerURL"] }} />);
+    render(<ProfileBuilderHarness media={{ avatar: "https://cdn.example.test/avatar.gif", banner: "https://cdn.example.test/banner.gif", privateFields: ["photoURL", "bannerURL"] }} />);
     fireEvent.click(screen.getByRole("button", { name: /Edit profile/ }));
 
     const previewLabel = screen.getByText("PROFILE PREVIEW");
     const banner = previewLabel.parentElement;
-    expect(banner?.getAttribute("style")).toContain("banner.jpg");
+    expect(banner?.getAttribute("style")).toContain("banner.gif");
     expect(screen.getAllByRole("img", { name: "Avatar preview" })).toHaveLength(1);
     expect(screen.getByRole("img", { name: "Avatar preview" })).toHaveAttribute("src", "https://cdn.example.test/avatar.jpg");
   });
@@ -110,6 +110,44 @@ describe("ProfileBuilder social profile experience", () => {
     fireEvent.click(within(background).getByRole("button", { name: "Gradient" }));
     expect(within(background).getByRole("slider", { name: /Page background gradient angle/ })).toBeInTheDocument();
     expect(within(background).getByLabelText(/Page background gradient HEX 3/)).toBeInTheDocument();
+  });
+
+
+  it("accepts animated GIF files for both avatar and banner uploads", () => {
+    const onUploadAvatar = vi.fn();
+    const onUploadBanner = vi.fn();
+    render(<ProfileBuilderHarness onUploadAvatar={onUploadAvatar} onUploadBanner={onUploadBanner} />);
+    fireEvent.click(screen.getByRole("button", { name: /Edit profile/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Advanced editor/ }));
+
+    const avatar = new File(["GIF89a"], "avatar.gif", { type: "image/gif" });
+    const banner = new File(["GIF89a"], "banner.gif", { type: "image/gif" });
+    fireEvent.change(screen.getByLabelText(/Upload avatar/), { target: { files: [avatar] } });
+    fireEvent.change(screen.getByLabelText(/Upload banner/), { target: { files: [banner] } });
+
+    expect(onUploadAvatar).toHaveBeenCalledWith(avatar);
+    expect(onUploadBanner).toHaveBeenCalledWith(banner);
+  });
+
+  it("keeps every personal detail private by default and does not offer a misleading username privacy toggle", () => {
+    render(<ProfileBuilderHarness media={{ defaultPrivacy: true }} />);
+    fireEvent.click(screen.getByRole("button", { name: /Edit profile/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Advanced editor/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Privacy/ }));
+
+    for (const label of ["Status", "Biography", "Age", "Anniversary", "Views on conversion", "Views on abortion", "Views on LGBTQ+ topics"]) {
+      expect(screen.getByRole("checkbox", { name: label })).not.toBeChecked();
+    }
+    expect(screen.queryByRole("checkbox", { name: "Username" })).not.toBeInTheDocument();
+  });
+
+  it("keeps the editor fluid below desktop width for phone and tablet layouts", () => {
+    render(<ProfileBuilderHarness />);
+    fireEvent.click(screen.getByRole("button", { name: /Edit profile/ }));
+    const layout = document.querySelector(".profile-editor-layout");
+    expect(layout).toHaveClass("grid", "min-w-0", "gap-5");
+    expect(layout?.className).toContain("xl:grid-cols-[minmax(0,1fr)_minmax(300px,.82fr)]");
+    expect(layout?.className).not.toMatch(/grid-cols-\\[[^\\]]+\\]/);
   });
 
   it("passes a selected avatar file to the persistent upload handler", () => {
