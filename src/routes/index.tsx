@@ -29,7 +29,7 @@ function Porch() {
   const hiddenSections = s.data?.studio_design?.hiddenSections ?? [];
   const order = (id: string) => Math.max(0, sectionOrder.indexOf(id));
   const forceLoggedOutPreview = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("studioPreview") === "logged-out";
-  if (authReady && userId && !forceLoggedOutPreview) return <SignedInHome userId={userId} studioDesign={s.data?.studio_design ? { signedInSectionOrder: s.data.studio_design.signedInSectionOrder, signedInHiddenSections: s.data.studio_design.signedInHiddenSections } : null} />;
+  if (authReady && userId && !forceLoggedOutPreview) return <SignedInHome userId={userId} studioDesign={s.data?.studio_design ? { ...(s.data.studio_design.signedInSectionOrder ? { signedInSectionOrder: s.data.studio_design.signedInSectionOrder } : {}), ...(s.data.studio_design.signedInHiddenSections ? { signedInHiddenSections: s.data.studio_design.signedInHiddenSections } : {}) } : null} />;
   return (
     <div className="front-porch" data-studio-id="porch-root">
       {<div className="porch-preview-action"><span>Want to look around first?</span><Link to="/features"><span aria-hidden="true">✧</span> Explore the real features and spaces <span aria-hidden="true">↗︎</span></Link></div>}
