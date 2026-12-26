@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { settingsQuery } from "@/lib/bank";
 import { useAuth } from "@/lib/auth";
-import { ArrowUpRight, BookOpen, Heart, MailOpen, Sparkles } from "lucide-react";
+import { BookOpen, Heart, MailOpen, Sparkles } from "lucide-react";
 
 export const Route = createFileRoute("/")({
   head: () => ({
