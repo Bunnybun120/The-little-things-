@@ -1,10 +1,10 @@
 import { mkdir } from "node:fs/promises";
-import { delimiter, resolve } from "node:path";
+import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const npxBinPath = process.env.PATH.split(delimiter).find(path => path.includes("/_npx/") && path.endsWith("/node_modules/.bin"));
-if (!npxBinPath) throw new Error("Run this script with npx --package=playwright so the browser package is available.");
-const { chromium } = await import(pathToFileURL(resolve(npxBinPath, "../playwright/index.mjs")).href);
+const playwrightRoot = process.env.PLAYWRIGHT_PACKAGE_ROOT;
+if (!playwrightRoot) throw new Error("Set PLAYWRIGHT_PACKAGE_ROOT to the cached Playwright package directory.");
+const { chromium } = await import(pathToFileURL(resolve(playwrightRoot, "index.mjs")).href);
 
 const baseUrl = process.env.PROFILE_EDITOR_SMOKE_URL ?? "http://127.0.0.1:4174/profile-editor-smoke.html";
 const outputDir = process.env.PROFILE_EDITOR_SCREENSHOT_DIR ?? "/tmp/tlttbu-responsive";
