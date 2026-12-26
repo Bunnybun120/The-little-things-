@@ -97,6 +97,8 @@ jobs:
       - name: Check the profile editor at phone and iPad widths
         run: |
           npm install --no-save --legacy-peer-deps playwright
+          node -e "console.log('Playwright module:', require.resolve('playwright'))"
+          npx playwright install chromium
           npm run dev -- --host 127.0.0.1 --port 4174 > /tmp/tlttbu-profile-editor.log 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
@@ -109,6 +111,7 @@ jobs:
             sleep 1
           done
           if [ "$ready" -ne 1 ]; then cat /tmp/tlttbu-profile-editor.log; exit 1; fi
+          echo "Running the profile editor browser smoke test"
           node scripts/profile-editor-smoke.mjs
       - name: Upload responsive comparison screenshots
         uses: actions/upload-artifact@v4
