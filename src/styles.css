@@ -2299,3 +2299,12 @@ html,body,#root{width:100%;min-width:320px;max-width:100%;margin:0}body{overflow
 .profile-builder .profile-editor-layout aside { max-width: 100%; }
 @media (max-width: 639px) { .profile-section-tabs { top: .25rem; gap: .4rem; } .profile-section-tab { padding: .65rem .7rem; } .profile-builder .profile-editor-layout { grid-template-columns: minmax(0,1fr); } }
 @media (min-width: 640px) and (max-width: 1279px) { .profile-builder .profile-editor-layout { grid-template-columns: minmax(0,1fr); } .profile-builder .profile-editor-layout aside { position: static; max-width: 42rem; margin-inline: auto; } }
+
+
+/* Together directory refinement: keep every destination visible without a hidden horizontal tab strip. */
+.together-space-nav{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,168px),1fr))!important;gap:10px!important;width:100%;max-width:100%;overflow:visible!important;flex-wrap:initial!important;padding:14px!important}
+.together-space-nav::after{content:none!important;display:none!important}
+.together-space-nav button{width:100%;min-width:0;min-height:52px;padding:11px 14px;font-size:13px;line-height:1.35;white-space:normal;overflow-wrap:normal;word-break:normal;text-wrap:pretty}
+.together-space-nav button.is-active{font-weight:800;box-shadow:0 5px 16px color-mix(in srgb,var(--primary) 12%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--primary) 14%,transparent)}
+@media(max-width:820px){.together-space-nav{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;padding:10px!important;margin:0!important}.together-space-nav button{min-height:48px;padding:9px 8px;font-size:12px}}
+@media(max-width:380px){.together-space-nav{grid-template-columns:minmax(0,1fr)!important}.together-space-nav button{text-align:left;justify-content:flex-start}}
