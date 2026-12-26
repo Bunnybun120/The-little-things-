@@ -29,10 +29,10 @@ export function ProfileBuilder(p: Props) {
  const [isEditing,setIsEditing]=useState(Boolean(p.firstSetup));
  const [advancedMode,setAdvancedMode]=useState(Boolean(p.firstSetup));
  const [savedProfile,setSavedProfile]=useState<Draft>(p.profile);
- const [lastNotice,setLastNotice]=useState(p.notice??"");
+ const [wasSaving,setWasSaving]=useState(false);
  useEffect(()=>{if(!isEditing)setSavedProfile(p.profile);},[p.profile,isEditing]);
- useEffect(()=>{if(!p.notice||p.notice===lastNotice)return;setLastNotice(p.notice);if(isEditing&&!p.saveError&&/saved/i.test(p.notice)){setSavedProfile(p.profile);setIsEditing(false);setAdvancedMode(false);setSection("quick");}},[p.notice,p.saveError,isEditing,p.profile,lastNotice]);
- const beginEdit=()=>{setSavedProfile({...p.profile});setLastNotice(p.notice??"");setAdvancedMode(false);setSection("quick");setIsEditing(true);};
+ useEffect(()=>{if(p.saving){if(!wasSaving)setWasSaving(true);return;}if(wasSaving){setWasSaving(false);if(isEditing&&!p.saveError){setSavedProfile(p.profile);setIsEditing(false);setAdvancedMode(false);setSection("quick");}}},[p.saving,wasSaving,isEditing,p.saveError,p.profile]);
+ const beginEdit=()=>{setSavedProfile({...p.profile});setAdvancedMode(false);setSection("quick");setIsEditing(true);};
  const cancelEdit=()=>{p.setProfile(()=>savedProfile);setIsEditing(false);setAdvancedMode(false);setSection("quick");};
  
  const hidden: string[] = Array.isArray(p.profile.privateFields) ? p.profile.privateFields : privacyFields;
