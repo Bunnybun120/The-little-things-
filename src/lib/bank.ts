@@ -19,6 +19,7 @@ export type StudioSemanticColors = Partial<Record<"surface" | "surfaceText" | "s
 export type StudioBackground = { mode: "solid" | "gradient" | "image"; color: string; gradientStart: string; gradientEnd: string; gradientValue?: string; angle: number; texture: "none" | "paper" | "grain" | "dots" | "linen"; assetId?: string; overlay: number; overlayColor: string };
 export type StudioDesign = {
   semanticColors?: StudioSemanticColors;
+  paletteGradients?: Partial<Record<"paper" | "ink" | "rose" | "berry" | "gold", string>>;
   backgrounds?: Partial<Record<"home" | "romantic" | "friendship" | "jar" | "bonus", StudioBackground>>;
   replyBubbles?: Partial<Record<"romantic" | "friendship", ReplyBubbleStyle>>;
   voiceMessageStyle?: { bubbleColor: string; accentColor: string; playerStyle: "waveform" | "bars" | "minimal"; maxWidth: number };
