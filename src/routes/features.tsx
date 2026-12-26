@@ -67,6 +67,28 @@ export const Route = createFileRoute("/features")({
   component: FeatureDirectory,
 });
 
+function FeaturePreview({ feature }: { feature: Feature }) {
+  const isProfile = feature.group === "My profile";
+  const isMessage = feature.group === "Messages";
+  const isTogether = feature.group === "Together";
+  const isGame = feature.group === "Games";
+  const isKeepsake = feature.group === "Keepsakes";
+  const isSurprise = feature.group === "Surprises";
+  const glyph = isProfile ? "♡" : isMessage ? "✉" : isTogether ? "✧" : isGame ? "✿" : isKeepsake ? "❀" : "封";
+  const accent = isProfile ? "from-rose-100 to-pink-50" : isMessage ? "from-sky-100 to-indigo-50" : isTogether ? "from-violet-100 to-rose-50" : isGame ? "from-amber-100 to-orange-50" : isKeepsake ? "from-emerald-100 to-teal-50" : "from-fuchsia-100 to-rose-50";
+  const lines = isProfile ? ["A little introduction", "Things I love · My boundaries"] : isMessage ? ["A private note", "Only your connection can read this"] : isTogether ? ["Your shared little world", "Two perspectives · One space"] : isGame ? ["Pick a prompt", "Your turn · Their turn"] : isKeepsake ? ["Saved with care", "A moment worth keeping"] : ["A little something for later", "Open when the moment feels right"];
+  return <div aria-label={feature.name + " preview"} className={`feature-preview relative overflow-hidden rounded-2xl border border-white/80 bg-gradient-to-br ${accent} p-3 shadow-inner`}>
+    <div className="flex items-center justify-between"><span className="rounded-full bg-white/75 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[.16em] text-slate-600">A peek inside</span><span className="font-serif text-xl text-rose-700">{glyph}</span></div>
+    <div className="mt-3 rounded-xl border border-white/90 bg-white/80 p-3 shadow-sm">
+      <div className="flex items-center gap-2"><span className="grid h-7 w-7 place-items-center rounded-full bg-rose-100 font-serif text-rose-800">{glyph}</span><div className="min-w-0 flex-1"><div className="h-2 w-24 max-w-full rounded-full bg-slate-300/80"/><div className="mt-1 h-1.5 w-16 rounded-full bg-slate-200"/></div><span className="text-[10px] text-rose-700">♡</span></div>
+      <p className="mt-3 font-serif text-sm font-semibold text-slate-800">{feature.name}</p>
+      {lines.map((line,index)=><div key={line} className="mt-2 flex items-center gap-2 rounded-lg bg-slate-50/90 px-2.5 py-2"><span className="text-xs text-rose-500">{index===0?"✧":"♡"}</span><span className="text-[10px] leading-4 text-slate-600">{line}</span></div>)}
+      <div className="mt-3 flex gap-1.5"><span className="h-1.5 w-10 rounded-full bg-rose-300"/><span className="h-1.5 w-6 rounded-full bg-violet-200"/><span className="h-1.5 w-8 rounded-full bg-amber-200"/></div>
+    </div>
+    <span aria-hidden="true" className="pointer-events-none absolute -bottom-3 -right-1 rotate-12 font-serif text-5xl text-white/65">✧</span>
+  </div>;
+}
+
 function FeatureDirectory() {
   const { userId } = useAuth();
   const onboarding = useQuery(onboardingContentQuery);
@@ -110,8 +132,9 @@ function FeatureDirectory() {
         </div>
         <Conversation key={conversationApp} app={conversationApp} ch={conversationPosition.chapter} q={conversationPosition.question} onNavigate={(chapter, question) => setConversationPosition({ chapter, question })}/>
       </div> : <div className="grid gap-3 md:grid-cols-2">
-        {visible.map((feature) => <article key={feature.name} className="rounded-2xl border bg-card p-4 transition hover:-translate-y-0.5 hover:shadow-sm">
-          <h3 className="font-semibold">{feature.name}</h3>
+        {visible.map((feature) => <article key={feature.name} className="group min-w-0 overflow-hidden rounded-2xl border border-rose-100/80 bg-card p-3 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-rose-200 hover:shadow-md sm:p-4">
+          <FeaturePreview feature={feature}/>
+          <h3 className="mt-4 font-serif text-lg font-semibold">{feature.name}</h3>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">{feature.description}</p>
           <div className="mt-4">
             {feature.publicTo ? <Link to={feature.publicTo} {...(feature.publicTo === "/romantic" || feature.publicTo === "/friendship" ? { search: { ch: 0, q: 0 } } : {})} className="inline-flex items-center gap-1 text-sm font-semibold text-rose-800 hover:underline">{feature.label} <ArrowUpRight size={14}/></Link>
