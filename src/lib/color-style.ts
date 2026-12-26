@@ -1,6 +1,8 @@
+import type { CSSProperties } from "react";
+
 export type PaintTarget = "background" | "text" | "border";
 
-export function colorPaintStyle(value: string | undefined, target: PaintTarget = "background") {
+export function colorPaintStyle(value: string | undefined, target: PaintTarget = "background"): CSSProperties {
   if (!value) return {};
   const isGradient = /^(?:linear|radial|conic)-gradient\(/i.test(value.trim());
   if (target === "text") return isGradient
