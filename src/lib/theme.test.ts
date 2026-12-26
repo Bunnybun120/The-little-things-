@@ -34,8 +34,8 @@ describe("site-wide theme persistence", () => {
     expect(document.documentElement.getAttribute("data-theme")).toBe("evening");
     expect(document.documentElement.style.getPropertyValue("--background")).toBe("#181522");
     expect(document.documentElement.style.getPropertyValue("--site-max-width")).toBe("1580px");
-    expect(document.documentElement.dataset.ornaments).toBe("minimal");
-    expect(document.documentElement.dataset.motion).toBe("off");
+    expect(document.documentElement.dataset["ornaments"]).toBe("minimal");
+    expect(document.documentElement.dataset["motion"]).toBe("off");
   });
 
   it("ignores an invalid theme slug while restoring cached design tokens", async () => {
