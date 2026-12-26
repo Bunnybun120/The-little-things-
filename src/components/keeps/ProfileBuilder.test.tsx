@@ -61,7 +61,7 @@ describe("ProfileBuilder social profile experience", () => {
     expect(screen.getAllByRole("img", { name: "Avatar preview" })[1]).toHaveAttribute("src", "https://cdn.example.test/avatar.jpg");
   });
 
-  it("hides a profile field from the live visitor preview when it is marked private", () => {
+  it("shows private text in the owner's preview while clearly marking it private", () => {
     render(<ProfileBuilderHarness />);
 
     fireEvent.click(screen.getByRole("button", { name: /Privacy/ }));
@@ -69,7 +69,8 @@ describe("ProfileBuilder social profile experience", () => {
     expect(biographyVisibility).toBeChecked();
     fireEvent.click(biographyVisibility);
 
-    expect(screen.queryByText("A little introduction that belongs to me.", { selector: "p" })).not.toBeInTheDocument();
+    expect(screen.getByText("A little introduction that belongs to me.", { selector: "p" })).toBeInTheDocument();
+    expect(screen.getByText("Private · only you can see this")).toBeInTheDocument();
   });
 
   it("renders all populated shared text fields in the live preview as they are edited", () => {
