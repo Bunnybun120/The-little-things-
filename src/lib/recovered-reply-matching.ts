@@ -13,3 +13,11 @@ export function resolveArchiveQuestion<T extends ArchiveQuestionMatch>(
   }
   return { question: undefined, remapped: false };
 }
+
+export function selectMappingsToPersist<T extends { question_id: string }>(
+  reviewOnly: boolean,
+  mappings: T[],
+  existingQuestionIds: ReadonlySet<string>,
+): T[] {
+  return reviewOnly ? mappings.filter((mapping) => existingQuestionIds.has(mapping.question_id)) : mappings;
+}
