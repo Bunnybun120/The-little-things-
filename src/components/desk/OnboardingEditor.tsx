@@ -70,7 +70,7 @@ export function OnboardingEditor() {
       </article>)}
     </section>
     <section className="studio-panel space-y-3">
-      <div><h3>Sign-in & account creation</h3><p>These fields control the real email sign-in, account creation and password-recovery screen. The form behaviour and email-only authentication stay unchanged.</p></div>
+      <div><h3>Sign-in & account creation</h3><p>These fields control the real email sign-in, account creation and password-recovery screen. The form behavior and email-only authentication stay unchanged.</p></div>
       <div className="grid gap-3 sm:grid-cols-2">
         {([
           ["eyebrow","Story eyebrow"],["storyHeading","Story heading"],["storyBody","Story introduction"],["signoff","Story sign-off"],
