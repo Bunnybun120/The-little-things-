@@ -12,6 +12,7 @@ import {
 import { type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import signedInThemeCss from "../styles/signed-in-theme.css?url";
 import { AuthProvider } from "../lib/auth";
 import { Shell } from "../components/app/Shell";
 import { Toaster } from "../components/ui/sonner";
@@ -115,6 +116,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     links: [
       { rel: "stylesheet", href: appCss },
+      { rel: "stylesheet", href: signedInThemeCss },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
       { rel: "alternate icon", href: "/favicon.ico", type: "image/x-icon" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
