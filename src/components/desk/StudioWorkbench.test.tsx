@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { StudioWorkbench } from "./StudioWorkbench";
+import type { StudioDesign } from "@/lib/bank";
+import { StudioWorkbench, type StudioExtended } from "./StudioWorkbench";
 
 const value = {
   palette: { paper: "#fff8ef", ink: "#573e48", rose: "#c98d9f", berry: "#874d68", gold: "#c6a46a" },
@@ -16,7 +17,7 @@ const value = {
     tablet: { width: 960, padding: 28, typeScale: 96, hideOrnaments: false },
     mobile: { width: 390, padding: 18, typeScale: 92, hideOrnaments: false },
   },
-} as any;
+} satisfies StudioDesign & StudioExtended;
 
 describe("StudioWorkbench animation workshop", () => {
   beforeEach(() => {
