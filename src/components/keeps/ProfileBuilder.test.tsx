@@ -38,13 +38,14 @@ describe("ProfileBuilder social profile experience", () => {
     render(<ProfileBuilderHarness />);
     fireEvent.click(screen.getByRole("button", { name: /Edit profile/ }));
 
-    expect(screen.getByRole("heading", { name: "Make yourself at home." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "The little essentials" })).toBeInTheDocument();
     expect(screen.getByText("@first_user")).toBeInTheDocument();
     expect(screen.getByText("A little introduction that belongs to me.", { selector: "p" })).toBeInTheDocument();
 
     fireEvent.change(screen.getByRole("textbox", { name: /Username/ }), { target: { value: "new_person" } });
     expect(screen.getByText("@new_person")).toBeInTheDocument();
 
+    fireEvent.click(screen.getByRole("button", { name: /Advanced editor/ }));
     fireEvent.click(screen.getByRole("button", { name: /Style/ }));
     const lavender = screen.getByRole("button", { name: /Lavender letter/ });
     fireEvent.click(lavender);
@@ -59,14 +60,15 @@ describe("ProfileBuilder social profile experience", () => {
     const previewLabel = screen.getByText("PROFILE PREVIEW");
     const banner = previewLabel.parentElement;
     expect(banner?.getAttribute("style")).toContain("banner.jpg");
-    expect(screen.getAllByRole("img", { name: "Avatar preview" })).toHaveLength(2);
-    expect(screen.getAllByRole("img", { name: "Avatar preview" })[1]).toHaveAttribute("src", "https://cdn.example.test/avatar.jpg");
+    expect(screen.getAllByRole("img", { name: "Avatar preview" })).toHaveLength(1);
+    expect(screen.getByRole("img", { name: "Avatar preview" })).toHaveAttribute("src", "https://cdn.example.test/avatar.jpg");
   });
 
   it("shows private text in the owner's preview while clearly marking it private", () => {
     render(<ProfileBuilderHarness />);
     fireEvent.click(screen.getByRole("button", { name: /Edit profile/ }));
 
+    fireEvent.click(screen.getByRole("button", { name: /Advanced editor/ }));
     fireEvent.click(screen.getByRole("button", { name: /Privacy/ }));
     const biographyVisibility = screen.getByRole("checkbox", { name: "Biography" });
     expect(biographyVisibility).toBeChecked();
@@ -80,6 +82,7 @@ describe("ProfileBuilder social profile experience", () => {
     render(<ProfileBuilderHarness />);
     fireEvent.click(screen.getByRole("button", { name: /Edit profile/ }));
 
+    fireEvent.click(screen.getByRole("button", { name: /Advanced editor/ }));
     fireEvent.click(screen.getByRole("button", { name: /About me/ }));
     fireEvent.change(screen.getByRole("textbox", { name: /Hobbies/ }), { target: { value: "Drawing, gaming and reading" } });
     expect(screen.getByText("Drawing, gaming and reading")).toBeInTheDocument();
@@ -103,7 +106,6 @@ describe("ProfileBuilder social profile experience", () => {
   it("offers gradient controls for profile colors in the simplified editor", () => {
     render(<ProfileBuilderHarness />);
     fireEvent.click(screen.getByRole("button", { name: /Edit profile/ }));
-    fireEvent.click(screen.getByRole("button", { name: /Style/ }));
     const background = screen.getByRole("group", { name: /Page background/ });
     fireEvent.click(within(background).getByRole("button", { name: "Gradient" }));
     expect(within(background).getByRole("slider", { name: /Page background gradient angle/ })).toBeInTheDocument();
@@ -114,6 +116,7 @@ describe("ProfileBuilder social profile experience", () => {
     const onUploadAvatar = vi.fn();
     render(<ProfileBuilderHarness onUploadAvatar={onUploadAvatar} />);
     fireEvent.click(screen.getByRole("button", { name: /Edit profile/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Advanced editor/ }));
 
     const file = new File(["avatar"], "portrait.png", { type: "image/png" });
     fireEvent.change(screen.getByLabelText(/Upload avatar/), { target: { files: [file] } });
