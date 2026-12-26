@@ -4,11 +4,12 @@ import { cleanup, render } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@tanstack/react-query", () => ({
-  useQuery: () => ({ data: null, isLoading: false, isSuccess: true, isPending: false, error: null, refetch: vi.fn() }),
-  useMutation: () => ({ mutate: vi.fn(), mutateAsync: vi.fn().mockResolvedValue(null), isPending: false, isError: false, isSuccess: false, error: null }),
-  useQueryClient: () => ({ invalidateQueries: vi.fn(), setQueryData: vi.fn(), getQueryData: vi.fn(), cancelQueries: vi.fn() }),
-}));
+vi.mock("@tanstack/react-query", () => {
+  const queryResult = { data: null, isLoading: false, isSuccess: true, isPending: false, error: null, refetch: vi.fn() };
+  const mutationResult = { mutate: vi.fn(), mutateAsync: vi.fn().mockResolvedValue(null), isPending: false, isError: false, isSuccess: false, error: null };
+  const queryClient = { invalidateQueries: vi.fn(), setQueryData: vi.fn(), getQueryData: vi.fn(), cancelQueries: vi.fn() };
+  return { useQuery: () => queryResult, useMutation: () => mutationResult, useQueryClient: () => queryClient };
+});
 
 vi.mock("@tanstack/react-router", () => ({
   Link: ({ children, to }: { children: ReactNode; to: string }) => <a href={to}>{children}</a>,
