@@ -49,7 +49,7 @@ describe("private profile image uploads", () => {
     const path = await migrateLegacyPublicProfileImage("https://example.test/storage/v1/object/public/little-things-public-profile-media/owner/avatar.gif", "avatar", "owner");
     expect(storageMocks.download).toHaveBeenCalledWith("owner/avatar.gif");
     expect(storageMocks.from).toHaveBeenCalledWith("little-things-profile-media");
-    expect(path).toMatch(/^owner\\/avatar-migrated-[a-f0-9-]+\\.gif$/);
+    expect(path).toMatch(/^owner\/avatar-migrated-[a-f0-9-]+\.gif$/);
   });
 
   it("rejects unsupported image types before contacting storage", async () => {
