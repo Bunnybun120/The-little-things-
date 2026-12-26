@@ -15,6 +15,16 @@ describe("Creative Studio workroom inventory", () => {
     expect(new Set(roomIds).size).toBe(roomIds.length);
   });
 
+
+  it("routes every room directory item through a validated room search parameter", () => {
+    const directoryLink = source.slice(source.indexOf('<div className="studio-quick-rooms">'));
+    expect(directoryLink).toContain('to="/studio" search={{room:WORKROOMS.some((room)=>room.id===roomTargets[item.id])?roomTargets[item.id]!:item.id}}');
+    expect(source).toContain('const activeRoom = ROOMS.some((r) => r.id === room) ? room : "overview";');
+    const route = readFileSync(resolve(process.cwd(), "src/routes/studio.tsx"), "utf8");
+    expect(route).toContain('validateSearch: z.object({ room: z.string().default("overview").catch("overview") })');
+    expect(route).toContain("<CreativeStudio room={room} userId={userId} />");
+  });
+
   it("provides a dedicated renderer branch for every directory destination", () => {
     expect(roomIds.filter(id => !rendererIds.includes(id))).toEqual([]);
     expect(rendererIds).toContain("integrity");
