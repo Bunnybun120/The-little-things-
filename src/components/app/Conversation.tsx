@@ -90,6 +90,8 @@ function Inner({ app, ch, q, userId, onNavigate }: { app: Kind; ch: number; q: n
   const prev = () => (qi > 0 ? go(ci, qi - 1) : ci > 0 ? go(ci - 1, (chapters[ci - 1]?.questions.length ?? 1) - 1) : undefined);
   const visibleQuestionIds = new Set(chapters.flatMap((item) => item.questions.map((question) => question.id)));
   const skipped = [...answers.data.values()].filter((item) => visibleQuestionIds.has(item.question_id) && item.status === "skipped").length;
+  const unfinishedQuestions = chapters.flatMap((item, chapterIndex) => item.questions.map((question, questionIndex) => ({ chapterIndex, questionIndex, question }))).filter((item) => !isQuestionComplete(item.question.id));
+  const nextUnfinished = unfinishedQuestions.find((item) => item.chapterIndex > ci || (item.chapterIndex === ci && item.questionIndex > qi)) ?? unfinishedQuestions[0];
 
   if (hasStarted === null && ch === 0 && q === 0) return <p className="font-hand text-mauve">Preparing your little introduction…</p>;
   if (hasStarted === false && ch === 0 && q === 0) {
@@ -171,6 +173,7 @@ function Inner({ app, ch, q, userId, onNavigate }: { app: Kind; ch: number; q: n
           <div className="conversation-progress-track" role="progressbar" aria-label="Conversation progress" aria-valuenow={done} aria-valuemin={0} aria-valuemax={total}>
             <span style={{ width: `${(done / Math.max(total, 1)) * 100}%` }} />
           </div>
+          {nextUnfinished && <button type="button" className="question-nav-secondary mt-3" onClick={() => go(nextUnfinished.chapterIndex, nextUnfinished.questionIndex)}>Jump to an unfinished question · {unfinishedQuestions.length} left</button>}
         </div>
       </header>
       <article className="paper question-workspace">
