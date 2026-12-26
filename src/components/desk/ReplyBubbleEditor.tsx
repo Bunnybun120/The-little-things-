@@ -67,7 +67,6 @@ export function ReplyBubbleEditor({ design, setDesign }: {
 
   const overlay = Math.max(0, Math.min(90, style.overlay ?? 18));
   const previewStyle = {
-    ...colorPaintStyle(style.textColor, "text"),
     borderRadius: `${style.radius}px`,
     ...colorPaintStyle(style.backgroundColor ?? "#f8e9e9"),
     backgroundImage: style.imageUrl
@@ -127,8 +126,8 @@ export function ReplyBubbleEditor({ design, setDesign }: {
       <div className="mb-3 flex items-center justify-between"><h3>Live little preview</h3><span className="text-xs text-muted-foreground">This is how a reply bubble will feel</span></div>
       <div className="rounded-2xl bg-[var(--studio-ui-paper)] p-5">
         <div className="max-w-md p-4 shadow-sm" style={previewStyle}>
-          <span className="mb-2 block text-xs font-semibold opacity-75">My turn ♡</span>
-          <p className="font-serif text-lg">I like the little things. The way someone remembers what makes you laugh, or sends you a song because it made them think of you.</p>
+          <span className="mb-2 block text-xs font-semibold opacity-75" style={colorPaintStyle(style.textColor,"text")}>My turn ♡</span>
+          <p className="font-serif text-lg" style={colorPaintStyle(style.textColor,"text")}>I like the little things. The way someone remembers what makes you laugh, or sends you a song because it made them think of you.</p>
         </div>
       </div>
       <p className="mt-3 text-xs text-muted-foreground">Your changes are saved as a Studio draft automatically. Use “Publish design” when you're ready for visitors to see them.</p>
