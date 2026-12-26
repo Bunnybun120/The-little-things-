@@ -91,6 +91,7 @@
   color: var(--primary) !important;
 }
 .signed-in-studio-links a { border-color: var(--border) !important; }
+.signed-in-home-action > span[aria-hidden="true"] { display: none !important; }
 .signed-in-studio-links a b { color: var(--text-primary) !important; }
 .signed-in-stat-strip b { color: var(--text-primary) !important; }
 .signed-in-stat-strip small { color: var(--text-secondary) !important; }
