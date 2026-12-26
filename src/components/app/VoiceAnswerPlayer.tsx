@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Pause, Play, Volume2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { colorPaintStyle } from "@/lib/color-style";
 
 function stamp(value: number) {
   const seconds = Math.max(0, Math.floor(value));
@@ -78,7 +79,7 @@ export function VoiceAnswerPlayer({ path, durationMs, background, accent, decora
     if (event.key === " " || event.key === "Enter") { event.preventDefault(); void toggle(); }
   };
 
-  return <div className="w-full min-w-0 rounded-2xl border border-black/5 p-3 shadow-sm" style={{ backgroundColor: background, color: "#493443", width: "100%", maxWidth: `min(100%, ${Math.max(240, maxWidth)}px)` }}>
+  return <div className="w-full min-w-0 rounded-2xl border border-black/5 p-3 shadow-sm" style={{ ...colorPaintStyle(background), color: "#493443", width: "100%", maxWidth: `min(100%, ${Math.max(240, maxWidth)}px)` }}>
     <audio ref={audio} src={url || undefined} preload="metadata"
       onTimeUpdate={(e) => setCurrent(e.currentTarget.currentTime)}
       onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || durationMs / 1000)}
@@ -88,11 +89,11 @@ export function VoiceAnswerPlayer({ path, durationMs, background, accent, decora
       onError={() => { setPlaying(false); setError("The audio file could not be played. It may have expired or been moved."); }}
     />
     <div className="flex min-w-0 items-center gap-3">
-      <button type="button" aria-label={playing ? "Pause voice message" : "Play voice message"} onClick={() => void toggle()} disabled={!url || Boolean(error)} className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-white shadow-sm disabled:opacity-50" style={{ backgroundColor: accent }}>{playing ? <Pause size={17} fill="currentColor" /> : <Play size={17} fill="currentColor" />}</button>
+      <button type="button" aria-label={playing ? "Pause voice message" : "Play voice message"} onClick={() => void toggle()} disabled={!url || Boolean(error)} className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-white shadow-sm disabled:opacity-50" style={colorPaintStyle(accent)}>{playing ? <Pause size={17} fill="currentColor" /> : <Play size={17} fill="currentColor" />}</button>
       <div className="min-w-0 flex-1">
         <div className="mb-1 flex items-center justify-between gap-2"><span className="truncate text-xs font-bold">{decoration} Voice message</span><span className="shrink-0 text-[11px] tabular-nums">{stamp(current)} / {stamp(duration)}</span></div>
         <div role="slider" aria-label="Seek voice message" aria-valuemin={0} aria-valuemax={Math.round(duration)} aria-valuenow={Math.round(current)} aria-valuetext={`${stamp(current)} of ${stamp(duration)}`} aria-disabled={!url} tabIndex={url ? 0 : -1} onClick={seek} onKeyDown={handleSeekKey} className="flex h-7 min-w-0 cursor-pointer items-center gap-[2px] rounded outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
-          {playerStyle === "minimal" ? <span className="relative h-1 flex-1 overflow-hidden rounded-full" style={{backgroundColor:`${accent}35`}}><span className="absolute inset-y-0 left-0 rounded-full" style={{width:`${Math.min(100,current/Math.max(duration,1)*100)}%`,backgroundColor:accent}} /></span> : bars.map((height, index) => <span key={index} className={`min-w-0 flex-1 rounded-full ${playerStyle === "bars" ? "max-w-[5px]" : ""}`} style={{ height: `${playerStyle === "bars" ? Math.max(18,height*.72) : height}%`, backgroundColor: (index / bars.length) <= current / Math.max(duration, 1) ? accent : `${accent}55` }} />)}
+          {playerStyle === "minimal" ? <span className="relative h-1 flex-1 overflow-hidden rounded-full" style={{...colorPaintStyle(accent),opacity:.25}}><span className="absolute inset-y-0 left-0 rounded-full" style={{width:`${Math.min(100,current/Math.max(duration,1)*100)}%`,...colorPaintStyle(accent)}} /></span> : bars.map((height, index) => <span key={index} className={`min-w-0 flex-1 rounded-full ${playerStyle === "bars" ? "max-w-[5px]" : ""}`} style={{ height: `${playerStyle === "bars" ? Math.max(18,height*.72) : height}%`, ...colorPaintStyle(accent), opacity: (index / bars.length) <= current / Math.max(duration, 1) ? 1 : .42 }} />)}
         </div>
       </div>
       <button type="button" aria-label={`Playback speed ${speed} times. Change speed`} onClick={() => setSpeed((v) => v === 1 ? 1.5 : v === 1.5 ? 2 : 1)} className="shrink-0 rounded-full border border-black/10 px-2 py-1 text-[11px] font-bold">{speed}×</button>
