@@ -156,7 +156,7 @@
   }
 }
 
-body { font-family: var(--ff-sans); background-color: var(--site-background-color, var(--color-background)); background-image: var(--site-background-image, none), var(--site-background-texture, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .35 0 0 0 0 .3 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")), var(--site-background-dot, radial-gradient(var(--dot) 1px, transparent 1px)); background-size: var(--site-background-size, cover), var(--site-background-texture-size, 160px 160px), var(--site-background-dot-size, 22px 22px); background-repeat: var(--site-background-repeat, no-repeat), var(--site-background-texture-repeat, repeat), var(--site-background-dot-repeat, repeat); transition: background-color .35s ease, color .35s ease; }
+body { font-family: var(--ff-sans); background-color: var(--site-background-color, var(--color-background)); background-image: var(--studio-palette-gradient-paper, none), var(--site-background-image, none), var(--site-background-texture, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .35 0 0 0 0 .3 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")), var(--site-background-dot, radial-gradient(var(--dot) 1px, transparent 1px)); background-size: var(--site-background-size, cover), var(--site-background-texture-size, 160px 160px), var(--site-background-dot-size, 22px 22px); background-repeat: var(--site-background-repeat, no-repeat), var(--site-background-texture-repeat, repeat), var(--site-background-dot-repeat, repeat); transition: background-color .35s ease, color .35s ease; }
 h1, h2, h3 { font-family: var(--ff-serif); font-weight: 400; line-height: 1.12; color: var(--berry); }
 
 /*
@@ -2699,6 +2699,22 @@ body, #root { color: var(--text-primary); }
   }
 }
 
+
+/* Optional gradients for the five site-wide palette anchors. Semantic overrides below take precedence. */
+[data-studio-palette-gradient-paper="on"] .bg-background,
+[data-studio-palette-gradient-paper="on"] .bg-card,
+[data-studio-palette-gradient-paper="on"] .bg-popover { background-image: var(--studio-palette-gradient-paper) !important; }
+[data-studio-palette-gradient-ink="on"] .text-foreground,
+[data-studio-palette-gradient-ink="on"] .text-card-foreground,
+[data-studio-palette-gradient-ink="on"] .text-popover-foreground { background-image: var(--studio-palette-gradient-ink); background-clip: text; -webkit-background-clip: text; color: transparent !important; -webkit-text-fill-color: transparent; }
+[data-studio-palette-gradient-rose="on"] .bg-primary,
+[data-studio-palette-gradient-rose="on"] .bg-sidebar-primary { background-image: var(--studio-palette-gradient-rose) !important; }
+[data-studio-palette-gradient-berry="on"] h1,
+[data-studio-palette-gradient-berry="on"] h2,
+[data-studio-palette-gradient-berry="on"] h3,
+[data-studio-palette-gradient-berry="on"] .text-primary { background-image: var(--studio-palette-gradient-berry); background-clip: text; -webkit-background-clip: text; color: transparent !important; -webkit-text-fill-color: transparent; }
+[data-studio-palette-gradient-gold="on"] .border-border,
+[data-studio-palette-gradient-gold="on"] .border { border-color: transparent !important; border-image: var(--studio-palette-gradient-gold) 1; }
 
 /* Saved gradient overrides from the Theme Atelier. Solid tokens remain the fallback. */
 [data-studio-gradient-surface="on"] .bg-card,
