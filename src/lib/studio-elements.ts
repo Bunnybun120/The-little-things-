@@ -102,13 +102,9 @@ export function applyStudioElementOverrides(
       if (typeof value !== "string" || !value.trim()) continue;
       const isGradient = /^(?:linear|radial|conic)-gradient\(/i.test(value.trim());
       if (key === "color" && isGradient) {
-        element.style.backgroundImage = value;
-        element.style.backgroundClip = "text";
-        element.style.setProperty("-webkit-background-clip", "text");
-        element.style.color = "transparent";
-        element.style.setProperty("-webkit-text-fill-color", "transparent");
+        continue;
       } else if (key === "backgroundColor" && isGradient) {
-        element.style.background = value;
+        continue;
       } else if (key === "borderColor" && isGradient) {
         element.style.borderColor = "transparent";
         element.style.borderImageSource = value;
@@ -116,6 +112,19 @@ export function applyStudioElementOverrides(
       } else {
         (element.style as unknown as Record<string, string>)[key] = value;
       }
+    }
+    const textColor = style.color;
+    const backgroundColor = style.backgroundColor;
+    const textGradient = typeof textColor === "string" && /^(?:linear|radial|conic)-gradient\(/i.test(textColor.trim());
+    const backgroundGradient = typeof backgroundColor === "string" && /^(?:linear|radial|conic)-gradient\(/i.test(backgroundColor.trim());
+    if (textGradient) {
+      element.style.backgroundImage = backgroundGradient ? `${textColor}, ${backgroundColor}` : textColor;
+      element.style.backgroundClip = "text, border-box";
+      element.style.setProperty("-webkit-background-clip", "text, border-box");
+      element.style.color = "transparent";
+      element.style.setProperty("-webkit-text-fill-color", "transparent");
+    } else if (backgroundGradient) {
+      element.style.background = backgroundColor;
     }
   }
   for (const [id, text] of Object.entries(texts)) {
