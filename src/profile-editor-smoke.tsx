@@ -7,7 +7,7 @@ function ProfileEditorSmoke() {
   const [profile, setProfile] = useState<ComponentProps<typeof ProfileBuilder>["profile"]>({
     username: "responsive_preview",
     displayName: "A little preview",
-    bio: "A sample profile used only to check the editor layout on phones and tablets.",
+    bio: "Preview field: all profile details update live.",
     status: "Testing the little details ♡",
     statusBubbleStyle: "thinking",
     statusBubbleBackgroundColor: "linear-gradient(135deg, #f7b5cc 0%, #c6b8f4 50%, #f4dfb4 100%)",
@@ -29,7 +29,6 @@ function ProfileEditorSmoke() {
     music: "Indie pop",
     filmsBooks: "Fantasy stories",
     funFacts: "A sample fun fact",
-    bio: "Preview field: all profile details update live.",
     thingsToKnow: "A secondary preview field.",
     appearance: "A sample appearance note",
     bodyType: "Sample body type",
