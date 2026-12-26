@@ -5,7 +5,7 @@ import { ownerBankQuery, btn, btnPrimary, input } from "./shared";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { recoveredReplies } from "@/data/recovered-replies.generated";
-import { resolveArchiveQuestion } from "@/lib/recovered-reply-matching";
+import { resolveArchiveQuestion, selectMappingsToPersist } from "@/lib/recovered-reply-matching";
 
 type ReviewEntry = {
   number: number;
@@ -164,6 +164,7 @@ export function ArchiveImport() {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["published_replies"] }),
         queryClient.invalidateQueries({ queryKey: ["reply-drafts"] }),
+        queryClient.invalidateQueries({ queryKey: ["recovered-reply-matches"] }),
       ]);
       setReport((current) => current ? clearUnmatchedReportEntry(current, entry.number, false, mode === "publish") : current);
       toast.success(mode === "publish" ? "Reply published ♡" : "Reply saved as a draft ♡");
@@ -338,9 +339,8 @@ export function ArchiveImport() {
 
       // Review mode may persist a safe link to a reply/draft that already
       // exists, but it never writes or replaces reply content.
-      const mappingsToPersist = reviewOnly
-        ? newMatches.filter((match) => publishedIds.has(match.question_id) || draftIds.has(match.question_id))
-        : newMatches;
+      const existingQuestionIds = new Set([...publishedIds, ...draftIds]);
+      const mappingsToPersist = selectMappingsToPersist(reviewOnly, newMatches, existingQuestionIds);
       for (let from = 0; from < mappingsToPersist.length; from += 100) {
         const { error } = await supabase.from("recovered_reply_matches")
           .upsert(mappingsToPersist.slice(from, from + 100), { onConflict: "app,archive_number" });
