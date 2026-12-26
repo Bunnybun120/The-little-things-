@@ -98,7 +98,7 @@ describe("ProfileBuilder social profile experience", () => {
     expect(screen.queryByRole("textbox", { name: /Username/ })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Edit profile/ }));
     fireEvent.change(screen.getByRole("textbox", { name: /Display name/ }), { target: { value: "Temporary name" } });
-    fireEvent.click(screen.getByRole("button", { name: /Cancel editing/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^Cancel$/ }));
     expect(screen.getByText("First User")).toBeInTheDocument();
     expect(screen.queryByText("Temporary name")).not.toBeInTheDocument();
   });
