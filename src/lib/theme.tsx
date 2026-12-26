@@ -141,8 +141,8 @@ function applyPaletteTokens(
         if (value) set(token, value);
       }
     }
-    if (semantic.surface) set("--popover", semantic.surface);
-    if (semantic.surfaceText) set("--popover-foreground", semantic.surfaceText);
+    if (semantic.surface && !/^(?:linear|radial|conic)-gradient\(/i.test(semantic.surface.trim())) set("--popover", semantic.surface);
+    if (semantic.surfaceText && !/^(?:linear|radial|conic)-gradient\(/i.test(semantic.surfaceText.trim())) set("--popover-foreground", semantic.surfaceText);
   }
 
   for (const key of ["paper", "ink", "rose", "berry", "gold"] as const) {
