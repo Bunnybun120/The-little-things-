@@ -54,7 +54,7 @@ try {
         clientWidth: document.documentElement.clientWidth,
       };
     });
-    const expectedColumns = viewport.width >= 1280 ? 2 : 1;
+    const expectedColumns = viewport.width > 1120 ? 2 : 1;
     if (layout.columns !== expectedColumns) {
       throw new Error(`${viewport.name}: expected ${expectedColumns} editor columns, got ${layout.columns}`);
     }
