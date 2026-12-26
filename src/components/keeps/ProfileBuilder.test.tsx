@@ -1,5 +1,5 @@
 import { useState, type ComponentProps } from "react";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ProfileBuilder } from "./ProfileBuilder";
 
@@ -45,7 +45,7 @@ describe("ProfileBuilder social profile experience", () => {
     fireEvent.change(screen.getByRole("textbox", { name: /Username/ }), { target: { value: "new_person" } });
     expect(screen.getByText("@new_person")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: /Appearance/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Style/ }));
     const lavender = screen.getByRole("button", { name: /Lavender letter/ });
     fireEvent.click(lavender);
     expect(lavender).toHaveAttribute("aria-pressed", "true");
