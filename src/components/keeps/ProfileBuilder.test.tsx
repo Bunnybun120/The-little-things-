@@ -36,6 +36,7 @@ function ProfileBuilderHarness({ onUploadAvatar = vi.fn(), media = {} }: { onUpl
 describe("ProfileBuilder social profile experience", () => {
   it("shows identity, a live profile preview, and visual appearance choices", () => {
     render(<ProfileBuilderHarness />);
+    fireEvent.click(screen.getByRole("button", { name: /Edit profile/ }));
 
     expect(screen.getByRole("heading", { name: "Make yourself at home." })).toBeInTheDocument();
     expect(screen.getByText("@first_user")).toBeInTheDocument();
@@ -63,6 +64,7 @@ describe("ProfileBuilder social profile experience", () => {
 
   it("shows private text in the owner's preview while clearly marking it private", () => {
     render(<ProfileBuilderHarness />);
+    fireEvent.click(screen.getByRole("button", { name: /Edit profile/ }));
 
     fireEvent.click(screen.getByRole("button", { name: /Privacy/ }));
     const biographyVisibility = screen.getByRole("checkbox", { name: "Biography" });
@@ -75,6 +77,7 @@ describe("ProfileBuilder social profile experience", () => {
 
   it("renders all populated shared text fields in the live preview as they are edited", () => {
     render(<ProfileBuilderHarness />);
+    fireEvent.click(screen.getByRole("button", { name: /Edit profile/ }));
 
     fireEvent.click(screen.getByRole("button", { name: /About me/ }));
     fireEvent.change(screen.getByRole("textbox", { name: /Hobbies/ }), { target: { value: "Drawing, gaming and reading" } });
@@ -88,6 +91,7 @@ describe("ProfileBuilder social profile experience", () => {
   it("passes a selected avatar file to the persistent upload handler", () => {
     const onUploadAvatar = vi.fn();
     render(<ProfileBuilderHarness onUploadAvatar={onUploadAvatar} />);
+    fireEvent.click(screen.getByRole("button", { name: /Edit profile/ }));
 
     const file = new File(["avatar"], "portrait.png", { type: "image/png" });
     fireEvent.change(screen.getByLabelText(/Upload avatar/), { target: { files: [file] } });
