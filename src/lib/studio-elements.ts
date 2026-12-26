@@ -99,7 +99,21 @@ export function applyStudioElementOverrides(
     const element = elements.get(id);
     if (!element) continue;
     for (const [key, value] of Object.entries(style)) {
-      if (typeof value === "string" && value.trim()) {
+      if (typeof value !== "string" || !value.trim()) continue;
+      const isGradient = /^(?:linear|radial|conic)-gradient\\(/i.test(value.trim());
+      if (key === "color" && isGradient) {
+        element.style.backgroundImage = value;
+        element.style.backgroundClip = "text";
+        element.style.setProperty("-webkit-background-clip", "text");
+        element.style.color = "transparent";
+        element.style.setProperty("-webkit-text-fill-color", "transparent");
+      } else if (key === "backgroundColor" && isGradient) {
+        element.style.background = value;
+      } else if (key === "borderColor" && isGradient) {
+        element.style.borderColor = "transparent";
+        element.style.borderImageSource = value;
+        element.style.borderImageSlice = "1";
+      } else {
         (element.style as unknown as Record<string, string>)[key] = value;
       }
     }
