@@ -55,8 +55,8 @@ describe("StudioWorkbench animation workshop", () => {
     expect(screen.getByRole("button", { name: /Replay both previews/ })).toBeInTheDocument();
 
     const animationMode = screen.getByRole("combobox", { name: "Animation" });
-    fireEvent.change(animationMode, { target: { value: "fade" } });
-    expect(animationMode).toHaveValue("fade");
+    fireEvent.change(animationMode, { target: { value: "instant" } });
+    expect(animationMode).toHaveValue("instant");
     fireEvent.click(screen.getByRole("button", { name: /Replay both previews/ }));
     expect(screen.getByText(/I have a lot to say, actually/)).toBeInTheDocument();
   });
