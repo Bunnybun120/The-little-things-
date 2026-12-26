@@ -2303,6 +2303,7 @@ html,body,#root{width:100%;min-width:320px;max-width:100%;margin:0}body{overflow
 
 
 /* Shared Spaces are horizontal tabs at every viewport; scroll instead of wrapping into a grid. */
+.together-space-nav::before{content:none!important;display:none!important}
 .together-space-nav{display:flex!important;flex-flow:row nowrap!important;align-items:center;justify-content:flex-start;gap:7px!important;width:100%;max-width:100%;min-width:0;margin:0;padding:10px 12px!important;overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-inline:contain;scroll-snap-type:x proximity;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
 .together-space-nav::after{content:"Swipe for more tabs  →";position:sticky;right:0;flex:0 0 auto;align-self:center;padding:7px 9px;color:var(--muted-foreground);font-size:10px;font-weight:700;white-space:nowrap;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--card) 96%,transparent) 24%)}
 .together-space-nav button{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;width:auto;min-width:max-content;max-width:220px;min-height:40px;padding:8px 13px;font-size:12px;line-height:1.25;white-space:nowrap;overflow-wrap:normal;word-break:normal;text-align:center;border-radius:999px;scroll-snap-align:start}
