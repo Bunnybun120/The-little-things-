@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles.css";
 import { ProfileBuilder } from "@/components/keeps/ProfileBuilder";
 
 function ProfileEditorSmoke() {
-  const [profile, setProfile] = useState({
+  const [profile, setProfile] = useState<ComponentProps<typeof ProfileBuilder>["profile"]>({
     username: "responsive_preview",
     displayName: "A little preview",
     bio: "A sample profile used only to check the editor layout on phones and tablets.",
