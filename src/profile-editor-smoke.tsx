@@ -56,7 +56,7 @@ function ProfileEditorSmoke() {
     profileSurfaceColor: "#fffaf7",
     profileAccentColor: "#a94d70",
     profileTextColor: "#35283a",
-    privateFields: ["pronouns", "interests", "highlights", "publicSocialLinks"] as string[],
+    privateFields: ["pronouns", "age", "location", "interests", "highlights", "publicSocialLinks"] as string[],
   });
   const [visibility, setVisibility] = useState("public");
   return (
