@@ -32,7 +32,13 @@ try {
     page.on("pageerror", error => errors.push(error.message));
     await page.goto(baseUrl, { waitUntil: "domcontentloaded" });
     await page.getByRole("button", { name: /Edit profile/ }).waitFor({ state: "visible" });
+    await page.getByText("Preview field: all profile details update live.", { exact: true }).waitFor({ state: "visible" });
+    await page.getByText("they/them", { exact: false }).waitFor({ state: "visible" });
+    await page.getByText("Private · only you can see this").first().waitFor({ state: "visible" });
     await page.getByRole("button", { name: /Edit profile/ }).click();
+    const bioEditor = page.locator("textarea").first();
+    await bioEditor.fill("Live preview update check.");
+    await page.getByText("Live preview update check.", { exact: true }).waitFor({ state: "visible" });
     await page.getByRole("group", { name: "Page background" }).getByRole("button", { name: "Gradient" }).click();
     await page.getByLabel("Page background gradient HEX 3").waitFor();
     await page.getByRole("button", { name: /Advanced editor/ }).click();
