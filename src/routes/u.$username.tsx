@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { colorPaintStyle } from "@/lib/color-style";
 
-type PublicProfile = { username: string; profile: { username?: string; displayName?: string; bio?: string; status?: string; statusBubbleStyle?: string; statusBubbleBackgroundColor?: string; statusBubbleTextColor?: string; statusBubbleBorderColor?: string; statusBubbleEmoji?: string; statusPresence?: string; age?: string; birthday?: string; importantDate?: string; anniversary?: string; conversion?: string; abortion?: string; lgbtq?: string; hobbies?: string; favorites?: string; personalityStyle?: string; lifestyle?: string; values?: string; music?: string; filmsBooks?: string; funFacts?: string; thingsToKnow?: string; appearance?: string; bodyType?: string; height?: string; style?: string; loveLanguage?: string; conflictStyle?: string; affection?: string; idealRelationship?: string; greenFlags?: string; dealbreakers?: string; boundaries?: string; relationshipHistory?: string; religion?: string; children?: string; marriage?: string; politicalValues?: string; photoPreferences?: string; profileBackgroundColor?: string; profileSurfaceColor?: string; profileAccentColor?: string; profileTextColor?: string; pronouns?: string; location?: string; photoURL?: string; bannerURL?: string; bannerPosition?: string; profileTheme?: string; profileLayout?: string; interests?: string[] | string; highlights?: string[] | string; socialLinks?: string[] | Record<string,string> | string } };
+type PublicProfile = { username: string; profile: { username?: string; displayName?: string; bio?: string; status?: string; statusBubbleStyle?: string; statusBubbleBackgroundColor?: string; statusBubbleTextColor?: string; statusBubbleBorderColor?: string; statusBubbleEmoji?: string; statusPresence?: string; age?: string; birthday?: string; importantDate?: string; anniversary?: string; conversion?: string; abortion?: string; lgbtq?: string; hobbies?: string; favorites?: string; personalityStyle?: string; lifestyle?: string; values?: string; music?: string; filmsBooks?: string; funFacts?: string; thingsToKnow?: string; appearance?: string; bodyType?: string; height?: string; style?: string; loveLanguage?: string; conflictStyle?: string; affection?: string; idealRelationship?: string; greenFlags?: string; dealbreakers?: string; boundaries?: string; relationshipHistory?: string; religion?: string; children?: string; marriage?: string; politicalValues?: string; photoPreferences?: string; profileBackgroundColor?: string; profileSurfaceColor?: string; profileAccentColor?: string; profileTextColor?: string; pronouns?: string; location?: string; photoURL?: string; photoPath?: string; bannerURL?: string; bannerPath?: string; bannerPosition?: string; profileTheme?: string; profileLayout?: string; interests?: string[] | string; highlights?: string[] | string; socialLinks?: string[] | Record<string,string> | string } };
 function safeHttpsUrl(value?: string) { try { const url = new URL(value ?? ""); return url.protocol === "https:" ? url.href : undefined; } catch { return undefined; } }
 
 export const Route = createFileRoute("/u/$username")({
@@ -29,13 +29,29 @@ function PublicProfilePage() {
     },
     enabled: Boolean(username),
   });
+  const publicMedia = useQuery({
+    queryKey: ["public-little-things-profile-media", username],
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).rpc("get_public_little_things_profile_media", { p_username: username });
+      if (error) throw error;
+      const media = data?.[0] ?? {};
+      const [photo, banner] = await Promise.all([
+        media.photo_path ? supabase.storage.from("little-things-profile-media").createSignedUrl(media.photo_path, 3600) : Promise.resolve({ data: null, error: null }),
+        media.banner_path ? supabase.storage.from("little-things-profile-media").createSignedUrl(media.banner_path, 3600) : Promise.resolve({ data: null, error: null }),
+      ]);
+      if (photo.error) throw photo.error;
+      if (banner.error) throw banner.error;
+      return { photoURL: photo.data?.signedUrl, bannerURL: banner.data?.signedUrl };
+    },
+    enabled: Boolean(username && result.data),
+  });
   if (result.isLoading) return <main className="mx-auto max-w-3xl p-8 text-center text-muted-foreground">Opening this little corner…</main>;
   if (result.error) return <main className="mx-auto max-w-3xl p-8 text-center"><p role="alert" className="text-destructive">This profile couldn't be loaded right now.</p><Link to="/people" className="mt-4 inline-flex text-sm underline">Back to discover</Link></main>;
   if (!result.data) return <main className="mx-auto max-w-3xl p-8 text-center"><div className="text-4xl">♡</div><h1 className="mt-3 text-2xl font-semibold">This profile isn't public</h1><p className="mt-2 text-sm text-muted-foreground">It may be private, unavailable, or the username may have changed.</p><Link to="/people" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold underline"><ArrowLeft size={15}/> Back to discover</Link></main>;
 
   const p = result.data.profile ?? {};
-  const bannerURL = safeHttpsUrl(p.bannerURL);
-  const photoURL = safeHttpsUrl(p.photoURL);
+  const bannerURL = publicMedia.data?.bannerURL ?? safeHttpsUrl(p.bannerURL);
+  const photoURL = publicMedia.data?.photoURL ?? safeHttpsUrl(p.photoURL);
   const interests = Array.isArray(p.interests) ? p.interests : typeof p.interests === "string" ? p.interests.split(",").map(x=>x.trim()).filter(Boolean) : [];
   const highlights = Array.isArray(p.highlights) ? p.highlights : typeof p.highlights === "string" ? p.highlights.split("\n").map(x=>x.trim()).filter(Boolean) : [];
   const links = Array.isArray(p.socialLinks) ? p.socialLinks.map(url=>({label:(()=>{try{return new URL(url).hostname;}catch{return "Link";}})(),url})) : typeof p.socialLinks === "string" ? p.socialLinks.split("\n").map(line=>line.trim()).filter(Boolean).map(line=>({label:(()=>{try{return new URL(line).hostname;}catch{return "Link";}})(),url:line})) : Object.entries(p.socialLinks ?? {}).map(([label,url])=>({label,url}));
