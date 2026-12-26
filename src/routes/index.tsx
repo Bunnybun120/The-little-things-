@@ -151,7 +151,7 @@ function SignedInHome({ userId, studioDesign }: { userId: string; studioDesign?:
   const studioRooms = [
     { title: "Studio overview", note: "Your creative workbench and room directory.", href: "/studio?room=overview" },
     { title: "Page architect", note: "Arrange and preview the visitor-facing pages.", href: "/studio?room=page" },
-    { title: "Design & decorations", note: "Themes, typography, colours, media and animation rooms.", href: "/studio?room=design" },
+    { title: "Design & decorations", note: "Themes, typography, colors, media and animation rooms.", href: "/studio?room=design" },
     { title: "Content & archive", note: "Questions, replies, chapters and recovered answers.", href: "/studio?room=archive" },
   ];
   return <main className="front-porch signed-in-porch signed-in-letter-home mx-auto w-full max-w-7xl space-y-6 px-3 py-4 md:px-7 md:py-7">
