@@ -39,7 +39,7 @@ export const Route = createFileRoute("/bonus-game")({
 });
 
 function BonusGame() {
-  const { ready, userId, error: authError } = useAuth();
+  const { ready, userId, isOwner, error: authError } = useAuth();
   const queryClient = useQueryClient();
   const [index, setIndex] = useState(0);
   const [choice, setChoice] = useState("");
@@ -58,9 +58,38 @@ function BonusGame() {
   const round = rounds[index]!;
   const gameTitle = overrides.data?.title || "The Bonus Game";
   const gameDescription = overrides.data?.description || "322 rounds of hypotheticals, tiny confessions, questionable decisions, and a few very heartfelt detours. Pick an answer, add your own thoughts, and see what I said.";
+  // Restore the Keeper's original first-person answers from the recovered
+  // 322-round archive for the owner account only. Existing edited answers are
+  // deliberately preserved; only missing rounds are backfilled.
+  const archiveRestore = useQuery({
+    queryKey: ["bonus-game-owner-archive-restore", userId],
+    enabled: Boolean(userId && isOwner),
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).from("bonus_game_answers")
+        .select("round_number")
+        .eq("user_id", userId!);
+      if (error) throw error;
+      const existing = new Set((data ?? []).map((item: { round_number: number }) => item.round_number));
+      const missing = bonusRounds
+        .filter((item) => !existing.has(item.number) && item.originalResponse.trim())
+        .map((item) => ({
+          user_id: userId!,
+          round_number: item.number,
+          selected_option: null,
+          answer: item.originalResponse.trim(),
+          updated_at: new Date().toISOString(),
+        }));
+      if (missing.length) {
+        const { error: saveError } = await (supabase as any).from("bonus_game_answers")
+          .upsert(missing, { onConflict: "user_id,round_number", ignoreDuplicates: true });
+        if (saveError) throw saveError;
+      }
+      return { restored: missing.length };
+    },
+  });
   const answers = useQuery<{ rows: SavedBonusAnswer[]; synced: boolean }>({
     queryKey: ["bonus-game-answers", userId],
-    enabled: Boolean(userId),
+    enabled: Boolean(userId) && (!isOwner || archiveRestore.isSuccess || archiveRestore.isError),
     queryFn: async () => {
       const local = readLocalAnswers(userId!);
       const { data, error } = await (supabase as any).from("bonus_game_answers").select("*").eq("user_id", userId!);
