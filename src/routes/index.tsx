@@ -146,7 +146,7 @@ function SignedInHome({ userId, studioDesign }: { userId: string; studioDesign?:
     { title: "Keepsake directory", eyebrow: "THINGS WORTH KEEPING", note: "Open the Vault, Then & Now, memory map, compatibility, reactions and your little ending.", icon: BookHeart, href: "/keeps?tab=vault", detail: "Vault · Memories · Reactions · Compatibility", mark: "❀", ribbon: "little treasures" },
     { title: "Letters & secrets", eyebrow: "SOMETHING JUST BETWEEN", note: "Write future letters, keep secrets, leave surprises and collect kind words.", icon: MailOpen, href: "/keeps?tab=letters", detail: "Letters · Little secrets · Surprises · Notifications", mark: "✉", ribbon: "sealed with care" },
     { title: "Games & conversations", eyebrow: "A LITTLE PLAYFUL MISCHIEF", note: "Continue either questionnaire, draw from the jar or start a game together.", icon: Gamepad2, href: "/play", detail: "Maybe-more · Friends first · Question jar · Bonus Game", mark: "✿", ribbon: "come play" },
-    { title: "Discover & directory", eyebrow: "FIND YOUR WAY AROUND", note: "Browse the public feature directory and discover people who chose to be visible.", icon: Compass, href: "/features", detail: "Explore features · Public profiles · Search", mark: "⌖", ribbon: "look around" },
+    { title: "Discover", eyebrow: "FIND YOUR WAY AROUND", note: "Discover people who have chosen to make their profiles public.", icon: Compass, href: "/discover", detail: "Public profiles · Search people", mark: "⌖", ribbon: "look around" },
   ];
   const studioRooms = [
     { title: "Studio overview", note: "Your creative workbench and room directory.", href: "/studio?room=overview" },
