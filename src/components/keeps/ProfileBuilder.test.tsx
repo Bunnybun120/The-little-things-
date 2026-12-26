@@ -54,6 +54,7 @@ describe("ProfileBuilder social profile experience", () => {
 
   it("shows uploaded avatar and banner in the owner's preview even when visitor sharing is disabled", () => {
     render(<ProfileBuilderHarness media={{ avatar: "https://cdn.example.test/avatar.jpg", banner: "https://cdn.example.test/banner.jpg", privateFields: ["photoURL", "bannerURL"] }} />);
+    fireEvent.click(screen.getByRole("button", { name: /Edit profile/ }));
 
     const previewLabel = screen.getByText("PROFILE PREVIEW");
     const banner = previewLabel.parentElement;
