@@ -9,7 +9,7 @@ describe("public profile privacy field contract", () => {
   const privacyBlock = builder.match(/const privacyFields = \[([\s\S]*?)\];/)?.[1] ?? "";
   const privacyFields = [...privacyBlock.matchAll(/"([^"]+)"/g)].map(match => match[1] ?? "");
   const detailBlock = publicRoute.match(/const detailFields: \[string,string\]\[\] = \[([\s\S]*?)\];/)?.[1] ?? "";
-  const publicDetailFields = [...detailBlock.matchAll(/\["([^"]+)"/g)].map(match => match[1]);
+  const publicDetailFields = [...detailBlock.matchAll(/\["([^"]+)"/g)].map(match => match[1] ?? "");
   const publicDirectFields = new Set([
     ...publicDetailFields,
     "username",
