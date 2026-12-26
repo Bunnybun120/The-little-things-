@@ -158,56 +158,6 @@ console.log(
   `Recovered personal responses: romantic ${originalResponseStats.romantic}, friendship ${originalResponseStats.friendship}, jar ${originalResponseStats.jar}; intentionally skipped ${originalResponseStats.intentionallySkipped}; no original response ${originalResponseStats.missing}.`
 );
 
-const mappingAuditTargets = [
-  ["friendship", "What’s your sense of humour?"],
-  ["friendship", "What’s your eye color?"],
-  ["friendship", "What’s your natural hair color?"],
-  ["friendship", "What behavior makes you lose respect for a friend?"],
-  ["romantic", "What are your pronouns?"],
-  ["romantic", "Do you want children?"],
-  ["romantic", "What’s your sense of humour like?"],
-  ["romantic", "What’s your sexuality?"],
-  ["romantic", "Would you relocate for a relationship?"],
-  ["romantic", "How important is career ambition?"],
-  ["romantic", "How would you handle a partner who didn’t get along with your family?"],
-  ["romantic", "What behavior during arguments is unacceptable to you?"],
-  ["romantic", "What’s your natural hair color?"],
-  ["romantic", "Do you currently have a different hair color or hairstyle?"],
-  ["romantic", "What’s a behavior you’ve consciously worked to change?"],
-  ["romantic", "What are your views on contraception?"],
-  ["romantic", "What behavior would make you lose respect for someone?"],
-];
-const normalizeAudit = (value) => value.toLocaleLowerCase()
-  .replace(/[’‘]/g, "'").replace(/\bcolour\b/g, "color")
-  .replace(/\bbehaviour\b/g, "behavior").replace(/\bhumour\b/g, "humor")
-  .replace(/[^\p{L}\p{N}']+/gu, " ").replace(/\s+/g, " ").trim();
-function editDistance(a, b) {
-  const row = Array.from({ length: b.length + 1 }, (_, index) => index);
-  for (let i = 1; i <= a.length; i += 1) {
-    let diagonal = row[0];
-    row[0] = i;
-    for (let j = 1; j <= b.length; j += 1) {
-      const previous = row[j];
-      row[j] = Math.min(row[j] + 1, row[j - 1] + 1, diagonal + (a[i - 1] === b[j - 1] ? 0 : 1));
-      diagonal = previous;
-    }
-  }
-  return row[b.length];
-}
-for (const [app, target] of mappingAuditTargets) {
-  const normalizedTarget = normalizeAudit(target);
-  const belongsToApp = (item) => app === "romantic" ? item.number <= 565 : item.number > 565 && item.number <= 813;
-  const exact = recoveredQuestions.filter((item) => belongsToApp(item) && normalizeAudit(item.text) === normalizedTarget);
-  const close = exact.length ? [] : recoveredQuestions
-    .map((item) => ({ item, score: 1 - editDistance(normalizedTarget, normalizeAudit(item.text)) / Math.max(normalizedTarget.length, normalizeAudit(item.text).length, 1) }))
-    .filter(({ item, score }) => belongsToApp(item) && score >= 0.68)
-    .sort((a, b) => b.score - a.score).slice(0, 3);
-  const result = exact.length
-    ? exact.map((item) => `#${item.number} answer=${Boolean(item.answer.trim())}`).join(", ")
-    : close.map(({ item, score }) => `#${item.number} ${score.toFixed(2)} ${item.text}`).join(" | ") || "no close candidate";
-  console.log(`ARCHIVE MATCH AUDIT [${app}] ${target}: ${result}`);
-}
-
 mkdirSync(dirname(outputPath), { recursive: true });
 writeFileSync(outputPath,
   `// Generated from the recovered archive at build time. Do not edit by hand.\n` +
