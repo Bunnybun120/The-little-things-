@@ -128,7 +128,17 @@ function applyPaletteTokens(
     ];
     for (const [key, token] of overrides) {
       const value = semantic[key];
-      if (value) set(token, value);
+      const gradient = typeof value === "string" && /^(?:linear|radial|conic)-gradient\\(/i.test(value.trim());
+      const datasetKey = `studioGradient${key.charAt(0).toUpperCase()}${key.slice(1)}`;
+      const variableKey = `--studio-gradient-${key}`;
+      if (gradient) {
+        set(variableKey, value);
+        root.dataset[datasetKey] = "on";
+      } else {
+        root.style.removeProperty(variableKey);
+        delete root.dataset[datasetKey];
+        if (value) set(token, value);
+      }
     }
     if (semantic.surface) set("--popover", semantic.surface);
     if (semantic.surfaceText) set("--popover-foreground", semantic.surfaceText);
@@ -192,7 +202,7 @@ function applyPageStudioBackground(
   root.style.setProperty("--site-background-dot-repeat", "repeat");
 
   if (background.mode === "gradient") {
-    root.style.setProperty("--site-background-image", `linear-gradient(${background.angle}deg, ${background.gradientStart}, ${background.gradientEnd})`);
+    root.style.setProperty("--site-background-image", background.gradientValue || `linear-gradient(${background.angle}deg, ${background.gradientStart}, ${background.gradientEnd})`);
     root.style.setProperty("--site-background-size", "cover");
     root.style.setProperty("--site-background-repeat", "no-repeat");
   } else if (background.mode === "image") {
