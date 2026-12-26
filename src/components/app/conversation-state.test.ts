@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isCompletionCheckpoint } from "./conversation-state";
+import { isCompletionCheckpoint, isCompletedAnswerStatus } from "./conversation-state";
 
 describe("isCompletionCheckpoint", () => {
   const completedAtLastQuestion = {
@@ -21,5 +21,16 @@ describe("isCompletionCheckpoint", () => {
 
   it("does not show completion while any response is still missing", () => {
     expect(isCompletionCheckpoint({ ...completedAtLastQuestion, completed: 11 })).toBe(false);
+  });
+});
+
+
+describe("isCompletedAnswerStatus", () => {
+  it.each(["answered", "skipped", "undisclosed"])("counts %s as completed", (status) => {
+    expect(isCompletedAnswerStatus(status)).toBe(true);
+  });
+
+  it.each(["later", "draft", "", undefined, null])("does not count %s as completed", (status) => {
+    expect(isCompletedAnswerStatus(status)).toBe(false);
   });
 });
