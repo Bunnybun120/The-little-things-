@@ -38,7 +38,7 @@ describe("site-wide theme persistence", () => {
     expect(document.documentElement.dataset.motion).toBe("off");
   });
 
-  it("falls back to the default theme without leaving stale custom tokens", async () => {
+  it("ignores an invalid theme slug while restoring cached design tokens", async () => {
     localStorage.setItem(CACHE_KEY, JSON.stringify({
       version: 1,
       theme: "unknown-theme",
