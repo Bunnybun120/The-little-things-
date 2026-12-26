@@ -28,7 +28,9 @@ export function ColorStyleField({ label, value, onChange, description, className
   const [gradientType, setGradientType] = useState<"linear" | "radial">(parsed.type);
   const [angle, setAngle] = useState(parsed.angle);
   const [stops, setStops] = useState<string[]>(parsed.stops);
-  useEffect(() => { setStops(parsed.stops); setAngle(parsed.angle); setGradientType(parsed.type); }, [parsed]);
+  const [solidHex, setSolidHex] = useState(value);
+  const [stopHex, setStopHex] = useState<string[]>(parsed.stops);
+  useEffect(() => { setStops(parsed.stops); setStopHex(parsed.stops); setSolidHex(value); setAngle(parsed.angle); setGradientType(parsed.type); }, [parsed, value]);
   const gradient = parsed.mode === "gradient";
   const updateStop = (index: number, next: string) => {
     const updated = stops.map((stop, i) => i === index ? next : stop);
@@ -66,13 +68,13 @@ export function ColorStyleField({ label, value, onChange, description, className
     </div>
     {!gradient ? <div className="grid grid-cols-[48px_minmax(0,1fr)] items-center gap-3">
       <input aria-label={label + " color picker"} type="color" value={isHex(value) ? value : "#ffffff"} onChange={(event) => onChange(event.target.value)} className="h-10 w-12 cursor-pointer rounded-lg border-0 bg-transparent p-0"/>
-      <input aria-label={label + " HEX value"} value={value} onChange={(event) => onChange(event.target.value)} placeholder="#RRGGBB" className="min-w-0 rounded-lg border bg-background px-3 py-2 font-mono text-xs uppercase"/>
+      <input aria-label={label + " HEX value"} value={solidHex} onChange={(event) => { setSolidHex(event.target.value); if (isHex(event.target.value)) onChange(event.target.value); }} placeholder="#RRGGBB" className="min-w-0 rounded-lg border bg-background px-3 py-2 font-mono text-xs uppercase"/>
     </div> : <div className="space-y-3">
       <div className="grid grid-cols-2 gap-2">
         <label className="text-xs font-medium">Gradient type<select aria-label={label + " gradient type"} value={gradientType} onChange={(event) => toggleGradientType(event.target.value as "linear" | "radial")} className="mt-1 w-full rounded-lg border bg-background px-2 py-2"><option value="linear">Linear</option><option value="radial">Radial</option></select></label>
         {gradientType === "linear" && <label className="text-xs font-medium">Direction · {angle}°<input aria-label={label + " gradient angle"} type="range" min="0" max="360" value={angle} onChange={(event) => updateAngle(Number(event.target.value))} className="mt-2 w-full"/></label>}
       </div>
-      <div className="grid grid-cols-3 gap-2">{stops.map((stop, index) => <label key={index} className="min-w-0 text-[11px] font-medium">Color {index + 1}<input aria-label={label + " gradient color " + (index + 1)} type="color" value={isHex(stop) ? stop : (DEFAULT_STOPS[index] ?? "#ffffff")} onChange={(event) => updateStop(index, event.target.value)} className="mt-1 h-9 w-full cursor-pointer rounded-md border-0 bg-transparent p-0"/><input aria-label={label + " gradient HEX " + (index + 1)} value={stop} onChange={(event) => { if (isHex(event.target.value)) updateStop(index, event.target.value); }} className="mt-1 w-full min-w-0 rounded-md border bg-background px-1.5 py-1 font-mono text-[10px] uppercase"/></label>)}</div>
+      <div className="grid grid-cols-3 gap-2">{stops.map((stop, index) => <label key={index} className="min-w-0 text-[11px] font-medium">Color {index + 1}<input aria-label={label + " gradient color " + (index + 1)} type="color" value={isHex(stop) ? stop : (DEFAULT_STOPS[index] ?? "#ffffff")} onChange={(event) => updateStop(index, event.target.value)} className="mt-1 h-9 w-full cursor-pointer rounded-md border-0 bg-transparent p-0"/><input aria-label={label + " gradient HEX " + (index + 1)} value={stopHex[index] ?? stop} onChange={(event) => { const next = stopHex.map((item, i) => i === index ? event.target.value : item); setStopHex(next); if (isHex(event.target.value)) updateStop(index, event.target.value); }} className="mt-1 w-full min-w-0 rounded-md border bg-background px-1.5 py-1 font-mono text-[10px] uppercase"/></label>)}</div>
     </div>}
   </fieldset>;
 }
