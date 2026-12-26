@@ -392,7 +392,7 @@ export function ArchiveImport() {
         queryClient.invalidateQueries({ queryKey: ["published_replies"] }),
         queryClient.invalidateQueries({ queryKey: ["reply-drafts"] }),
       ]);
-      toast(reviewOnly ? "Your saved archive progress has been loaded. No replies were re-imported. ♡" : "The recovered replies have been checked and safely imported. ♡");
+      toast(reviewOnly ? "Saved matches were checked and linked to existing replies where safe. No reply text was changed. ♡" : "The recovered replies have been checked and safely imported. ♡");
     },
     onError: (cause) => {
       console.error("[Archive import] Import failed.", cause);
@@ -406,8 +406,8 @@ export function ArchiveImport() {
         <span className="eyebrow">THE RECOVERED ARCHIVE</span>
         <h3 className="mt-2 text-2xl">Bring the completed replies into the library.</h3>
         <p className="mt-2 max-w-3xl text-sm text-muted-foreground">
-          The recovered archive is imported once. After that, use the review button to reopen only your remaining
-          unmatched entries; it reads your saved mappings and replies without importing the archive again.
+          The recovered archive is imported once. After that, the review button checks remaining matches and saves
+          safe links to replies or drafts that already exist. It never re-imports or replaces their reply text.
           Existing published replies and drafts are preserved.
         </p>
       </div>
