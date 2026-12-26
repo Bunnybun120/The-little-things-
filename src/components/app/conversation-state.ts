@@ -18,3 +18,7 @@ export function isCompletionCheckpoint({
     && chapterIndex === chapterCount - 1
     && questionIndex === questionCount - 1;
 }
+
+export function isCompletedAnswerStatus(status: string | null | undefined): boolean {
+  return status === "answered" || status === "skipped" || status === "undisclosed";
+}
