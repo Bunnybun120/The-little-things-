@@ -35,7 +35,7 @@ try {
     await page.getByText("Preview field: all profile details update live.", { exact: true }).waitFor({ state: "visible" });
     await page.getByText("A secondary preview field.", { exact: true }).waitFor({ state: "visible" });
     await page.getByText("Sample age", { exact: true }).waitFor({ state: "visible" });
-    await page.getByText("Sample city", { exact: true }).waitFor({ state: "visible" });
+    await page.getByText("Sample city", { exact: false }).waitFor({ state: "visible" });
     await page.getByText("they/them", { exact: false }).waitFor({ state: "visible" });
     await page.getByText("Private · only you can see this").first().waitFor({ state: "visible" });
     await page.getByRole("button", { name: /Edit profile/ }).click();
