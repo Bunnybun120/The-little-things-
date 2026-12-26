@@ -28,7 +28,8 @@ function Porch() {
   const sectionOrder = s.data?.studio_design?.sectionOrder ?? ["eyebrow", "hero", "intro", "paths", "disclaimer", "jar", "closing"];
   const hiddenSections = s.data?.studio_design?.hiddenSections ?? [];
   const order = (id: string) => Math.max(0, sectionOrder.indexOf(id));
-  if (authReady && userId) return <SignedInHome userId={userId} />;
+  const forceLoggedOutPreview = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("studioPreview") === "logged-out";
+  if (authReady && userId && !forceLoggedOutPreview) return <SignedInHome userId={userId} studioDesign={s.data?.studio_design} />;
   return (
     <div className="front-porch" data-studio-id="porch-root">
       {<div className="porch-preview-action"><span>Want to look around first?</span><Link to="/features"><span aria-hidden="true">✧</span> Explore the real features and spaces <span aria-hidden="true">↗︎</span></Link></div>}
@@ -96,7 +97,7 @@ function Porch() {
 
 
 
-function SignedInHome({ userId }: { userId: string }) {
+function SignedInHome({ userId, studioDesign }: { userId: string; studioDesign?: { signedInSectionOrder?: string[]; signedInHiddenSections?: string[] } | null }) {
   const profile = useQuery({
     queryKey: ["lt-hub-profile", userId],
     queryFn: async () => {
@@ -128,6 +129,11 @@ function SignedInHome({ userId }: { userId: string }) {
     staleTime: 0,
   });
   const person = profile.data?.profile ?? {};
+  const signedInSections = ["welcome", "stats", "directories", "activity", "reminder", "keeper", "closing"];
+  const signedInOrder = studioDesign?.signedInSectionOrder ?? signedInSections;
+  const signedInHidden = studioDesign?.signedInHiddenSections ?? [];
+  const sectionOrder = (id: string) => Math.max(0, signedInOrder.indexOf(id) < 0 ? signedInSections.indexOf(id) : signedInOrder.indexOf(id));
+  const sectionHidden = (id: string) => signedInHidden.includes(id);
   const displayName = person.displayName || person.preferredName || person.name || "there";
   const hour = new Date().getHours();
   const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
@@ -152,7 +158,7 @@ function SignedInHome({ userId }: { userId: string }) {
     <div className="porch-preview-action"><span>Welcome back to your little place.</span><Link to="/features"><span aria-hidden="true">✧</span> Explore the real features and spaces <span aria-hidden="true">↗︎</span></Link></div>
     <div className="porch-account-action"><span>Your account is tucked in safely.</span><Link to="/keeps" search={{ tab: "our-world", hub: "profile" }}>Open your profile <span aria-hidden="true">♡</span></Link></div>
 
-    <section className="signed-in-welcome" data-studio-id="signed-home-welcome">
+    <section className="signed-in-welcome" data-studio-id="signed-home-welcome" data-porch-section="welcome" style={{ order: sectionOrder("welcome") }} hidden={sectionHidden("welcome")}>
       <span className="signed-in-welcome-ornament signed-in-ornament-left" aria-hidden="true">❀</span>
       <span className="signed-in-welcome-ornament signed-in-ornament-right" aria-hidden="true">✧</span>
       <div className="signed-in-postmark" aria-hidden="true"><span>YOUR</span><b>♡</b><small>LITTLE PLACE</small></div>
@@ -168,7 +174,7 @@ function SignedInHome({ userId }: { userId: string }) {
       <div className="signed-in-letter-edge"><span>A NOTE TO YOURSELF</span><b>Take your time.</b><i>There is room for all the little things ♡</i></div>
     </section>
 
-    <section className="porch-intro-strip signed-in-stat-strip" aria-label="Your account at a glance">
+    <section className="porch-intro-strip signed-in-stat-strip" aria-label="Your account at a glance" data-studio-id="signed-home-stats" data-porch-section="stats" style={{ order: sectionOrder("stats") }} hidden={sectionHidden("stats")}>
       <div><span className="strip-icon"><BookOpen size={18}/></span><div><b>{counts.isSuccess ? total : "—"} answers saved</b><small>Your conversations, kept safely.</small></div></div>
       <span className="strip-divider">✦</span>
       <div><span className="strip-icon"><Heart size={18}/></span><div><b>{counts.isSuccess ? counts.data.skipped : "—"} to revisit</b><small>Little questions you can return to.</small></div></div>
@@ -176,7 +182,7 @@ function SignedInHome({ userId }: { userId: string }) {
       <div><span className="strip-icon"><UserRound size={18}/></span><div><b>{profile.isSuccess ? completion + "/5" : "—/5"} profile details</b><small>Your introduction is taking shape.</small></div></div>
     </section>
 
-    <section className="signed-in-directory-section" data-studio-id="signed-home-directories">
+    <section className="signed-in-directory-section" data-studio-id="signed-home-directories" data-porch-section="directories" style={{ order: sectionOrder("directories") }} hidden={sectionHidden("directories")}>
       <div className="porch-section-heading"><span>YOUR LITTLE SPACES</span><h2>A directory of places to wander.</h2><p>Each door leads somewhere different. Come and go as you please.</p></div>
       <div className="signed-in-room-grid">
         {directories.map((item, index) => { const Icon = item.icon; return <article key={item.title} className={`path-letter signed-in-room-card ${index % 2 ? "signed-in-room-card-soft" : ""}`}>
@@ -192,16 +198,16 @@ function SignedInHome({ userId }: { userId: string }) {
       </div>
     </section>
 
-    <section className="signed-in-lower-grid">
+    <section className="signed-in-lower-grid" data-studio-id="signed-home-lower-grid" data-porch-section="activity" style={{ order: sectionOrder("activity") }} hidden={sectionHidden("activity")}>
       <article className="signed-in-paper-panel signed-in-activity" data-studio-id="signed-home-activity">
         <div className="signed-in-panel-heading"><div><span className="porch-script">a little activity feed</span><h2>Recently, you said…</h2><p>Small pieces of your story, gathered in one place.</p></div><span className="signed-in-panel-seal">♡</span></div>
         {activity.isLoading ? <p className="signed-in-empty-note">Gathering your recent answers…</p> : activity.data?.length ? <div className="signed-in-activity-list">{activity.data.slice(0, 6).map(item => <div key={item.id} className="signed-in-activity-note"><div><b>{item.question}</b><time>{new Date(item.updated_at).toLocaleDateString()}</time></div><p>{item.answer || (item.status === "skipped" ? "You saved this to revisit later." : "")}</p></div>)}</div> : <div className="signed-in-empty-note"><b>Your story starts with one little answer.</b><span>Choose a conversation and add the first page to your feed.</span><Link to="/romantic" search={{ ch: 0, q: 0 }} className="signed-in-small-button">Start a conversation <span aria-hidden="true">↗︎</span></Link></div>}
       </article>
       <aside className="signed-in-side-notes">
-        <article className="signed-in-reminder-note" data-studio-id="home-reminder-card"><span className="signed-in-note-tape" data-studio-id="home-reminder-label">A LITTLE REMINDER</span><span className="signed-in-note-flower" data-studio-id="home-reminder-decoration">✿</span><h3 data-studio-id="home-reminder-title">You don't have to do everything today.</h3><p data-studio-id="home-reminder-copy">This place will keep your progress. Wander, answer one question, save a memory, or simply come back another time.</p><Link to="/jar" className="signed-in-small-button signed-in-home-action" data-studio-id="home-reminder-action">Open the Question Jar</Link></article>
-        <article className="signed-in-studio-note" data-studio-id="home-keeper-panel"><span className="signed-in-note-tape" data-studio-id="home-keeper-label">FOR THE KEEPER</span><span className="signed-in-note-flower" data-studio-id="home-keeper-decoration">✧</span><h3 data-studio-id="home-keeper-title">Your creative rooms.</h3><p data-studio-id="home-keeper-copy">The page architect, design rooms, archive and content workbench stay together in your private studio.</p><div className="signed-in-studio-links">{studioRooms.map((room, index) => <Link key={room.title} to={room.href.split("?")[0] as "/studio"} search={{ room: room.href.split("=")[1] ?? "overview" }} data-studio-id={`home-keeper-room-${index + 1}`}><b data-studio-id={`home-keeper-room-title-${index + 1}`}>{room.title}</b><small data-studio-id={`home-keeper-room-copy-${index + 1}`}>{room.note}</small></Link>)}</div><Link to="/studio" search={{ room: "overview" }} className="signed-in-small-button signed-in-home-action" data-studio-id="home-keeper-action">Open Creative Studio</Link></article>
+        <article className="signed-in-reminder-note" data-studio-id="home-reminder-card" data-porch-section="reminder" style={{ order: sectionOrder("reminder") }} hidden={sectionHidden("reminder")}><span className="signed-in-note-tape" data-studio-id="home-reminder-label">A LITTLE REMINDER</span><span className="signed-in-note-flower" data-studio-id="home-reminder-decoration">✿</span><h3 data-studio-id="home-reminder-title">You don't have to do everything today.</h3><p data-studio-id="home-reminder-copy">This place will keep your progress. Wander, answer one question, save a memory, or simply come back another time.</p><Link to="/jar" className="signed-in-small-button signed-in-home-action" data-studio-id="home-reminder-action">Open the Question Jar</Link></article>
+        <article className="signed-in-studio-note" data-studio-id="home-keeper-panel" data-porch-section="keeper" style={{ order: sectionOrder("keeper") }} hidden={sectionHidden("keeper")}><span className="signed-in-note-tape" data-studio-id="home-keeper-label">FOR THE KEEPER</span><span className="signed-in-note-flower" data-studio-id="home-keeper-decoration">✧</span><h3 data-studio-id="home-keeper-title">Your creative rooms.</h3><p data-studio-id="home-keeper-copy">The page architect, design rooms, archive and content workbench stay together in your private studio.</p><div className="signed-in-studio-links">{studioRooms.map((room, index) => <Link key={room.title} to={room.href.split("?")[0] as "/studio"} search={{ room: room.href.split("=")[1] ?? "overview" }} data-studio-id={`home-keeper-room-${index + 1}`}><b data-studio-id={`home-keeper-room-title-${index + 1}`}>{room.title}</b><small data-studio-id={`home-keeper-room-copy-${index + 1}`}>{room.note}</small></Link>)}</div><Link to="/studio" search={{ room: "overview" }} className="signed-in-small-button signed-in-home-action" data-studio-id="home-keeper-action">Open Creative Studio</Link></article>
       </aside>
     </section>
-    <p className="porch-last-line">“The point isn't to give the perfect answer. It's to give me something real to respond to.”</p>
+    <p className="porch-last-line" data-studio-id="signed-home-closing" data-porch-section="closing" style={{ order: sectionOrder("closing") }} hidden={sectionHidden("closing")}>“The point isn't to give the perfect answer. It's to give me something real to respond to.”</p>
   </main>;
 }
