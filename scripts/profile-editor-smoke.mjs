@@ -1,7 +1,7 @@
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
 
-const baseUrl = process.env.PROFILE_EDITOR_SMOKE_URL ?? "http://127.0.0.1:4174/src/profile-editor-smoke.html";
+const baseUrl = process.env.PROFILE_EDITOR_SMOKE_URL ?? "http://127.0.0.1:4174/profile-editor-smoke.html";
 const outputDir = process.env.PROFILE_EDITOR_SCREENSHOT_DIR ?? "/tmp/tlttbu-responsive";
 // Representative CSS viewport sizes for common phones, tablets, and PCs.
  // Include portrait and landscape layouts; CSS viewport dimensions are used
@@ -30,7 +30,8 @@ try {
     const page = await browser.newPage({ viewport: { width: viewport.width, height: viewport.height }, deviceScaleFactor: 1 });
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
-    await page.goto(baseUrl, { waitUntil: "networkidle" });
+    await page.goto(baseUrl, { waitUntil: "domcontentloaded" });
+    await page.getByRole("button", { name: /Edit profile/ }).waitFor({ state: "visible" });
     await page.getByRole("button", { name: /Edit profile/ }).click();
     await page.getByRole("group", { name: "Page background" }).getByRole("button", { name: "Gradient" }).click();
     await page.getByLabel("Page background gradient HEX 3").waitFor();
