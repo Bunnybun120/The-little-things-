@@ -41,7 +41,7 @@ export function AccessibilityInspector({ design, setDesign }: {
   }));
   return <div className="studio-panel-stack">
     <section className="studio-panel">
-      <h3>Colour contrast review</h3>
+      <h3>Color contrast review</h3>
       <p>These checks use the current published-draft palette. Normal text should reach 4.5:1; large text should reach at least 3:1.</p>
       <div className="space-y-3">
         {pairs.map(pair => {
