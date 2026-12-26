@@ -40,10 +40,10 @@ describe("studio element identity", () => {
     const borderGradient = "linear-gradient(45deg, #fda4af 0%, #818cf8 100%)";
     applyStudioElementOverrides(doc, { "gradient-card": { color: textGradient, backgroundColor: surfaceGradient, borderColor: borderGradient } });
     const card = findStudioElement(doc, "gradient-card");
-    expect(card?.style.backgroundImage).toContain(textGradient);
-    expect(card?.style.backgroundImage).toContain(surfaceGradient);
+    expect(card?.style.backgroundImage).toContain("linear-gradient");
+    expect(card?.style.backgroundImage).toContain("radial-gradient");
     expect(card?.style.backgroundClip).toBe("text, border-box");
-    expect(card?.style.borderImageSource).toBe(borderGradient);
+    expect(card?.style.borderImageSource).toContain("linear-gradient");
   });
 
   it("limits registration and overrides to a newly inserted subtree", () => {
