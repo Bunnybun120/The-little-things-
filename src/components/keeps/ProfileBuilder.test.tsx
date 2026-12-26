@@ -61,7 +61,7 @@ describe("ProfileBuilder social profile experience", () => {
     const banner = previewLabel.parentElement;
     expect(banner?.getAttribute("style")).toContain("banner.gif");
     expect(screen.getAllByRole("img", { name: "Avatar preview" })).toHaveLength(1);
-    expect(screen.getByRole("img", { name: "Avatar preview" })).toHaveAttribute("src", "https://cdn.example.test/avatar.jpg");
+    expect(screen.getByRole("img", { name: "Avatar preview" })).toHaveAttribute("src", "https://cdn.example.test/avatar.gif");
   });
 
   it("shows private text in the owner's preview while clearly marking it private", () => {
