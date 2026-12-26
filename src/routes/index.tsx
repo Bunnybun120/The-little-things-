@@ -34,7 +34,7 @@ function Porch() {
     <div className="front-porch" data-studio-id="porch-root">
       {<div className="porch-preview-action"><span>Want to look around first?</span><Link to="/features"><span aria-hidden="true">✧</span> Explore the real features and spaces <span aria-hidden="true">↗︎</span></Link></div>}
       {authReady && <div className="porch-account-action">
-        {userId ? <><span>Your little place is saved.</span><Link to="/keeps" search={{tab:"our-world",hub:"profile"}}>Visit your profile <span aria-hidden="true">♡</span></Link></> : <><span>Already have a little place here?</span><Link to="/login">Sign in to save your answers <span aria-hidden="true">♡</span></Link></>}
+        {userId && !forceLoggedOutPreview ? <><span>Your little place is saved.</span><Link to="/keeps" search={{tab:"our-world",hub:"profile"}}>Visit your profile <span aria-hidden="true">♡</span></Link></> : <><span>Already have a little place here?</span><Link to="/login">Sign in to save your answers <span aria-hidden="true">♡</span></Link></>}
       </div>}
       <div data-studio-id="porch-eyebrow" className="porch-eyebrow" data-porch-section="eyebrow" style={{order:order("eyebrow")}} hidden={hiddenSections.includes("eyebrow")}><span>✧</span> {c("eyebrow", "A little place to get to know one another")} <span>✧</span></div>
       <section data-studio-id="porch-hero" className="porch-hero" data-porch-section="hero" style={{order:order("hero")}} hidden={hiddenSections.includes("hero")}>
@@ -163,7 +163,7 @@ function SignedInHome({ userId, studioDesign }: { userId: string; studioDesign?:
       <span className="signed-in-welcome-ornament signed-in-ornament-right" aria-hidden="true">✧</span>
       <div className="signed-in-postmark" aria-hidden="true"><span>YOUR</span><b>♡</b><small>LITTLE PLACE</small></div>
       <div className="signed-in-welcome-copy">
-        <span className="porch-script">{greeting}, {displayName} ♡</span>
+        <span className="porch-script" data-studio-id="signed-home-greeting">{greeting}, {displayName} ♡</span>
         <h1 data-studio-id="signed-home-welcome-title">Your little world.</h1>
         <p data-studio-id="signed-home-welcome-copy">A home for the conversations you're having, the rooms you're making your own, and the little moments you decide to keep. Pick up wherever you left off.</p>
         <div className="signed-in-welcome-actions">
@@ -183,14 +183,14 @@ function SignedInHome({ userId, studioDesign }: { userId: string; studioDesign?:
     </section>
 
     <section className="signed-in-directory-section" data-studio-id="signed-home-directories" data-porch-section="directories" style={{ order: sectionOrder("directories") }} hidden={sectionHidden("directories")}>
-      <div className="porch-section-heading"><span>YOUR LITTLE SPACES</span><h2>A directory of places to wander.</h2><p>Each door leads somewhere different. Come and go as you please.</p></div>
+      <div className="porch-section-heading"><span data-studio-id="signed-home-directory-eyebrow">YOUR LITTLE SPACES</span><h2 data-studio-id="signed-home-directory-heading">A directory of places to wander.</h2><p data-studio-id="signed-home-directory-description">Each door leads somewhere different. Come and go as you please.</p></div>
       <div className="signed-in-room-grid">
         {directories.map((item, index) => { const Icon = item.icon; return <article key={item.title} className={`path-letter signed-in-room-card ${index % 2 ? "signed-in-room-card-soft" : ""}`}>
           <div className="path-ribbon">{item.ribbon}</div>
           <div className="path-icon"><Icon size={21}/></div>
           <span className="path-number">{item.eyebrow}</span>
-          <h3>{item.title}</h3>
-          <p>{item.note}</p>
+          <h3 data-studio-id={`signed-home-directory-title-${index + 1}`}>{item.title}</h3>
+          <p data-studio-id={`signed-home-directory-description-${index + 1}`}>{item.note}</p>
           <div className="signed-in-room-detail">{item.detail}</div>
           <a href={item.href} className="signed-in-small-button signed-in-home-action" data-studio-id={`signed-home-directory-action-${index + 1}`}>Open this little room</a>
           <span className="path-flower" aria-hidden="true">{item.mark}</span>
@@ -200,7 +200,7 @@ function SignedInHome({ userId, studioDesign }: { userId: string; studioDesign?:
 
     <section className="signed-in-lower-grid" data-studio-id="signed-home-lower-grid" data-porch-section="activity" style={{ order: sectionOrder("activity") }} hidden={sectionHidden("activity")}>
       <article className="signed-in-paper-panel signed-in-activity" data-studio-id="signed-home-activity">
-        <div className="signed-in-panel-heading"><div><span className="porch-script">a little activity feed</span><h2>Recently, you said…</h2><p>Small pieces of your story, gathered in one place.</p></div><span className="signed-in-panel-seal">♡</span></div>
+        <div className="signed-in-panel-heading"><div><span className="porch-script" data-studio-id="signed-home-activity-eyebrow">a little activity feed</span><h2 data-studio-id="signed-home-activity-heading">Recently, you said…</h2><p data-studio-id="signed-home-activity-description">Small pieces of your story, gathered in one place.</p></div><span className="signed-in-panel-seal">♡</span></div>
         {activity.isLoading ? <p className="signed-in-empty-note">Gathering your recent answers…</p> : activity.data?.length ? <div className="signed-in-activity-list">{activity.data.slice(0, 6).map(item => <div key={item.id} className="signed-in-activity-note"><div><b>{item.question}</b><time>{new Date(item.updated_at).toLocaleDateString()}</time></div><p>{item.answer || (item.status === "skipped" ? "You saved this to revisit later." : "")}</p></div>)}</div> : <div className="signed-in-empty-note"><b>Your story starts with one little answer.</b><span>Choose a conversation and add the first page to your feed.</span><Link to="/romantic" search={{ ch: 0, q: 0 }} className="signed-in-small-button">Start a conversation <span aria-hidden="true">↗︎</span></Link></div>}
       </article>
       <aside className="signed-in-side-notes">
