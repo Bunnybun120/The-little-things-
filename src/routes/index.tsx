@@ -169,11 +169,11 @@ function SignedInHome({ userId }: { userId: string }) {
     <section className="space-y-3">
       <div className="flex flex-wrap items-end justify-between gap-2"><div><p className="font-hand text-lg text-rose-700">your little spaces</p><h2 className="font-serif text-2xl text-rose-950 md:text-3xl">Room directory</h2><p className="mt-1 text-sm text-slate-600">Your signed-in spaces, gathered in one place.</p></div><Link to="/features" className="text-sm font-semibold text-rose-800 hover:underline">Full feature directory ↗</Link></div>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        {directories.map((item, index) => { const Icon = item.icon; return <Link key={item.title} to={item.href.split("?")[0] as "/keeps" | "/play" | "/features"} search={item.href.startsWith("/keeps") ? (item.href.includes("vault") ? { tab: "vault" } : item.href.includes("letters") ? { tab: "letters" } : { tab: "our-world", hub: item.href.includes("profile") ? "profile" : "scrapbook" }) : undefined as never} className="group relative flex min-h-44 flex-col overflow-hidden rounded-2xl border border-rose-100/90 bg-gradient-to-br from-card via-card to-rose-50/70 p-5 shadow-sm transition hover:-translate-y-1 hover:border-rose-200 hover:shadow-md">
+        {directories.map((item, index) => { const Icon = item.icon; return <a key={item.title} href={item.href} className="group relative flex min-h-44 flex-col overflow-hidden rounded-2xl border border-rose-100/90 bg-gradient-to-br from-card via-card to-rose-50/70 p-5 shadow-sm transition hover:-translate-y-1 hover:border-rose-200 hover:shadow-md">
           <div className="flex items-start justify-between gap-3"><span className="grid h-11 w-11 place-items-center rounded-xl border border-rose-100 bg-white/85 text-rose-800"><Icon size={20}/></span><span className="font-serif text-xl text-rose-300">{["♡","✧","❀","✉","✿","⌖"][index]}</span></div>
           <p className="mt-3 text-[9px] font-bold tracking-[.16em] text-rose-700">{item.eyebrow}</p><h3 className="mt-1 font-serif text-xl text-rose-950">{item.title}</h3><p className="mt-2 flex-1 text-xs leading-5 text-slate-600">{item.note}</p><p className="mt-3 border-t border-rose-100 pt-2 text-[9px] leading-4 text-rose-800/80">{item.detail}</p>
           <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-rose-800">Enter this directory <ArrowUpRight size={13}/></span>
-        </Link>; })}
+        </a>; })}
       </div>
     </section>
 
