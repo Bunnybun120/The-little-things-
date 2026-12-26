@@ -31,8 +31,10 @@ export function ProfileBuilder(p: Props) {
  const canShow=(key:string)=>!hidden.includes(key);
  const avatar=p.avatarPreview||p.profile.photoURL||"";
  const banner=p.bannerPreview||p.profile.bannerURL||"";
- const previewAvatar=canShow("photoURL")?avatar:"";
- const previewBanner=canShow("bannerURL")?banner:"";
+ // The editor preview belongs to the profile owner, so show selected media even when visitor privacy hides it.
+ // Privacy filtering belongs to the public-profile endpoint, not the owner's live editing preview.
+ const previewAvatar=avatar;
+ const previewBanner=banner;
  const previewName=(canShow("displayName")?p.profile.displayName:canShow("name")?p.profile.name:canShow("preferredName")?p.profile.preferredName:"")||p.profile.username||"Your display name";
  const selectedPalette=palettes.find(x=>x.id===(p.profile.profileTheme??"rosewater"))??palettes[0]!;
  const accent=selectedPalette.colors[2]??"#a94d70";
