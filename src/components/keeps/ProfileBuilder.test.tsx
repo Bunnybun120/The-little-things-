@@ -5,11 +5,12 @@ import { ProfileBuilder } from "./ProfileBuilder";
 
 type ProfileDraft = ComponentProps<typeof ProfileBuilder>["profile"];
 
-function ProfileBuilderHarness({ onUploadAvatar = vi.fn(), onUploadBanner = vi.fn(), media = {} }: { onUploadAvatar?: (file: File) => void; onUploadBanner?: (file: File) => void; media?: { avatar?: string; banner?: string; privateFields?: string[]; defaultPrivacy?: boolean } }) {
+function ProfileBuilderHarness({ onUploadAvatar = vi.fn(), onUploadBanner = vi.fn(), media = {} }: { onUploadAvatar?: (file: File) => void; onUploadBanner?: (file: File) => void; media?: { avatar?: string; banner?: string; status?: string; privateFields?: string[]; defaultPrivacy?: boolean } }) {
   const [profile, setProfile] = useState<ProfileDraft>({
     username: "first_user",
     displayName: "First User",
     bio: "A little introduction that belongs to me.",
+    status: media.status ?? "",
     ...(media.defaultPrivacy ? {} : { privateFields: media.privateFields ?? [] }),
   });
   const [visibility, setVisibility] = useState("private");
@@ -112,6 +113,15 @@ describe("ProfileBuilder social profile experience", () => {
     expect(within(background).getByLabelText(/Page background gradient HEX 3/)).toBeInTheDocument();
   });
 
+
+
+  it("applies a custom HEX status bubble color immediately in the simplified editor", () => {
+    render(<ProfileBuilderHarness media={{ status: "A little status" }} />);
+    fireEvent.click(screen.getByRole("button", { name: /Edit profile/ }));
+    const bubble = screen.getByRole("group", { name: "Bubble background" });
+    fireEvent.change(within(bubble).getByLabelText("Bubble background HEX value"), { target: { value: "#123456" } });
+    expect(screen.getByText("A little status").parentElement?.getAttribute("style")).toContain("rgb(18, 52, 86)");
+  });
 
   it("accepts animated GIF files for both avatar and banner uploads", () => {
     const onUploadAvatar = vi.fn();
