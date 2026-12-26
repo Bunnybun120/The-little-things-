@@ -72,6 +72,18 @@ describe("ProfileBuilder social profile experience", () => {
     expect(screen.queryByText("A little introduction that belongs to me.", { selector: "p" })).not.toBeInTheDocument();
   });
 
+  it("renders all populated shared text fields in the live preview as they are edited", () => {
+    render(<ProfileBuilderHarness />);
+
+    fireEvent.click(screen.getByRole("button", { name: /About me/ }));
+    fireEvent.change(screen.getByRole("textbox", { name: /Hobbies/ }), { target: { value: "Drawing, gaming and reading" } });
+    expect(screen.getByText("Drawing, gaming and reading")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /Personal details/ }));
+    fireEvent.change(screen.getByRole("textbox", { name: /Love language/ }), { target: { value: "Quality time" } });
+    expect(screen.getByText("Quality time")).toBeInTheDocument();
+  });
+
   it("passes a selected avatar file to the persistent upload handler", () => {
     const onUploadAvatar = vi.fn();
     render(<ProfileBuilderHarness onUploadAvatar={onUploadAvatar} />);
