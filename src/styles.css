@@ -2544,3 +2544,90 @@ body, #root { color: var(--text-primary); }
    their grid rows to match the taller activity feed beside them. */
 .signed-in-side-notes{align-self:start;align-content:start;grid-auto-rows:max-content;min-height:0}
 .signed-in-reminder-note,.signed-in-studio-note{align-self:start;min-height:0;height:auto}
+
+
+/* Creative Studio directory: compact, scannable workroom tiles */
+.creative-studio .studio-directory-tools {
+  gap: 8px;
+  margin: 12px 0 16px;
+}
+.creative-studio .studio-directory-tools > p {
+  font-size: 12px;
+  line-height: 1.45;
+}
+.creative-studio .studio-directory-search {
+  border-radius: 12px;
+}
+.creative-studio .studio-directory-search input {
+  min-height: 40px;
+}
+.creative-studio .studio-directory-filters {
+  gap: 6px;
+}
+.creative-studio .studio-directory-filters button {
+  min-height: 32px;
+  padding: 5px 11px;
+  font-size: 11px;
+}
+.creative-studio .studio-directory-group {
+  margin: 13px 0 17px;
+}
+.creative-studio .studio-directory-group > h4 {
+  margin-bottom: 7px;
+}
+.creative-studio .studio-quick-rooms {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 205px), 1fr));
+  gap: 8px;
+}
+.creative-studio .studio-quick-rooms a {
+  min-height: 0;
+  min-width: 0;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 3px 8px;
+  padding: 9px 11px;
+  border-radius: 13px;
+}
+.creative-studio .studio-quick-rooms a svg {
+  grid-row: 1 / span 2;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+.creative-studio .studio-quick-rooms b {
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.creative-studio .studio-quick-rooms small {
+  grid-column: 2 / 4;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 10px;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.creative-studio .studio-quick-rooms a > span {
+  grid-column: 3;
+  grid-row: 1;
+  align-self: center;
+  margin: 0;
+  font-size: 10px;
+  white-space: nowrap;
+}
+.creative-studio .studio-quick-rooms a:hover {
+  transform: translateY(-1px);
+}
+@media (max-width: 680px) {
+  .creative-studio .studio-quick-rooms {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 155px), 1fr));
+  }
+  .creative-studio .studio-quick-rooms a {
+    padding: 9px;
+  }
+  .creative-studio .studio-quick-rooms a > span {
+    font-size: 9px;
+  }
+}
