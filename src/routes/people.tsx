@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Search, Users, ArrowUpRight, X, RefreshCw } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
-type PublicPerson = { username: string; profile: { username?: string; displayName?: string; bio?: string; pronouns?: string; location?: string; photoURL?: string; profileTheme?: string; bannerURL?: string; interests?: string[] | string } };
+type PublicPerson = { username: string; profile: { username?: string; displayName?: string; bio?: string; pronouns?: string; location?: string; photoURL?: string; photoPath?: string; profileTheme?: string; bannerURL?: string; bannerPath?: string; interests?: string[] | string } };
 function safeHttpsUrl(value?: string) { try { const url = new URL(value ?? ""); return url.protocol === "https:" ? url.href : undefined; } catch { return undefined; } }
 
 export const Route = createFileRoute("/people")({
@@ -25,7 +25,7 @@ function PeopleDirectory() {
     queryFn: async () => {
       const { data, error } = await (supabase as any).rpc("search_public_little_things_profiles", { p_query: deferredQuery, p_limit: 36 });
       if (error) throw error;
-      return (data ?? []) as PublicPerson[];
+      return Promise.all(((data ?? []) as PublicPerson[]).map(async person => { const profile = person.profile ?? {}; const [photo, banner] = await Promise.all([profile.photoPath ? supabase.storage.from("little-things-profile-media").createSignedUrl(profile.photoPath, 3600) : Promise.resolve({ data: null, error: null }), profile.bannerPath ? supabase.storage.from("little-things-profile-media").createSignedUrl(profile.bannerPath, 3600) : Promise.resolve({ data: null, error: null })]); if (photo.error) throw photo.error; if (banner.error) throw banner.error; return { ...person, profile: { ...profile, photoURL: photo.data?.signedUrl ?? undefined, bannerURL: banner.data?.signedUrl ?? undefined } }; }));
     },
     staleTime: 30_000,
   });
