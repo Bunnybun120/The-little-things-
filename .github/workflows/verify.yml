@@ -39,7 +39,7 @@ jobs:
 
   render-build-and-responsive-smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -92,18 +92,18 @@ jobs:
           node scripts/site-responsive-smoke.mjs
       - name: Check the profile editor across common phone, tablet, and PC widths
         run: |
-          ./node_modules/.bin/vite dev --host 127.0.0.1 --port 4174 > /tmp/tlttbu-profile-editor.log 2>&1 &
+          ./node_modules/.bin/vite dev --config vite.profile-smoke.config.ts --host 127.0.0.1 --port 4174 > /tmp/tlttbu-profile-editor.log 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
           ready=0
-          for attempt in $(seq 1 90); do
+          for attempt in $(seq 1 240); do
             if curl --silent --fail http://127.0.0.1:4174/profile-editor-smoke.html -o /dev/null; then
               ready=1
               break
             fi
             sleep 1
           done
-          if [ "$ready" -ne 1 ]; then cat /tmp/tlttbu-profile-editor.log; exit 1; fi
+          if [ "$ready" -ne 1 ]; then echo "Profile editor Vite server did not become ready within 240 seconds"; cat /tmp/tlttbu-profile-editor.log; ps -ef | grep -E "[v]ite|[n]ode"; exit 1; fi
           echo "Running the profile editor browser smoke test"
           node scripts/profile-editor-smoke.mjs
       - name: Upload responsive comparison screenshots
