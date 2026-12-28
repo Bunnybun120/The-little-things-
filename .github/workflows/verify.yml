@@ -92,7 +92,7 @@ jobs:
           node scripts/site-responsive-smoke.mjs
       - name: Check the profile editor across common phone, tablet, and PC widths
         run: |
-          ./node_modules/.bin/vite dev --host 127.0.0.1 --port 4174 > /tmp/tlttbu-profile-editor.log 2>&1 &
+          ./node_modules/.bin/vite dev --config vite.profile-smoke.config.ts --host 127.0.0.1 --port 4174 > /tmp/tlttbu-profile-editor.log 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
           ready=0
