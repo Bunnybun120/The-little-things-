@@ -46,10 +46,12 @@ export function QuestionsEditor({ initialApp = "romantic" }: { initialApp?: App 
   const replyDraftDirty = useRef(false);
   const draftBodyRef = useRef(draftBody);
   const draftPromptRef = useRef(draftPrompt);
+  const draftRevealModeRef = useRef(draftRevealMode);
   useUnsavedChangesWarning(dirty);
 
   draftBodyRef.current = draftBody;
   draftPromptRef.current = draftPrompt;
+  draftRevealModeRef.current = draftRevealMode;
 
   const updateDirtyFromEditors = () => {
     setDirty(pendingQuestionFields.current.size > 0 || replyDraftDirty.current);
@@ -138,11 +140,29 @@ export function QuestionsEditor({ initialApp = "romantic" }: { initialApp?: App 
       if (!data) throw new Error("The saved reply draft was not confirmed by Supabase.");
     },
     onSuccess: async (_data, variables) => {
-      if (draftBodyRef.current === variables.body && draftPromptRef.current === variables.prompt) replyDraftDirty.current = false;
+      if (
+        draftBodyRef.current === variables.body &&
+        draftPromptRef.current === variables.prompt &&
+        draftRevealModeRef.current === variables.revealMode
+      ) replyDraftDirty.current = false;
       await onSaved("replies");
     },
     onError,
   });
+
+  useEffect(() => {
+    if (!openId || !replyDraftDirty.current) return;
+    const questionId = openId;
+    const timer = window.setTimeout(() => {
+      saveDraft.mutate({
+        questionId,
+        body: draftBody,
+        prompt: draftPrompt,
+        revealMode: draftRevealMode,
+      });
+    }, 900);
+    return () => window.clearTimeout(timer);
+  }, [openId, draftBody, draftPrompt, draftRevealMode]);
 
   const publish = useMutation({
     mutationFn: async ({ questionId, body, prompt, revealMode }: { questionId: string; body: string; prompt: string; revealMode: RevealMode | "default" }) => {
