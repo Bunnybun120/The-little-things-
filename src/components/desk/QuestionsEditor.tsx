@@ -149,12 +149,14 @@ export function QuestionsEditor({ initialApp = "romantic" }: { initialApp?: App 
     },
     onError,
   });
+  const saveDraftRef = useRef(saveDraft);
+  saveDraftRef.current = saveDraft;
 
   useEffect(() => {
     if (!openId || !replyDraftDirty.current) return;
     const questionId = openId;
     const timer = window.setTimeout(() => {
-      saveDraft.mutate({
+      saveDraftRef.current.mutate({
         questionId,
         body: draftBody,
         prompt: draftPrompt,
