@@ -15,12 +15,15 @@ alter table public.studio_revisions enable row level security;
 grant select, insert, delete on public.studio_revisions to authenticated;
 grant all on public.studio_revisions to service_role;
 
+drop policy if exists "studio revisions admin read" on public.studio_revisions;
 create policy "studio revisions admin read"
   on public.studio_revisions for select to authenticated
   using ((select public.has_role((select auth.uid()), 'admin')));
+drop policy if exists "studio revisions admin insert" on public.studio_revisions;
 create policy "studio revisions admin insert"
   on public.studio_revisions for insert to authenticated
   with check ((select public.has_role((select auth.uid()), 'admin')));
+drop policy if exists "studio revisions admin delete" on public.studio_revisions;
 create policy "studio revisions admin delete"
   on public.studio_revisions for delete to authenticated
   using ((select public.has_role((select auth.uid()), 'admin')));
