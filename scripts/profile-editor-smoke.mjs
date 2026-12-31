@@ -62,7 +62,8 @@ try {
         clientWidth: document.documentElement.clientWidth,
       };
     });
-    const expectedColumns = viewport.width > 1120 ? 2 : 1;
+    // Keep the profile editor single-column through tablet and small-laptop widths; the two-column layout starts at the xl breakpoint (1280px).
+    const expectedColumns = viewport.width >= 1280 ? 2 : 1;
     if (layout.columns !== expectedColumns) {
       throw new Error(`${viewport.name}: expected ${expectedColumns} editor columns, got ${layout.columns}`);
     }
