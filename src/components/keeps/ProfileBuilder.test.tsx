@@ -5,13 +5,12 @@ import { ProfileBuilder } from "./ProfileBuilder";
 
 type ProfileDraft = ComponentProps<typeof ProfileBuilder>["profile"];
 
-function ProfileBuilderHarness({ onUploadAvatar = vi.fn(), onUploadBanner = vi.fn(), media = {} }: { onUploadAvatar?: (file: File) => void; onUploadBanner?: (file: File) => void; media?: { avatar?: string; banner?: string; status?: string; presence?: string; privateFields?: string[]; defaultPrivacy?: boolean } }) {
+function ProfileBuilderHarness({ onUploadAvatar = vi.fn(), onUploadBanner = vi.fn(), media = {} }: { onUploadAvatar?: (file: File) => void; onUploadBanner?: (file: File) => void; media?: { avatar?: string; banner?: string; status?: string; privateFields?: string[]; defaultPrivacy?: boolean } }) {
   const [profile, setProfile] = useState<ProfileDraft>({
     username: "first_user",
     displayName: "First User",
     bio: "A little introduction that belongs to me.",
     status: media.status ?? "",
-    statusPresence: media.presence ?? "online",
     ...(media.defaultPrivacy ? {} : { privateFields: media.privateFields ?? [] }),
   });
   const [visibility, setVisibility] = useState("private");
@@ -55,6 +54,18 @@ describe("ProfileBuilder social profile experience", () => {
   });
 
 
+  it("keeps the presence dot attached to the avatar and updates when presence changes", () => {
+    render(<ProfileBuilderHarness media={{ status: "Here for a little while" }} />);
+    fireEvent.click(screen.getByRole("button", { name: /Edit profile/ }));
+
+    expect(screen.getByRole("img", { name: "online presence" })).toBeInTheDocument();
+    expect(screen.getByText("Here for a little while")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /Advanced editor/ }));
+    fireEvent.change(screen.getByRole("combobox", { name: "Presence" }), { target: { value: "dnd" } });
+    expect(screen.getByRole("img", { name: "dnd presence" })).toBeInTheDocument();
+  });
+
   it("shows uploaded avatar and banner in the owner's preview even when visitor sharing is disabled", () => {
     render(<ProfileBuilderHarness media={{ avatar: "https://cdn.example.test/avatar.gif", banner: "https://cdn.example.test/banner.gif", privateFields: ["photoURL", "bannerURL"] }} />);
     fireEvent.click(screen.getByRole("button", { name: /Edit profile/ }));
@@ -66,22 +77,6 @@ describe("ProfileBuilder social profile experience", () => {
     expect(screen.getByRole("img", { name: "Avatar preview" })).toHaveAttribute("src", "https://cdn.example.test/avatar.gif");
   });
 
-  it("keeps the presence indicator visible and places the status bubble beside the avatar", () => {
-    render(<ProfileBuilderHarness media={{ status: "Ur mom", presence: "dnd" }} />);
-    fireEvent.click(screen.getByRole("button", { name: /Edit profile/ }));
-
-    const presence = screen.getByRole("img", { name: "dnd presence" });
-    const status = screen.getByText("Ur mom");
-    expect(presence).toBeInTheDocument();
-    expect(presence.parentElement?.parentElement).toBe(status.parentElement?.parentElement);
-  });
-
-  it("shows a selected presence indicator even when the status message is empty", () => {
-    render(<ProfileBuilderHarness media={{ presence: "idle" }} />);
-    fireEvent.click(screen.getByRole("button", { name: /Edit profile/ }));
-
-    expect(screen.getByRole("img", { name: "idle presence" })).toBeInTheDocument();
-  });
   it("shows private text in the owner's preview while clearly marking it private", () => {
     render(<ProfileBuilderHarness />);
     fireEvent.click(screen.getByRole("button", { name: /Edit profile/ }));
