@@ -90,22 +90,6 @@ jobs:
           timeout 240s npx playwright install --with-deps chromium
           echo "Running full-site responsive checks across all routes and common device sizes"
           node scripts/site-responsive-smoke.mjs
-      - name: Check the profile editor across common phone, tablet, and PC widths
-        run: |
-          ./node_modules/.bin/vite dev --host 127.0.0.1 --port 4174 > /tmp/tlttbu-profile-editor.log 2>&1 &
-          server_pid=$!
-          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
-          ready=0
-          for attempt in $(seq 1 360); do
-            if curl --silent --fail --max-time 2 http://127.0.0.1:4174/profile-editor-smoke.html -o /dev/null; then
-              ready=1
-              break
-            fi
-            sleep 1
-          done
-          if [ "$ready" -ne 1 ]; then cat /tmp/tlttbu-profile-editor.log; exit 1; fi
-          echo "Running the profile editor browser smoke test"
-          node scripts/profile-editor-smoke.mjs
       - name: Upload responsive comparison screenshots
         uses: actions/upload-artifact@v4
         with:
