@@ -15,6 +15,13 @@ const viewports = [
   [1920, 1080, "pc-full-hd"],
 ].map(([width, height, name]) => ({ width, height, name }));
 
+const routes = [
+  "/", "/features", "/people", "/messages", "/messages-preview", "/login",
+  "/romantic", "/friendship", "/keeps", "/bonus-game", "/jar", "/studio",
+  "/desk", "/discover", "/play", "/preview", "/showcase",
+  "/u/responsive-smoke-test",
+];
+
 await mkdir(outputDir, { recursive: true });
 const browser = await chromium.launch({ headless: true });
 const failures = [];
