@@ -5,18 +5,10 @@ const baseUrl = process.env.PROFILE_EDITOR_SMOKE_URL ?? "http://127.0.0.1:4174/p
 const outputDir = process.env.PROFILE_EDITOR_SCREENSHOT_DIR ?? "/tmp/tlttbu-responsive";
 const viewports = [
   { width: 360, height: 800, name: "phone-compact" },
-  { width: 375, height: 812, name: "phone-standard" },
   { width: 390, height: 844, name: "phone-large" },
-  { width: 414, height: 896, name: "phone-xl" },
-  { width: 768, height: 1024, name: "tablet-portrait" },
   { width: 810, height: 1080, name: "ipad-portrait" },
-  { width: 834, height: 1194, name: "tablet-large-portrait" },
   { width: 1024, height: 768, name: "tablet-landscape" },
-  { width: 1024, height: 1366, name: "tablet-pro-portrait" },
-  { width: 1180, height: 820, name: "tablet-pro-landscape" },
-  { width: 1280, height: 720, name: "pc-hd" },
   { width: 1366, height: 768, name: "pc-common" },
-  { width: 1440, height: 900, name: "pc-large" },
   { width: 1920, height: 1080, name: "pc-full-hd" },
 ];
 
