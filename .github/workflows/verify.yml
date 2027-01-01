@@ -121,8 +121,8 @@ jobs:
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
           ready=0
-          for attempt in $(seq 1 120); do
-            if curl --silent --fail --max-time 3 http://127.0.0.1:4174/profile-editor-smoke.html -o /dev/null; then
+          for attempt in $(seq 1 40); do
+            if curl --silent --fail --max-time 2 http://127.0.0.1:4174/profile-editor-smoke.html -o /dev/null; then
               ready=1
               break
             fi
@@ -133,12 +133,12 @@ jobs:
             sleep 1
           done
           if [ "$ready" -ne 1 ]; then
-            echo "Profile editor fixture did not become ready within 120 seconds."
+            echo "Profile editor fixture did not become ready within approximately 120 seconds."
             cat /tmp/tlttbu-profile-editor.log
             exit 1
           fi
           echo "Running the profile editor browser smoke test"
-          node scripts/profile-editor-smoke.mjs
+          timeout 180s node scripts/profile-editor-smoke.mjs
       - name: Upload profile editor screenshots
         if: always()
         uses: actions/upload-artifact@v4
