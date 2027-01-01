@@ -2758,3 +2758,49 @@ body, #root { color: var(--text-primary); }
  .creative-studio .studio-topbar-title h1{font-size:21px}
  .creative-studio .studio-topbar-actions{grid-template-columns:minmax(0,1fr)}
 }
+
+
+/* Shared-space tab strip: the old sticky ::after swipe label occupied the
+   scrolling flex row and sat on top of the final visible tab. Keep the hint
+   out of the row entirely; the native scrollbar and clipped edge communicate
+   that the tab strip scrolls without obscuring any labels. */
+.together-space-nav{
+  position:relative;
+  display:flex!important;
+  flex-flow:row nowrap!important;
+  align-items:center;
+  justify-content:flex-start;
+  gap:8px!important;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  padding:10px 12px 13px!important;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  scroll-padding-inline:12px;
+  overscroll-behavior-x:contain;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;
+  scrollbar-color:color-mix(in srgb,var(--primary) 38%,transparent) transparent;
+}
+.together-space-nav::after{content:none!important;display:none!important}
+.together-space-nav button{
+  position:relative;
+  flex:0 0 auto;
+  width:auto;
+  min-width:max-content;
+  max-width:240px;
+  white-space:nowrap;
+  scroll-snap-align:start;
+}
+.together-space-nav button:focus-visible{
+  outline:2px solid var(--primary);
+  outline-offset:3px;
+}
+@media(max-width:820px){
+  .together-space-nav{gap:7px!important;padding:9px 10px 12px!important}
+  .together-space-nav button{min-height:42px;padding-inline:13px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .together-space-nav{scroll-behavior:smooth}
+}
