@@ -168,8 +168,8 @@ describe("ProfileBuilder social profile experience", () => {
     fireEvent.click(screen.getByRole("button", { name: /Edit profile/ }));
     fireEvent.click(screen.getByRole("button", { name: /Advanced editor/ }));
 
-    const shapeSelect = screen.getByText("Presence shape").parentElement?.querySelector("select");
-    const colorInput = screen.getByText("Presence color").parentElement?.querySelector("input");
+    const shapeSelect = screen.getByRole("combobox", { name: "Presence shape" });
+    const colorInput = screen.getByLabelText("Presence color");
     expect(shapeSelect).not.toBeNull();
     expect(colorInput).not.toBeNull();
     fireEvent.change(shapeSelect!, { target: { value: "star" } });
