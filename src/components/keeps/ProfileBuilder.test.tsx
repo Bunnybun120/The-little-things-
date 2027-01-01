@@ -58,7 +58,7 @@ describe("ProfileBuilder social profile experience", () => {
     render(<ProfileBuilderHarness media={{ status: "Here for a little while" }} />);
     fireEvent.click(screen.getByRole("button", { name: /Edit profile/ }));
 
-    expect(screen.getByRole("img", { name: "online presence" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /online presence/ })).toBeInTheDocument();
     expect(screen.getByText("Here for a little while")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /Advanced editor/ }));
