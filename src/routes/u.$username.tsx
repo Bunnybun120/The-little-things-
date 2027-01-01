@@ -69,7 +69,8 @@ function PublicProfilePage() {
   const statusBackground = p.statusBubbleBackgroundColor || theme.accent;
   const statusText = p.statusBubbleTextColor || profileText;
   const statusBorder = p.statusBubbleBorderColor || theme.accent;
-  const statusRadius = statusVariant === "shouting" ? "8px" : statusVariant === "thinking" ? "999px" : statusVariant === "talking" ? "18px 18px 18px 5px" : statusVariant === "whispering" ? "999px" : statusVariant === "excited" ? "16px 16px 5px 16px" : statusVariant === "custom" ? "12px" : "18px 18px 18px 5px";
+  const statusRadius = statusVariant === "soft" ? "18px" : statusVariant === "outline" ? "18px" : statusVariant === "glass" ? "16px" : "999px";
+  const statusBubbleClass = statusVariant === "minimal" ? "border-0 border-b-2 rounded-none px-1.5 py-1 shadow-none bg-transparent" : statusVariant === "outline" ? "bg-transparent shadow-none" : statusVariant === "glass" ? "backdrop-blur-md shadow-lg" : "shadow-sm";
   const presenceColors: Record<string,string> = { online: "#43b581", idle: "#faa61a", dnd: "#f04747", invisible: "#747f8d" };
   const presenceShape = String(p.statusPresenceShape ?? "dot");
   const presenceColor = String(p.statusPresenceColor ?? presenceColors[p.statusPresence ?? "online"] ?? presenceColors.online);
@@ -87,7 +88,7 @@ function PublicProfilePage() {
             <span role="img" aria-label={(p.statusPresence??"online")+" presence"} title={p.statusPresence??"online"} className={"absolute bottom-0 right-0 z-20 grid place-items-center shadow-sm "+(presenceShape==="dot"?"h-6 w-6 rounded-full border-[3px] border-white":"h-7 w-7 bg-transparent text-2xl font-black leading-none")} style={presenceShape==="dot"?{backgroundColor:presenceColor}:{color:presenceColor,textShadow:"0 1px 2px rgba(0,0,0,.35)"}}>{presenceShape==="dot"?"":presenceGlyph[presenceShape]??"✦"}</span>
           </div>
           <div className="min-w-0 flex-1 pt-1">
-            {p.status && <p className={"inline-flex max-w-full items-center gap-1.5 border px-3 py-2 text-sm font-medium shadow-sm "+(statusVariant==="shouting"?"font-black uppercase tracking-wide":statusVariant==="whispering"?"italic opacity-80":statusVariant==="excited"?"font-bold tracking-wide":"")} style={{...colorPaintStyle(statusBackground),...colorPaintStyle(statusBorder,"border"),borderRadius:statusRadius,borderWidth:statusVariant==="shouting"?"2px":"1px"}}><span aria-hidden="true" className="absolute -left-1.5 top-4 h-3 w-3 rotate-45 border-b border-l" style={{...colorPaintStyle(statusBackground),...colorPaintStyle(statusBorder,"border")}}/><span className="min-w-0 break-words" style={colorPaintStyle(statusText,"text")}>{p.statusBubbleEmoji?String(p.statusBubbleEmoji)+" ":""}{p.status}</span>{statusVariant==="thinking"&&<span aria-hidden="true" className="ml-1 shrink-0 opacity-70">•••</span>}</p>}
+            {p.status && <p className={"inline-flex max-w-full items-center gap-1.5 border px-3.5 py-2 text-sm font-medium transition-colors "+statusBubbleClass} style={{...colorPaintStyle(statusBackground),...colorPaintStyle(statusBorder,"border"),borderRadius:statusRadius,borderWidth:statusVariant==="outline"?"1.5px":statusVariant==="minimal"?"0 0 2px 0":"1px",borderStyle:"solid"}}><span className="min-w-0 break-words" style={colorPaintStyle(statusText,"text")}>{p.statusBubbleEmoji?String(p.statusBubbleEmoji)+" ":""}{p.status}</span></p>}
           </div>
         </div>
         <h1 className="mt-4 font-serif text-4xl" style={colorPaintStyle(theme.accent,"text")}>{p.displayName || p.username}</h1>
