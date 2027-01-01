@@ -165,6 +165,7 @@ export function Shell({ children }: { children: ReactNode }) {
     if (pathname.startsWith("/desk")) return { title:"REPLY DESK", links:[
       {to:"/desk",label:"Overview",icon:LayoutGrid,search:{tab:"overview"}},
       {to:"/desk",label:"Questions & replies",icon:Mail,search:{tab:"questions"}},
+      {to:"/desk",label:"Response preview",icon:Eye,search:{tab:"response-preview"}},
       {to:"/desk",label:"Chapters",icon:BookHeart,search:{tab:"chapters"}},
       {to:"/desk",label:"Little interruptions",icon:Sparkles,search:{tab:"interstitials"}},
       {to:"/desk",label:"Words & settings",icon:Search,search:{tab:"settings"}},
