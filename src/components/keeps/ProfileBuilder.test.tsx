@@ -163,6 +163,19 @@ describe("ProfileBuilder social profile experience", () => {
     expect(screen.queryByRole("checkbox", { name: "Username" })).not.toBeInTheDocument();
   });
 
+  it("lets the owner customize the presence indicator shape and color in the live preview", () => {
+    render(<ProfileBuilderHarness />);
+    fireEvent.click(screen.getByRole("button", { name: /Edit profile/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Advanced editor/ }));
+
+    fireEvent.change(screen.getByLabelText("Presence shape"), { target: { value: "star" } });
+    fireEvent.change(screen.getByLabelText("Presence color"), { target: { value: "#a855f7" } });
+
+    const indicator = screen.getByRole("img", { name: "online presence" });
+    expect(indicator).toHaveTextContent("★");
+    expect(indicator).toHaveStyle({ color: "#a855f7" });
+  });
+
   it("keeps the editor fluid below desktop width for phone and tablet layouts", () => {
     render(<ProfileBuilderHarness />);
     fireEvent.click(screen.getByRole("button", { name: /Edit profile/ }));
