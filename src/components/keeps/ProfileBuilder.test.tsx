@@ -73,7 +73,7 @@ describe("ProfileBuilder social profile experience", () => {
     const presence = screen.getByRole("img", { name: "dnd presence" });
     const status = screen.getByText("Ur mom");
     expect(presence).toBeInTheDocument();
-    expect(presence.parentElement).toBe(status.parentElement?.parentElement);
+    expect(presence.parentElement?.parentElement).toBe(status.parentElement?.parentElement);
   });
 
   it("shows a selected presence indicator even when the status message is empty", () => {
