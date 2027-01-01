@@ -58,11 +58,16 @@ try {
           viewportWidth: window.innerWidth,
           documentWidth: document.documentElement.scrollWidth,
           clientWidth: document.documentElement.clientWidth,
+          overflowElements: [...document.querySelectorAll("body *")].map(element => {
+            const rect = element.getBoundingClientRect();
+            const style = getComputedStyle(element);
+            return { tag: element.tagName.toLowerCase(), id: element.id, className: typeof element.className === "string" ? element.className.slice(0, 100) : "", left: Math.round(rect.left), right: Math.round(rect.right), width: Math.round(rect.width), scrollWidth: element.scrollWidth, overflowX: style.overflowX };
+          }).filter(item => item.width > 0 && (item.right > window.innerWidth + 1 || item.left < -1)).sort((a, b) => b.right - a.right).slice(0, 18),
         };
       });
       const expectedColumns = viewport.width >= 1280 ? 2 : 1;
       if (layout.columns !== expectedColumns) throw new Error(`${viewport.name}: expected ${expectedColumns} editor columns, got ${layout.columns}`);
-      if (layout.documentWidth > layout.clientWidth + 1) throw new Error(`${viewport.name}: horizontal overflow (${layout.documentWidth}px document / ${layout.clientWidth}px viewport)`);
+      if (layout.documentWidth > layout.clientWidth + 1) { console.error(`${viewport.name}: overflow elements: ${JSON.stringify(layout.overflowElements)}`); throw new Error(`${viewport.name}: horizontal overflow (${layout.documentWidth}px document / ${layout.clientWidth}px viewport)`); }
       if (errors.length) throw new Error(`${viewport.name}: browser errors: ${errors.join("; ")}`);
       await page.screenshot({ path: `${outputDir}/profile-editor-${viewport.name}-${viewport.width}x${viewport.height}.png`, fullPage: true });
       console.log(`PASS ${viewport.name} ${viewport.width}x${viewport.height}: ${layout.columns} column(s), no horizontal overflow`);
