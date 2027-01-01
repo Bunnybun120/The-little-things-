@@ -2732,3 +2732,29 @@ body, #root { color: var(--text-primary); }
 [data-studio-gradient-input="on"] textarea,
 [data-studio-gradient-input="on"] select { border-color: transparent; border-image: var(--studio-gradient-input) 1; }
 [data-studio-gradient-focus-ring="on"] :focus-visible { outline-color: transparent; outline: 3px solid; border-image: var(--studio-gradient-focusRing) 1; }
+
+
+/* Creative Studio header: keep the Home control, seal and title in separate
+   flex tracks so the decorative circle can never sit on top of the label. */
+.creative-studio .studio-topbar-title{display:flex;min-width:0;flex:1 1 auto;align-items:center;gap:14px}
+.creative-studio .studio-topbar-title>.studio-home-link{display:inline-flex!important;flex:0 0 auto!important;align-items:center;justify-content:center;gap:7px;width:auto!important;min-width:78px;min-height:40px;padding:8px 13px;border-radius:999px;white-space:nowrap}
+.creative-studio .studio-topbar-seal{flex:0 0 42px;width:42px;height:42px}
+.creative-studio .studio-topbar-title>div{flex:1 1 240px;min-width:0}
+.creative-studio .studio-topbar-title h1{overflow-wrap:anywhere}
+@media(max-width:760px){
+ .creative-studio .studio-topbar{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px;padding:14px}
+ .creative-studio .studio-topbar-title{display:grid;grid-template-columns:auto 42px minmax(0,1fr);gap:10px;width:100%;align-items:center}
+ .creative-studio .studio-topbar-title>.studio-home-link{min-width:0;padding-inline:10px}
+ .creative-studio .studio-topbar-title>div{min-width:0}
+ .creative-studio .studio-topbar-title h1{font-size:clamp(20px,5.4vw,27px);line-height:1.12}
+ .creative-studio .studio-kicker{font-size:8px;letter-spacing:.13em}
+ .creative-studio .studio-topbar-actions{display:grid;width:100%;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+ .creative-studio .studio-save-feedback{grid-column:1/-1}
+ .creative-studio .studio-save-button,.creative-studio .studio-view-link{min-width:0;white-space:normal}
+}
+@media(max-width:420px){
+ .creative-studio .studio-topbar-title{grid-template-columns:auto minmax(0,1fr);gap:8px}
+ .creative-studio .studio-topbar-seal{display:none}
+ .creative-studio .studio-topbar-title h1{font-size:21px}
+ .creative-studio .studio-topbar-actions{grid-template-columns:minmax(0,1fr)}
+}
