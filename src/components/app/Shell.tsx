@@ -8,7 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 import { settingsQuery } from "@/lib/bank";
 import { applyPageStudioPalette } from "@/lib/theme";
 import { applyStudioElementOverrides, registerStudioElements } from "@/lib/studio-elements";
-import { BookHeart, Compass, Gamepad2, Heart, House, LogOut, Mail, Search, UserRound, WandSparkles, MessageCircle, Users, Sparkles, LayoutGrid, LockKeyhole } from "lucide-react";
+import { BookHeart, Compass, Eye, Gamepad2, Heart, House, LogOut, Mail, Search, UserRound, WandSparkles, MessageCircle, Users, Sparkles, LayoutGrid, LockKeyhole } from "lucide-react";
 import { toast } from "sonner";
 
 export function Shell({ children }: { children: ReactNode }) {
@@ -165,6 +165,7 @@ export function Shell({ children }: { children: ReactNode }) {
     if (pathname.startsWith("/desk")) return { title:"REPLY DESK", links:[
       {to:"/desk",label:"Overview",icon:LayoutGrid,search:{tab:"overview"}},
       {to:"/desk",label:"Questions & replies",icon:Mail,search:{tab:"questions"}},
+      {to:"/desk",label:"Response preview",icon:Eye,search:{tab:"response-preview"}},
       {to:"/desk",label:"Chapters",icon:BookHeart,search:{tab:"chapters"}},
       {to:"/desk",label:"Little interruptions",icon:Sparkles,search:{tab:"interstitials"}},
       {to:"/desk",label:"Words & settings",icon:Search,search:{tab:"settings"}},
