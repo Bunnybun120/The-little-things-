@@ -3,9 +3,6 @@ import { chromium } from "playwright";
 
 const baseUrl = process.env.PROFILE_EDITOR_SMOKE_URL ?? "http://127.0.0.1:4174/profile-editor-smoke.html";
 const outputDir = process.env.PROFILE_EDITOR_SCREENSHOT_DIR ?? "/tmp/tlttbu-responsive";
-// Representative CSS viewport sizes for common phones, tablets, and PCs.
- // Include portrait and landscape layouts; CSS viewport dimensions are used
- // rather than physical panel pixels so browser zoom/device scale do not skew breakpoints.
 const viewports = [
   { width: 360, height: 800, name: "phone-compact" },
   { width: 375, height: 812, name: "phone-standard" },
@@ -28,56 +25,63 @@ const browser = await chromium.launch({ headless: true });
 try {
   for (const viewport of viewports) {
     const page = await browser.newPage({ viewport: { width: viewport.width, height: viewport.height }, deviceScaleFactor: 1 });
+    page.setDefaultTimeout(10000);
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
-    await page.goto(baseUrl, { waitUntil: "domcontentloaded" });
-    await page.getByRole("button", { name: /Edit profile/ }).waitFor({ state: "visible" });
-    await page.getByText("Preview field: all profile details update live.", { exact: true }).waitFor({ state: "visible" });
-    await page.getByText("A secondary preview field.", { exact: true }).waitFor({ state: "visible" });
-    await page.getByText("Sample age", { exact: true }).waitFor({ state: "visible" });
-    await page.getByText("Sample city", { exact: false }).waitFor({ state: "visible" });
-    await page.getByText("they/them", { exact: false }).waitFor({ state: "visible" });
-    await page.getByText("Private · only you can see this").first().waitFor({ state: "visible" });
-    await page.getByRole("button", { name: /Edit profile/ }).click();
-    const bioEditor = page.locator("textarea").first();
-    await bioEditor.fill("Live preview update check.");
-    await page.getByText("Live preview update check.", { exact: true }).waitFor({ state: "visible" });
-    await page.getByRole("group", { name: "Page background" }).getByRole("button", { name: "Gradient" }).click();
-    await page.getByLabel("Page background gradient HEX 3").waitFor();
-    await page.getByRole("button", { name: /Advanced editor/ }).click();
-    await page.getByRole("button", { name: /Privacy/ }).click();
-    await page.locator("details").filter({ hasText: "Basics and identity" }).locator("summary").click();
-    await page.getByRole("checkbox", { name: "Status" }).waitFor();
-    for (const field of ["Age", "Location"]) {
-      const privacyToggle = page.getByRole("checkbox", { name: field });
-      if (await privacyToggle.isChecked()) throw new Error(`${field} should start private in the profile smoke fixture.`);
-    }
+    page.on("console", message => { if (message.type() === "error") errors.push("console: " + message.text()); });
+    page.on("requestfailed", request => errors.push("request failed: " + request.url() + " — " + request.failure()?.errorText));
+    const step = async (name, action) => {
+      try { await action(); console.log(`PASS ${viewport.name}: ${name}`); }
+      catch (error) { throw new Error(`${viewport.name}: ${name}: ${error instanceof Error ? error.message : String(error)}`); }
+    };
+    try {
+      await step("load fixture", () => page.goto(baseUrl, { waitUntil: "domcontentloaded" }));
+      await step("initial edit button", () => page.getByRole("button", { name: /Edit profile/ }).waitFor({ state: "visible" }));
+      await step("initial biography preview", () => page.getByText("Preview field: all profile details update live.", { exact: true }).waitFor({ state: "visible" }));
+      await step("secondary preview field", () => page.getByText("A secondary preview field.", { exact: true }).waitFor({ state: "visible" }));
+      await step("sample age preview", () => page.getByText("Sample age", { exact: true }).waitFor({ state: "visible" }));
+      await step("sample city preview", () => page.getByText("Sample city", { exact: false }).waitFor({ state: "visible" }));
+      await step("pronouns preview", () => page.getByText("they/them", { exact: false }).waitFor({ state: "visible" }));
+      await step("private preview marker", () => page.getByText("Private · only you can see this").first().waitFor({ state: "visible" }));
+      await step("enter editor", () => page.getByRole("button", { name: /Edit profile/ }).click());
+      const bioEditor = page.locator("textarea").first();
+      await step("edit biography", () => bioEditor.fill("Live preview update check."));
+      await step("live biography update", () => page.getByText("Live preview update check.", { exact: true }).waitFor({ state: "visible" }));
+      await step("enable gradient", () => page.getByRole("group", { name: "Page background" }).getByRole("button", { name: "Gradient" }).click());
+      await step("gradient third color control", () => page.getByLabel("Page background gradient HEX 3").waitFor({ state: "visible" }));
+      await step("open advanced editor", () => page.getByRole("button", { name: /Advanced editor/ }).click());
+      await step("open privacy section", () => page.getByRole("button", { name: /Privacy/ }).click());
+      await step("expand identity privacy", () => page.locator("details").filter({ hasText: "Basics and identity" }).locator("summary").click());
+      await step("status privacy control", () => page.getByRole("checkbox", { name: "Status" }).waitFor({ state: "visible" }));
+      for (const field of ["Age", "Location"]) {
+        const privacyToggle = page.getByRole("checkbox", { name: field });
+        if (await privacyToggle.isChecked()) throw new Error(`${field} should start private in the profile smoke fixture.`);
+      }
+      console.log(`PASS ${viewport.name}: age and location start private`);
 
-    const layout = await page.locator(".profile-editor-layout").evaluate(element => {
-      const style = getComputedStyle(element);
-      return {
-        columns: style.gridTemplateColumns.split(" ").filter(Boolean).length,
-        viewportWidth: window.innerWidth,
-        documentWidth: document.documentElement.scrollWidth,
-        clientWidth: document.documentElement.clientWidth,
-      };
-    });
-    // Keep the profile editor single-column through tablet and small-laptop widths; the two-column layout starts at the xl breakpoint (1280px).
-    const expectedColumns = viewport.width >= 1280 ? 2 : 1;
-    if (layout.columns !== expectedColumns) {
-      throw new Error(`${viewport.name}: expected ${expectedColumns} editor columns, got ${layout.columns}`);
+      const layout = await page.locator(".profile-editor-layout").evaluate(element => {
+        const style = getComputedStyle(element);
+        return {
+          columns: style.gridTemplateColumns.split(" ").filter(Boolean).length,
+          viewportWidth: window.innerWidth,
+          documentWidth: document.documentElement.scrollWidth,
+          clientWidth: document.documentElement.clientWidth,
+        };
+      });
+      const expectedColumns = viewport.width >= 1280 ? 2 : 1;
+      if (layout.columns !== expectedColumns) throw new Error(`${viewport.name}: expected ${expectedColumns} editor columns, got ${layout.columns}`);
+      if (layout.documentWidth > layout.clientWidth + 1) throw new Error(`${viewport.name}: horizontal overflow (${layout.documentWidth}px document / ${layout.clientWidth}px viewport)`);
+      if (errors.length) throw new Error(`${viewport.name}: browser errors: ${errors.join("; ")}`);
+      await page.screenshot({ path: `${outputDir}/profile-editor-${viewport.name}-${viewport.width}x${viewport.height}.png`, fullPage: true });
+      console.log(`PASS ${viewport.name} ${viewport.width}x${viewport.height}: ${layout.columns} column(s), no horizontal overflow`);
+    } catch (error) {
+      try { await page.screenshot({ path: `${outputDir}/profile-editor-FAILED-${viewport.name}.png`, fullPage: true }); } catch {}
+      console.error(`FAIL ${viewport.name}: ${error instanceof Error ? error.stack : String(error)}`);
+      if (errors.length) console.error("Browser diagnostics:", errors.join("; "));
+      throw error;
+    } finally {
+      await page.close();
     }
-    if (layout.documentWidth > layout.clientWidth + 1) {
-      throw new Error(`${viewport.name}: horizontal overflow (${layout.documentWidth}px document / ${layout.clientWidth}px viewport)`);
-    }
-    if (errors.length) throw new Error(`${viewport.name}: browser errors: ${errors.join("; ")}`);
-
-    await page.screenshot({
-      path: `${outputDir}/profile-editor-${viewport.name}-${viewport.width}x${viewport.height}.png`,
-      fullPage: true,
-    });
-    console.log(`PASS ${viewport.name} ${viewport.width}x${viewport.height}: ${layout.columns} column(s), no horizontal overflow`);
-    await page.close();
   }
 } finally {
   await browser.close();
