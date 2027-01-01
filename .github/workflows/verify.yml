@@ -90,26 +90,61 @@ jobs:
           timeout 240s npx playwright install --with-deps chromium
           echo "Running full-site responsive checks across all routes and common device sizes"
           node scripts/site-responsive-smoke.mjs
-      - name: Check the profile editor across common phone, tablet, and PC widths
-        run: |
-          ./node_modules/.bin/vite dev --host 127.0.0.1 --port 4174 > /tmp/tlttbu-profile-editor.log 2>&1 &
-          server_pid=$!
-          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
-          ready=0
-          for attempt in $(seq 1 90); do
-            if curl --silent --fail http://127.0.0.1:4174/profile-editor-smoke.html -o /dev/null; then
-              ready=1
-              break
-            fi
-            sleep 1
-          done
-          if [ "$ready" -ne 1 ]; then cat /tmp/tlttbu-profile-editor.log; exit 1; fi
-          echo "Running the profile editor browser smoke test"
-          node scripts/profile-editor-smoke.mjs
       - name: Upload responsive comparison screenshots
         uses: actions/upload-artifact@v4
         with:
           name: responsive-layout-reference
           path: /tmp/tlttbu-responsive/*.png
           if-no-files-found: error
+          retention-days: 14
+
+  profile-editor-responsive-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Install browser test tools
+        run: |
+          npm install --no-save --legacy-peer-deps playwright
+          timeout 240s npx playwright install --with-deps chromium
+      - name: Start isolated profile editor fixture
+        run: |
+          node scripts/extract-bonus-game.mjs
+          ./node_modules/.bin/vite dev --config vite.profile-smoke.config.ts --host 127.0.0.1 --port 4174 --strictPort > /tmp/tlttbu-profile-editor.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          ready=0
+          for attempt in $(seq 1 40); do
+            if curl --silent --fail --max-time 2 http://127.0.0.1:4174/profile-editor-smoke.html -o /dev/null; then
+              ready=1
+              break
+            fi
+            if ! kill -0 "$server_pid" 2>/dev/null; then
+              cat /tmp/tlttbu-profile-editor.log
+              exit 1
+            fi
+            sleep 1
+          done
+          if [ "$ready" -ne 1 ]; then
+            echo "Profile editor fixture did not become ready within approximately 120 seconds."
+            cat /tmp/tlttbu-profile-editor.log
+            exit 1
+          fi
+          echo "Running the profile editor browser smoke test"
+          timeout 180s node scripts/profile-editor-smoke.mjs
+      - name: Upload profile editor screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: profile-editor-responsive-reference
+          path: /tmp/tlttbu-responsive/*.png
+          if-no-files-found: ignore
           retention-days: 14

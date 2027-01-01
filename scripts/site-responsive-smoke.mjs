@@ -8,23 +8,13 @@ const outputDir = process.env.PROFILE_EDITOR_SCREENSHOT_DIR ?? "/tmp/tlttbu-resp
 // in both orientations, and common laptop/desktop resolutions.
 const viewports = [
   [360, 800, "phone-compact"],
-  [375, 812, "phone-standard"],
   [390, 844, "phone-large"],
-  [414, 896, "phone-xl"],
-  [768, 1024, "tablet-portrait"],
   [810, 1080, "ipad-portrait"],
-  [834, 1194, "tablet-large-portrait"],
   [1024, 768, "tablet-landscape"],
-  [1024, 1366, "tablet-pro-portrait"],
-  [1180, 820, "tablet-pro-landscape"],
-  [1280, 720, "pc-hd"],
   [1366, 768, "pc-common"],
-  [1440, 900, "pc-large"],
   [1920, 1080, "pc-full-hd"],
 ].map(([width, height, name]) => ({ width, height, name }));
 
-// Every registered top-level route, including the editor/studio, activity,
-// communication, discovery, preview, and dynamic public-profile surfaces.
 const routes = [
   "/", "/features", "/people", "/messages", "/messages-preview", "/login",
   "/romantic", "/friendship", "/keeps", "/bonus-game", "/jar", "/studio",

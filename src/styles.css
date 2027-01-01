@@ -2076,7 +2076,7 @@ html,body,#root{width:100%;min-width:320px;max-width:100%;margin:0}body{overflow
 .profile-builder .profile-editor-layout>section,.profile-builder .profile-editor-layout>aside{min-width:0;width:100%}
 .profile-builder .profile-identity-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
 .profile-builder label{min-width:0}
-.profile-builder label>input,.profile-builder label>textarea,.profile-builder label>select{box-sizing:border-box;width:100%;min-width:0;max-width:100%}
+.profile-builder label>input:not(.sr-only),.profile-builder label>textarea,.profile-builder label>select{box-sizing:border-box;width:100%;min-width:0;max-width:100%}
 .profile-builder input::placeholder,.profile-builder textarea::placeholder{overflow:visible;text-overflow:clip}
 @media(max-width:1120px){.profile-builder .profile-editor-layout{grid-template-columns:minmax(0,1fr)}.profile-builder .profile-editor-layout>aside{position:static!important;max-width:760px;margin-inline:auto}}
 @media(max-width:620px){.profile-builder .profile-identity-fields{grid-template-columns:minmax(0,1fr)}}
