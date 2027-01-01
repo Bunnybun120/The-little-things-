@@ -54,6 +54,18 @@ describe("ProfileBuilder social profile experience", () => {
   });
 
 
+  it("keeps the presence dot attached to the avatar and updates when presence changes", () => {
+    render(<ProfileBuilderHarness media={{ status: "Here for a little while" }} />);
+    fireEvent.click(screen.getByRole("button", { name: /Edit profile/ }));
+
+    expect(screen.getByRole("img", { name: "online presence" })).toBeInTheDocument();
+    expect(screen.getByText("Here for a little while")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /Advanced editor/ }));
+    fireEvent.change(screen.getByRole("combobox", { name: "Presence" }), { target: { value: "dnd" } });
+    expect(screen.getByRole("img", { name: "dnd presence" })).toBeInTheDocument();
+  });
+
   it("shows uploaded avatar and banner in the owner's preview even when visitor sharing is disabled", () => {
     render(<ProfileBuilderHarness media={{ avatar: "https://cdn.example.test/avatar.gif", banner: "https://cdn.example.test/banner.gif", privateFields: ["photoURL", "bannerURL"] }} />);
     fireEvent.click(screen.getByRole("button", { name: /Edit profile/ }));
