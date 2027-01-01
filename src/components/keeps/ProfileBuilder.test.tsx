@@ -168,8 +168,12 @@ describe("ProfileBuilder social profile experience", () => {
     fireEvent.click(screen.getByRole("button", { name: /Edit profile/ }));
     fireEvent.click(screen.getByRole("button", { name: /Advanced editor/ }));
 
-    fireEvent.change(screen.getByLabelText("Presence shape"), { target: { value: "star" } });
-    fireEvent.change(screen.getByLabelText("Presence color"), { target: { value: "#a855f7" } });
+    const shapeSelect = screen.getByText("Presence shape").parentElement?.querySelector("select");
+    const colorInput = screen.getByText("Presence color").parentElement?.querySelector("input");
+    expect(shapeSelect).not.toBeNull();
+    expect(colorInput).not.toBeNull();
+    fireEvent.change(shapeSelect!, { target: { value: "star" } });
+    fireEvent.change(colorInput!, { target: { value: "#a855f7" } });
 
     const indicator = screen.getByRole("img", { name: "online presence" });
     expect(indicator).toHaveTextContent("★");
