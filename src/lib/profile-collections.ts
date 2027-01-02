@@ -77,7 +77,7 @@ export function parseProfileCollection(value: unknown, legacyCategory = "Little 
       id: `legacy-${index}-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
       title,
       category: extras[0] || legacyCategory,
-      description: extras.slice(1).join(" | "),
+      description: extras[1] || "",
       imageUrl,
       url,
       date: dateIndex >= 0 ? parts[dateIndex] : undefined,
