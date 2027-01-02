@@ -244,7 +244,7 @@ describe("ProfileBuilder social profile experience", () => {
     fireEvent.click(screen.getByRole("button", { name: /Remove/ }));
     expect(screen.queryByRole("textbox", { name: "Title" })).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByText("Wishlist").closest("summary")!);
+    fireEvent.click(screen.getByText("Visual collection of things you want").closest("summary")!);
     fireEvent.click(screen.getByRole("button", { name: /Add Wishlist item/i }));
     expect(screen.getByRole("textbox", { name: "Artwork image HTTPS URL" })).toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: "Price (optional)" })).toBeInTheDocument();
