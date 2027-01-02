@@ -2996,3 +2996,33 @@ body, #root { color: var(--text-primary); }
 }
 
 .profile-builder .profile-presence-anchor { --profile-avatar-ring: #fff; }
+
+
+/* Keep the editor's owner preview visually aligned with the public profile. */
+.profile-builder > header {
+  border-color: rgb(255 255 255 / 10%) !important;
+  background: linear-gradient(125deg, #302838, #25252f 65%, #34303d) !important;
+}
+.profile-builder > header [class~="text-rose-800"] { color: #c5a9c5 !important; }
+.profile-builder > header [class~="text-rose-950"] { color: #fff !important; }
+.profile-builder > header [class~="text-slate-700"] { color: #b8b6c3 !important; }
+.profile-live-preview[data-theme="midnight"] { color: #f2f1f5; }
+.profile-live-preview[data-theme="midnight"] [class~="text-slate-700"] { color: #d3d2dc !important; }
+.profile-live-preview[data-theme="midnight"] [class~="text-slate-500"],
+.profile-live-preview[data-theme="midnight"] [class~="text-slate-400"] { color: #aeb0bd !important; }
+.profile-live-preview[data-theme="midnight"] [class~="text-slate-800"] { color: #f2f1f5 !important; }
+.profile-live-preview[data-theme="midnight"] [class~="text-rose-900"],
+.profile-live-preview[data-theme="midnight"] [class~="text-rose-800"],
+.profile-live-preview[data-theme="midnight"] [class~="text-rose-700"] { color: #d6c5e2 !important; }
+.profile-live-preview[data-theme="midnight"] [class~="text-rose-400"] { color: #d6b4d0 !important; }
+.profile-live-preview[data-theme="midnight"] [class~="bg-rose-50"],
+.profile-live-preview[data-theme="midnight"] [class~="bg-rose-100"],
+.profile-live-preview[data-theme="midnight"] [class~="bg-white/70"] { background-color: #2b2c35 !important; }
+.profile-live-preview[data-theme="midnight"] [class~="bg-white/90"] { background-color: rgb(35 36 45 / 92%) !important; color: #f2f1f5 !important; }
+.profile-live-preview[data-theme="midnight"] [class~="border-rose-100"],
+.profile-live-preview[data-theme="midnight"] [class~="border-rose-200"] { border-color: rgb(255 255 255 / 10%) !important; }
+.profile-live-preview[data-theme="midnight"] [class~="border-white"] { border-color: #24252d !important; }
+.profile-live-preview[data-theme="midnight"] [class~="from-rose-100"] {
+  background-image: linear-gradient(135deg, #353044, #2b2c35 55%, #423342) !important;
+}
+.profile-live-preview[data-theme="midnight"] .profile-presence-anchor { --profile-avatar-ring: #24252d; }
