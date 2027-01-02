@@ -6,7 +6,7 @@ describe("public profile privacy field contract", () => {
   const builder = readFileSync(resolve(process.cwd(), "src/components/keeps/ProfileBuilder.tsx"), "utf8");
   const publicRoute = readFileSync(resolve(process.cwd(), "src/routes/u.$username.tsx"), "utf8");
   const relationshipHub = readFileSync(resolve(process.cwd(), "src/components/keeps/RelationshipHub.tsx"), "utf8");
-  const migration = readFileSync(resolve(process.cwd(), "supabase/migrations/20270102043604_unified_public_profile_presence_wishlist_membership.sql"), "utf8");
+  const migration = readFileSync(resolve(process.cwd(), "supabase/migrations/20270102050100_public_profile_board_activity_collections.sql"), "utf8");
   const privacyBlock = builder.match(/const privacyFields = \[([\s\S]*?)\];/)?.[1] ?? "";
   const privacyFields = [...privacyBlock.matchAll(/"([^"]+)"/g)].map(match => match[1] ?? "");
   const detailBlock = publicRoute.match(/const detailFields: \[string,string\]\[\] = \[([\s\S]*?)\];/)?.[1] ?? "";
