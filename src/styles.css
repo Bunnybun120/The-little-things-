@@ -2935,3 +2935,62 @@ body, #root { color: var(--text-primary); }
   .profile-presence-anchor { width: 1.75rem; height: 1.75rem; border-width: 3px; }
   .profile-presence-decoration { font-size: 1.72rem; }
 }
+
+
+/* Profile editor workspace */
+.profile-builder {
+  color: #e9e7ef;
+  color-scheme: dark;
+  scroll-padding-block: 5rem 8rem;
+}
+.profile-builder :is(input, textarea, select) { scroll-margin-block: 6rem 9rem; }
+.profile-builder :is(input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]), textarea, select) {
+  border-color: rgb(255 255 255 / 12%) !important;
+  background-color: #191a21 !important;
+  color: #f1eff6 !important;
+}
+.profile-builder :is(input, textarea, select)::placeholder { color: #898a98; }
+.profile-builder :is(input, textarea, select):focus-visible {
+  outline: 2px solid #858bff;
+  outline-offset: 2px;
+  border-color: #858bff !important;
+}
+.profile-builder details {
+  border-color: rgb(255 255 255 / 10%) !important;
+  background: #282932 !important;
+}
+.profile-builder details > summary {
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  color: #f0eef5;
+}
+.profile-builder details > summary::after {
+  content: "+";
+  margin-left: auto;
+  color: #aaaec4;
+  font-size: 1.1rem;
+  font-weight: 500;
+}
+.profile-builder details[open] > summary::after { content: "−"; }
+.profile-builder .profile-editor-layout > section {
+  border-color: rgb(255 255 255 / 10%);
+}
+.profile-builder .profile-section-tab { min-height: 3.75rem; }
+.profile-builder .profile-section-tab span:first-child { color: #f0eef5; }
+.profile-builder .profile-section-tab span:last-child { color: #a6a6b4; }
+.profile-builder button:focus-visible,
+.profile-builder label:has(input:focus-visible) {
+  outline: 2px solid #858bff;
+  outline-offset: 2px;
+}
+.profile-builder .profile-section-tabs {
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.profile-builder .profile-status-bubble { max-width: min(100%, 23rem); }
+@media (max-width: 639px) {
+  .profile-builder .profile-editor-layout { grid-template-columns: minmax(0, 1fr); }
+  .profile-builder .profile-section-tab { min-width: 132px; }
+}
