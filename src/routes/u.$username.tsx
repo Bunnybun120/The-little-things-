@@ -1,13 +1,25 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, ExternalLink, Sparkles } from "lucide-react";
+import { ArrowLeft, ExternalLink, Pencil, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { colorPaintStyle } from "@/lib/color-style";
+import { PresenceIndicator, StatusBubble } from "@/components/keeps/ProfileStatusVisuals";
 
-type PublicProfile = { username: string; profile: { username?: string; displayName?: string; bio?: string; status?: string; statusBubbleStyle?: string; statusBubbleBackgroundColor?: string; statusBubbleTextColor?: string; statusBubbleBorderColor?: string; statusBubbleEmoji?: string; statusPresence?: string; statusPresenceShape?: string; statusPresenceColor?: string; age?: string; birthday?: string; importantDate?: string; anniversary?: string; conversion?: string; abortion?: string; lgbtq?: string; hobbies?: string; favorites?: string; personalityStyle?: string; lifestyle?: string; values?: string; music?: string; filmsBooks?: string; funFacts?: string; thingsToKnow?: string; appearance?: string; bodyType?: string; height?: string; style?: string; loveLanguage?: string; conflictStyle?: string; affection?: string; idealRelationship?: string; greenFlags?: string; dealbreakers?: string; boundaries?: string; relationshipHistory?: string; religion?: string; children?: string; marriage?: string; politicalValues?: string; photoPreferences?: string; profileBackgroundColor?: string; profileSurfaceColor?: string; profileAccentColor?: string; profileTextColor?: string; pronouns?: string; location?: string; photoURL?: string; photoPath?: string; bannerURL?: string; bannerPath?: string; bannerPosition?: string; profileTheme?: string; profileLayout?: string; interests?: string[] | string; highlights?: string[] | string; socialLinks?: string[] | Record<string,string> | string } };
+type PublicProfile = { username: string; profile: { username?: string; memberSince?: string; displayName?: string; bio?: string; status?: string; statusBubbleStyle?: string; statusBubbleBackgroundColor?: string; statusBubbleTextColor?: string; statusBubbleBorderColor?: string; statusBubbleEmoji?: string; statusPresence?: string; statusPresenceShape?: string; statusPresenceColor?: string; statusPresenceVisible?: boolean; age?: string; wishlist?: string; birthday?: string; importantDate?: string; anniversary?: string; conversion?: string; abortion?: string; lgbtq?: string; hobbies?: string; favorites?: string; personalityStyle?: string; lifestyle?: string; values?: string; music?: string; filmsBooks?: string; funFacts?: string; thingsToKnow?: string; appearance?: string; bodyType?: string; height?: string; style?: string; loveLanguage?: string; conflictStyle?: string; affection?: string; idealRelationship?: string; greenFlags?: string; dealbreakers?: string; boundaries?: string; relationshipHistory?: string; religion?: string; children?: string; marriage?: string; politicalValues?: string; photoPreferences?: string; profileBackgroundColor?: string; profileSurfaceColor?: string; profileAccentColor?: string; profileTextColor?: string; pronouns?: string; location?: string; photoURL?: string; photoPath?: string; bannerURL?: string; bannerPath?: string; bannerPosition?: string; profileTheme?: string; profileLayout?: string; interests?: string[] | string; highlights?: string[] | string; socialLinks?: string[] | Record<string,string> | string } };
 function safeHttpsUrl(value?: string) { try { const url = new URL(value ?? ""); return url.protocol === "https:" ? url.href : undefined; } catch { return undefined; } }
+function connectionGlyph(label: string) {
+  const value = label.toLowerCase();
+  if (/playstation|psn/.test(value)) return "🎮";
+  if (/reddit/.test(value)) return "◉";
+  if (/roblox/.test(value)) return "▣";
+  if (/spotify/.test(value)) return "♫";
+  if (/tiktok/.test(value)) return "♪";
+  if (/^(?:x|twitter)\./.test(value)) return "𝕏";
+  return "↗";
+}
 
 export const Route = createFileRoute("/u/$username")({
   head: () => ({ meta: [
@@ -20,6 +32,16 @@ export const Route = createFileRoute("/u/$username")({
 function PublicProfilePage() {
   const { username } = Route.useParams();
   const { userId } = useAuth();
+  const [activeTab, setActiveTab] = useState<"main"|"board"|"activity"|"wishlist">("main");
+  const ownProfile = useQuery({
+    queryKey: ["lt-public-profile-owner", userId],
+    enabled: Boolean(userId),
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).rpc("get_little_things_profile", { p_user_id: userId });
+      if (error) throw error;
+      return data?.[0]?.profile ?? null;
+    },
+  });
   const result = useQuery({
     queryKey: ["public-little-things-profile", username],
     queryFn: async () => {
@@ -50,6 +72,8 @@ function PublicProfilePage() {
   if (!result.data) return <main className="mx-auto max-w-3xl p-8 text-center"><div className="text-4xl">♡</div><h1 className="mt-3 text-2xl font-semibold">This profile isn't public</h1><p className="mt-2 text-sm text-muted-foreground">It may be private, unavailable, or the username may have changed.</p><Link to="/people" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold underline"><ArrowLeft size={15}/> Back to discover</Link></main>;
 
   const p = result.data.profile ?? {};
+  const isOwner = Boolean(userId && ownProfile.data?.username && String(ownProfile.data.username).toLowerCase() === username.toLowerCase());
+  const memberSinceLabel = p.memberSince ? new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric" }).format(new Date(`${p.memberSince}-01T00:00:00Z`)) : null;
   const bannerURL = publicMedia.data?.bannerURL ?? safeHttpsUrl(p.bannerURL);
   const photoURL = publicMedia.data?.photoURL ?? safeHttpsUrl(p.photoURL);
   const interests = Array.isArray(p.interests) ? p.interests : typeof p.interests === "string" ? p.interests.split(",").map(x=>x.trim()).filter(Boolean) : [];
@@ -69,12 +93,9 @@ function PublicProfilePage() {
   const statusBackground = p.statusBubbleBackgroundColor || theme.accent;
   const statusText = p.statusBubbleTextColor || profileText;
   const statusBorder = p.statusBubbleBorderColor || theme.accent;
-  const statusRadius = statusVariant === "soft" ? "18px" : statusVariant === "outline" ? "18px" : statusVariant === "glass" ? "16px" : "999px";
-  const statusBubbleClass = statusVariant === "minimal" ? "border-0 border-b-2 rounded-none px-1.5 py-1 shadow-none bg-transparent" : statusVariant === "outline" ? "bg-transparent shadow-none" : statusVariant === "glass" ? "backdrop-blur-md shadow-lg" : "shadow-sm";
   const presenceColors: Record<string,string> = { online: "#43b581", idle: "#faa61a", dnd: "#f04747", invisible: "#747f8d" };
-  const presenceShape = String(p.statusPresenceShape ?? "dot");
+  const presenceShape = p.statusPresenceShape === "diamond" ? "star" : String(p.statusPresenceShape ?? "dot");
   const presenceColor = String(p.statusPresenceColor ?? presenceColors[p.statusPresence ?? "online"] ?? presenceColors["online"]);
-  const presenceGlyph: Record<string,string> = { moon: "☾", star: "★", heart: "♥", diamond: "◆", sparkle: "✦" };
   const detailFields: [string,string][] = [["age","Age"],["birthday","Birthday"],["importantDate","Important date"],["anniversary","Anniversary"],["hobbies","Hobbies"],["favorites","Favorite things"],["personalityStyle","Personality"],["lifestyle","Lifestyle"],["values","Values"],["music","Music"],["filmsBooks","Films and books"],["funFacts","Fun facts"],["thingsToKnow","A little more about me"],["appearance","Appearance"],["bodyType","Body type"],["height","Height"],["style","Personal style"],["loveLanguage","Love language"],["conflictStyle","Conflict style"],["affection","Affection"],["idealRelationship","Ideal relationship"],["greenFlags","Green flags"],["dealbreakers","Dealbreakers"],["boundaries","Boundaries"],["relationshipHistory","Relationship history"],["religion","Religion"],["conversion","Views on conversion"],["abortion","Views on abortion"],["lgbtq","Views on LGBTQ+ topics"],["children","Children"],["marriage","Marriage"],["politicalValues","Political values"],["photoPreferences","Photo preferences"]];
   const layoutClass = p.profileLayout === "minimal" ? "rounded-xl" : p.profileLayout === "scrapbook" ? "rounded-[1.25rem] rotate-[0.15deg]" : "rounded-[2rem]";
   return <main className="mx-auto max-w-4xl space-y-5 px-3 py-6 md:px-8" style={colorPaintStyle(theme.page)}>
@@ -85,20 +106,27 @@ function PublicProfilePage() {
         <div className="relative z-10 -mt-14 flex min-w-0 items-start gap-3 sm:gap-4 md:-mt-16">
           <div className="relative h-28 w-28 shrink-0 md:h-32 md:w-32">
             <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full border-4 border-card bg-rose-100 text-4xl text-rose-800 shadow-md">{photoURL ? <img src={photoURL} alt="" className="h-full w-full object-cover"/> : (p.displayName ?? p.username ?? username).slice(0,1).toUpperCase()}</div>
-            <span role="img" aria-label={(p.statusPresence??"online")+" presence"} title={p.statusPresence??"online"} className={"absolute bottom-0 right-0 z-20 grid place-items-center shadow-sm "+(presenceShape==="dot"?"h-6 w-6 rounded-full border-[3px] border-white":"h-7 w-7 bg-transparent text-2xl font-black leading-none")} style={presenceShape==="dot"?{backgroundColor:presenceColor}:{color:presenceColor,textShadow:"0 1px 2px rgba(0,0,0,.35)"}}>{presenceShape==="dot"?"":presenceGlyph[presenceShape]??"✦"}</span>
+            {p.statusPresence && <PresenceIndicator presence={p.statusPresence} shape={presenceShape} color={presenceColor} visible={p.statusPresenceVisible!==false} />}
           </div>
           <div className="min-w-0 flex-1 pt-1">
-            {p.status && <div className={"relative inline-flex max-w-full items-center gap-2 border px-4 py-2.5 text-sm font-medium "+(statusVariant==="thinking"?"rounded-[48%] px-5 py-3":statusVariant==="excited"?"rounded-[38%_48%_42%_45%] px-5 py-3":statusVariant==="shouting"?"rounded-[8px] px-4 py-2.5":statusVariant==="whispering"?"rounded-[45%_55%_48%_52%] border-dashed px-4 py-2":"rounded-2xl")} style={{...colorPaintStyle(statusBackground),...colorPaintStyle(statusBorder,"border"),borderWidth:statusVariant==="whispering"?"1.5px":"1px",boxShadow:statusVariant==="excited"?"0 0 0 2px "+statusBorder+", 0 3px 12px rgba(0,0,0,.08)":undefined}}><span aria-hidden="true" className="absolute -bottom-[7px] left-5 h-3 w-3 rotate-45 border-b border-r" style={{backgroundColor:statusBackground,borderColor:statusBorder,borderWidth:"0 1px 1px 0"}}/>{statusVariant==="thinking"&&<span aria-hidden="true" className="absolute -bottom-4 left-5 flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-full border" style={{backgroundColor:statusBackground,borderColor:statusBorder}}/><i className="h-1.5 w-1.5 rounded-full border" style={{backgroundColor:statusBackground,borderColor:statusBorder}}/><i className="h-1 w-1 rounded-full border" style={{backgroundColor:statusBackground,borderColor:statusBorder}}/></span>}{statusVariant==="excited"&&<span aria-hidden="true" className="absolute -top-2 -right-2 text-lg" style={colorPaintStyle(statusBorder,"text")}>✦</span>}<span className="min-w-0 break-words" style={colorPaintStyle(statusText,"text")}>{p.statusBubbleEmoji?String(p.statusBubbleEmoji)+" ":""}{p.status}</span></div>}
+            {p.status && <StatusBubble text={p.status} emoji={p.statusBubbleEmoji} style={statusVariant} background={statusBackground} textColor={statusText} borderColor={statusBorder} />}
           </div>
         </div>
         <h1 className="mt-4 font-serif text-4xl" style={colorPaintStyle(theme.accent,"text")}>{p.displayName || p.username}</h1>
-        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground"><span>@{p.username || username}</span>{p.pronouns && <span>· {p.pronouns}</span>}<span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">Public profile</span></div>
+        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground"><span>@{p.username || username}</span>{p.pronouns && <span>· {p.pronouns}</span>}{memberSinceLabel && <span>· Member since {memberSinceLabel}</span>}<span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">Public profile</span>{isOwner && <Link to="/keeps" search={{ tab: "our-world", hub: "profile" }} className="inline-flex min-h-10 items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold"><Pencil size={14}/> Edit profile</Link>}</div>
         {p.bio && <p className="mt-5 max-w-2xl whitespace-pre-wrap text-base leading-7" style={{color:profileText}}>{p.bio}</p>}{p.location && <p className="mt-2 text-sm text-muted-foreground">⌖ {p.location}</p>}
         <div className="mt-6 flex flex-wrap gap-3"><a href={userId?"/keeps?tab=together":"/login"} className="inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground">Create a connection invite ♡</a><span className="self-center text-xs text-muted-foreground">Make an invite code to share with them. Shared spaces open only after both people accept.</span></div>
-        {detailFields.filter(([key])=>String((p as any)[key]??"").trim()).length>0 && <section className="mt-7 grid gap-3 sm:grid-cols-2">{detailFields.filter(([key])=>String((p as any)[key]??"").trim()).map(([key,label])=><article key={key} className="rounded-2xl border p-4" style={{...colorPaintStyle(theme.accent,"border"),background:/^(?:linear|radial|conic)-gradient\(/i.test(theme.accent)?theme.accent:theme.accent+"0b"}}><h2 className="text-xs font-semibold uppercase tracking-wider" style={colorPaintStyle(theme.accent,"text")}>{label}</h2><p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6" style={{color:profileText}}>{String((p as any)[key])}</p></article>)}</section>}
-        {interests.length>0 && <section className="mt-7"><h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">Things I love</h2><div className="mt-3 flex flex-wrap gap-2">{interests.map(item=><span key={item} className="rounded-full bg-secondary px-3 py-1.5 text-sm">{item}</span>)}</div></section>}
-        {highlights.length>0 && <section className="mt-7"><h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground"><Sparkles size={15}/> Little highlights</h2><ul className="mt-3 grid gap-2 sm:grid-cols-2">{highlights.map(item=><li key={item} className="rounded-xl bg-muted/60 p-3 text-sm">{item}</li>)}</ul></section>}
-        {safeLinks.length>0 && <section className="mt-7"><h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">Find me elsewhere</h2><div className="mt-3 flex flex-wrap gap-2">{safeLinks.map(item=><a key={item.url} href={item.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium">{item.label} <ExternalLink size={13}/></a>)}</div></section>}
+        <nav aria-label="Public profile sections" className="mt-7 grid grid-cols-2 gap-2 border-b pb-3 sm:grid-cols-4">
+          {([["main","Main"],["board","Board"],["activity","Activity"],["wishlist","Wishlist"]] as const).map(([id,label])=><button key={id} type="button" onClick={()=>setActiveTab(id)} aria-current={activeTab===id?"page":undefined} className={"min-h-11 rounded-xl px-3 py-2 text-sm font-semibold transition "+(activeTab===id?"bg-primary text-primary-foreground shadow-sm":"bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground")}>{label}</button>)}
+        </nav>
+        {activeTab==="main" && <section className="mt-5 space-y-6">
+          {interests.length>0 && <div><h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">Things I love</h2><div className="mt-3 flex flex-wrap gap-2">{interests.map(item=><span key={item} className="rounded-full bg-secondary px-3 py-1.5 text-sm">{item}</span>)}</div></div>}
+          {detailFields.filter(([key])=>String((p as any)[key]??"").trim()).length>0 && <div className="grid gap-3 sm:grid-cols-2">{detailFields.filter(([key])=>key!=="favorites"&&String((p as any)[key]??"").trim()).map(([key,label])=><article key={key} className="rounded-2xl border p-4" style={{...colorPaintStyle(theme.accent,"border"),background:/^(?:linear|radial|conic)-gradient\(/i.test(theme.accent)?theme.accent:theme.accent+"0b"}}><h2 className="text-xs font-semibold uppercase tracking-wider" style={colorPaintStyle(theme.accent,"text")}>{label}</h2><p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6" style={{color:profileText}}>{String((p as any)[key])}</p></article>)}</div>}
+          <div><h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">Connections</h2>{safeLinks.length>0?<div className="mt-3 grid gap-2 sm:grid-cols-2">{safeLinks.map(item=><a key={item.url} href={item.url} target="_blank" rel="noreferrer" className="flex min-h-16 min-w-0 items-center gap-3 rounded-2xl border p-3 transition hover:bg-muted/50"><span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-muted text-lg">{connectionGlyph(item.label)}</span><span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{item.label}</span><span className="mt-0.5 block text-xs text-muted-foreground">External profile</span></span><ExternalLink size={14} className="shrink-0 text-muted-foreground"/></a>)}</div>:<p className="mt-3 rounded-2xl border border-dashed p-5 text-sm text-muted-foreground">No public connections linked yet.</p>}</div>
+        </section>}
+        {activeTab==="board" && <section className="mt-5" aria-labelledby="profile-board-heading"><h2 id="profile-board-heading" className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground"><Sparkles size={15}/> Little highlights</h2>{highlights.length>0?<ul className="mt-3 grid gap-2 sm:grid-cols-2">{highlights.map((item,index)=><li key={index} className="rounded-xl border bg-muted/40 p-4 text-sm leading-6">{item}</li>)}</ul>:<p className="mt-3 rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">Nothing pinned to this board yet.</p>}</section>}
+        {activeTab==="activity" && <section className="mt-5 rounded-2xl border border-dashed p-6 text-center" aria-live="polite"><h2 className="font-semibold">Activity</h2><p className="mt-2 text-sm text-muted-foreground">There isn’t any public activity to show here yet.</p></section>}
+        {activeTab==="wishlist" && <section className="mt-5" aria-labelledby="profile-wishlist-heading"><h2 id="profile-wishlist-heading" className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">Wishlist & favorites</h2>{String(p.wishlist??"").trim()?<p className="mt-3 whitespace-pre-wrap rounded-2xl border p-4 text-sm leading-6" style={{color:profileText}}>{p.wishlist}</p>:<p className="mt-3 rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">This wishlist is still waiting for its first little addition.</p>}</section>}
       </div>
     </article>
     <p className="text-center text-xs text-muted-foreground">This is the public part of this person's profile. Private answers and shared keepsakes are not included.</p>
