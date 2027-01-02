@@ -39,4 +39,17 @@ describe("profile collections", () => {
     const items = parseProfileCollection(JSON.stringify([{ id: "game-1", title: "Game", category: "Games I Like", imageUrl: "https://cdn.example/game.jpg" }]));
     expect(items).toMatchObject([{ id: "game-1", title: "Game", category: "Games I Like", imageUrl: "https://cdn.example/game.jpg" }]);
   });
+  it("keeps legacy wishlist HTTPS links as destinations, not image URLs", () => {
+    const items = parseProfileCollection("Lavender plush | Plushies | The sleepy bunny one | https://shop.example/plush", "Wish");
+    expect(items[0]?.imageUrl).toBeUndefined();
+    expect(items[0]?.url).toBe("https://shop.example/plush");
+  });
+
+  it("keeps a Board tag and Wishlist price and priority metadata", () => {
+    const board = parseProfileCollection("Uncharted | Games in Rotation | Story adventure | https://cdn.example/cover.jpg | https://store.example/game | Love it");
+    const wish = parseProfileCollection("Lavender plush | Plushies | A soft bunny | https://cdn.example/plush.jpg | https://shop.example/plush | $24 | High");
+    expect(board[0]?.badge).toBe("Love it");
+    expect(wish[0]).toMatchObject({ price: "$24", priority: "High" });
+  });
+
 });
