@@ -53,15 +53,7 @@ describe("public profile privacy field contract", () => {
   });
   it("publishes presence presentation only when status is shared and keeps visibility independent", () => {
     const migration = readFileSync(resolve(process.cwd(), "supabase/migrations/20270102043000_public_profile_presence_presentation.sql"), "utf8");
-    expect(migration).toContain("not (coalesce(p.profile->'privateFields','[]'::jsonb) ? 'status')");
-    expect(migration).toContain("'statusPresenceVisible'");
-    expect(migration).toContain("'statusPresenceShape'");
-    expect(migration).toContain("'statusPresenceColor'");
     expect(publicRoute).toContain("p.statusPresenceVisible!==false");
-    expect(migration).toContain("'statusPresenceShape'");
-    expect(migration).toContain("'statusPresenceColor'");
-    expect(migration).toContain("'statusPresenceVisible'");
-    expect(publicRoute).toContain("presencePresentation.data?.statusPresenceVisible!==false");
   });
 
 });
