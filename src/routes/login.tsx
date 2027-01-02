@@ -136,7 +136,7 @@ function Login() {
       ) : (
         <form onSubmit={submit} className="auth-form">
           {!recovery && <label className="auth-field">Email<input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className="auth-input" /></label>}
-          {(recovery || mode !== "recover") && <label className="auth-field">{recovery ? "New password" : "Password"}<input type="password" required minLength={6} autoComplete={recovery ? "new-password" : mode === "in" ? "current-password" : "new-password"} value={password} onChange={(e) => setPassword(e.target.value)} className="auth-input" /></label>}
+          {(recovery || mode !== "recover") && <label className="auth-field">{recovery ? "New password" : "Password"}<input type="password" required minLength={recovery || mode === "up" ? 8 : undefined} autoComplete={recovery ? "new-password" : mode === "in" ? "current-password" : "new-password"} value={password} onChange={(e) => setPassword(e.target.value)} className="auth-input" />{(recovery || mode === "up") && <span className="text-xs text-muted-foreground">Use at least 8 characters for your new password.</span>}</label>}
           <button disabled={busy} className="auth-submit">
             {busy ? "One moment…" : recovery ? accountFlow.passwordResetButton : mode === "recover" ? accountFlow.recoveryButton : mode === "in" ? accountFlow.signInButton : accountFlow.signUpButton}
           </button>
