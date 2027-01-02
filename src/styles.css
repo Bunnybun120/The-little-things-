@@ -2804,3 +2804,134 @@ body, #root { color: var(--text-primary); }
 @media(prefers-reduced-motion:no-preference){
   .together-space-nav{scroll-behavior:smooth}
 }
+
+
+/* Discord-inspired profile primitives: stable avatar anchoring and self-contained status shapes. */
+.profile-presence-anchor {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  z-index: 30;
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border: 4px solid var(--profile-avatar-ring, #202127);
+  border-radius: 9999px;
+  background: var(--profile-avatar-ring, #202127);
+  line-height: 1;
+  pointer-events: none;
+}
+.profile-presence-dot {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  background: var(--presence-color, #43b581);
+}
+.profile-presence-dot.is-invisible,
+.profile-presence-core.is-invisible {
+  background: transparent;
+  border: 2px solid var(--presence-color, #747f8d);
+}
+.profile-presence-decoration {
+  position: absolute;
+  inset: -0.32rem;
+  display: grid;
+  place-items: center;
+  font-size: 2rem;
+  line-height: 1;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 45%));
+}
+.profile-presence-core {
+  position: absolute;
+  right: -0.03rem;
+  bottom: -0.03rem;
+  width: 0.78rem;
+  height: 0.78rem;
+  border: 2px solid var(--profile-avatar-ring, #202127);
+  border-radius: 9999px;
+  background: var(--presence-color, #43b581);
+}
+.profile-status-bubble {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  width: fit-content;
+  max-width: min(100%, 23rem);
+  min-width: 0;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.62rem 0.88rem;
+  border: 1px solid;
+  border-radius: 1rem;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 16%);
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.profile-status-copy {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.profile-status-emoji { flex: 0 0 auto; }
+.profile-status-tail {
+  position: absolute;
+  z-index: -1;
+  left: -0.42rem;
+  top: 1.1rem;
+  width: 0.78rem;
+  height: 0.78rem;
+  transform: rotate(45deg);
+  border-left: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  background: inherit;
+}
+.profile-status-bubble.is-talking { border-radius: 0.7rem 1rem 1rem 1rem; }
+.profile-status-bubble.is-talking .profile-status-tail { left: -0.48rem; width: 0.9rem; height: 0.9rem; }
+.profile-status-bubble.is-whispering { border-style: dashed; border-width: 1.5px; border-radius: 1.2rem; opacity: 0.94; }
+.profile-status-bubble.is-thinking { border-radius: 48% 52% 48% 52% / 56% 48% 52% 44%; padding: 0.78rem 1.15rem; }
+.profile-status-bubble.is-thinking .profile-status-tail { display: none; }
+.profile-status-thought {
+  position: absolute;
+  left: 1.05rem;
+  bottom: -0.72rem;
+  display: flex;
+  align-items: end;
+  gap: 0.18rem;
+}
+.profile-status-thought i {
+  display: block;
+  width: 0.48rem;
+  height: 0.48rem;
+  border: 1px solid currentColor;
+  border-radius: 9999px;
+  background: inherit;
+}
+.profile-status-thought i:nth-child(2) { width: 0.34rem; height: 0.34rem; margin-bottom: -0.18rem; }
+.profile-status-thought i:nth-child(3) { width: 0.22rem; height: 0.22rem; margin-bottom: -0.32rem; }
+.profile-status-bubble.is-excited,
+.profile-status-bubble.is-shouting { border: 0; box-shadow: none; padding: 0.9rem 1.25rem; }
+.profile-status-bubble.is-excited .profile-status-accent { position: absolute; top: -0.48rem; right: -0.3rem; font-size: 1.15rem; }
+.profile-status-bubble.is-shouting { border-radius: 0.35rem; }
+.profile-status-bubble.is-pill { border-radius: 9999px; }
+.profile-status-bubble.is-soft { border-radius: 1.25rem; }
+.profile-status-bubble.is-outline { border-width: 1.5px; }
+.profile-status-bubble.is-glass { border-color: rgb(255 255 255 / 32%); }
+.profile-status-bubble.is-minimal {
+  border: 0;
+  border-bottom: 2px solid;
+  border-radius: 0;
+  padding: 0.3rem 0.12rem;
+  box-shadow: none;
+}
+@media (max-width: 480px) {
+  .profile-status-bubble { max-width: min(100%, 15.5rem); font-size: 0.76rem; padding: 0.55rem 0.72rem; }
+  .profile-presence-anchor { width: 1.75rem; height: 1.75rem; border-width: 3px; }
+  .profile-presence-decoration { font-size: 1.72rem; }
+}
