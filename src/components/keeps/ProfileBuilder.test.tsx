@@ -62,6 +62,8 @@ describe("ProfileBuilder social profile experience", () => {
     expect(screen.getByText("Here for a little while")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /Advanced editor/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Style/ }));
+    fireEvent.click(screen.getByText("Discord-style status bubble").closest("summary")!);
     fireEvent.change(screen.getByRole("combobox", { name: "Presence" }), { target: { value: "dnd" } });
     expect(screen.getByRole("img", { name: "dnd presence" })).toBeInTheDocument();
   });
@@ -173,6 +175,8 @@ describe("ProfileBuilder social profile experience", () => {
     render(<ProfileBuilderHarness />);
     fireEvent.click(screen.getByRole("button", { name: /Edit profile/ }));
     fireEvent.click(screen.getByRole("button", { name: /Advanced editor/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Style/ }));
+    fireEvent.click(screen.getByText("Discord-style status bubble").closest("summary")!);
 
     const shapeSelect = screen.getByRole("combobox", { name: "Presence shape" });
     const colorInput = screen.getByLabelText("Presence color");
