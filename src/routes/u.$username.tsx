@@ -143,7 +143,7 @@ function PublicProfilePage() {
                   {photoURL ? <img src={photoURL} alt={profileName} className="h-full w-full object-cover"/> : <div className="grid h-full place-items-center text-4xl font-semibold text-[#d9b9d1]">{profileName.slice(0,1).toUpperCase()}</div>}
                 </div>
                 {p.statusPresence && <PresenceIndicator presence={p.statusPresence} shape={presenceShape} color={presenceColor} visible={p.statusPresenceVisible!==false}/>}
-                {p.status && <div className="absolute left-[4.6rem] top-[-1.35rem] z-40 max-w-[min(15rem,calc(100vw-9rem))]"><StatusBubble text={p.status} emoji={p.statusBubbleEmoji} style={statusVariant} background={statusBackground} textColor={statusText} borderColor={statusBorder}/></div>}}
+                {p.status && <div className="absolute left-[4.6rem] top-[-1.35rem] z-40 max-w-[min(15rem,calc(100vw-9rem))]"><StatusBubble text={p.status} emoji={p.statusBubbleEmoji} style={statusVariant} background={statusBackground} textColor={statusText} borderColor={statusBorder}/></div>}
               </div>
               <div className="min-w-0 flex-1 pt-3">
                 <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
