@@ -189,7 +189,7 @@ function AuthFrame({ children, accountFlow }: { children: ReactNode; accountFlow
     <main className="relative min-h-[calc(100svh-4rem)] overflow-hidden bg-[#fbf4f7] px-4 py-8 text-[#493b49] sm:py-12">
       <div aria-hidden="true" className="pointer-events-none absolute -left-24 top-12 h-72 w-72 rounded-full bg-[#7d5b85]/20 blur-3xl"/>
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 right-0 h-80 w-80 rounded-full bg-[#5865f2]/15 blur-3xl"/>
-      <section className="relative mx-auto grid w-full max-w-5xl overflow-hidden rounded-[1.6rem] border border-white/10 bg-white shadow-[0_20px_60px_rgba(105,72,95,.10)] lg:grid-cols-[.95fr_1.05fr]">
+      <section className="relative mx-auto grid w-full max-w-5xl overflow-hidden rounded-[1.6rem] border border-rose-200/80 bg-white shadow-[0_20px_60px_rgba(105,72,95,.10)] lg:grid-cols-[.95fr_1.05fr]">
         <aside className="relative flex min-h-[260px] flex-col justify-between overflow-hidden border-b border-rose-200/80 bg-[linear-gradient(145deg,#fff0f3,#fffafc_60%,#f1edfa)] p-6 sm:p-9 lg:min-h-[640px] lg:border-b-0 lg:border-r">
           <div aria-hidden="true" className="absolute -right-8 top-12 select-none text-[13rem] leading-none text-white/[.035]">♡</div>
           <div className="relative flex items-center gap-3">
