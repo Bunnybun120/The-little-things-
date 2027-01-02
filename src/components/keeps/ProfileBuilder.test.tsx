@@ -198,6 +198,12 @@ describe("ProfileBuilder social profile experience", () => {
 
     expect(onUploadAvatar).toHaveBeenCalledWith(file);
   });
+  it("exposes presence visibility in quick edit", () => {
+    render(<ProfileBuilderHarness media={{ status: "A little status" }} />);
+    fireEvent.click(screen.getByRole("button", { name: /Edit profile/ }));
+    expect(screen.getByRole("checkbox", { name: "Show presence indicator" })).toBeChecked();
+  });
+
   it("lets the owner hide the presence indicator without changing the presence state", () => {
     render(<ProfileBuilderHarness media={{ status: "A little status" }} />);
     fireEvent.click(screen.getByRole("button", { name: /Edit profile/ }));
