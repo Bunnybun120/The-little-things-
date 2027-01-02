@@ -59,13 +59,6 @@ export function PresenceIndicator({
           style={{ "--presence-color": paint } as CSSProperties}
         />
       )}
-      {decorative && (
-        <span
-          aria-hidden="true"
-          className={"profile-presence-core" + (invisible ? " is-invisible" : "")}
-          style={{ "--presence-color": paint } as CSSProperties}
-        />
-      )}
     </span>
   );
 }
@@ -122,18 +115,9 @@ export function StatusBubble({
         }
       : {}),
     ...(variant === "whispering" ? { borderStyle: "dashed" } : {}),
-    ...(variant === "thinking"
-      ? { borderRadius: "48% 52% 48% 52% / 56% 48% 52% 44%" }
-      : {}),
-    ...(variant === "excited"
-      ? { clipPath: "polygon(7% 8%, 19% 3%, 28% 9%, 39% 0%, 51% 8%, 64% 1%, 73% 9%, 91% 5%, 96% 22%, 100% 36%, 93% 49%, 100% 65%, 91% 79%, 94% 94%, 75% 91%, 63% 100%, 49% 92%, 35% 100%, 23% 91%, 8% 95%, 10% 76%, 0% 63%, 7% 48%, 0% 33%)" }
-      : {}),
-    ...(variant === "shouting"
-      ? { clipPath: "polygon(8% 0%, 22% 8%, 34% 0%, 50% 8%, 66% 0%, 78% 8%, 92% 0%, 96% 20%, 100% 34%, 93% 50%, 100% 66%, 94% 80%, 92% 100%, 75% 92%, 61% 100%, 48% 92%, 34% 100%, 20% 92%, 6% 100%, 8% 80%, 0% 65%, 7% 50%, 0% 34%, 7% 20%)" }
-      : {}),
   };
 
-  const hasTail = variant === "speech" || variant === "talking" || variant === "whispering" || variant === "thinking";
+  const hasTail = variant === "speech" || variant === "talking";
 
   return (
     <div
@@ -146,8 +130,6 @@ export function StatusBubble({
         {emoji && <span className="profile-status-emoji" aria-hidden="true">{emoji}</span>}
         <span>{text}</span>
       </span>
-      {variant === "excited" && <span aria-hidden="true" className="profile-status-accent">✦</span>}
-      {variant === "thinking" && <span aria-hidden="true" className="profile-status-thought" style={{ color: borderColor, background }}><i /><i /><i /></span>}
     </div>
   );
 }
