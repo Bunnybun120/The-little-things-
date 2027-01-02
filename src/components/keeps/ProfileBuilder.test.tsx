@@ -198,4 +198,26 @@ describe("ProfileBuilder social profile experience", () => {
 
     expect(onUploadAvatar).toHaveBeenCalledWith(file);
   });
+  it("lets the owner hide the presence indicator without changing the presence state", () => {
+    render(<ProfileBuilderHarness media={{ status: "A little status" }} />);
+    fireEvent.click(screen.getByRole("button", { name: /Edit profile/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Advanced editor/ }));
+    const visibility = screen.getByRole("checkbox", { name: "Show presence indicator" });
+    expect(visibility).toBeChecked();
+    fireEvent.click(visibility);
+    expect(screen.queryByRole("img", { name: /online presence/ })).not.toBeInTheDocument();
+    fireEvent.click(visibility);
+    expect(screen.getByRole("img", { name: /online presence/ })).toBeInTheDocument();
+  });
+
+  it("renders the thought-cloud status style with its own silhouette and tail treatment", () => {
+    render(<ProfileBuilderHarness media={{ status: "Thinking…" }} />);
+    fireEvent.click(screen.getByRole("button", { name: /Edit profile/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Advanced editor/ }));
+    fireEvent.change(screen.getByRole("combobox", { name: "Bubble style" }), { target: { value: "thinking" } });
+    const bubbleText = screen.getByText("Thinking…");
+    expect(bubbleText.parentElement?.parentElement).toHaveClass("rounded-[1.35rem]");
+    expect(bubbleText.parentElement?.parentElement?.querySelectorAll("i")).toHaveLength(3);
+  });
+
 });
