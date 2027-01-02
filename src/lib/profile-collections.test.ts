@@ -47,7 +47,7 @@ describe("profile collections", () => {
 
   it("keeps a Board tag and Wishlist price and priority metadata", () => {
     const board = parseProfileCollection("Uncharted | Games in Rotation | Story adventure | https://cdn.example/cover.jpg | https://store.example/game | Love it");
-    const wish = parseProfileCollection("Lavender plush | Plushies | A soft bunny | https://cdn.example/plush.jpg | https://shop.example/plush | $24 | High");
+    const wish = parseProfileCollection("Lavender plush | Plushies | A soft bunny | https://cdn.example/plush.jpg | https://shop.example/plush | $24 | High", "Wish");
     expect(board[0]?.badge).toBe("Love it");
     expect(wish[0]).toMatchObject({ price: "$24", priority: "High" });
   });
