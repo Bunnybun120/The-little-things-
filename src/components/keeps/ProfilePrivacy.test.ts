@@ -6,7 +6,7 @@ describe("public profile privacy field contract", () => {
   const builder = readFileSync(resolve(process.cwd(), "src/components/keeps/ProfileBuilder.tsx"), "utf8");
   const publicRoute = readFileSync(resolve(process.cwd(), "src/routes/u.$username.tsx"), "utf8");
   const relationshipHub = readFileSync(resolve(process.cwd(), "src/components/keeps/RelationshipHub.tsx"), "utf8");
-  const migration = readFileSync(resolve(process.cwd(), "supabase/migrations/20270102043000_public_profile_presence_presentation.sql"), "utf8");
+  const migration = readFileSync(resolve(process.cwd(), "supabase/migrations/20270102043604_unified_public_profile_presence_wishlist_membership.sql"), "utf8");
   const privacyBlock = builder.match(/const privacyFields = \[([\s\S]*?)\];/)?.[1] ?? "";
   const privacyFields = [...privacyBlock.matchAll(/"([^"]+)"/g)].map(match => match[1] ?? "");
   const detailBlock = publicRoute.match(/const detailFields: \[string,string\]\[\] = \[([\s\S]*?)\];/)?.[1] ?? "";
@@ -53,7 +53,7 @@ describe("public profile privacy field contract", () => {
     expect(builder).not.toContain('["photoURL","photoPath","bannerURL","publicSocialLinks"]');
   });
   it("publishes presence presentation only when status is shared and keeps visibility independent", () => {
-    const migration = readFileSync(resolve(process.cwd(), "supabase/migrations/20270102043000_public_profile_presence_presentation.sql"), "utf8");
+    const migration = readFileSync(resolve(process.cwd(), "supabase/migrations/20270102043604_unified_public_profile_presence_wishlist_membership.sql"), "utf8");
     expect(migration).toContain("? 'status'");
     expect(migration).toContain("'statusPresenceShape'");
     expect(migration).toContain("'statusPresenceColor'");
