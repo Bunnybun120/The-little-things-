@@ -85,7 +85,7 @@ function PublicProfilePage() {
         <div className="relative z-10 -mt-14 flex min-w-0 items-start gap-3 sm:gap-4 md:-mt-16">
           <div className="relative h-28 w-28 shrink-0 md:h-32 md:w-32">
             <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full border-4 border-card bg-rose-100 text-4xl text-rose-800 shadow-md">{photoURL ? <img src={photoURL} alt="" className="h-full w-full object-cover"/> : (p.displayName ?? p.username ?? username).slice(0,1).toUpperCase()}</div>
-            <PresenceIndicator presence={p.statusPresence??"online"} shape={presenceShape} color={presenceColor} visible={p.statusPresenceVisible!==false} />
+            {p.statusPresence && <PresenceIndicator presence={p.statusPresence} shape={presenceShape} color={presenceColor} visible={p.statusPresenceVisible!==false} />}
           </div>
           <div className="min-w-0 flex-1 pt-1">
             {p.status && <StatusBubble text={p.status} emoji={p.statusBubbleEmoji} style={statusVariant} background={statusBackground} textColor={statusText} borderColor={statusBorder} />}
