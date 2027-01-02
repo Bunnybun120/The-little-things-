@@ -162,15 +162,34 @@ function Login() {
 
 function AuthFrame({ children, accountFlow }: { children: ReactNode; accountFlow: AccountFlowContent }) {
   return (
-    <section className="auth-layout">
-      <div className="auth-story">
-        <span className="auth-seal" aria-hidden="true">♡</span>
-        <p className="auth-story-kicker">{accountFlow.eyebrow}</p>
-        <h2>{accountFlow.storyHeading}</h2>
-        <p>{accountFlow.storyBody}</p>
-        <span className="auth-story-signoff">{accountFlow.signoff}</span>
-      </div>
-      <div className="paper auth-card">{children}</div>
-    </section>
+    <main className="relative min-h-[calc(100svh-4rem)] overflow-hidden bg-[#17181e] px-4 py-8 text-[#f2f1f5] sm:py-12">
+      <div aria-hidden="true" className="pointer-events-none absolute -left-24 top-12 h-72 w-72 rounded-full bg-[#7d5b85]/20 blur-3xl"/>
+      <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 right-0 h-80 w-80 rounded-full bg-[#5865f2]/15 blur-3xl"/>
+      <section className="relative mx-auto grid w-full max-w-5xl overflow-hidden rounded-[1.6rem] border border-white/10 bg-[#22232b] shadow-[0_30px_90px_rgba(0,0,0,.35)] lg:grid-cols-[.95fr_1.05fr]">
+        <aside className="relative flex min-h-[260px] flex-col justify-between overflow-hidden border-b border-white/10 bg-[radial-gradient(circle_at_15%_20%,rgba(190,139,177,.25),transparent_42%),linear-gradient(145deg,#302a3b,#272630_60%,#34303d)] p-6 sm:p-9 lg:min-h-[640px] lg:border-b-0 lg:border-r">
+          <div aria-hidden="true" className="absolute -right-8 top-12 select-none text-[13rem] leading-none text-white/[.035]">♡</div>
+          <div className="relative flex items-center gap-3">
+            <span className="grid h-11 w-11 place-items-center rounded-2xl border border-white/15 bg-white/5 text-xl text-[#e4b9d1]">✧</span>
+            <div><p className="text-[10px] font-bold uppercase tracking-[.22em] text-[#c5a9c5]">{accountFlow.eyebrow}</p><p className="mt-0.5 text-xs text-[#aaa7b5]">A space to be known, slowly.</p></div>
+          </div>
+          <div className="relative mt-8 max-w-md">
+            <p className="text-xs font-bold uppercase tracking-[.2em] text-[#bda4c2]">A little place to belong</p>
+            <h2 className="mt-4 font-serif text-4xl leading-[1.12] tracking-tight text-white sm:text-5xl">{accountFlow.storyHeading}</h2>
+            <p className="mt-5 max-w-sm text-sm leading-7 text-[#c1beca]">{accountFlow.storyBody}</p>
+            <p className="mt-8 font-serif text-lg italic text-[#d8b8d0]">{accountFlow.signoff}</p>
+          </div>
+          <div className="relative mt-10 grid grid-cols-3 gap-2 text-center">
+            {([["01","Your profile"],["02","Your people"],["03","Your memories"]] as const).map(([number,label])=><div key={number} className="rounded-xl border border-white/10 bg-white/[.035] px-2 py-3"><span className="block text-[10px] font-bold tracking-widest text-[#c4a5c5]">{number}</span><span className="mt-1 block text-[11px] font-semibold text-[#c8c5d0]">{label}</span></div>)}
+          </div>
+        </aside>
+        <div className="flex min-w-0 flex-col justify-center p-5 sm:p-9 lg:p-12">
+          <div className="mb-6 flex items-center gap-2 text-xs font-semibold text-[#a9a6b4]"><span className="h-1.5 w-1.5 rounded-full bg-[#43b581]"/> A private account, made at your pace</div>
+          <div className="[&_h1]:font-serif [&_h1]:text-3xl [&_h1]:leading-tight [&_h1]:text-white [&_p]:text-[#b8b6c3] [&_.auth-eyebrow]:mb-2 [&_.auth-eyebrow]:text-[10px] [&_.auth-eyebrow]:font-bold [&_.auth-eyebrow]:uppercase [&_.auth-eyebrow]:tracking-[.2em] [&_.auth-eyebrow]:text-[#bda4c2] [&_.auth-title]:mb-3 [&_.auth-intro]:mb-7 [&_.auth-intro]:text-sm [&_.auth-intro]:leading-6 [&_.auth-form]:space-y-4 [&_.auth-field]:block [&_.auth-field]:space-y-2 [&_.auth-field]:text-xs [&_.auth-field]:font-bold [&_.auth-field]:uppercase [&_.auth-field]:tracking-wider [&_.auth-field]:text-[#c8c6d0] [&_.auth-input]:mt-1 [&_.auth-input]:min-h-12 [&_.auth-input]:w-full [&_.auth-input]:rounded-xl [&_.auth-input]:border [&_.auth-input]:border-white/10 [&_.auth-input]:bg-[#181920] [&_.auth-input]:px-4 [&_.auth-input]:text-sm [&_.auth-input]:font-normal [&_.auth-input]:text-white [&_.auth-input]:outline-none [&_.auth-input]:transition [&_.auth-input]:focus:border-[#858bff] [&_.auth-input]:focus:ring-2 [&_.auth-input]:focus:ring-[#5865f2]/25 [&_.auth-submit]:mt-2 [&_.auth-submit]:inline-flex [&_.auth-submit]:min-h-12 [&_.auth-submit]:w-full [&_.auth-submit]:items-center [&_.auth-submit]:justify-center [&_.auth-submit]:rounded-xl [&_.auth-submit]:bg-[#5865f2] [&_.auth-submit]:px-5 [&_.auth-submit]:text-sm [&_.auth-submit]:font-bold [&_.auth-submit]:text-white [&_.auth-submit]:transition [&_.auth-submit]:hover:bg-[#4752c4] [&_.auth-submit]:disabled:opacity-50 [&_.auth-link]:mt-4 [&_.auth-link]:block [&_.auth-link]:text-left [&_.auth-link]:text-sm [&_.auth-link]:font-semibold [&_.auth-link]:text-[#b7b9ff] [&_.auth-link]:underline-offset-4 [&_.auth-link]:hover:underline [&_.auth-details]:mt-7 [&_.auth-details]:rounded-xl [&_.auth-details]:border [&_.auth-details]:border-white/10 [&_.auth-details]:bg-white/[.025] [&_.auth-details]:p-3 [&_.auth-details]:text-xs [&_.auth-details]:leading-5 [&_.auth-details]:text-[#a9a8b5] [&_.bubble-you]:rounded-xl [&_.bubble-you]:border [&_.bubble-you]:border-[#5865f2]/30 [&_.bubble-you]:bg-[#5865f2]/10 [&_.bubble-you]:p-4 [&_.bubble-you]:text-sm [&_.bubble-you]:leading-6">
+            {children}
+          </div>
+          <p className="mt-8 text-center text-[11px] leading-5 text-[#777987]">Your profile starts private. You choose what becomes visible.</p>
+        </div>
+      </section>
+    </main>
   );
 }
