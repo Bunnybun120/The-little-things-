@@ -3115,3 +3115,82 @@ body, #root { color: var(--text-primary); }
 }
 .profile-builder > header * { color: inherit; }
 .profile-builder .profile-live-preview { color: var(--foreground, #493b49); }
+
+
+/* Presence is one visual mark: decorative states must not inherit the dot's white disc. */
+.profile-presence-anchor[data-shape]:not([data-shape="dot"]) {
+  width: 1.65rem !important;
+  height: 1.65rem !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+.profile-presence-anchor[data-shape]:not([data-shape="dot"]) .profile-presence-decoration {
+  inset: 0 !important;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  line-height: 1;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 18%));
+}
+.profile-presence-dot { display: block; border-radius: 9999px; }
+.profile-presence-dot.is-invisible { opacity: .55; background: transparent !important; border: 2px solid var(--presence-color); }
+
+/* Bubble styles now change silhouette, not just color or a tiny radius adjustment. */
+.profile-status-bubble { position: relative; display: inline-flex; align-items: center; max-width: min(100%, 15rem); }
+.profile-status-bubble.is-speech { border-radius: .85rem .85rem .85rem .22rem !important; }
+.profile-status-bubble.is-talking { border-radius: .9rem .9rem .9rem .25rem !important; }
+.profile-status-bubble.is-talking::after {
+  content: "";
+  position: absolute;
+  left: .65rem;
+  bottom: -.34rem;
+  width: .62rem;
+  height: .48rem;
+  background: inherit;
+  border-left: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  border-bottom-left-radius: .45rem;
+  transform: skew(-24deg) rotate(-18deg);
+}
+.profile-status-bubble.is-whispering { border-style: dashed !important; border-radius: 1.15rem !important; opacity: .88; }
+.profile-status-bubble.is-thinking { border-radius: 1.4rem !important; }
+.profile-status-bubble.is-thinking::before {
+  content: "";
+  position: absolute;
+  left: 1.1rem;
+  bottom: -.48rem;
+  width: .42rem;
+  height: .42rem;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  background: inherit;
+  box-shadow: -.38rem .42rem 0 -.08rem var(--profile-bubble-bg, #fff), -.38rem .42rem 0 0 currentColor;
+}
+.profile-status-bubble.is-excited {
+  border-radius: 1.1rem .45rem 1.1rem .45rem !important;
+  transform: rotate(-1.5deg);
+  box-shadow: 0 0 0 2px color-mix(in srgb, currentColor 24%, transparent), 0 3px 9px rgb(30 24 36 / 10%) !important;
+}
+.profile-status-bubble.is-shouting {
+  border-radius: .15rem !important;
+  clip-path: polygon(5% 0, 95% 0, 100% 18%, 96% 42%, 100% 65%, 94% 100%, 5% 100%, 0 78%, 4% 52%, 0 25%);
+  font-weight: 800 !important;
+  letter-spacing: .015em;
+}
+.profile-status-bubble.is-pill { border-radius: 9999px !important; }
+.profile-status-bubble.is-soft { border-radius: 1.3rem !important; }
+.profile-status-bubble.is-outline { border-width: 1.5px !important; }
+.profile-status-bubble.is-glass { border-radius: .95rem !important; }
+.profile-status-bubble.is-minimal { border-radius: 0 !important; box-shadow: none !important; }
+
+/* Keep the public profile and editor preview readable on narrow screens. */
+.profile-builder .profile-live-preview { min-width: 0; overflow: hidden; }
+.profile-builder .profile-live-preview nav { overscroll-behavior-x: contain; }
+.profile-builder .profile-live-preview :is(h3, p, span) { overflow-wrap: anywhere; }
+@media (max-width: 480px) {
+  .profile-status-bubble { max-width: min(100%, 12rem) !important; font-size: .74rem !important; }
+  .profile-presence-anchor[data-shape]:not([data-shape="dot"]) { width: 1.45rem !important; height: 1.45rem !important; }
+}
