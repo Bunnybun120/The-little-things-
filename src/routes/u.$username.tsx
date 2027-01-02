@@ -101,9 +101,9 @@ function PublicProfilePage() {
     antique: { accent: "#806443", surface: "#fffaf0", page: "#f4ecdd" },
     peach: { accent: "#7b8b6b", surface: "#fffaf5", page: "#f7eee6" },
   } as const;
-  const baseTheme = themes[p.profileTheme as keyof typeof themes] ?? themes.rosewater;
+  const baseTheme = p.profileTheme ? (themes[p.profileTheme as keyof typeof themes] ?? themes.rosewater) : { accent: "#8b91ff", surface: "#22232b", page: "#17181e" };
   const theme = { ...baseTheme, accent: p.profileAccentColor || baseTheme.accent, surface: p.profileSurfaceColor || baseTheme.surface, page: p.profileBackgroundColor || baseTheme.page };
-  const profileText = p.profileTextColor || "#35283a";
+  const profileText = p.profileTextColor || (p.profileTheme ? "#35283a" : "#f2f1f5");
   const statusVariant = p.statusBubbleStyle ?? "speech";
   const statusBackground = p.statusBubbleBackgroundColor || theme.accent;
   const statusText = p.statusBubbleTextColor || profileText;
@@ -122,13 +122,13 @@ function PublicProfilePage() {
   }, {}));
   const profileName = p.displayName || p.username || username;
   return (
-    <main className="min-h-screen bg-[#17181e] px-3 py-5 text-[#f2f1f5] sm:px-5 sm:py-8">
+    <main className="min-h-screen px-3 py-5 sm:px-5 sm:py-8" style={{...colorPaintStyle(theme.page),color:profileText}}>
       <div className="mx-auto w-full max-w-[1040px] space-y-4">
         <div className="flex items-center justify-between gap-3">
           <Link to="/people" className="inline-flex min-h-10 items-center gap-2 rounded-xl px-2 text-sm font-semibold text-[#b8b8c4] transition hover:bg-white/5 hover:text-white"><ArrowLeft size={16}/> Discover</Link>
           {isOwner && <Link to="/keeps" search={{ tab: "our-world", hub: "profile" }} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#5865f2] px-4 text-sm font-bold text-white shadow-lg shadow-indigo-950/30 transition hover:bg-[#4752c4]"><Pencil size={14}/> Edit profile</Link>}
         </div>
-        <article className="overflow-hidden rounded-[1.35rem] border border-white/10 bg-[#22232b] shadow-[0_24px_70px_rgba(0,0,0,.28)]">
+        <article className="overflow-hidden rounded-[1.35rem] border shadow-[0_24px_70px_rgba(0,0,0,.28)]" style={{...colorPaintStyle(theme.surface),...colorPaintStyle(theme.accent,"border")}}>
           <div className="relative h-36 overflow-hidden bg-[linear-gradient(120deg,#51445f_0%,#786078_48%,#c28b9d_100%)] sm:h-48">
             {bannerURL && <img src={bannerURL} alt="" className="absolute inset-0 h-full w-full object-cover" style={{objectPosition:p.bannerPosition??"center"}}/>}
             <div className="absolute inset-0 bg-gradient-to-r from-black/35 via-transparent to-black/10"/>
