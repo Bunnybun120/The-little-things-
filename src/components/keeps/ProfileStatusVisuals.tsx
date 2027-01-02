@@ -36,7 +36,7 @@ export function PresenceIndicator({
   const state = presenceColors[presence] ? presence : "online";
   const paint = color ?? presenceColors[state]!;
   const decorative = shape !== "dot";
-  const glyph = shapeGlyph[shape] ?? shapeGlyph.sparkle!;
+  const glyph = shapeGlyph[shape] ?? shapeGlyph["sparkle"]!;
   const invisible = state === "invisible";
 
   return (
@@ -72,7 +72,7 @@ export function PresenceIndicator({
 
 type BubbleProps = {
   text?: string;
-  emoji?: string;
+  emoji?: string | undefined;
   style?: string;
   background?: string;
   textColor?: string;
