@@ -7,8 +7,8 @@ describe("profile presence and status primitives", () => {
     const { container } = render(<PresenceIndicator presence={presence} shape="moon" color="#a94d70" />);
     expect(screen.getByRole("img", { name: `${presence} presence` })).toBeInTheDocument();
     expect(container.querySelector(".profile-presence-decoration")).toHaveTextContent("☾");
-    expect(container.querySelector(".profile-presence-core")).toBeInTheDocument();
-    if (presence === "invisible") expect(container.querySelector(".profile-presence-core")).toHaveClass("is-invisible");
+    expect(container.querySelector(".profile-presence-core")).not.toBeInTheDocument();
+    expect(container.querySelector(".profile-presence-anchor")).toHaveAttribute("data-presence", presence);
   });
 
   it.each(["dot", "moon", "heart", "star", "sparkle", "diamond"])("renders the %s decorative shape", (shape) => {
@@ -24,7 +24,7 @@ describe("profile presence and status primitives", () => {
     expect(bubble).toHaveAttribute("data-bubble-style", style);
     expect(screen.getByText("A little status")).toBeInTheDocument();
     expect(container.querySelector(".profile-status-copy")).toBeInTheDocument();
-    if (style === "thinking") expect(container.querySelector(".profile-status-thought")).toBeInTheDocument();
+    if (style === "thinking") expect(bubble).toHaveClass("is-thinking");
     if (style === "speech" || style === "talking" || style === "whispering") expect(container.querySelector(".profile-status-tail")).toBeInTheDocument();
   });
 
