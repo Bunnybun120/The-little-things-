@@ -2937,68 +2937,64 @@ body, #root { color: var(--text-primary); }
 }
 
 
-/* Profile editor workspace */
+/* Profile editor workspace — inherit the active site theme throughout. */
 .profile-builder {
-  color: #e9e7ef;
-  color-scheme: dark;
+  color: var(--foreground, #493b49);
+  color-scheme: light;
   scroll-padding-block: 5rem 8rem;
 }
 .profile-builder :is(input, textarea, select) { scroll-margin-block: 6rem 9rem; }
 .profile-builder :is(input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]), textarea, select) {
-  border-color: rgb(255 255 255 / 12%) !important;
-  background-color: #191a21 !important;
-  color: #f1eff6 !important;
+  border-color: var(--input, #eadce5) !important;
+  background-color: var(--card, #fffdfd) !important;
+  color: var(--foreground, #493b49) !important;
 }
-.profile-builder :is(input, textarea, select)::placeholder { color: #898a98; }
+.profile-builder :is(input, textarea, select)::placeholder { color: var(--muted-foreground, #8a7788); opacity: 1; }
 .profile-builder :is(input, textarea, select):focus-visible {
-  outline: 2px solid #858bff;
+  outline: 2px solid var(--ring, #c99bb5);
   outline-offset: 2px;
-  border-color: #858bff !important;
+  border-color: var(--ring, #c99bb5) !important;
 }
 .profile-builder details {
-  border-color: rgb(255 255 255 / 10%) !important;
-  background: #282932 !important;
+  border-color: var(--border, #eadce5) !important;
+  background: color-mix(in srgb, var(--card, #fffdfd) 92%, var(--background, #fff8f7)) !important;
 }
 .profile-builder details > summary {
   min-height: 2.75rem;
   display: flex;
   align-items: center;
   gap: .5rem;
-  color: #f0eef5;
+  color: var(--foreground, #493b49);
 }
 .profile-builder details > summary::after {
   content: "+";
   margin-left: auto;
-  color: #aaaec4;
+  color: var(--muted-foreground, #8a7788);
   font-size: 1.1rem;
   font-weight: 500;
 }
 .profile-builder details[open] > summary::after { content: "−"; }
 .profile-builder .profile-editor-layout > section {
-  border-color: rgb(255 255 255 / 10%);
+  border-color: var(--border, #eadce5) !important;
+  background: var(--card, #fffdfd) !important;
 }
-.profile-builder .profile-section-tab { min-height: 3.75rem; }
-.profile-builder .profile-section-tab span:first-child { color: #f0eef5; }
-.profile-builder .profile-section-tab span:last-child { color: #a6a6b4; }
+.profile-builder .profile-section-tab { min-height: 3.25rem; }
+.profile-builder .profile-section-tab span:first-child { color: var(--foreground, #493b49); }
+.profile-builder .profile-section-tab span:last-child { color: var(--muted-foreground, #8a7788); }
 .profile-builder button:focus-visible,
 .profile-builder label:has(input:focus-visible) {
-  outline: 2px solid #858bff;
+  outline: 2px solid var(--ring, #c99bb5);
   outline-offset: 2px;
 }
 .profile-builder .profile-section-tabs {
   overscroll-behavior-x: contain;
   -webkit-overflow-scrolling: touch;
 }
-.profile-builder .profile-status-bubble { max-width: min(100%, 23rem); }
+.profile-builder .profile-status-bubble { max-width: min(100%, 15rem); }
 @media (max-width: 639px) {
   .profile-builder .profile-editor-layout { grid-template-columns: minmax(0, 1fr); }
-  .profile-builder .profile-section-tab { min-width: 132px; }
+  .profile-builder .profile-section-tab { min-width: 0; }
 }
-
-.profile-builder .profile-presence-anchor { --profile-avatar-ring: #fff; }
-
-
-
 /* Light, calm profile editor surfaces: avoid a separate dark dashboard inside the site. */
 .profile-builder { color: #493b49; }
 .profile-builder > header {
