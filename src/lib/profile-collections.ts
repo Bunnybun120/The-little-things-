@@ -29,7 +29,7 @@ function text(value: unknown): string {
 function fromObject(value: unknown, index: number): ProfileCollectionItem | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   const item = value as Record<string, unknown>;
-  const title = text(item.title ?? item.name);
+  const title = text(item["title"] ?? item["name"]);
   if (!title) return null;
   const imageUrl = safeProfileHttpsUrl(item["imageUrl"] ?? item["image"] ?? item["coverUrl"]);
   const url = safeProfileHttpsUrl(item["url"] ?? item["link"]);
