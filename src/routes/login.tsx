@@ -35,6 +35,7 @@ function Login() {
   const [busy, setBusy] = useState(false);
   const [checkEmail, setCheckEmail] = useState(false);
   const [resetSent, setResetSent] = useState(false);
+  const [resendBusy, setResendBusy] = useState(false);
 
   useEffect(() => {
     if (!userId || recovery) return;
@@ -67,6 +68,20 @@ function Login() {
       </div></AuthFrame>
     );
   }
+
+  const resendConfirmation = async () => {
+    if (!email.trim() || resendBusy) return;
+    setResendBusy(true);
+    try {
+      const { error } = await supabase.auth.resend({ type: "signup", email: email.trim() });
+      if (error) throw error;
+      toast.success("A fresh confirmation link is on its way. ♡");
+    } catch (cause) {
+      toast.error(cause instanceof Error ? cause.message : "We couldn't resend that email. Please try again.");
+    } finally {
+      setResendBusy(false);
+    }
+  };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -111,13 +126,17 @@ function Login() {
       <p className="auth-intro">{accountFlow.intro}</p>
       {authError && <p role="alert" className="mt-4 text-sm text-destructive">{authError}</p>}
       {checkEmail || resetSent ? (
-        <p role="status" className="bubble-you">
-          {checkEmail ? accountFlow.confirmationMessage : accountFlow.resetSentMessage}
-        </p>
+        <div className="space-y-4">
+          <p role="status" className="bubble-you">
+            {checkEmail ? accountFlow.confirmationMessage : accountFlow.resetSentMessage}
+          </p>
+          {checkEmail && <button type="button" disabled={resendBusy || !email.trim()} onClick={resendConfirmation} className="auth-link disabled:opacity-50">{resendBusy ? "Sending another link…" : "Resend confirmation email"}</button>}
+          <button type="button" onClick={() => { setCheckEmail(false); setResetSent(false); setMode("in"); }} className="auth-link">Back to sign in</button>
+        </div>
       ) : (
         <form onSubmit={submit} className="auth-form">
           {!recovery && <label className="auth-field">Email<input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className="auth-input" /></label>}
-          {(recovery || mode !== "recover") && <label className="auth-field">{recovery ? "New password" : "Password"}<input type="password" required minLength={6} autoComplete={recovery ? "new-password" : mode === "in" ? "current-password" : "new-password"} value={password} onChange={(e) => setPassword(e.target.value)} className="auth-input" /></label>}
+          {(recovery || mode !== "recover") && <label className="auth-field">{recovery ? "New password" : "Password"}<input type="password" required minLength={recovery || mode === "up" ? 8 : undefined} autoComplete={recovery ? "new-password" : mode === "in" ? "current-password" : "new-password"} value={password} onChange={(e) => setPassword(e.target.value)} className="auth-input" />{(recovery || mode === "up") && <span className="text-xs text-muted-foreground">Use at least 8 characters for your new password.</span>}</label>}
           <button disabled={busy} className="auth-submit">
             {busy ? "One moment…" : recovery ? accountFlow.passwordResetButton : mode === "recover" ? accountFlow.recoveryButton : mode === "in" ? accountFlow.signInButton : accountFlow.signUpButton}
           </button>
