@@ -3054,3 +3054,68 @@ body, #root { color: var(--text-primary); }
 @media (max-width: 639px) {
   .profile-builder .profile-editor-layout > section { padding: 1rem; }
 }
+
+
+/* Discord-faithful profile polish: theme owns every surface, not isolated dark cards. */
+.profile-presence-anchor {
+  width: 1.55rem !important;
+  height: 1.55rem !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  border: 3px solid var(--profile-avatar-ring, #fff) !important;
+  background: var(--profile-avatar-ring, #fff) !important;
+  box-shadow: none !important;
+}
+.profile-presence-dot { width: 100% !important; height: 100% !important; }
+.profile-presence-decoration {
+  inset: -0.12rem !important;
+  font-size: 1.55rem !important;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 18%)) !important;
+}
+.profile-presence-core { display: none !important; }
+
+.profile-status-bubble {
+  width: fit-content !important;
+  max-width: min(100%, 15rem) !important;
+  min-height: 2rem !important;
+  padding: 0.42rem 0.72rem !important;
+  gap: 0.35rem !important;
+  border-radius: 0.8rem !important;
+  box-shadow: 0 2px 6px rgb(30 24 36 / 10%) !important;
+  font-size: 0.76rem !important;
+  font-weight: 500 !important;
+  line-height: 1.3 !important;
+  overflow: visible !important;
+}
+.profile-status-copy { min-width: 0; overflow-wrap: anywhere; }
+.profile-status-tail {
+  left: 0.85rem !important;
+  top: auto !important;
+  bottom: -0.28rem !important;
+  width: 0.52rem !important;
+  height: 0.52rem !important;
+  transform: rotate(45deg) !important;
+  border: 0 !important;
+  border-right: 1px solid currentColor !important;
+  border-bottom: 1px solid currentColor !important;
+  background: inherit !important;
+}
+.profile-status-bubble.is-talking { border-radius: 0.35rem 0.8rem 0.8rem 0.8rem !important; }
+.profile-status-bubble.is-whispering { border-style: dashed !important; border-radius: 0.8rem !important; opacity: 1 !important; }
+.profile-status-bubble.is-thinking { border-radius: 1.15rem !important; padding: 0.42rem 0.72rem !important; }
+.profile-status-bubble.is-excited { border-radius: 0.55rem !important; }
+.profile-status-bubble.is-shouting { border-radius: 0.3rem !important; }
+.profile-status-bubble.is-pill { border-radius: 999px !important; }
+.profile-status-bubble.is-soft { border-radius: 1rem !important; }
+.profile-status-bubble.is-outline { border-width: 1.5px !important; }
+.profile-status-bubble.is-glass { border-radius: 0.8rem !important; }
+.profile-status-bubble.is-minimal { border-radius: 0 !important; box-shadow: none !important; }
+
+/* Remove the one-off dark login/editor treatment; retain theme-aware surfaces. */
+.profile-builder > header {
+  background: var(--card, #fff8f7) !important;
+  color: var(--foreground, #493b49) !important;
+  border-color: var(--border, #eadce5) !important;
+}
+.profile-builder > header * { color: inherit; }
+.profile-builder .profile-live-preview { color: var(--foreground, #493b49); }
