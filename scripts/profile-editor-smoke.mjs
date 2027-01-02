@@ -39,10 +39,11 @@ try {
       const bioEditor = page.locator("textarea").first();
       await step("edit biography", () => bioEditor.fill("Live preview update check."));
       await step("live biography update", () => page.getByRole("article").getByText("Live preview update check.", { exact: true }).waitFor({ state: "visible" }));
-      await step("enable gradient", () => page.getByRole("group", { name: "Page background" }).getByRole("button", { name: "Gradient" }).click());
-      await step("gradient third color control", () => page.getByLabel("Page background gradient HEX 3").waitFor({ state: "visible" }));
       await step("open advanced editor", () => page.getByRole("button", { name: /Advanced editor/ }).click());
       await step("open style section", () => page.locator(".profile-section-tabs button").filter({ hasText: "Style" }).click());
+      await step("expand custom palette controls", () => page.locator("details").filter({ hasText: "Custom profile colors & gradients" }).locator("summary").click());
+      await step("enable gradient", () => page.getByRole("group", { name: "Page background" }).getByRole("button", { name: "Gradient" }).click());
+      await step("gradient third color control", () => page.getByLabel("Page background gradient HEX 3").waitFor({ state: "visible" }));
       await step("expand status bubble controls", () => page.locator("details").filter({ hasText: "Discord-style status bubble" }).locator("summary").click());
       const bubbleStyleSelect = page.getByLabel("Bubble style");
       for (const style of ["speech", "talking", "whispering", "thinking", "excited", "shouting", "pill", "soft", "outline", "glass", "minimal"]) {
