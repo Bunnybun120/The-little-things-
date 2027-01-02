@@ -132,7 +132,7 @@ describe("ProfileBuilder social profile experience", () => {
     fireEvent.click(screen.getByRole("button", { name: /Edit profile/ }));
     const bubble = screen.getByRole("group", { name: "Bubble background" });
     fireEvent.change(within(bubble).getByLabelText("Bubble background HEX value"), { target: { value: "#123456" } });
-    expect(screen.getByText("A little status").parentElement?.getAttribute("style")).toContain("rgb(18, 52, 86)");
+    expect(screen.getByText("A little status").closest("[data-bubble-style]")?.getAttribute("style")).toContain("rgb(18, 52, 86)");
   });
 
   it("accepts animated GIF files for both avatar and banner uploads", () => {
@@ -226,7 +226,7 @@ describe("ProfileBuilder social profile experience", () => {
     fireEvent.click(screen.getByText("Discord-style status bubble").closest("summary")!);
     fireEvent.change(screen.getByLabelText("Bubble style"), { target: { value: "thinking" } });
     const bubbleText = screen.getByText("Thinking…");
-    expect(bubbleText.parentElement).toHaveClass("rounded-[1.5rem]");
+    expect(bubbleText.closest("[data-bubble-style]")).toHaveAttribute("data-bubble-style", "thinking");
     expect(bubbleText.parentElement?.querySelectorAll("i")).toHaveLength(3);
   });
 
