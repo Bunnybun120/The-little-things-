@@ -35,6 +35,14 @@ describe("profile presence and status primitives", () => {
     expect(container.querySelector(".profile-status-bubble")).toHaveClass("is-thinking");
   });
 
+  it("applies the configured bubble text and outline colors", () => {
+    const { container } = render(<StatusBubble text="Color check" background="#112233" textColor="#fefefe" borderColor="#aabbcc" />);
+    const bubble = container.querySelector(".profile-status-bubble");
+    const copy = container.querySelector(".profile-status-copy");
+    expect(bubble?.getAttribute("style")).toContain("rgb(170, 187, 204)");
+    expect(copy?.getAttribute("style")).toContain("rgb(254, 254, 254)");
+  });
+
   it("does not render an empty status bubble", () => {
     const { container } = render(<StatusBubble text="   " />);
     expect(container.firstChild).toBeNull();
