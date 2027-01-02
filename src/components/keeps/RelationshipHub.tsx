@@ -39,7 +39,7 @@ const personalityQuestions = [
 ] as const;
 
 export function RelationshipHub({userId,initialTab}:{userId:string;initialTab?:string | undefined}) {
- const qc=useQueryClient(); const [tab,setTab]=useState(initialTab||"profile"); const [jarPick,setJarPick]=useState<string|null>(null); const [profile,setProfile]=useState<Profile>({}); const [visibility,setVisibility]=useState("private"); const [notice,setNotice]=useState("");
+ const qc=useQueryClient(); const [tab,setTab]=useState(initialTab||"profile"); const [jarPick,setJarPick]=useState<string|null>(null); const [profile,setProfile]=useState<Profile>({}); const [visibility,setVisibility]=useState("private"); const [notice,setNotice]=useState(""); const signupPrefillApplied=useRef(false);
  const [eventTitle,setEventTitle]=useState(""); const [eventDate,setEventDate]=useState(""); const [eventType,setEventType]=useState("moment"); const [eventNote,setEventNote]=useState("");
  const [dailyAnswer,setDailyAnswer]=useState(""); const [dailyShared,setDailyShared]=useState(false);
  const [scrapTitle,setScrapTitle]=useState(""); const [scrapBody,setScrapBody]=useState("");
@@ -62,7 +62,28 @@ export function RelationshipHub({userId,initialTab}:{userId:string;initialTab?:s
   return()=>{window.clearInterval(refresh);void supabase.removeChannel(channel);};
  },[cid,qc,userId]);
  const own=useQuery({queryKey:["lt-hub-profile",userId],queryFn:async()=>{const {data,error}=await (supabase as any).rpc("get_little_things_profile",{p_user_id:userId});if(error)throw error;const row=data?.[0]??null;if(!row?.profile)return row;const nextProfile={...row.profile};let migrated=false;for(const [urlKey,pathKey,kind] of [["photoURL","photoPath","avatar"],["bannerURL","bannerPath","banner"]] as const){const legacyUrl=String(nextProfile[urlKey]??"");if(!legacyUrl)continue;const path=await migrateLegacyPublicProfileImage(legacyUrl,kind,userId);if(path){nextProfile[pathKey]=path;nextProfile[urlKey]="";migrated=true;}}if(migrated){const {error:updateError}=await (supabase as any).from("little_things_profiles").update({profile:nextProfile,updated_at:new Date().toISOString()}).eq("user_id",userId);if(updateError)throw updateError;return {...row,profile:nextProfile};}return row;}});
- useEffect(()=>{if(own.data){const savedProfile=own.data.profile??{};const savedPrivateFields=Array.isArray(savedProfile.privateFields)?savedProfile.privateFields:defaultPrivateProfileFields;setProfile({...savedProfile,privateFields:[...new Set([...savedPrivateFields,"photoPath","highlights","publicSocialLinks"])]});setVisibility(own.data.visibility??"private");}},[own.data]);
+ useEffect(()=>{
+  if(own.data){
+    const savedProfile=own.data.profile??{};
+    const savedPrivateFields=Array.isArray(savedProfile.privateFields)?savedProfile.privateFields:defaultPrivateProfileFields;
+    setProfile({...savedProfile,privateFields:[...new Set([...savedPrivateFields,"photoPath","highlights","publicSocialLinks"])]});
+    setVisibility(own.data.visibility??"private");
+    signupPrefillApplied.current=true;
+    return;
+  }
+  if(!own.isSuccess||signupPrefillApplied.current)return;
+  signupPrefillApplied.current=true;
+  void supabase.auth.getUser().then(({data,error})=>{
+    if(error||!data.user)return;
+    const metadata=data.user.user_metadata??{};
+    setProfile(current=>({
+      ...current,
+      ...(current.username||!metadata.username?{}:{username:String(metadata.username)}),
+      ...(current.displayName||!metadata.display_name?{}:{displayName:String(metadata.display_name)}),
+      ...(current.birthday||!metadata.birthday?{}:{birthday:String(metadata.birthday)}),
+    }));
+  });
+},[own.data,own.isSuccess]);
  const portraitAnswers=useQuery({queryKey:["lt-hub-portrait-answers",userId],queryFn:async()=>{const {data,error}=await (supabase as any).from("answers").select("id,question_id,answer,updated_at").eq("user_id",userId).eq("status","answered").order("updated_at",{ascending:false}).limit(3);if(error)throw error;const ids=(data??[]).map((x:Row)=>x.question_id);if(!ids.length)return [];const {data:questions,error:qError}=await (supabase as any).from("questions").select("id,text").in("id",ids);if(qError)throw qError;const labels=new Map((questions??[]).map((q:Row)=>[q.id,q.text]));return (data??[]).map((x:Row)=>({...x,question:labels.get(x.question_id)??"A little question"}));}});
  const ownPhoto=useQuery({queryKey:["lt-hub-own-photo",profile.photoPath],enabled:Boolean(profile.photoPath),queryFn:async()=>{const {data,error}=await supabase.storage.from("little-things-profile-media").createSignedUrl(profile.photoPath!,3600);if(error)throw error;return data.signedUrl;}});
  const ownBanner=useQuery({queryKey:["lt-hub-own-banner",profile.bannerPath],enabled:Boolean(profile.bannerPath),queryFn:async()=>{const {data,error}=await supabase.storage.from("little-things-profile-media").createSignedUrl(profile.bannerPath!,3600);if(error)throw error;return data.signedUrl;}});
