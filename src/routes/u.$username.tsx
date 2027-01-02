@@ -2,7 +2,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, ExternalLink, Sparkles } from "lucide-react";
+import { ArrowLeft, ExternalLink, Pencil, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { colorPaintStyle } from "@/lib/color-style";
@@ -33,6 +33,15 @@ function PublicProfilePage() {
   const { username } = Route.useParams();
   const { userId } = useAuth();
   const [activeTab, setActiveTab] = useState<"main"|"board"|"activity"|"wishlist">("main");
+  const ownProfile = useQuery({
+    queryKey: ["lt-public-profile-owner", userId],
+    enabled: Boolean(userId),
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).rpc("get_little_things_profile", { p_user_id: userId });
+      if (error) throw error;
+      return data?.[0]?.profile ?? null;
+    },
+  });
   const result = useQuery({
     queryKey: ["public-little-things-profile", username],
     queryFn: async () => {
@@ -63,6 +72,7 @@ function PublicProfilePage() {
   if (!result.data) return <main className="mx-auto max-w-3xl p-8 text-center"><div className="text-4xl">♡</div><h1 className="mt-3 text-2xl font-semibold">This profile isn't public</h1><p className="mt-2 text-sm text-muted-foreground">It may be private, unavailable, or the username may have changed.</p><Link to="/people" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold underline"><ArrowLeft size={15}/> Back to discover</Link></main>;
 
   const p = result.data.profile ?? {};
+  const isOwner = Boolean(userId && ownProfile.data?.username && String(ownProfile.data.username).toLowerCase() === username.toLowerCase());
   const memberSinceLabel = p.memberSince ? new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric" }).format(new Date(`${p.memberSince}-01T00:00:00Z`)) : null;
   const bannerURL = publicMedia.data?.bannerURL ?? safeHttpsUrl(p.bannerURL);
   const photoURL = publicMedia.data?.photoURL ?? safeHttpsUrl(p.photoURL);
@@ -103,7 +113,7 @@ function PublicProfilePage() {
           </div>
         </div>
         <h1 className="mt-4 font-serif text-4xl" style={colorPaintStyle(theme.accent,"text")}>{p.displayName || p.username}</h1>
-        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground"><span>@{p.username || username}</span>{p.pronouns && <span>· {p.pronouns}</span>}{memberSinceLabel && <span>· Member since {memberSinceLabel}</span>}<span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">Public profile</span></div>
+        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground"><span>@{p.username || username}</span>{p.pronouns && <span>· {p.pronouns}</span>}{memberSinceLabel && <span>· Member since {memberSinceLabel}</span>}<span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">Public profile</span>{isOwner && <Link to="/keeps" search={{ tab: "our-world", hub: "profile" }} className="inline-flex min-h-10 items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold"><Pencil size={14}/> Edit profile</Link>}</div>
         {p.bio && <p className="mt-5 max-w-2xl whitespace-pre-wrap text-base leading-7" style={{color:profileText}}>{p.bio}</p>}{p.location && <p className="mt-2 text-sm text-muted-foreground">⌖ {p.location}</p>}
         <div className="mt-6 flex flex-wrap gap-3"><a href={userId?"/keeps?tab=together":"/login"} className="inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground">Create a connection invite ♡</a><span className="self-center text-xs text-muted-foreground">Make an invite code to share with them. Shared spaces open only after both people accept.</span></div>
         <nav aria-label="Public profile sections" className="mt-7 grid grid-cols-2 gap-2 border-b pb-3 sm:grid-cols-4">
