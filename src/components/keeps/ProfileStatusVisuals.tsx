@@ -147,7 +147,7 @@ export function StatusBubble({
         <span>{text}</span>
       </span>
       {variant === "excited" && <span aria-hidden="true" className="profile-status-accent">✦</span>}
-      {variant === "thinking" && <span aria-hidden="true" className="profile-status-thought" style={{ color: borderColor }}><i /><i /><i /></span>}
+      {variant === "thinking" && <span aria-hidden="true" className="profile-status-thought" style={{ color: borderColor, background }}><i /><i /><i /></span>}
     </div>
   );
 }
