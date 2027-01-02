@@ -58,7 +58,7 @@ export function ProfileBuilder(p: Props) {
  const statusBorderColor=String(p.profile.statusBubbleBorderColor??accent);
  const statusPresence=String(p.profile.statusPresence??"online");
  const presenceColors:Record<string,string>={online:"#43b581",idle:"#faa61a",dnd:"#f04747",invisible:"#747f8d"};
- const presenceShape=String(p.profile.statusPresenceShape??"dot");
+ const presenceShape=p.profile.statusPresenceShape==="diamond"?"star":String(p.profile.statusPresenceShape??"dot");
  const presenceColor=String(p.profile.statusPresenceColor??presenceColors[statusPresence]??presenceColors["online"]);
  const previewRadius=p.profile.profileLayout==="minimal"?"rounded-xl":p.profile.profileLayout==="scrapbook"?"rounded-[1.25rem] rotate-[0.15deg]":"rounded-[1.8rem]";
  const sections: [string,string,string][]=[["profile","Identity","Photo and introduction"],["about","About me","Interests and favorites"],["more","Personal details","Optional deeper details"],["appearance","Style","Colors and layout"],["privacy","Privacy","Sharing controls"],["preview","Preview","Review before saving"]];
