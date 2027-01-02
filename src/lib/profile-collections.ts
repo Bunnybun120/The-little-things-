@@ -79,6 +79,9 @@ export function parseProfileCollection(value: unknown, legacyCategory = "Little 
       imageUrl,
       url,
       date: dateIndex >= 0 ? parts[dateIndex] : undefined,
+      badge: extras[2],
+      price: extras[3],
+      priority: extras[4],
     } satisfies ProfileCollectionItem;
   }).filter((item): item is ProfileCollectionItem => Boolean(item));
 }
