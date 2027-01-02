@@ -57,6 +57,7 @@ describe("public profile privacy field contract", () => {
     expect(migration).toContain("'statusPresenceShape'");
     expect(migration).toContain("'statusPresenceColor'");
     expect(migration).toContain("'statusPresenceVisible'");
+    expect(publicRoute).toContain("{p.statusPresence && <PresenceIndicator");
     expect(publicRoute).toContain("p.statusPresenceVisible!==false");
   });
 
