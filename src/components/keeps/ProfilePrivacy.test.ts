@@ -22,7 +22,7 @@ describe("public profile privacy field contract", () => {
     "bannerURL",
     "interests",
     "highlights",
-    "socialLinks",
+    "socialLinks","wishlist",
   ]);
   const aliases: Record<string, string> = {
     name: "displayName",
