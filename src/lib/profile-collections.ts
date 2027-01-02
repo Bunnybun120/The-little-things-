@@ -70,7 +70,7 @@ export function parseProfileCollection(value: unknown, legacyCategory = "Little 
     const legacyWishlistLink = legacyCategory === "Wish" && imageIndex >= 0 && linkIndex < 0;
     const imageUrl = legacyWishlistLink ? undefined : parsedFirstUrl;
     const url = legacyWishlistLink ? parsedFirstUrl : linkIndex >= 0 ? safeProfileHttpsUrl(parts[linkIndex]) : undefined;
-    const dateIndex = parts.findIndex((part, partIndex) => partIndex > 1 && /^\\d{4}-\\d{2}-\\d{2}$/.test(part));
+    const dateIndex = parts.findIndex((part, partIndex) => partIndex > 1 && /^\d{4}-\d{2}-\d{2}$/.test(part));
     const ignored = new Set([0, imageIndex, linkIndex, dateIndex].filter(index => index >= 0));
     const extras = parts.filter((_, partIndex) => !ignored.has(partIndex));
     return {
@@ -81,9 +81,9 @@ export function parseProfileCollection(value: unknown, legacyCategory = "Little 
       imageUrl,
       url,
       date: dateIndex >= 0 ? parts[dateIndex] : undefined,
-      badge: extras[2],
-      price: extras[3],
-      priority: extras[4],
+      badge: legacyCategory === "Wish" ? undefined : extras[2],
+      price: legacyCategory === "Wish" ? extras[2] : extras[3],
+      priority: legacyCategory === "Wish" ? extras[3] : extras[4],
     } satisfies ProfileCollectionItem;
   }).filter((item): item is ProfileCollectionItem => Boolean(item));
 }
