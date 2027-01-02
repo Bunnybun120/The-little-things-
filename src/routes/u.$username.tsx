@@ -77,8 +77,8 @@ function PublicProfilePage() {
   const bannerURL = publicMedia.data?.bannerURL ?? safeHttpsUrl(p.bannerURL);
   const photoURL = publicMedia.data?.photoURL ?? safeHttpsUrl(p.photoURL);
   const interests = Array.isArray(p.interests) ? p.interests : typeof p.interests === "string" ? p.interests.split(",").map(x=>x.trim()).filter(Boolean) : [];
-  const highlights = Array.isArray(p.highlights) ? p.highlights : typeof p.highlights === "string" ? p.highlights.split("\\n").map(x=>x.trim()).filter(Boolean) : [];
-  const wishlistItems = String(p.wishlist ?? "").split("\\n").map(line=>line.trim()).filter(Boolean).map((line,index)=>{
+  const highlights = Array.isArray(p.highlights) ? p.highlights : typeof p.highlights === "string" ? p.highlights.split("\n").map(x=>x.trim()).filter(Boolean) : [];
+  const wishlistItems = String(p.wishlist ?? "").split("\n").map(line=>line.trim()).filter(Boolean).map((line,index)=>{
     const [title,category,description,url] = line.split("|").map(part=>part.trim());
     return { id: index, title: title || "A little wish", category: category || "Wish", description: description || "", url: safeHttpsUrl(url) };
   });
@@ -113,7 +113,7 @@ function PublicProfilePage() {
             {p.statusPresence && <PresenceIndicator presence={p.statusPresence} shape={presenceShape} color={presenceColor} visible={p.statusPresenceVisible!==false} />}
           </div>
           <div className="min-w-0 flex-1 pt-1">
-            {p.status && <StatusBubble text={p.status} emoji={p.statusBubbleEmoji} style={statusVariant} background={statusBackground} textColor={statusText} borderColor={statusBorder} />}
+            {p.status && <div className="flex min-w-0 items-start justify-start overflow-visible"><StatusBubble text={p.status} emoji={p.statusBubbleEmoji} style={statusVariant} background={statusBackground} textColor={statusText} borderColor={statusBorder} className="max-w-full" /></div>}
           </div>
         </div>
         <h1 className="mt-4 font-serif text-4xl" style={colorPaintStyle(theme.accent,"text")}>{p.displayName || p.username}</h1>
