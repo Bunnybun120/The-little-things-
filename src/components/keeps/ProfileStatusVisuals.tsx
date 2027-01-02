@@ -114,7 +114,7 @@ export function StatusBubble({
     ...(transparent ? { background: "transparent", boxShadow: "none" } : {}),
     ...(variant === "glass"
       ? {
-          background: /^(?:linear|radial|conic)-gradient\\(/i.test(background)
+          background: /^(?:linear|radial|conic)-gradient\(/i.test(background)
             ? background
             : `color-mix(in srgb, ${background} 70%, transparent)`,
           backdropFilter: "blur(12px)",
