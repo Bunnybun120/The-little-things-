@@ -215,6 +215,7 @@ describe("ProfileBuilder social profile experience", () => {
   it("renders the thought-cloud status style with its own silhouette and tail treatment", () => {
     render(<ProfileBuilderHarness media={{ status: "Thinking…" }} />);
     fireEvent.click(screen.getByRole("button", { name: /Edit profile/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Advanced editor/ }));
     fireEvent.click(screen.getByRole("button", { name: /Style/ }));
     fireEvent.click(screen.getByText("Discord-style status bubble").closest("summary")!);
     fireEvent.change(screen.getByLabelText("Bubble style"), { target: { value: "thinking" } });
