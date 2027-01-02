@@ -39,7 +39,7 @@ describe("ProfileBuilder social profile experience", () => {
     render(<ProfileBuilderHarness />);
     fireEvent.click(screen.getByRole("button", { name: /Edit profile/ }));
 
-    expect(screen.getByRole("heading", { name: "The little essentials" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Your profile, at a glance" })).toBeInTheDocument();
     expect(screen.getByText("@first_user")).toBeInTheDocument();
     expect(screen.getByText("A little introduction that belongs to me.", { selector: "p" })).toBeInTheDocument();
 
@@ -116,9 +116,12 @@ describe("ProfileBuilder social profile experience", () => {
     expect(screen.queryByText("Temporary name")).not.toBeInTheDocument();
   });
 
-  it("offers gradient controls for profile colors in the simplified editor", () => {
+  it("offers gradient controls in the advanced style editor", () => {
     render(<ProfileBuilderHarness />);
     fireEvent.click(screen.getByRole("button", { name: /Edit profile/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Advanced editor/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Style/ }));
+    fireEvent.click(screen.getByText("Custom profile colors & gradients").closest("summary")!);
     const background = screen.getByRole("group", { name: /Page background/ });
     fireEvent.click(within(background).getByRole("button", { name: "Gradient" }));
     expect(within(background).getByRole("slider", { name: /Page background gradient angle/ })).toBeInTheDocument();
@@ -127,9 +130,12 @@ describe("ProfileBuilder social profile experience", () => {
 
 
 
-  it("applies a custom HEX status bubble color immediately in the simplified editor", () => {
+  it("applies a custom HEX status bubble color immediately in the advanced style editor", () => {
     render(<ProfileBuilderHarness media={{ status: "A little status" }} />);
     fireEvent.click(screen.getByRole("button", { name: /Edit profile/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Advanced editor/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Style/ }));
+    fireEvent.click(screen.getByText("Discord-style status bubble").closest("summary")!);
     const bubble = screen.getByRole("group", { name: "Bubble background" });
     fireEvent.change(within(bubble).getByLabelText("Bubble background HEX value"), { target: { value: "#123456" } });
     expect(screen.getByText("A little status").closest("[data-bubble-style]")?.getAttribute("style")).toContain("rgb(18, 52, 86)");
