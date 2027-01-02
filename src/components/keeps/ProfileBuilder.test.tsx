@@ -132,7 +132,7 @@ describe("ProfileBuilder social profile experience", () => {
     fireEvent.click(screen.getByRole("button", { name: /Edit profile/ }));
     const bubble = screen.getByRole("group", { name: "Bubble background" });
     fireEvent.change(within(bubble).getByLabelText("Bubble background HEX value"), { target: { value: "#123456" } });
-    expect(screen.getByText("A little status").parentElement?.getAttribute("style")).toContain("rgb(18, 52, 86)");
+    expect(screen.getByText("A little status").closest("[data-bubble-style]")?.getAttribute("style")).toContain("rgb(18, 52, 86)");
   });
 
   it("accepts animated GIF files for both avatar and banner uploads", () => {
@@ -226,8 +226,43 @@ describe("ProfileBuilder social profile experience", () => {
     fireEvent.click(screen.getByText("Discord-style status bubble").closest("summary")!);
     fireEvent.change(screen.getByLabelText("Bubble style"), { target: { value: "thinking" } });
     const bubbleText = screen.getByText("Thinking…");
-    expect(bubbleText.parentElement).toHaveClass("rounded-[1.35rem]");
-    expect(bubbleText.parentElement?.querySelectorAll("i")).toHaveLength(3);
+    expect(bubbleText.closest("[data-bubble-style]")).toHaveAttribute("data-bubble-style", "thinking");
+    expect(bubbleText.closest("[data-bubble-style]")?.querySelectorAll(".profile-status-thought i")).toHaveLength(3);
+  });
+
+  it("provides add, edit, reorder, and remove controls for profile collections", () => {
+    render(<ProfileBuilderHarness />);
+    fireEvent.click(screen.getByRole("button", { name: /Edit profile/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Advanced editor/ }));
+    fireEvent.click(screen.getByRole("button", { name: /About me/ }));
+
+    fireEvent.click(screen.getByText("Board collections").closest("summary")!);
+    fireEvent.click(screen.getByRole("button", { name: /Add Board item/i }));
+    const title = screen.getByRole("textbox", { name: "Title" });
+    fireEvent.change(title, { target: { value: "A favorite game" } });
+    expect(title).toHaveValue("A favorite game");
+    fireEvent.click(screen.getByRole("button", { name: /Remove/ }));
+    expect(screen.queryByRole("textbox", { name: "Title" })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByText("Visual collection of things you want").closest("summary")!);
+    fireEvent.click(screen.getByRole("button", { name: /Add Wishlist item/i }));
+    expect(screen.getByRole("textbox", { name: "Artwork image HTTPS URL" })).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Price (optional)" })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText("Share to Activity").closest("summary")!);
+    fireEvent.click(screen.getByRole("button", { name: /Add Activity update/i }));
+    expect(screen.getByLabelText("Activity date")).toBeInTheDocument();
+  });
+
+  it("exposes separate privacy switches for Board, Activity, and Wishlist", () => {
+    render(<ProfileBuilderHarness media={{ defaultPrivacy: true }} />);
+    fireEvent.click(screen.getByRole("button", { name: /Edit profile/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Advanced editor/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Privacy/ }));
+    fireEvent.click(screen.getByText("Collections").closest("summary")!);
+    for (const field of ["Board", "Activity", "Wishlist"]) {
+      expect(screen.getByRole("checkbox", { name: field })).not.toBeChecked();
+    }
   });
 
 });
