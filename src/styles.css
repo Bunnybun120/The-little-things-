@@ -2994,3 +2994,5 @@ body, #root { color: var(--text-primary); }
   .profile-builder .profile-editor-layout { grid-template-columns: minmax(0, 1fr); }
   .profile-builder .profile-section-tab { min-width: 132px; }
 }
+
+.profile-builder .profile-presence-anchor { --profile-avatar-ring: #fff; }
