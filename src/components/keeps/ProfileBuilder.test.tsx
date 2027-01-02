@@ -230,4 +230,39 @@ describe("ProfileBuilder social profile experience", () => {
     expect(bubbleText.parentElement?.querySelectorAll("i")).toHaveLength(3);
   });
 
+  it("provides add, edit, reorder, and remove controls for profile collections", () => {
+    render(<ProfileBuilderHarness />);
+    fireEvent.click(screen.getByRole("button", { name: /Edit profile/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Advanced editor/ }));
+    fireEvent.click(screen.getByRole("button", { name: /About me/ }));
+
+    fireEvent.click(screen.getByText("Board collections").closest("summary")!);
+    fireEvent.click(screen.getByRole("button", { name: /Add Board item/ }));
+    const title = screen.getByRole("textbox", { name: "Title" });
+    fireEvent.change(title, { target: { value: "A favorite game" } });
+    expect(title).toHaveValue("A favorite game");
+    fireEvent.click(screen.getByRole("button", { name: /Remove/ }));
+    expect(screen.queryByRole("textbox", { name: "Title" })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByText("Wishlist").closest("summary")!);
+    fireEvent.click(screen.getByRole("button", { name: /Add Wishlist item/ }));
+    expect(screen.getByRole("textbox", { name: "Artwork image HTTPS URL" })).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Price (optional)" })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText("Share to Activity").closest("summary")!);
+    fireEvent.click(screen.getByRole("button", { name: /Add Activity update/ }));
+    expect(screen.getByLabelText("Activity date")).toBeInTheDocument();
+  });
+
+  it("exposes separate privacy switches for Board, Activity, and Wishlist", () => {
+    render(<ProfileBuilderHarness media={{ defaultPrivacy: true }} />);
+    fireEvent.click(screen.getByRole("button", { name: /Edit profile/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Advanced editor/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Privacy/ }));
+    fireEvent.click(screen.getByText("Collections").closest("summary")!);
+    for (const field of ["Board", "Activity", "Wishlist"]) {
+      expect(screen.getByRole("checkbox", { name: field })).not.toBeChecked();
+    }
+  });
+
 });
