@@ -23,7 +23,7 @@ export function StatusBubble({ text, emoji, style="speech", background="#a94d70"
   const styleOverrides: CSSProperties = {
     ...colorPaintStyle(background), ...colorPaintStyle(borderColor,"border"),
     ...(style==="outline"||style==="minimal"?{background:"transparent",boxShadow:"none"}:{}),
-    ...(style==="glass"?{background:/^(?:linear|radial|conic)-gradient\\(/i.test(background)?background:`color-mix(in srgb, ${background} 68%, transparent)`,boxShadow:"0 8px 24px rgba(20,10,30,.12)"}:{}),
+    ...(style==="glass"?{background:/^(?:linear|radial|conic)-gradient\(/i.test(background)?background:`color-mix(in srgb, ${background} 68%, transparent)`,boxShadow:"0 8px 24px rgba(20,10,30,.12)"}:{}),
     ...(style==="whispering"?{borderWidth:"1.5px",borderStyle:"dashed"}:{}),
     ...(style==="thinking"?{borderRadius:"48% 52% 46% 54% / 54% 48% 52% 46%",padding:"0.8rem 1.35rem",boxShadow:`0 0 0 3px ${background}, 0 0 0 4px ${borderColor}`}:{}),
     ...(style==="excited"?{clipPath:"polygon(7% 8%, 19% 3%, 28% 9%, 39% 0%, 51% 8%, 64% 1%, 73% 9%, 91% 5%, 96% 22%, 100% 36%, 93% 49%, 100% 65%, 91% 79%, 94% 94%, 75% 91%, 63% 100%, 49% 92%, 35% 100%, 23% 91%, 8% 95%, 10% 76%, 0% 63%, 7% 48%, 0% 33%)",padding:"0.85rem 1.3rem"}:{}),
