@@ -31,18 +31,25 @@ function fromObject(value: unknown, index: number): ProfileCollectionItem | null
   const item = value as Record<string, unknown>;
   const title = text(item.title ?? item.name);
   if (!title) return null;
+  const imageUrl = safeProfileHttpsUrl(item["imageUrl"] ?? item["image"] ?? item["coverUrl"]);
+  const url = safeProfileHttpsUrl(item["url"] ?? item["link"]);
+  const price = text(item["price"]);
+  const priority = text(item["priority"]);
+  const status = text(item["status"]);
+  const date = text(item["date"] ?? item["createdAt"]);
+  const badge = text(item["badge"]);
   return {
-    id: text(item.id) || `item-${index}-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+    id: text(item["id"]) || `item-${index}-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
     title,
-    category: text(item.category) || "Little things",
-    description: text(item.description ?? item.details),
-    imageUrl: safeProfileHttpsUrl(item.imageUrl ?? item.image ?? item.coverUrl),
-    url: safeProfileHttpsUrl(item.url ?? item.link),
-    price: text(item.price),
-    priority: text(item.priority),
-    status: text(item.status),
-    date: text(item.date ?? item.createdAt),
-    badge: text(item.badge),
+    category: text(item["category"]) || "Little things",
+    description: text(item["description"] ?? item["details"]),
+    ...(imageUrl ? { imageUrl } : {}),
+    ...(url ? { url } : {}),
+    ...(price ? { price } : {}),
+    ...(priority ? { priority } : {}),
+    ...(status ? { status } : {}),
+    ...(date ? { date } : {}),
+    ...(badge ? { badge } : {}),
   };
 }
 
@@ -78,12 +85,12 @@ export function parseProfileCollection(value: unknown, legacyCategory = "Little 
       title,
       category: extras[0] || legacyCategory,
       description: extras[1] || "",
-      imageUrl,
-      url,
-      date: dateIndex >= 0 ? parts[dateIndex] : undefined,
-      badge: legacyCategory === "Wish" ? undefined : extras[2],
-      price: legacyCategory === "Wish" ? extras[2] : extras[3],
-      priority: legacyCategory === "Wish" ? extras[3] : extras[4],
+      ...(imageUrl ? { imageUrl } : {}),
+      ...(url ? { url } : {}),
+      ...(dateIndex >= 0 ? { date: parts[dateIndex]! } : {}),
+      ...(legacyCategory !== "Wish" && extras[2] ? { badge: extras[2] } : {}),
+      ...(legacyCategory === "Wish" && extras[2] ? { price: extras[2] } : legacyCategory !== "Wish" && extras[3] ? { price: extras[3] } : {}),
+      ...(legacyCategory === "Wish" && extras[3] ? { priority: extras[3] } : legacyCategory !== "Wish" && extras[4] ? { priority: extras[4] } : {}),
     } satisfies ProfileCollectionItem;
   }).filter((item): item is ProfileCollectionItem => Boolean(item));
 }
