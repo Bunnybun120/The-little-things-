@@ -18,7 +18,7 @@ type Props = {
 const privacyFields = ["name","status","bio","displayName","photoURL","bannerURL","publicSocialLinks","highlights","pronouns","interests","preferredName","birthday","importantDate","anniversary","age","location","hobbies","favorites","personalityStyle","lifestyle","values","music","filmsBooks","funFacts","thingsToKnow","bodyType","height","appearance","style","loveLanguage","conflictStyle","affection","idealRelationship","greenFlags","dealbreakers","boundaries","relationshipHistory","religion","conversion","abortion","lgbtq","children","marriage","politicalValues","photoPreferences","wishlist","boardItems","activityEntries"];
 const labels: Record<string,string> = {photoPath:"Previously uploaded profile photo",username:"Username",displayName:"Display name",name:"Name",bio:"Biography",pronouns:"Pronouns",location:"Location",preferredName:"Preferred name",birthday:"Birthday",importantDate:"Important date",anniversary:"Anniversary",age:"Age",conversion:"Views on conversion",abortion:"Views on abortion",lgbtq:"Views on LGBTQ+ topics",interests:"Interests",hobbies:"Hobbies",favorites:"Favorite things",personalityStyle:"Personality",lifestyle:"Lifestyle",values:"Values and beliefs",music:"Music",filmsBooks:"Films and books",funFacts:"Fun facts",thingsToKnow:"A little more about me",wishlist:"Wishlist",boardItems:"Board",activityEntries:"Activity"};
 const palettes = [
- {id:"midnight",name:"Midnight orchid",colors:["#17181e","#24252d","#8b91ff"],desc:"A deep night with a soft violet glow"},
+ {id:"midnight",name:"Soft orchid",colors:["#f2edf8","#fffafd","#98749f"],desc:"A gentle lavender with warm plum accents"},
  {id:"rosewater",name:"Rosewater",colors:["#fbe4e9","#fff8f7","#a94d70"],desc:"Soft blush and warm berry"},
  {id:"lavender",name:"Lavender letter",colors:["#e9e4fb","#fbf9ff","#7964ae"],desc:"Lilac, ink and a little magic"},
  {id:"antique",name:"Antique paper",colors:["#eee4d2","#fffaf0","#806443"],desc:"A keepsake tucked in a book"},
@@ -73,11 +73,11 @@ export function ProfileBuilder(p: Props) {
  const previewAvatar=avatar;
  const previewBanner=banner;
  const previewName=p.profile.displayName||p.profile.name||p.profile.preferredName||p.profile.username||"Your display name";
- const selectedPalette=palettes.find(x=>x.id===(p.profile.profileTheme??"midnight"))??palettes[0]!;
+ const selectedPalette=palettes.find(x=>x.id===(p.profile.profileTheme??"rosewater"))??palettes[0]!;
  const accent=String(p.profile.profileAccentColor??selectedPalette.colors[2]??"#a94d70");
  const surface=String(p.profile.profileSurfaceColor??selectedPalette.colors[1]??"#fff8f7");
  const pageColor=String(p.profile.profileBackgroundColor??selectedPalette.colors[0]??"#fbe4e9");
- const textColor=String(p.profile.profileTextColor??(p.profile.profileTheme==="rosewater"||p.profile.profileTheme==="lavender"||p.profile.profileTheme==="antique"||p.profile.profileTheme==="peach"?"#35283a":"#f2f1f5"));
+ const textColor=String(p.profile.profileTextColor??"#493b49");
  const statusVariant=String(p.profile.statusBubbleStyle??"speech");
  const statusBackground=String(p.profile.statusBubbleBackgroundColor??accent);
  const statusTextColor=String(p.profile.statusBubbleTextColor??textColor);
