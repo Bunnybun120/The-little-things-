@@ -96,14 +96,15 @@ function PublicProfilePage() {
   const links = Array.isArray(p.socialLinks) ? p.socialLinks.map(url=>({label:(()=>{try{return new URL(url).hostname;}catch{return "Link";}})(),url})) : typeof p.socialLinks === "string" ? p.socialLinks.split("\n").map(line=>line.trim()).filter(Boolean).map(line=>({label:(()=>{try{return new URL(line).hostname;}catch{return "Link";}})(),url:line})) : Object.entries(p.socialLinks ?? {}).map(([label,url])=>({label,url}));
   const safeLinks = links.filter(item => /^https:\/\//i.test(item.url));
   const themes = {
+    midnight: { accent: "#8b91ff", surface: "#24252d", page: "#17181e" },
     rosewater: { accent: "#a94d70", surface: "#fff8f7", page: "#fff4f5" },
     lavender: { accent: "#7964ae", surface: "#fbf9ff", page: "#f5f1ff" },
     antique: { accent: "#806443", surface: "#fffaf0", page: "#f4ecdd" },
     peach: { accent: "#7b8b6b", surface: "#fffaf5", page: "#f7eee6" },
   } as const;
-  const baseTheme = p.profileTheme ? (themes[p.profileTheme as keyof typeof themes] ?? themes.rosewater) : { accent: "#8b91ff", surface: "#22232b", page: "#17181e" };
+  const baseTheme = themes[(p.profileTheme ?? "midnight") as keyof typeof themes] ?? themes.midnight;
   const theme = { ...baseTheme, accent: p.profileAccentColor || baseTheme.accent, surface: p.profileSurfaceColor || baseTheme.surface, page: p.profileBackgroundColor || baseTheme.page };
-  const profileText = p.profileTextColor || (p.profileTheme ? "#35283a" : "#f2f1f5");
+  const profileText = p.profileTextColor || (p.profileTheme && p.profileTheme !== "midnight" ? "#35283a" : "#f2f1f5");
   const statusVariant = p.statusBubbleStyle ?? "speech";
   const statusBackground = p.statusBubbleBackgroundColor || theme.accent;
   const statusText = p.statusBubbleTextColor || profileText;
