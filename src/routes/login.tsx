@@ -32,6 +32,9 @@ function Login() {
   const [mode, setMode] = useState<"in" | "up" | "recover">("in");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [displayName, setDisplayName] = useState("");
+  const [username, setUsername] = useState("");
+  const [birthday, setBirthday] = useState("");
   const [busy, setBusy] = useState(false);
   const [checkEmail, setCheckEmail] = useState(false);
   const [resetSent, setResetSent] = useState(false);
@@ -104,9 +107,24 @@ function Login() {
         return;
       }
 
+      if (mode === "up" && !/^[a-z0-9_]{3,24}$/.test(username.trim().toLowerCase())) {
+        throw new Error("Choose a username with 3–24 letters, numbers, or underscores.");
+      }
+
       const result = mode === "in"
         ? await supabase.auth.signInWithPassword({ email, password })
-        : await supabase.auth.signUp({ email, password, options: { emailRedirectTo: `${window.location.origin}/login` } });
+        : await supabase.auth.signUp({
+            email,
+            password,
+            options: {
+              emailRedirectTo: `${window.location.origin}/login`,
+              data: {
+                display_name: displayName.trim(),
+                username: username.trim().toLowerCase(),
+                ...(birthday ? { birthday } : {}),
+              },
+            },
+          });
       if (result.error) throw result.error;
       if (mode === "up" && !result.data.session) setCheckEmail(true);
     } catch (cause) {
@@ -130,11 +148,17 @@ function Login() {
           <p role="status" className="bubble-you">
             {checkEmail ? accountFlow.confirmationMessage : accountFlow.resetSentMessage}
           </p>
+          {checkEmail && <p className="text-xs leading-5 text-[#9293a1]">After confirming your email, we'll carry your chosen name and username into your private profile setup. Your birthday stays private unless you change its visibility.</p>}
           {checkEmail && <button type="button" disabled={resendBusy || !email.trim()} onClick={resendConfirmation} className="auth-link disabled:opacity-50">{resendBusy ? "Sending another link…" : "Resend confirmation email"}</button>}
           <button type="button" onClick={() => { setCheckEmail(false); setResetSent(false); setMode("in"); }} className="auth-link">Back to sign in</button>
         </div>
       ) : (
         <form onSubmit={submit} className="auth-form">
+          {!recovery && mode === "up" && <>
+            <label className="auth-field">Display name <span className="normal-case font-normal tracking-normal text-[#9293a1]">(optional)</span><input type="text" autoComplete="nickname" maxLength={32} value={displayName} onChange={(e) => setDisplayName(e.target.value)} className="auth-input" placeholder="How people will see you" /></label>
+            <label className="auth-field">Username<input type="text" required autoComplete="username" minLength={3} maxLength={24} pattern="[a-zA-Z0-9_]+" value={username} onChange={(e) => setUsername(e.target.value.toLowerCase())} className="auth-input" placeholder="yourname" /><span className="text-xs font-normal normal-case tracking-normal text-[#9293a1]">3–24 characters · letters, numbers, and underscores. You can finish setting up your profile after verification.</span></label>
+            <label className="auth-field">Birthday <span className="normal-case font-normal tracking-normal text-[#9293a1]">(optional, private by default)</span><input type="date" autoComplete="bday" value={birthday} onChange={(e) => setBirthday(e.target.value)} className="auth-input" /></label>
+          </>}
           {!recovery && <label className="auth-field">Email<input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className="auth-input" /></label>}
           {(recovery || mode !== "recover") && <label className="auth-field">{recovery ? "New password" : "Password"}<input type="password" required minLength={recovery || mode === "up" ? 8 : undefined} autoComplete={recovery ? "new-password" : mode === "in" ? "current-password" : "new-password"} value={password} onChange={(e) => setPassword(e.target.value)} className="auth-input" />{(recovery || mode === "up") && <span className="text-xs text-muted-foreground">Use at least 8 characters for your new password.</span>}</label>}
           <button disabled={busy} className="auth-submit">
