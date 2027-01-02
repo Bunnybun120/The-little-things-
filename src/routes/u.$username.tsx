@@ -81,7 +81,7 @@ function PublicProfilePage() {
   const highlights = Array.isArray(p.highlights) ? p.highlights : typeof p.highlights === "string" ? p.highlights.split("\n").map(x=>x.trim()).filter(Boolean) : [];
   const boardItems = parseProfileCollection(p.boardItems).length ? parseProfileCollection(p.boardItems) : highlights.map((title,index)=>({id:`highlight-${index}`,title,category:"Pinned note",description:"",imageUrl:undefined,url:undefined}));
   const wishlistItems = parseProfileCollection(p.wishlist, "Wish");
-  const activityItems = parseActivityEntries(p.activityEntries).filter(item => !item.date || Date.now() - Date.parse(item.date) <= 30*24*60*60*1000).slice(0,50);
+  const activityItems = parseActivityEntries(p.activityEntries).filter(item => { const timestamp = item.date ? Date.parse(item.date) : Number.NaN; return Number.isFinite(timestamp) && timestamp <= Date.now() && Date.now() - timestamp <= 30*24*60*60*1000; }).slice(0,50);
   const links = Array.isArray(p.socialLinks) ? p.socialLinks.map(url=>({label:(()=>{try{return new URL(url).hostname;}catch{return "Link";}})(),url})) : typeof p.socialLinks === "string" ? p.socialLinks.split("\n").map(line=>line.trim()).filter(Boolean).map(line=>({label:(()=>{try{return new URL(line).hostname;}catch{return "Link";}})(),url:line})) : Object.entries(p.socialLinks ?? {}).map(([label,url])=>({label,url}));
   const safeLinks = links.filter(item => /^https:\/\//i.test(item.url));
   const themes = {
