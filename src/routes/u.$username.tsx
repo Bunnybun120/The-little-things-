@@ -159,10 +159,6 @@ function PublicProfilePage() {
             </div>
             {p.bio && <p className="mt-5 max-w-3xl whitespace-pre-wrap break-words text-sm leading-7 text-[#d3d2dc]">{p.bio}</p>}
             {p.location && <p className="mt-2 text-xs text-[#9294a3]">⌖ {p.location}</p>}
-            <div className="mt-5 flex flex-wrap items-center gap-2">
-              <Link to="/login" className="inline-flex min-h-10 items-center justify-center rounded-xl bg-[#5865f2] px-4 text-sm font-bold text-white transition hover:bg-[#4752c4]">Connect ♡</Link>
-              <span className="text-xs text-[#9294a3]">Shared spaces open after both people accept an invite.</span>
-            </div>
             <nav aria-label="Public profile sections" className="mt-6 flex gap-1 overflow-x-auto border-b border-white/10 [scrollbar-width:thin]">
               {([["main","Main"],["board","Board"],["activity","Activity"],["wishlist","Wishlist"]] as const).map(([id,label])=><button key={id} type="button" onClick={()=>setActiveTab(id)} aria-current={activeTab===id?"page":undefined} className={"relative min-h-12 shrink-0 px-4 text-sm font-semibold transition "+(activeTab===id?"text-white after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:rounded-full after:bg-[#8b91ff]":"text-[#aeb0bd] hover:text-white")}>{label}{id==="board"&&boardItems.length>0&&<span className="ml-2 rounded-full bg-white/10 px-1.5 py-0.5 text-[10px]">{boardItems.length}</span>}{id==="activity"&&activityItems.length>0&&<span className="ml-2 rounded-full bg-white/10 px-1.5 py-0.5 text-[10px]">{activityItems.length}</span>}{id==="wishlist"&&wishlistItems.length>0&&<span className="ml-2 rounded-full bg-white/10 px-1.5 py-0.5 text-[10px]">{wishlistItems.length}</span>}</button>)}
             </nav>
