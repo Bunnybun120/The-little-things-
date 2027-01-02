@@ -58,7 +58,7 @@ describe("ProfileBuilder social profile experience", () => {
     render(<ProfileBuilderHarness media={{ status: "Here for a little while" }} />);
     fireEvent.click(screen.getByRole("button", { name: /Edit profile/ }));
 
-    expect(screen.getByRole("img", { name: "online presence" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /online presence/ })).toBeInTheDocument();
     expect(screen.getByText("Here for a little while")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /Advanced editor/ }));
@@ -161,6 +161,21 @@ describe("ProfileBuilder social profile experience", () => {
       expect(screen.getByRole("checkbox", { name: label })).not.toBeChecked();
     }
     expect(screen.queryByRole("checkbox", { name: "Username" })).not.toBeInTheDocument();
+  });
+
+  it("lets the owner customize the presence indicator shape and color", () => {
+    render(<ProfileBuilderHarness />);
+    fireEvent.click(screen.getByRole("button", { name: /Edit profile/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Advanced editor/ }));
+
+    const shapeSelect = screen.getByRole("combobox", { name: "Presence shape" });
+    const colorInput = screen.getByLabelText("Presence color");
+    expect(shapeSelect).not.toBeNull();
+    expect(colorInput).not.toBeNull();
+    fireEvent.change(shapeSelect!, { target: { value: "star" } });
+    fireEvent.change(colorInput!, { target: { value: "#a855f7" } });
+    expect(shapeSelect).toHaveValue("star");
+    expect(colorInput).toHaveValue("#a855f7");
   });
 
   it("keeps the editor fluid below desktop width for phone and tablet layouts", () => {
