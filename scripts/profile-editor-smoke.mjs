@@ -42,7 +42,29 @@ try {
       await step("enable gradient", () => page.getByRole("group", { name: "Page background" }).getByRole("button", { name: "Gradient" }).click());
       await step("gradient third color control", () => page.getByLabel("Page background gradient HEX 3").waitFor({ state: "visible" }));
       await step("open advanced editor", () => page.getByRole("button", { name: /Advanced editor/ }).click());
-      await step("open privacy section", () => page.getByRole("button", { name: /Privacy/ }).click());
+      await step("open style section", () => page.locator(".profile-section-tabs button").filter({ hasText: "Style" }).click());
+      await step("expand status bubble controls", () => page.locator("details").filter({ hasText: "Discord-style status bubble" }).locator("summary").click());
+      const bubbleStyleSelect = page.getByLabel("Bubble style");
+      for (const style of ["speech", "talking", "whispering", "thinking", "excited", "shouting", "pill", "soft", "outline", "glass", "minimal"]) {
+        await step(`select ${style} bubble`, () => bubbleStyleSelect.selectOption(style));
+        const position = await page.evaluate(() => {
+          const text = [...document.querySelectorAll("span")].find(element => element.textContent === "Testing the little details ♡");
+          const bubble = text?.parentElement;
+          const row = bubble?.closest(".relative.z-10");
+          const avatar = row?.querySelector(":scope > div");
+          if (!bubble || !row || !avatar) return null;
+          const bubbleRect = bubble.getBoundingClientRect();
+          const avatarRect = avatar.getBoundingClientRect();
+          const rowRect = row.getBoundingClientRect();
+          return { bubbleLeft: bubbleRect.left, bubbleRight: bubbleRect.right, avatarRight: avatarRect.right, rowRight: rowRect.right };
+        });
+        if (!position) throw new Error(`Could not measure the ${style} status bubble in the live preview.`);
+        if (position.bubbleLeft < position.avatarRight - 1 || position.bubbleRight > position.rowRight + 1) {
+          throw new Error(`${style} status bubble drifted outside its avatar-relative layout slot: ${JSON.stringify(position)}`);
+        }
+        console.log(`PASS ${viewport.name}: ${style} status bubble stays anchored beside avatar`);
+      }
+      await step("open privacy section", () => page.locator(".profile-section-tabs button").filter({ hasText: "Privacy" }).click());
       await step("expand identity privacy", () => page.locator("details").filter({ hasText: "Basics and identity" }).locator("summary").click());
       await step("status privacy control", () => page.getByRole("checkbox", { name: "Status" }).waitFor({ state: "visible" }));
       for (const field of ["Age", "Location"]) {
