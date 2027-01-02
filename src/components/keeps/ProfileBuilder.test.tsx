@@ -218,8 +218,8 @@ describe("ProfileBuilder social profile experience", () => {
     fireEvent.click(screen.getByText("Discord-style status bubble").closest("summary")!);
     fireEvent.change(screen.getByLabelText("Bubble style"), { target: { value: "thinking" } });
     const bubbleText = screen.getByText("Thinking…");
-    expect(bubbleText.parentElement?.parentElement).toHaveClass("rounded-[1.35rem]");
-    expect(bubbleText.parentElement?.parentElement?.querySelectorAll("i")).toHaveLength(3);
+    expect(bubbleText.parentElement).toHaveClass("rounded-[1.35rem]");
+    expect(bubbleText.parentElement?.querySelectorAll("i")).toHaveLength(3);
   });
 
 });
