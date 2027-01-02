@@ -17,7 +17,7 @@ function connectionGlyph(label: string) {
   if (/roblox/.test(value)) return "▣";
   if (/spotify/.test(value)) return "♫";
   if (/tiktok/.test(value)) return "♪";
-  if (/^(?:x|twitter)(?:\\.|$)/.test(value)) return "𝕏";
+  if (/^(?:x|twitter)\./.test(value)) return "𝕏";
   return "↗";
 }
 
