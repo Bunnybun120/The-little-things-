@@ -11,7 +11,7 @@ type Props = {
   avatarPreview?: string; bannerPreview?: string;
   onUploadAvatar: (file: File) => void; onUploadBanner: (file: File) => void;
   avatarUploading?: boolean; bannerUploading?: boolean; mediaUploading?: boolean;
-  onSave: () => Promise<Draft | void>; saving?: boolean; saveError?: string | undefined; notice?: string | undefined; profileLoaded: boolean; profileLoadError?: string | undefined; onRetryLoad: () => void;
+  onSave: () => void; saving?: boolean; saveError?: string | undefined; notice?: string | undefined; profileLoaded: boolean; profileLoadError?: string | undefined; onRetryLoad: () => void;
   galleryPreviews?: string[]; onUploadGallery?: (files: File[]) => void; firstSetup?: boolean;
 };
 const privacyFields = ["name","status","bio","displayName","photoURL","bannerURL","publicSocialLinks","highlights","pronouns","interests","preferredName","birthday","importantDate","anniversary","age","location","hobbies","favorites","personalityStyle","lifestyle","values","music","filmsBooks","funFacts","thingsToKnow","bodyType","height","appearance","style","loveLanguage","conflictStyle","affection","idealRelationship","greenFlags","dealbreakers","boundaries","relationshipHistory","religion","conversion","abortion","lgbtq","children","marriage","politicalValues","photoPreferences","wishlist"];
@@ -105,7 +105,7 @@ export function ProfileBuilder(p: Props) {
     <label className="space-y-1.5 text-sm font-semibold">Display name<input value={p.profile.displayName??""} onChange={e=>set("displayName",e.target.value)} placeholder="What should people call you?" className="min-h-12 w-full rounded-xl border bg-background px-3 font-normal"/></label>
     <label className="space-y-1.5 text-sm font-semibold sm:col-span-2">A little about you <span className="font-normal text-muted-foreground">(optional)</span><textarea rows={3} maxLength={320} value={p.profile.bio??""} onChange={e=>set("bio",e.target.value)} placeholder="Your favorite things, your sense of humour, anything you want to share…" className="w-full rounded-xl border bg-background p-3 font-normal leading-6"/></label>
    </div>
-   <div className="flex flex-col-reverse items-stretch justify-between gap-3 border-t pt-5 sm:flex-row sm:items-center"><p className="text-xs text-muted-foreground">Your profile starts private. You can adjust sharing later.</p><button type="button" disabled={p.saving||!p.profileLoaded||!String(p.profile.username??"").trim()||String(p.profile.username??"").trim().length<3} onClick={save} className="rounded-full bg-rose-700 px-6 py-3 font-semibold text-white disabled:opacity-50">{p.saving?"Saving your profile…":"Create my profile ♡"}</button></div>
+   <div className="flex flex-col-reverse items-stretch justify-between gap-3 border-t pt-5 sm:flex-row sm:items-center"><p className="text-xs text-muted-foreground">Your profile starts private. You can adjust sharing later.</p><button type="button" disabled={p.saving||!p.profileLoaded||!String(p.profile.username??"").trim()||String(p.profile.username??"").trim().length<3} onClick={p.onSave} className="rounded-full bg-rose-700 px-6 py-3 font-semibold text-white disabled:opacity-50">{p.saving?"Saving your profile…":"Create my profile ♡"}</button></div>
    {p.profileLoadError&&<p role="alert" className="text-sm text-destructive">{p.profileLoadError}</p>}{p.saveError&&<p role="alert" className="text-sm text-destructive">{p.saveError}</p>}{p.notice&&<p role="status" className="text-sm text-rose-800">{p.notice}</p>}
   </section>
  </div>;
