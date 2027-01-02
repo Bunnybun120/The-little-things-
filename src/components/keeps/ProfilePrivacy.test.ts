@@ -57,7 +57,10 @@ describe("public profile privacy field contract", () => {
     expect(migration).toContain("'statusPresenceVisible'");
     expect(migration).toContain("'statusPresenceShape'");
     expect(migration).toContain("'statusPresenceColor'");
-    expect(publicRoute).toContain('rpc("get_public_little_things_profile_presence"');
+    expect(publicRoute).toContain("p.statusPresenceVisible!==false");
+    expect(migration).toContain("'statusPresenceShape'");
+    expect(migration).toContain("'statusPresenceColor'");
+    expect(migration).toContain("'statusPresenceVisible'");
     expect(publicRoute).toContain("presencePresentation.data?.statusPresenceVisible!==false");
   });
 
