@@ -23,8 +23,8 @@ export function StatusBubble({ text, emoji, style="speech", background="#a94d70"
   };
   const styleOverrides: CSSProperties = {
     ...colorPaintStyle(background), ...colorPaintStyle(borderColor,"border"),
-    ...(style==="outline"?{backgroundColor:"transparent",boxShadow:"none"}:{}),
-    ...(style==="glass"?{backgroundColor:"color-mix(in srgb, "+background+" 68%, transparent)",boxShadow:"0 8px 24px rgba(20,10,30,.12)"}:{}),
+    ...(style==="outline"||style==="minimal"?{background:"transparent",boxShadow:"none"}:{}),
+    ...(style==="glass"?{background:"rgba(255,255,255,.28)",boxShadow:"0 8px 24px rgba(20,10,30,.12)"}:{}),
     ...(style==="whispering"?{borderWidth:"1.5px",borderStyle:"dashed"}:{}),
     ...(style==="excited"?{clipPath:"polygon(5% 12%, 18% 5%, 28% 0%, 40% 6%, 54% 0%, 66% 7%, 82% 3%, 96% 16%, 100% 38%, 94% 55%, 99% 76%, 82% 94%, 62% 100%, 47% 94%, 29% 100%, 10% 88%, 0% 66%, 5% 46%)",padding:"0.8rem 1.2rem"}:{}),
     ...(style==="shouting"?{clipPath:"polygon(7% 0%, 93% 0%, 100% 25%, 94% 50%, 100% 76%, 92% 100%, 8% 100%, 0% 75%, 6% 50%, 0% 24%)"}:{}),
