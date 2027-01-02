@@ -66,8 +66,10 @@ export function parseProfileCollection(value: unknown, legacyCategory = "Little 
     if (!title) return null;
     const imageIndex = parts.findIndex((part, partIndex) => partIndex > 1 && Boolean(safeProfileHttpsUrl(part)));
     const linkIndex = parts.findIndex((part, partIndex) => partIndex > 1 && partIndex !== imageIndex && Boolean(safeProfileHttpsUrl(part)));
-    const imageUrl = imageIndex >= 0 ? safeProfileHttpsUrl(parts[imageIndex]) : undefined;
-    const url = linkIndex >= 0 ? safeProfileHttpsUrl(parts[linkIndex]) : undefined;
+    const parsedFirstUrl = imageIndex >= 0 ? safeProfileHttpsUrl(parts[imageIndex]) : undefined;
+    const legacyWishlistLink = legacyCategory === "Wish" && imageIndex >= 0 && linkIndex < 0;
+    const imageUrl = legacyWishlistLink ? undefined : parsedFirstUrl;
+    const url = legacyWishlistLink ? parsedFirstUrl : linkIndex >= 0 ? safeProfileHttpsUrl(parts[linkIndex]) : undefined;
     const dateIndex = parts.findIndex((part, partIndex) => partIndex > 1 && /^\\d{4}-\\d{2}-\\d{2}$/.test(part));
     const ignored = new Set([0, imageIndex, linkIndex, dateIndex].filter(index => index >= 0));
     const extras = parts.filter((_, partIndex) => !ignored.has(partIndex));
