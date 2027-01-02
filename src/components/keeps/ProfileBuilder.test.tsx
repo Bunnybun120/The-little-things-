@@ -210,12 +210,9 @@ describe("ProfileBuilder social profile experience", () => {
     expect(screen.getByRole("checkbox", { name: "Show presence indicator" })).toBeChecked();
   });
 
-  it("lets the owner hide the presence indicator without changing the presence state", () => {
+  it("lets the owner hide the presence indicator from quick edit without changing its state", () => {
     render(<ProfileBuilderHarness media={{ status: "A little status" }} />);
     fireEvent.click(screen.getByRole("button", { name: /Edit profile/ }));
-    fireEvent.click(screen.getByRole("button", { name: /Advanced editor/ }));
-    fireEvent.click(screen.getByRole("button", { name: /Style/ }));
-    fireEvent.click(screen.getByText("Presence indicator").closest("summary")!);
     const visibility = screen.getByRole("checkbox", { name: "Show presence indicator" });
     expect(visibility).toBeChecked();
     fireEvent.click(visibility);
@@ -233,7 +230,7 @@ describe("ProfileBuilder social profile experience", () => {
     fireEvent.change(screen.getByLabelText("Bubble style"), { target: { value: "thinking" } });
     const bubbleText = screen.getByText("Thinking…");
     expect(bubbleText.closest("[data-bubble-style]")).toHaveAttribute("data-bubble-style", "thinking");
-    expect(bubbleText.closest("[data-bubble-style]")?.querySelectorAll(".profile-status-thought i")).toHaveLength(3);
+    expect(bubbleText.closest("[data-bubble-style]")).toHaveClass("is-thinking");
   });
 
   it("provides add, edit, reorder, and remove controls for profile collections", () => {
