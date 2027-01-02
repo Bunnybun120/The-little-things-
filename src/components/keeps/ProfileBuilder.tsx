@@ -66,13 +66,13 @@ export function ProfileBuilder(p: Props) {
  const togglePrivate=(key:string,checked:boolean)=>p.setProfile(current=>({...current,privateFields:checked?[...new Set([...(current.privateFields??privacyFields),key])]: (current.privateFields??privacyFields).filter((x:string)=>x!==key)}));
  const preview=<div className="rounded-[2rem] p-3" style={colorPaintStyle(pageColor)}><article className={"overflow-hidden border shadow-xl shadow-rose-950/5 "+previewRadius} style={{...colorPaintStyle(surface),...colorPaintStyle(accent,"border")}}>
   <div className="relative h-36 sm:h-44" style={{backgroundImage:previewBanner?"linear-gradient(90deg,rgba(34,18,34,.12),rgba(34,18,34,.04)),url("+JSON.stringify(previewBanner)+")":undefined,backgroundSize:"cover",backgroundPosition:p.profile.bannerPosition??"center",backgroundColor:"#f4dfe8"}}>{!previewBanner&&<div className="grid h-full place-items-center bg-gradient-to-br from-rose-100 via-violet-100 to-amber-50 text-4xl text-rose-400">✿  ♡  ✧</div>}<span className="absolute right-3 top-3 rounded-full bg-white/90 px-3 py-1 text-[11px] font-semibold text-rose-900">PROFILE PREVIEW</span></div>
-  <div className="px-5 pb-6 sm:px-7"><div className="relative z-10 -mt-12 flex items-start gap-3 sm:gap-4">
+  <div className="px-5 pb-6 sm:px-7"><div className="relative z-10 -mt-12 flex min-w-0 items-start gap-3 overflow-visible sm:gap-4">
     <div className="relative h-24 w-24 shrink-0">
      <div className="grid h-24 w-24 place-items-center overflow-hidden rounded-full border-[5px] border-white bg-rose-100 text-rose-800 shadow-md">{previewAvatar?<img src={previewAvatar} alt="Avatar preview" className="h-full w-full object-cover"/>:<UserRound size={36}/>}</div>
      <PresenceIndicator presence={statusPresence} shape={presenceShape} color={presenceColor} visible={p.profile.statusPresenceVisible!==false} />
     </div>
-    <div className="min-w-0 flex-1 pt-1">
-     {p.profile.status&&<StatusBubble text={String(p.profile.status)} emoji={p.profile.statusBubbleEmoji} style={statusVariant} background={statusBackground} textColor={statusTextColor} borderColor={statusBorderColor} />}
+    <div className="min-w-0 flex-1 overflow-visible pt-1">
+     {p.profile.status&&<div className="flex min-w-0 items-start justify-start overflow-visible"><StatusBubble text={String(p.profile.status)} emoji={p.profile.statusBubbleEmoji} style={statusVariant} background={statusBackground} textColor={statusTextColor} borderColor={statusBorderColor} className="max-w-full" /></div>}
     </div>
    </div>
    <h3 className="mt-4 font-serif text-3xl" style={colorPaintStyle(textColor,"text")}>{previewName}</h3><p className="mt-1 text-sm text-slate-500">@{p.profile.username||"your_username"}{p.profile.pronouns?" · "+p.profile.pronouns:""}{p.profile.pronouns&&!canShow("pronouns")&&<span className="ml-2 text-[10px] font-semibold uppercase tracking-wide text-slate-400">Private · only you can see this</span>}</p>
