@@ -39,8 +39,8 @@ describe("profile presence and status primitives", () => {
     const { container } = render(<StatusBubble text="Color check" background="#112233" textColor="#fefefe" borderColor="#aabbcc" />);
     const bubble = container.querySelector(".profile-status-bubble");
     const copy = container.querySelector(".profile-status-copy");
-    expect(bubble?.getAttribute("style")).toContain("rgb(170, 187, 204)");
-    expect(copy?.getAttribute("style")).toContain("rgb(254, 254, 254)");
+    expect(bubble?.getAttribute("style")).toContain("#aabbcc");
+    expect(copy?.getAttribute("style")).toContain("#fefefe");
   });
 
   it("does not render an empty status bubble", () => {
