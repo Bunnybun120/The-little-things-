@@ -68,7 +68,8 @@ export function parseProfileCollection(value: unknown, legacyCategory = "Little 
     const linkIndex = parts.findIndex((part, partIndex) => partIndex > 1 && partIndex !== imageIndex && Boolean(safeProfileHttpsUrl(part)));
     const imageUrl = imageIndex >= 0 ? safeProfileHttpsUrl(parts[imageIndex]) : undefined;
     const url = linkIndex >= 0 ? safeProfileHttpsUrl(parts[linkIndex]) : undefined;
-    const ignored = new Set([0, imageIndex, linkIndex].filter(index => index >= 0));
+    const dateIndex = parts.findIndex((part, partIndex) => partIndex > 1 && /^\\d{4}-\\d{2}-\\d{2}$/.test(part));
+    const ignored = new Set([0, imageIndex, linkIndex, dateIndex].filter(index => index >= 0));
     const extras = parts.filter((_, partIndex) => !ignored.has(partIndex));
     return {
       id: `legacy-${index}-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
@@ -77,6 +78,7 @@ export function parseProfileCollection(value: unknown, legacyCategory = "Little 
       description: extras.slice(1).join(" | "),
       imageUrl,
       url,
+      date: dateIndex >= 0 ? parts[dateIndex] : undefined,
     } satisfies ProfileCollectionItem;
   }).filter((item): item is ProfileCollectionItem => Boolean(item));
 }
