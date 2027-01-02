@@ -45,7 +45,7 @@ export function PresenceIndicator({
       data-presence={state}
       data-shape={decorative ? shape : "dot"}
       title={state === "dnd" ? "Do not disturb" : state === "invisible" ? "Invisible" : state === "idle" ? "Idle" : "Online"}
-      aria-label={state === "dnd" ? "Do not disturb" : state === "invisible" ? "Invisible" : state === "idle" ? "Idle" : "Online"}
+      aria-label={state + " presence"}
       role="img"
     >
       {decorative ? (
