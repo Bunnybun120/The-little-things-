@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 describe("public profile privacy field contract", () => {
   const builder = readFileSync(resolve(process.cwd(), "src/components/keeps/ProfileBuilder.tsx"), "utf8");
   const publicRoute = readFileSync(resolve(process.cwd(), "src/routes/u.$username.tsx"), "utf8");
+  const relationshipHub = readFileSync(resolve(process.cwd(), "src/components/keeps/RelationshipHub.tsx"), "utf8");
   const migration = readFileSync(resolve(process.cwd(), "supabase/migrations/20270102043000_public_profile_presence_presentation.sql"), "utf8");
   const privacyBlock = builder.match(/const privacyFields = \[([\s\S]*?)\];/)?.[1] ?? "";
   const privacyFields = [...privacyBlock.matchAll(/"([^"]+)"/g)].map(match => match[1] ?? "");
@@ -61,6 +62,8 @@ describe("public profile privacy field contract", () => {
     expect(publicRoute).toContain("p.statusPresenceVisible!==false");
     expect(migration).toContain("'memberSince',(select to_char(u.created_at,'YYYY-MM') from auth.users u where u.id=p.user_id)");
     expect(publicRoute).toContain("Member since");
+    expect(relationshipHub).toContain('["wishlist","Wishlist"]');
+    expect(relationshipHub).toContain('"favorites","wishlist","music"');
     expect(publicRoute).toContain('search={{ tab: "our-world", hub: "profile" }}');
   });
 
