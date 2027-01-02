@@ -142,10 +142,10 @@ function PublicProfilePage() {
                 <div className="h-full w-full overflow-hidden rounded-full border-[6px] border-[#fffdfd] bg-[#f5e9f0] shadow-xl">
                   {photoURL ? <img src={photoURL} alt={profileName} className="h-full w-full object-cover"/> : <div className="grid h-full place-items-center text-4xl font-semibold text-[#d9b9d1]">{profileName.slice(0,1).toUpperCase()}</div>}
                 </div>
-                {p.statusPresence && <PresenceIndicator presence={p.statusPresence} shape={presenceShape} color={presenceColor} visible={p.statusPresenceVisible!==false}/>}
+                {p.statusPresence && <PresenceIndicator presence={p.statusPresence} shape={presenceShape} color={presenceColor} visible={p.statusPresenceVisible!==false}/>
+                {p.status && <div className="absolute left-[4.6rem] top-[-1.35rem] z-40 max-w-[min(15rem,calc(100vw-9rem))]"><StatusBubble text={p.status} emoji={p.statusBubbleEmoji} style={statusVariant} background={statusBackground} textColor={statusText} borderColor={statusBorder}/></div>}}
               </div>
               <div className="min-w-0 flex-1 pt-3">
-                {p.status && <div className="mb-3 flex min-w-0 items-start overflow-visible"><StatusBubble text={p.status} emoji={p.statusBubbleEmoji} style={statusVariant} background={statusBackground} textColor={statusText} borderColor={statusBorder} className="max-w-full"/></div>}
                 <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                   <h1 className="max-w-full break-words text-2xl font-bold tracking-tight text-current sm:text-[1.8rem]">{profileName}</h1>
                   {memberSinceLabel && <span className="rounded-full border border-current/15 bg-black/5 px-2.5 py-1 text-[10px] font-semibold text-current/70">Member since {memberSinceLabel}</span>}
