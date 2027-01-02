@@ -227,7 +227,7 @@ describe("ProfileBuilder social profile experience", () => {
     fireEvent.change(screen.getByLabelText("Bubble style"), { target: { value: "thinking" } });
     const bubbleText = screen.getByText("Thinking…");
     expect(bubbleText.closest("[data-bubble-style]")).toHaveAttribute("data-bubble-style", "thinking");
-    expect(bubbleText.parentElement?.querySelectorAll("i")).toHaveLength(3);
+    expect(bubbleText.closest("[data-bubble-style]")?.querySelectorAll(".profile-status-thought i")).toHaveLength(3);
   });
 
   it("provides add, edit, reorder, and remove controls for profile collections", () => {
