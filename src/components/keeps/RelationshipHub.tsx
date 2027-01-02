@@ -78,9 +78,9 @@ export function RelationshipHub({userId,initialTab}:{userId:string;initialTab?:s
     const metadata=data.user.user_metadata??{};
     setProfile(current=>({
       ...current,
-      ...(current.username||!metadata.username?{}:{username:String(metadata.username)}),
-      ...(current.displayName||!metadata.display_name?{}:{displayName:String(metadata.display_name)}),
-      ...(current.birthday||!metadata.birthday?{}:{birthday:String(metadata.birthday)}),
+      ...(current["username"]||!metadata["username"]?{}:{username:String(metadata["username"])}),
+      ...(current["displayName"]||!metadata["display_name"]?{}:{displayName:String(metadata["display_name"])}),
+      ...(current["birthday"]||!metadata["birthday"]?{}:{birthday:String(metadata["birthday"])}),
     }));
   });
 },[own.data,own.isSuccess]);
