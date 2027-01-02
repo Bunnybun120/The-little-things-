@@ -61,6 +61,7 @@ describe("public profile privacy field contract", () => {
     expect(publicRoute).toContain("p.statusPresenceVisible!==false");
     expect(migration).toContain("'memberSince',(select to_char(u.created_at,'YYYY-MM') from auth.users u where u.id=p.user_id)");
     expect(publicRoute).toContain("Member since");
+    expect(publicRoute).toContain('search={{ tab: "our-world", hub: "profile" }}');
   });
 
 });
