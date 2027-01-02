@@ -237,7 +237,7 @@ describe("ProfileBuilder social profile experience", () => {
     fireEvent.click(screen.getByRole("button", { name: /About me/ }));
 
     fireEvent.click(screen.getByText("Board collections").closest("summary")!);
-    fireEvent.click(screen.getByRole("button", { name: /Add Board item/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Add Board item/i }));
     const title = screen.getByRole("textbox", { name: "Title" });
     fireEvent.change(title, { target: { value: "A favorite game" } });
     expect(title).toHaveValue("A favorite game");
@@ -245,12 +245,12 @@ describe("ProfileBuilder social profile experience", () => {
     expect(screen.queryByRole("textbox", { name: "Title" })).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByText("Wishlist").closest("summary")!);
-    fireEvent.click(screen.getByRole("button", { name: /Add Wishlist item/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Add Wishlist item/i }));
     expect(screen.getByRole("textbox", { name: "Artwork image HTTPS URL" })).toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: "Price (optional)" })).toBeInTheDocument();
 
     fireEvent.click(screen.getByText("Share to Activity").closest("summary")!);
-    fireEvent.click(screen.getByRole("button", { name: /Add Activity update/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Add Activity update/i }));
     expect(screen.getByLabelText("Activity date")).toBeInTheDocument();
   });
 
