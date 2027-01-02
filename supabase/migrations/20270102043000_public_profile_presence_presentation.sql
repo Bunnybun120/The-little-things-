@@ -1,3 +1,15 @@
+-- Existing profiles predate the wishlist field. Keep the new field private by default
+-- without changing any owner's existing privacy selections.
+update public.little_things_profiles
+set profile = jsonb_set(
+  profile,
+  '{privateFields}',
+  (profile->'privateFields') || '["wishlist"]'::jsonb,
+  true
+)
+where jsonb_typeof(profile->'privateFields') = 'array'
+  and not ((profile->'privateFields') ? 'wishlist');
+
 CREATE OR REPLACE FUNCTION public.get_public_little_things_profile(p_username text)
  RETURNS TABLE(username text, profile jsonb)
  LANGUAGE sql
