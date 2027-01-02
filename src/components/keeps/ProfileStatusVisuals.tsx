@@ -141,13 +141,13 @@ export function StatusBubble({
       style={paint}
       data-bubble-style={variant}
     >
-      {hasTail && <span aria-hidden="true" className="profile-status-tail" />}
-      <span className="profile-status-copy">
+      {hasTail && <span aria-hidden="true" className="profile-status-tail" style={{ color: borderColor }} />}
+      <span className="profile-status-copy" style={colorPaintStyle(textColor, "text")}>
         {emoji && <span className="profile-status-emoji" aria-hidden="true">{emoji}</span>}
         <span>{text}</span>
       </span>
       {variant === "excited" && <span aria-hidden="true" className="profile-status-accent">✦</span>}
-      {variant === "thinking" && <span aria-hidden="true" className="profile-status-thought"><i /><i /><i /></span>}
+      {variant === "thinking" && <span aria-hidden="true" className="profile-status-thought" style={{ color: borderColor }}><i /><i /><i /></span>}
     </div>
   );
 }
