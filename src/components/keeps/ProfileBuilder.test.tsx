@@ -201,6 +201,7 @@ describe("ProfileBuilder social profile experience", () => {
   it("lets the owner hide the presence indicator without changing the presence state", () => {
     render(<ProfileBuilderHarness media={{ status: "A little status" }} />);
     fireEvent.click(screen.getByRole("button", { name: /Edit profile/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Advanced editor/ }));
     fireEvent.click(screen.getByRole("button", { name: /Style/ }));
     fireEvent.click(screen.getByText("Presence indicator").closest("summary")!);
     const visibility = screen.getByRole("checkbox", { name: "Show presence indicator" });
