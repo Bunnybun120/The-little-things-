@@ -30,6 +30,15 @@ function PublicProfilePage() {
     },
     enabled: Boolean(username),
   });
+  const presencePresentation = useQuery({
+    queryKey: ["public-little-things-profile-presence", username],
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).rpc("get_public_little_things_profile_presence", { p_username: username });
+      if (error) throw error;
+      return data?.[0]?.presence ?? null;
+    },
+    enabled: Boolean(username && result.data?.profile?.status),
+  });
   const publicMedia = useQuery({
     queryKey: ["public-little-things-profile-media", username],
     queryFn: async () => {
@@ -71,8 +80,8 @@ function PublicProfilePage() {
   const statusText = p.statusBubbleTextColor || profileText;
   const statusBorder = p.statusBubbleBorderColor || theme.accent;
   const presenceColors: Record<string,string> = { online: "#43b581", idle: "#faa61a", dnd: "#f04747", invisible: "#747f8d" };
-  const presenceShape = String(p.statusPresenceShape ?? "dot");
-  const presenceColor = String(p.statusPresenceColor ?? presenceColors[p.statusPresence ?? "online"] ?? presenceColors["online"]);
+  const presenceShape = String(presencePresentation.data?.statusPresenceShape ?? "dot");
+  const presenceColor = String(presencePresentation.data?.statusPresenceColor ?? presenceColors[p.statusPresence ?? "online"] ?? presenceColors["online"]);
   const detailFields: [string,string][] = [["age","Age"],["birthday","Birthday"],["importantDate","Important date"],["anniversary","Anniversary"],["hobbies","Hobbies"],["favorites","Favorite things"],["personalityStyle","Personality"],["lifestyle","Lifestyle"],["values","Values"],["music","Music"],["filmsBooks","Films and books"],["funFacts","Fun facts"],["thingsToKnow","A little more about me"],["appearance","Appearance"],["bodyType","Body type"],["height","Height"],["style","Personal style"],["loveLanguage","Love language"],["conflictStyle","Conflict style"],["affection","Affection"],["idealRelationship","Ideal relationship"],["greenFlags","Green flags"],["dealbreakers","Dealbreakers"],["boundaries","Boundaries"],["relationshipHistory","Relationship history"],["religion","Religion"],["conversion","Views on conversion"],["abortion","Views on abortion"],["lgbtq","Views on LGBTQ+ topics"],["children","Children"],["marriage","Marriage"],["politicalValues","Political values"],["photoPreferences","Photo preferences"]];
   const layoutClass = p.profileLayout === "minimal" ? "rounded-xl" : p.profileLayout === "scrapbook" ? "rounded-[1.25rem] rotate-[0.15deg]" : "rounded-[2rem]";
   return <main className="mx-auto max-w-4xl space-y-5 px-3 py-6 md:px-8" style={colorPaintStyle(theme.page)}>
@@ -83,7 +92,7 @@ function PublicProfilePage() {
         <div className="relative z-10 -mt-14 flex min-w-0 items-start gap-3 sm:gap-4 md:-mt-16">
           <div className="relative h-28 w-28 shrink-0 md:h-32 md:w-32">
             <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full border-4 border-card bg-rose-100 text-4xl text-rose-800 shadow-md">{photoURL ? <img src={photoURL} alt="" className="h-full w-full object-cover"/> : (p.displayName ?? p.username ?? username).slice(0,1).toUpperCase()}</div>
-            <PresenceIndicator presence={p.statusPresence??"online"} shape={presenceShape} color={presenceColor} visible={p.statusPresenceVisible!==false} />
+            <PresenceIndicator presence={p.statusPresence??"online"} shape={presenceShape} color={presenceColor} visible={presencePresentation.data?.statusPresenceVisible!==false} />
           </div>
           <div className="min-w-0 flex-1 pt-1">
             {p.status && <StatusBubble text={p.status} emoji={p.statusBubbleEmoji} style={statusVariant} background={statusBackground} textColor={statusText} borderColor={statusBorder} />}
