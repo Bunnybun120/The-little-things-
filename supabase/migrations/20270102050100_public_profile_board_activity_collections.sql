@@ -1,14 +1,16 @@
 -- Add curated Board and Activity collections to the public profile projection.
 -- Both fields default to private; owners must explicitly opt in using profile privacy controls.
-update public.little_things_profiles
+update public.little_things_profiles p
 set profile = jsonb_set(
-  profile,
+  p.profile,
   '{privateFields}',
-  coalesce(profile->'privateFields','[]'::jsonb) || '["boardItems","activityEntries"]'::jsonb,
+  (
+    select coalesce(jsonb_agg(distinct field), '[]'::jsonb)
+    from jsonb_array_elements_text(coalesce(p.profile->'privateFields','[]'::jsonb) || '["boardItems","activityEntries"]'::jsonb) as fields(field)
+  ),
   true
 )
-where jsonb_typeof(coalesce(profile->'privateFields','[]'::jsonb)) = 'array'
-  and not ((profile->'privateFields') ?& array['boardItems','activityEntries']);
+where jsonb_typeof(coalesce(p.profile->'privateFields','[]'::jsonb)) = 'array';
 
 -- Existing profiles predate the wishlist field. Keep the new field private by default
 -- without changing any owner's existing privacy selections.
