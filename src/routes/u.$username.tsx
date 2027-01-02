@@ -104,7 +104,7 @@ function PublicProfilePage() {
   } as const;
   const baseTheme = themes[(p.profileTheme ?? "rosewater") as keyof typeof themes] ?? themes.midnight;
   const theme = { ...baseTheme, accent: p.profileAccentColor || baseTheme.accent, surface: p.profileSurfaceColor || baseTheme.surface, page: p.profileBackgroundColor || baseTheme.page };
-  const profileText = p.profileTextColor || (p.profileTheme && "#493b49");
+  const profileText = p.profileTextColor || "#493b49";
   const statusVariant = p.statusBubbleStyle ?? "speech";
   const statusBackground = p.statusBubbleBackgroundColor || theme.accent;
   const statusText = p.statusBubbleTextColor || profileText;
@@ -115,7 +115,7 @@ function PublicProfilePage() {
   const detailFields: [string,string][] = [["age","Age"],["birthday","Birthday"],["importantDate","Important date"],["anniversary","Anniversary"],["hobbies","Hobbies"],["favorites","Favorite things"],["personalityStyle","Personality"],["lifestyle","Lifestyle"],["values","Values"],["music","Music"],["filmsBooks","Films and books"],["funFacts","Fun facts"],["thingsToKnow","A little more about me"],["appearance","Appearance"],["bodyType","Body type"],["height","Height"],["style","Personal style"],["loveLanguage","Love language"],["conflictStyle","Conflict style"],["affection","Affection"],["idealRelationship","Ideal relationship"],["greenFlags","Green flags"],["dealbreakers","Dealbreakers"],["boundaries","Boundaries"],["relationshipHistory","Relationship history"],["religion","Religion"],["conversion","Views on conversion"],["abortion","Views on abortion"],["lgbtq","Views on LGBTQ+ topics"],["children","Children"],["marriage","Marriage"],["politicalValues","Political values"],["photoPreferences","Photo preferences"]];
   const layoutClass = p.profileLayout === "minimal" ? "rounded-xl" : p.profileLayout === "scrapbook" ? "rounded-[1.25rem] rotate-[0.15deg]" : "rounded-[2rem]";
   const sharedTabClass = "rounded-xl border border-[#eadce5] bg-[#fffdfd] p-4 sm:p-5";
-  const tabTitleClass = "text-[11px] font-bold uppercase tracking-[.18em] text-[#786879]";
+  const tabTitleClass = "text-[11px] font-bold uppercase tracking-[.18em] text-current/70";
   const cardTitleClass = "text-sm font-semibold text-[#f4f1f7]";
   const boardGroups = Object.entries(boardItems.reduce<Record<string, typeof boardItems>>((groups, item) => {
     (groups[item.category] ??= []).push(item);
@@ -126,15 +126,15 @@ function PublicProfilePage() {
     <main className="min-h-screen px-3 py-5 sm:px-5 sm:py-8" style={{...colorPaintStyle(theme.page),color:profileText}}>
       <div className="mx-auto w-full max-w-[1040px] space-y-4">
         <div className="flex items-center justify-between gap-3">
-          <Link to="/people" className="inline-flex min-h-10 items-center gap-2 rounded-xl px-2 text-sm font-semibold text-[#b8b8c4] transition hover:bg-white/5 hover:text-[#493b49]"><ArrowLeft size={16}/> Discover</Link>
-          {isOwner && <Link to="/keeps" search={{ tab: "our-world", hub: "profile" }} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#a94d70] px-4 text-sm font-bold text-[#493b49] shadow-lg shadow-indigo-950/30 transition hover:bg-[#8f3f60]"><Pencil size={14}/> Edit profile</Link>}
+          <Link to="/people" className="inline-flex min-h-10 items-center gap-2 rounded-xl px-2 text-sm font-semibold text-current/70 transition hover:bg-black/5 hover:text-current"><ArrowLeft size={16}/> Discover</Link>
+          {isOwner && <Link to="/keeps" search={{ tab: "our-world", hub: "profile" }} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[var(--profile-accent,#a94d70)] px-4 text-sm font-bold text-white shadow-lg shadow-indigo-950/30 transition hover:bg-[#8f3f60]"><Pencil size={14}/> Edit profile</Link>}
         </div>
         <article className="overflow-hidden rounded-[1.35rem] border shadow-[0_18px_50px_rgba(105,72,95,.10)]" style={{...colorPaintStyle(theme.surface),...colorPaintStyle(theme.accent,"border")}}>
           <div className="relative h-36 overflow-hidden bg-[linear-gradient(120deg,#51445f_0%,#786078_48%,#c28b9d_100%)] sm:h-48">
             {bannerURL && <img src={bannerURL} alt="" className="absolute inset-0 h-full w-full object-cover" style={{objectPosition:p.bannerPosition??"center"}}/>}
-            <div className="absolute inset-0 bg-gradient-to-r from-black/35 via-transparent to-black/10"/>
-            {!bannerURL && <div aria-hidden="true" className="absolute right-8 top-3 select-none text-[6rem] leading-none text-[#493b49]/10 sm:right-16 sm:text-[8rem]">✿</div>}
-            <div className="absolute bottom-3 left-5 text-[10px] font-bold uppercase tracking-[.2em] text-[#493b49]/70 sm:left-8">PROFILE</div>
+            <div className="absolute inset-0 bg-gradient-to-r from-black/10 via-transparent to-transparent"/>
+            {!bannerURL && <div aria-hidden="true" className="absolute right-8 top-3 select-none text-[6rem] leading-none text-current/10 sm:right-16 sm:text-[8rem]">✿</div>}
+            
           </div>
           <div className="px-4 pb-5 sm:px-7 sm:pb-7">
             <div className="flex min-w-0 flex-wrap items-start gap-x-5 gap-y-3">
@@ -147,19 +147,18 @@ function PublicProfilePage() {
               <div className="min-w-0 flex-1 pt-3">
                 {p.status && <div className="mb-3 flex min-w-0 items-start overflow-visible"><StatusBubble text={p.status} emoji={p.statusBubbleEmoji} style={statusVariant} background={statusBackground} textColor={statusText} borderColor={statusBorder} className="max-w-full"/></div>}
                 <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-                  <h1 className="max-w-full break-words text-2xl font-bold tracking-tight text-[#493b49] sm:text-[1.8rem]">{profileName}</h1>
-                  {memberSinceLabel && <span className="rounded-full border border-[#eadce5] bg-white/5 px-2.5 py-1 text-[10px] font-semibold text-[#bfc0cc]">Member since {memberSinceLabel}</span>}
+                  <h1 className="max-w-full break-words text-2xl font-bold tracking-tight text-current sm:text-[1.8rem]">{profileName}</h1>
+                  {memberSinceLabel && <span className="rounded-full border border-current/15 bg-black/5 px-2.5 py-1 text-[10px] font-semibold text-current/70">Member since {memberSinceLabel}</span>}
                 </div>
                 <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm text-[#786879]">
                   <span className="truncate">@{p.username||username}</span>
                   {p.pronouns && <><span aria-hidden="true">·</span><span>{p.pronouns}</span></>}
-                  <span className="inline-flex items-center gap-1.5 text-xs"><span className="h-1.5 w-1.5 rounded-full bg-[#43b581]"/> Public profile</span>
                 </div>
               </div>
             </div>
-            {p.bio && <p className="mt-5 max-w-3xl whitespace-pre-wrap break-words text-sm leading-7 text-[#d3d2dc]">{p.bio}</p>}
-            {p.location && <p className="mt-2 text-xs text-[#8b7a89]">⌖ {p.location}</p>}
-            <nav aria-label="Public profile sections" className="mt-6 flex gap-1 overflow-x-auto border-b border-[#eadce5] [scrollbar-width:thin]">
+            {p.bio && <p className="mt-5 max-w-3xl whitespace-pre-wrap break-words text-sm leading-7 text-current/90">{p.bio}</p>}
+            {p.location && <p className="mt-2 text-xs text-current/65">⌖ {p.location}</p>}
+            <nav aria-label="Public profile sections" className="mt-6 flex gap-1 overflow-x-auto border-b border-current/15 [scrollbar-width:thin]">
               {([["main","Main"],["board","Board"],["activity","Activity"],["wishlist","Wishlist"]] as const).map(([id,label])=><button key={id} type="button" onClick={()=>setActiveTab(id)} aria-current={activeTab===id?"page":undefined} className={"relative min-h-12 shrink-0 px-4 text-sm font-semibold transition "+(activeTab===id?"text-[#493b49] after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:rounded-full after:bg-[#8b91ff]":"text-[#786879] hover:text-[#493b49]")}>{label}{id==="board"&&boardItems.length>0&&<span className="ml-2 rounded-full bg-[#f2e6ed] px-1.5 py-0.5 text-[10px]">{boardItems.length}</span>}{id==="activity"&&activityItems.length>0&&<span className="ml-2 rounded-full bg-[#f2e6ed] px-1.5 py-0.5 text-[10px]">{activityItems.length}</span>}{id==="wishlist"&&wishlistItems.length>0&&<span className="ml-2 rounded-full bg-[#f2e6ed] px-1.5 py-0.5 text-[10px]">{wishlistItems.length}</span>}</button>)}
             </nav>
             {activeTab==="main" && <section className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(250px,.85fr)]">
