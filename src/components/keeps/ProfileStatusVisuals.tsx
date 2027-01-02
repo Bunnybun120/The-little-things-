@@ -117,7 +117,7 @@ export function StatusBubble({
     ...(variant === "whispering" ? { borderStyle: "dashed" } : {}),
   };
 
-  const hasTail = variant === "speech" || variant === "talking";
+  const hasTail = variant === "speech" || variant === "talking" || variant === "whispering";
 
   return (
     <div
